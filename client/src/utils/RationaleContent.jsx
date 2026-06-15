@@ -32,7 +32,7 @@ const RationaleContent = ({ text, style, className, imgStyle, label }) => {
     : rawParts.map(classifyPart).filter(Boolean);
 
   return (
-    <div className={className} style={{ lineHeight: 1.65, fontSize: '0.9rem', color: '#334155', ...style }}>
+    <div className={className} style={{ lineHeight: 1.75, fontSize: '0.92rem', color: '#334155', ...style }}>
       {allParts.map((part, i) => {
         if (part.type === 'image') {
           return <RationaleInlineImage key={i} src={part.value} extraStyle={imgStyle} />;
@@ -142,7 +142,7 @@ function renderBlock(text) {
 function renderBlockElement(block, key) {
   switch (block.type) {
     case 'hr':
-      return <hr key={key} style={{ border: 'none', borderTop: '2px solid #e2e8f0', margin: '12px 0' }} />;
+      return <hr key={key} style={{ border: 'none', borderTop: '2px solid #e2e8f0', margin: '16px 0' }} />;
 
     case 'heading': {
       const sizes = { 1: '1.1rem', 2: '1rem', 3: '0.95rem' };
@@ -152,8 +152,8 @@ function renderBlockElement(block, key) {
           fontSize: sizes[block.level] || '1rem',
           fontWeight: weights[block.level] || 600,
           color: '#1e293b',
-          marginTop: '10px',
-          marginBottom: '4px',
+          marginTop: '16px',
+          marginBottom: '6px',
         }}>
           {renderMarkdownInline(block.content)}
         </div>
@@ -162,7 +162,7 @@ function renderBlockElement(block, key) {
 
     case 'table':
       return (
-        <div key={key} style={{ overflowX: 'auto', margin: '8px 0' }}>
+        <div key={key} style={{ overflowX: 'auto', margin: '12px 0' }}>
           <table style={{
             borderCollapse: 'collapse',
             width: '100%',
@@ -209,12 +209,12 @@ function renderBlockElement(block, key) {
     case 'ul':
       return (
         <ul key={key} style={{
-          margin: '6px 0',
-          paddingLeft: '22px',
+          margin: '10px 0',
+          paddingLeft: '24px',
           listStyleType: 'disc',
         }}>
           {block.items.map((item, ii) => (
-            <li key={ii} style={{ marginBottom: '3px', lineHeight: 1.55 }}>
+            <li key={ii} style={{ marginBottom: '6px', lineHeight: 1.65 }}>
               {renderMarkdownInline(item)}
             </li>
           ))}
@@ -224,12 +224,12 @@ function renderBlockElement(block, key) {
     case 'ol':
       return (
         <ol key={key} style={{
-          margin: '6px 0',
-          paddingLeft: '22px',
+          margin: '10px 0',
+          paddingLeft: '24px',
           listStyleType: 'decimal',
         }}>
           {block.items.map((item, ii) => (
-            <li key={ii} style={{ marginBottom: '3px', lineHeight: 1.55 }}>
+            <li key={ii} style={{ marginBottom: '6px', lineHeight: 1.65 }}>
               {renderMarkdownInline(item)}
             </li>
           ))}
@@ -239,7 +239,7 @@ function renderBlockElement(block, key) {
     case 'p':
     default:
       return (
-        <p key={key} style={{ margin: '4px 0', lineHeight: 1.65 }}>
+        <p key={key} style={{ margin: '8px 0', lineHeight: 1.75 }}>
           {renderMarkdownInline(block.content)}
         </p>
       );

@@ -2023,11 +2023,11 @@ const UploadQuestion = () => {
               {/* DEFAULT VIEW: rendered formatted text — what non-technical admins see */}
               <div
                 style={{
-                  padding: '14px 16px',
+                  padding: '20px 22px',
                   background: '#f0fdf4',
                   border: '1px solid #bbf7d0',
                   borderRadius: '8px',
-                  minHeight: '50px',
+                  minHeight: '60px',
                   position: 'relative',
                 }}
               >
