@@ -13,6 +13,7 @@ const FLAG_REASON_LABELS = {
 const FlaggedQuestions = ({ onSectionChange }) => {
   const navigate = useNavigate();
   const [flags, setFlags] = useState([]);
+  const [totalFlags, setTotalFlags] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showResolved, setShowResolved] = useState(false);
@@ -30,6 +31,7 @@ const FlaggedQuestions = ({ onSectionChange }) => {
         headers: { Authorization: `Bearer ${token}` },
       });
       setFlags(Array.isArray(response.data?.flags || response.data) ? (response.data.flags || response.data) : []);
+      setTotalFlags(response.data?.total || 0);
     } catch (err) {
       console.error('Failed to fetch flags:', err);
       setError(err.response?.data?.message || 'Failed to load flagged questions');
@@ -134,7 +136,7 @@ const FlaggedQuestions = ({ onSectionChange }) => {
           <i className="fas fa-flag me-2" style={{ color: '#dc2626' }}></i>
           {showResolved ? 'All Flags (Including Resolved)' : 'Flagged Questions'}
           <span style={{ fontSize: '0.85rem', fontWeight: 400, color: '#94a3b8', marginLeft: '10px' }}>
-            ({flags.length} {flags.length === 1 ? 'flag' : 'flags'})
+            ({totalFlags} {totalFlags === 1 ? 'flag' : 'flags'})
           </span>
         </h2>
         <button

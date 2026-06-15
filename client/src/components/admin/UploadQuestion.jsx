@@ -37,6 +37,7 @@ const UploadQuestion = () => {
   const [correctAnswer, setCorrectAnswer] = useState('');
   const [rationale, setRationale] = useState('');
   const [rationaleImageUrl, setRationaleImageUrl] = useState('');
+  const [rationaleEditing, setRationaleEditing] = useState(false);
   const [difficulty, setDifficulty] = useState('medium');
   const [, setHighlightStart] = useState(0);
   const [, setHighlightEnd] = useState(0);
@@ -2017,34 +2018,94 @@ const UploadQuestion = () => {
 
         <div className="form-group">
           <label className="form-label">Rationale/Explanation</label>
-          <MarkdownToolbar textareaRef={rationaleRef} onChange={(val) => setRationale(val)} />
-          <textarea
-            ref={rationaleRef}
-            className="form-control"
-            rows="5"
-            value={rationale}
-            onChange={(e) => setRationale(e.target.value)}
-            required
-            style={{ borderRadius: '0 0 8px 8px', borderTop: '1px solid #e2e8f0' }}
-          />
-          {rationale.trim() && (
-            <div
-              style={{
-                marginTop: '8px',
-                padding: '12px 14px',
-                background: '#f0fdf4',
-                border: '1px solid #bbf7d0',
-                borderRadius: '8px',
-                minHeight: '40px',
-                maxHeight: '300px',
-                overflowY: 'auto',
-              }}
-            >
-              <div style={{ fontSize: '0.7rem', color: '#16a34a', fontWeight: 600, marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                <i className="fas fa-eye me-1"></i>Live Preview
+          {rationale.trim() ? (
+            <>
+              {/* DEFAULT VIEW: rendered formatted text — what non-technical admins see */}
+              <div
+                style={{
+                  padding: '14px 16px',
+                  background: '#f0fdf4',
+                  border: '1px solid #bbf7d0',
+                  borderRadius: '8px',
+                  minHeight: '50px',
+                  position: 'relative',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setRationaleEditing(true)}
+                  style={{
+                    position: 'absolute',
+                    top: '8px',
+                    right: '8px',
+                    background: '#16a34a',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '6px',
+                    padding: '4px 12px',
+                    fontSize: '0.78rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  <i className="fas fa-pen" style={{ fontSize: '0.7rem' }}></i> Edit
+                </button>
+                <RationaleContent text={rationale} />
               </div>
-              <RationaleContent text={rationale} />
-            </div>
+              {/* EDIT MODE: textarea with toolbar — only visible when admin clicks Edit */}
+              {rationaleEditing && (
+                <div style={{ marginTop: '8px' }}>
+                  <MarkdownToolbar textareaRef={rationaleRef} onChange={(val) => setRationale(val)} />
+                  <textarea
+                    ref={rationaleRef}
+                    className="form-control"
+                    rows="8"
+                    value={rationale}
+                    onChange={(e) => setRationale(e.target.value)}
+                    required
+                    style={{ borderRadius: '0 0 8px 8px', borderTop: '1px solid #e2e8f0' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setRationaleEditing(false)}
+                    style={{
+                      marginTop: '6px',
+                      background: '#e0f2fe',
+                      color: '#0369a1',
+                      border: '1px solid #7dd3fc',
+                      borderRadius: '6px',
+                      padding: '6px 16px',
+                      fontSize: '0.82rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                    }}
+                  >
+                    <i className="fas fa-eye" style={{ fontSize: '0.75rem' }}></i> Done Editing — Back to Preview
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              {/* EMPTY: show textarea directly when there's no content yet */}
+              <MarkdownToolbar textareaRef={rationaleRef} onChange={(val) => setRationale(val)} />
+              <textarea
+                ref={rationaleRef}
+                className="form-control"
+                rows="5"
+                value={rationale}
+                onChange={(e) => setRationale(e.target.value)}
+                required
+                style={{ borderRadius: '0 0 8px 8px', borderTop: '1px solid #e2e8f0' }}
+                placeholder="Type the rationale here. Use the toolbar above to add formatting (bold, tables, etc.)"
+              />
+            </>
           )}
           <div className="mt-2" style={{ padding: '12px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
             <label className="form-label">

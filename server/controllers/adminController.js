@@ -122,8 +122,8 @@ const getAdminStats = async (req, res) => {
 
     const totalStudents = await User.countDocuments({ role: 'student' });
 
-    // Aggregate test results safely — skip docs with missing/invalid fields
-    const testResults = await TestResult.find().lean();
+    // Aggregate test results — only completed tests (exclude in_progress/abandoned)
+    const testResults = await TestResult.find({ status: 'completed' }).lean();
     let totalUsage = 0;
     let totalCorrect = 0;
     for (const t of testResults) {
@@ -1887,7 +1887,8 @@ const getStudentProgress = async (req, res) => {
       testResultQuery.date = { $gte: startDate, $lte: endDate };
     }
 
-    // Get test results within time range
+    // Get test results within time range — only completed tests
+    testResultQuery.status = 'completed';
     const testResults = await TestResult.find(testResultQuery).sort({ date: 1 });
 
     // Calculate overall stats

@@ -1404,7 +1404,7 @@ const ManageQuestions = ({ onSectionChange }) => {
                           </div>
                         )}
                         <p style={{ marginTop: '8px' }}><strong>Answer:</strong> {formatAnswerForPreview(mergeModal.fullOriginal)}</p>
-                        <p style={{ whiteSpace: 'pre-line', marginTop: '8px' }}><strong>Rationale:</strong> {mergeModal.fullOriginal?.rationale || 'N/A'}</p>
+                        <div style={{ marginTop: '8px' }}><strong>Rationale:</strong> {mergeModal.fullOriginal?.rationale ? <RationaleContent text={mergeModal.fullOriginal.rationale} /> : 'N/A'}</div>
                         {mergeModal.fullOriginal?.timesUsed !== undefined && (
                           <p style={{ marginTop: '8px', color: '#64748b', fontSize: '0.82rem' }}>
                             <i className="fas fa-chart-bar me-1"></i>Used {mergeModal.fullOriginal.timesUsed} time(s) &middot; {getSuccessRate(mergeModal.fullOriginal)} success rate
@@ -1444,7 +1444,7 @@ const ManageQuestions = ({ onSectionChange }) => {
                           </div>
                         )}
                         <p style={{ marginTop: '8px' }}><strong>Answer:</strong> {formatAnswerForPreview(mergeModal.fullMatch)}</p>
-                        <p style={{ whiteSpace: 'pre-line', marginTop: '8px' }}><strong>Rationale:</strong> {mergeModal.fullMatch?.rationale || 'N/A'}</p>
+                        <div style={{ marginTop: '8px' }}><strong>Rationale:</strong> {mergeModal.fullMatch?.rationale ? <RationaleContent text={mergeModal.fullMatch.rationale} /> : 'N/A'}</div>
                         {mergeModal.fullMatch?.timesUsed !== undefined && (
                           <p style={{ marginTop: '8px', color: '#64748b', fontSize: '0.82rem' }}>
                             <i className="fas fa-chart-bar me-1"></i>Used {mergeModal.fullMatch.timesUsed} time(s) &middot; {getSuccessRate(mergeModal.fullMatch)} success rate

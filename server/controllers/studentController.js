@@ -867,7 +867,7 @@ const getDashboardStats = async (req, res) => {
   try {
     const studentId = req.user.id;
     const user = await User.findById(studentId).select('seenQuestions');
-    const testResults = await TestResult.find({ student: studentId }).select('percentage');
+    const testResults = await TestResult.find({ student: studentId, status: 'completed' }).select('percentage');
 
     // Use the SAME counting as getQuestionStatusCounts (excludes drafts)
     const bankCounts = await countQuestionBank();
@@ -1214,7 +1214,7 @@ const getPerformanceData = async (req, res) => {
   try {
     const studentId = req.user.id;
 
-    const testResults = await TestResult.find({ student: studentId })
+    const testResults = await TestResult.find({ student: studentId, status: 'completed' })
       .sort({ date: 1 })
       .select('date percentage answers score totalQuestions');
 
@@ -2696,7 +2696,7 @@ const getPerformanceDataDetailed = async (req, res) => {
   try {
     const studentId = req.user.id;
 
-    const testResults = await TestResult.find({ student: studentId })
+    const testResults = await TestResult.find({ student: studentId, status: 'completed' })
       .sort({ date: 1 })
       .select('date percentage answers score totalQuestions');
 
@@ -2808,9 +2808,10 @@ const getPerformanceDataDetailed = async (req, res) => {
           : 0
       },
       allAnswers,
-      // Bank totals
+      // Bank totals — guard usedQuestionCount against exceeding totalQuestionBank
+      // (seenQuestions can contain IDs of deleted/drafted questions)
       totalQuestionBank: allQuestions.length,
-      usedQuestionCount: seenSet.size,
+      usedQuestionCount: Math.min(seenSet.size, allQuestions.length),
       bankBySubject,
       bankByLesson,
       bankByClientNeed,

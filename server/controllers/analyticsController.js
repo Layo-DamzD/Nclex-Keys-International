@@ -9,6 +9,7 @@ const { matchCategory, matchSubcategory, CATEGORIES, getCategoriesWithExtras, NC
 const getUsageByType = async (req, res) => {
   try {
     const answerUsage = await TestResult.aggregate([
+      { $match: { status: 'completed' } },
       { $unwind: '$answers' },
       {
         $project: {
@@ -58,6 +59,7 @@ const getUsageByType = async (req, res) => {
     // Last fallback: count answers with missing type so chart is never blank when there is usage.
     if (result.length === 0) {
       const unknownTypeUsage = await TestResult.aggregate([
+        { $match: { status: 'completed' } },
         { $unwind: '$answers' },
         { $group: { _id: null, count: { $sum: 1 } } }
       ]);
@@ -78,7 +80,7 @@ const getUsageByType = async (req, res) => {
 // @access  Private (admin only)
 const getSuccessByCategory = async (req, res) => {
   try {
-    const testResults = await TestResult.find().populate('answers.questionId');
+    const testResults = await TestResult.find({ status: 'completed' }).populate('answers.questionId');
     const categoryStats = {};
 
     testResults.forEach(result => {
@@ -151,6 +153,7 @@ const getDailyTrend = async (req, res) => {
     startDate.setDate(startDate.getDate() - days);
 
     const testResults = await TestResult.find({
+      status: 'completed',
       date: { $gte: startDate, $lte: endDate }
     });
 
@@ -188,6 +191,7 @@ const getDailyTrend = async (req, res) => {
 const getMostUsedQuestions = async (req, res) => {
   try {
     const usageAgg = await TestResult.aggregate([
+      { $match: { status: 'completed' } },
       { $unwind: '$answers' },
       { $match: { 'answers.questionId': { $exists: true, $ne: null } } },
       {
@@ -243,7 +247,7 @@ const getCategoryStats = async (req, res) => {
   try {
     // Exclude drafts — same filter used everywhere else in the app
     const questions = await Question.find({ isDraft: { $ne: true } }).lean();
-    const testResults = await TestResult.find().populate('answers.questionId');
+    const testResults = await TestResult.find({ status: 'completed' }).populate('answers.questionId');
 
     const categoryStats = {};
 
@@ -377,7 +381,7 @@ const getClientNeedsStats = async (req, res) => {
       '_id clientNeed clientNeedSubcategory'
     ).lean();
 
-    const testResults = await TestResult.find().populate('answers.questionId');
+    const testResults = await TestResult.find({ status: 'completed' }).populate('answers.questionId');
 
     // Use shared constants and matching from categories.js
     // (same matching logic used by student endpoints, ensures consistency)

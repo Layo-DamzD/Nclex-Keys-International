@@ -4,6 +4,8 @@ import axios from 'axios';
 import { CATEGORIES } from '../../constants/Categories';
 import bowtiePreviewImage from '../../assets/exam-previews/bowtie-preview.svg';
 import caseStudyPreviewImage from '../../assets/exam-previews/case-study-preview.svg';
+import RationaleContent from '../../utils/RationaleContent';
+import MarkdownToolbar from '../../utils/MarkdownToolbar';
 
 const CASE_STUDY_TYPES = [
   { value: '6-question', label: 'Layered Case Study' },
@@ -105,6 +107,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
   // ── Unsaved changes detection & localStorage backup ──
   const CS_DRAFT_KEY = 'nclex_casestudy_draft_backup';
   const hasSavedRef = useRef(false);
+  const caseStudyRationaleRef = useRef(null);
 
   const getCaseStudyFormData = useCallback(() => ({
     caseStudy: { title: caseStudy.title, category: caseStudy.category, subcategory: caseStudy.subcategory, type: caseStudy.type, scenario: caseStudy.scenario, sections: caseStudy.sections, questions: caseStudy.questions, isActive: caseStudy.isActive },
@@ -1767,13 +1770,40 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
               {/* Correct Answer for MC - removed: only matrix in case studies */}
               <div className="form-group">
                 <label className="form-label">Rationale</label>
-                <textarea
-                  className="form-control"
-                  rows="3"
-                  value={currentQuestion.rationale}
-                  onChange={(e) => handleQuestionChange('rationale', e.target.value)}
-                  placeholder="Explain the correct answer..."
-                />
+                {currentQuestion.rationale?.trim() ? (
+                  <>
+                    <div style={{ padding: '12px 14px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', minHeight: '40px', position: 'relative' }}>
+                      <button type="button" onClick={() => handleQuestionChange('_rationaleEditing', true)} style={{ position: 'absolute', top: '6px', right: '6px', background: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', padding: '3px 10px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <i className="fas fa-pen" style={{ fontSize: '0.68rem' }}></i> Edit
+                      </button>
+                      <RationaleContent text={currentQuestion.rationale} />
+                    </div>
+                    {currentQuestion._rationaleEditing && (
+                      <div style={{ marginTop: '6px' }}>
+                        <MarkdownToolbar textareaRef={caseStudyRationaleRef} onChange={(val) => handleQuestionChange('rationale', val)} />
+                        <textarea
+                          ref={caseStudyRationaleRef}
+                          className="form-control"
+                          rows="5"
+                          value={currentQuestion.rationale}
+                          onChange={(e) => handleQuestionChange('rationale', e.target.value)}
+                          style={{ borderRadius: '0 0 8px 8px', borderTop: '1px solid #e2e8f0' }}
+                        />
+                        <button type="button" onClick={() => handleQuestionChange('_rationaleEditing', false)} style={{ marginTop: '4px', background: '#e0f2fe', color: '#0369a1', border: '1px solid #7dd3fc', borderRadius: '6px', padding: '4px 12px', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <i className="fas fa-eye" style={{ fontSize: '0.72rem' }}></i> Done Editing
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <textarea
+                    className="form-control"
+                    rows="3"
+                    value={currentQuestion.rationale}
+                    onChange={(e) => handleQuestionChange('rationale', e.target.value)}
+                    placeholder="Explain the correct answer..."
+                  />
+                )}
               </div>
 
               <div className="form-group">

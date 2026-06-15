@@ -1879,7 +1879,7 @@ hr {
 }
 
 .rationale-text-block {
-  white-space: pre-line;
+  /* white-space removed — RationaleContent renders proper HTML blocks (p, ul, table, etc.) */
 }
 
 .rationale {
@@ -11731,7 +11731,7 @@ html[data-app-theme='dark'] .student-device-panel thead {
 }
 
 html[data-app-theme='dark'] .rationale-text-block {
-  white-space: pre-line;
+  /* white-space removed — RationaleContent renders proper HTML blocks (p, ul, table, etc.) */
 }
 
 
