@@ -38,6 +38,7 @@ const UploadQuestion = () => {
   const [rationale, setRationale] = useState('');
   const [rationaleImageUrl, setRationaleImageUrl] = useState('');
   const [rationaleEditing, setRationaleEditing] = useState(false);
+  const [exhibitUrl, setExhibitUrl] = useState('');
   const [difficulty, setDifficulty] = useState('medium');
   const [, setHighlightStart] = useState(0);
   const [, setHighlightEnd] = useState(0);
@@ -94,6 +95,7 @@ const UploadQuestion = () => {
     setCorrectAnswer(editingQuestion.correctAnswer || '');
     setRationale(editingQuestion.rationale || '');
     setRationaleImageUrl(editingQuestion.rationaleImageUrl || '');
+    setExhibitUrl(editingQuestion.exhibitUrl || '');
     setDifficulty(editingQuestion.difficulty || 'medium');
     setHighlightStart(editingQuestion.highlightStart || 0);
     setHighlightEnd(editingQuestion.highlightEnd || 0);
@@ -332,6 +334,8 @@ const UploadQuestion = () => {
         setRationaleImageUrl(freshUrl);
       } else if (targetField === 'question') {
         setQuestionImageUrl(freshUrl);
+      } else if (targetField === 'exhibit') {
+        setExhibitUrl(freshUrl);
       } else if (targetField.startsWith('option-')) {
         const idx = parseInt(targetField.replace('option-', ''), 10);
         setOptionImages(prev => {
@@ -369,6 +373,7 @@ const UploadQuestion = () => {
     setCorrectAnswer('');
     setRationale('');
     setRationaleImageUrl('');
+    setExhibitUrl('');
     setDifficulty('medium');
     setHighlightStart(0);
     setHighlightEnd(0);
@@ -615,6 +620,7 @@ const UploadQuestion = () => {
       questionImageUrl,
       rationale,
       rationaleImageUrl,
+      exhibitUrl,
       difficulty,
       optionImages,
     };
@@ -822,6 +828,7 @@ const UploadQuestion = () => {
       questionImageUrl,
       rationale,
       rationaleImageUrl,
+      exhibitUrl,
       difficulty,
       isDraft: true, // Mark as draft
       options: options.filter((opt) => opt.trim() !== ''),
@@ -2170,6 +2177,65 @@ const UploadQuestion = () => {
             <option value="medium">Medium</option>
             <option value="hard">Hard</option>
           </select>
+        </div>
+
+        {/* ── Exhibit (optional reference material for students) ── */}
+        <div className="form-group">
+          <label className="form-label">
+            <i className="fas fa-layer-group me-2" style={{ color: '#7c3aed' }}></i>
+            Exhibit (optional)
+          </label>
+          <small className="text-muted d-block mb-2">
+            Add an image or text that students can view as a popup during the test (e.g., chart, diagram, lab values, clinical image).
+          </small>
+          <input type="text" className="form-control mb-2" value={exhibitUrl} onChange={(e) => setExhibitUrl(e.target.value)} placeholder="Paste image URL here (or upload file below)" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+            <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>or</span>
+          </div>
+          <input type="file" className="form-control" accept="image/*" onChange={(e) => uploadAsset(e.target.files?.[0], 'exhibit')} />
+          {assetUploading === 'exhibit' && (
+            <small className="text-muted" style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px' }}>
+              <i className="fas fa-spinner fa-spin"></i> Uploading exhibit...
+            </small>
+          )}
+          {exhibitUrl && (
+            <div style={{ marginTop: '10px', position: 'relative', display: 'inline-block' }}>
+              <img
+                src={firstMediaUrl(exhibitUrl)}
+                data-raw-src={exhibitUrl}
+                data-fallback-index="0"
+                onError={handlePreviewImageFallback}
+                alt="Exhibit preview"
+                style={{ maxWidth: '400px', width: '100%', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+              />
+              <button
+                type="button"
+                onClick={() => setExhibitUrl('')}
+                style={{
+                  position: 'absolute',
+                  top: '6px',
+                  right: '6px',
+                  background: 'rgba(239, 68, 68, 0.9)',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: '50%',
+                  width: '24px',
+                  height: '24px',
+                  cursor: 'pointer',
+                  fontSize: '0.75rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+                title="Remove exhibit"
+              >
+                <i className="fas fa-times"></i>
+              </button>
+              <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 10px', background: '#f5f3ff', border: '1px solid #c4b5fd', borderRadius: '6px', fontSize: '0.78rem', color: '#6d28d9' }}>
+                <i className="fas fa-eye"></i> Students will see a "View Exhibit" button during the test
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="upload-actions" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>

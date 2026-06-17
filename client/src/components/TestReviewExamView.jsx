@@ -326,6 +326,7 @@ const TestReviewExamView = ({
   const [runtimeBooting, setRuntimeBooting] = useState(false);
   const [activeSummaryTab, setActiveSummaryTab] = useState('results');
   const [answerFilter, setAnswerFilter] = useState('all');
+  const [showExhibit, setShowExhibit] = useState(false);
   const [showNavigatorDropdown, setShowNavigatorDropdown] = useState(false);
   const [showFlagModal, setShowFlagModal] = useState(false);
   const [flagReason, setFlagReason] = useState('');
@@ -701,6 +702,11 @@ const TestReviewExamView = ({
                 : <p className="question-text">{active.questionText || 'No question text'}</p>)
               : <p className="question-text">{active.questionText || 'No question text'}</p>
             }
+            {active.exhibitUrl && (
+              <div style={{ marginTop: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 14px', background: '#f5f3ff', border: '1px solid #c4b5fd', borderRadius: '8px', fontSize: '0.82rem', color: '#6d28d9', fontWeight: 600, cursor: 'pointer' }} onClick={() => setShowExhibit(true)}>
+                <i className="fas fa-layer-group"></i> View Exhibit
+              </div>
+            )}
 
             {/* Bowtie-specific review display */}
             {active.type === 'bowtie' && typeof active.correctAnswer === 'object' && active.correctAnswer !== null ? (
@@ -1961,6 +1967,53 @@ const TestReviewExamView = ({
         ) : null}
 
       </div>
+      {/* Exhibit Overlay */}
+      {showExhibit && active?.exhibitUrl && (
+        <div
+          onClick={() => setShowExhibit(false)}
+          style={{
+            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+            background: 'rgba(0,0,0,0.85)', zIndex: 10000,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: 'relative', maxWidth: '90vw', maxHeight: '90vh',
+              background: '#fff', borderRadius: '16px', overflow: 'hidden',
+              boxShadow: '0 20px 60px rgba(0,0,0,0.4)',
+            }}
+          >
+            <div style={{
+              padding: '12px 20px', background: '#f5f3ff', borderBottom: '1px solid #e2e8f0',
+              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+            }}>
+              <span style={{ fontWeight: 700, color: '#5b21b6', fontSize: '0.95rem' }}>
+                <i className="fas fa-layer-group me-2"></i>Exhibit
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowExhibit(false)}
+                style={{
+                  background: '#7c3aed', color: '#fff', border: 'none', borderRadius: '8px',
+                  padding: '6px 16px', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer',
+                }}
+              >
+                <i className="fas fa-times me-1"></i> Close
+              </button>
+            </div>
+            <div style={{ padding: '16px', overflow: 'auto', maxHeight: 'calc(90vh - 52px)' }}>
+              <img
+                src={firstMediaUrl(active.exhibitUrl)}
+                alt="Exhibit"
+                style={{ maxWidth: '100%', maxHeight: 'calc(90vh - 84px)', objectFit: 'contain', borderRadius: '8px' }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

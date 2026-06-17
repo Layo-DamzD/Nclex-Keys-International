@@ -584,6 +584,11 @@ const ManageQuestions = ({ onSectionChange }) => {
               <img src={q.questionImageUrl} alt="Question" style={{ maxWidth: '100%', borderRadius: '8px', border: '1px solid #e2e8f0' }} />
             </div>
           )}
+          {q.exhibitUrl && (
+            <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 10px', background: '#f5f3ff', border: '1px solid #c4b5fd', borderRadius: '6px', fontSize: '0.78rem', color: '#6d28d9' }}>
+              <i className="fas fa-layer-group"></i> Exhibit attached
+            </div>
+          )}
         </div>
 
         {/* Options - MC and SATA */}

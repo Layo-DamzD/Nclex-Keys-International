@@ -167,6 +167,7 @@ const questionSchema = new mongoose.Schema({
   correctAnswer: mongoose.Schema.Types.Mixed,
   rationale: String,
   rationaleImageUrl: String,
+  exhibitUrl: { type: String, default: '' }, // exhibit image/text overlay for students
   difficulty: { type: String, enum: ['easy', 'medium', 'hard'], default: 'medium' },
   
   // Draft status - allows saving incomplete questions
