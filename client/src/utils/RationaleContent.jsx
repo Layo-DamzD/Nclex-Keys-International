@@ -127,13 +127,12 @@ function renderBlock(text) {
       continue;
     }
 
-    // Regular paragraph — collect consecutive non-empty, non-special lines
-    const paraLines = [];
+    // Regular paragraph — each non-empty, non-special line becomes its own paragraph
+    // This preserves line breaks (e.g., multi-line correct answers)
     while (i < lines.length && lines[i].trim() !== '' && !/^#{1,3}\s/.test(lines[i]) && !/^[-*]\s/.test(lines[i]) && !/^\d+\.\s/.test(lines[i]) && !/^\|/.test(lines[i]) && !/^(-{3,}|\*{3,})\s*$/.test(lines[i])) {
-      paraLines.push(lines[i]);
+      blocks.push({ type: 'p', content: lines[i] });
       i++;
     }
-    blocks.push({ type: 'p', content: paraLines.join('\n') });
   }
 
   return blocks.map((block, idx) => renderBlockElement(block, idx));
@@ -236,10 +235,12 @@ function renderBlockElement(block, key) {
         </ol>
       );
 
+    case 'br':
+      return <br key={key} />;
     case 'p':
     default:
       return (
-        <p key={key} style={{ margin: '8px 0', lineHeight: 1.75 }}>
+        <p key={key} style={{ margin: '4px 0', lineHeight: 1.75 }}>
           {renderMarkdownInline(block.content)}
         </p>
       );
@@ -276,6 +277,8 @@ function renderMarkdownInline(text) {
           color: '#dc2626',
           border: '1px solid #e2e8f0',
         }}>{token.content}</code>;
+      case 'bold-underline':
+        return <strong key={i} style={{ fontWeight: 700, color: '#1e293b', textDecoration: 'underline' }}>{token.content}</strong>;
       case 'text':
       default:
         return <span key={i}>{token.content}</span>;
@@ -318,11 +321,19 @@ function tokenizeInline(text) {
       continue;
     }
 
-    // <u>underline</u>
+    // <u>underline</u> or **<u>bold underline</u>**
     match = remaining.match(/^<u>(.+?)<\/u>/);
     if (match) {
-      tokens.push({ type: 'underline', content: match[1] });
-      remaining = remaining.slice(match[0].length);
+      // Check if wrapped in **: **<u>text</u>**
+      const after = remaining.slice(match[0].length);
+      const wrappedBold = remaining.startsWith('**') && after.startsWith('**');
+      if (wrappedBold) {
+        tokens.push({ type: 'bold-underline', content: match[1] });
+        remaining = after.slice(2);
+      } else {
+        tokens.push({ type: 'underline', content: match[1] });
+        remaining = remaining.slice(match[0].length);
+      }
       continue;
     }
 
@@ -336,6 +347,14 @@ function tokenizeInline(text) {
 
     // Plain text — consume until next special character
     const nextSpecial = remaining.search(/\*\*|~~|\*|<u>|<\/u>|`/);
+
+    // Also check for **<u> pattern (bold + underline combined)
+    let boldUnderlineMatch = remaining.match(/^\*\*<u>(.+?)<\/u>\*\*/);
+    if (boldUnderlineMatch && (nextSpecial === -1 || remaining.indexOf('**<u>') <= nextSpecial)) {
+      tokens.push({ type: 'bold-underline', content: boldUnderlineMatch[1] });
+      remaining = remaining.slice(boldUnderlineMatch[0].length);
+      continue;
+    }
     if (nextSpecial === -1) {
       tokens.push({ type: 'text', content: remaining });
       break;
