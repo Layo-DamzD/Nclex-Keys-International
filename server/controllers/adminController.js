@@ -1,6 +1,7 @@
 const Question = require('../models/Question');
 const TestResult = require('../models/testResult');
 const User = require('../models/user');
+const CaseStudy = require('../models/CaseStudy');
 const { matchCategory, matchSubcategory, CATEGORIES, getClientNeedMatches } = require('../constants/categories');
 const Test = require('../models/Test');
 const StudyMaterial = require('../models/StudyMaterial');
@@ -87,8 +88,11 @@ const getAdminStats = async (req, res) => {
 
     const subjectIds = new Set();
     const clientNeedIds = new Set();
-    const caseStudyIds = new Set();
     let reviewedCount = 0;
+
+    // Count case studies from the CaseStudy collection directly,
+    // not from linked Question documents (many case studies lack linked docs).
+    const caseStudyCount = await CaseStudy.countDocuments({ isActive: true });
 
     for (const q of allQuestions) {
       const qId = String(q._id);
@@ -96,9 +100,8 @@ const getAdminStats = async (req, res) => {
       // Count reviewed questions
       if (q.reviewed) reviewedCount++;
 
-      // Case-study type questions have their own counter
+      // Skip case-study type from question counts (already counted above)
       if (q.type === 'case-study') {
-        caseStudyIds.add(qId);
         continue;
       }
 
@@ -117,7 +120,7 @@ const getAdminStats = async (req, res) => {
     }
 
     const totalQuestions = allQuestions.length;
-    const unionIds = new Set([...subjectIds, ...clientNeedIds, ...caseStudyIds]);
+    const unionIds = new Set([...subjectIds, ...clientNeedIds]);
     const uncategorized = totalQuestions - unionIds.size;
 
     const totalStudents = await User.countDocuments({ role: 'student' });
@@ -138,7 +141,7 @@ const getAdminStats = async (req, res) => {
       totalQuestions,
       subjectQuestions: subjectIds.size,
       clientNeedQuestions: clientNeedIds.size,
-      caseStudyQuestions: caseStudyIds.size,
+      caseStudyQuestions: caseStudyCount,
       uncategorized,
       reviewedQuestions: reviewedCount,
       totalStudents,

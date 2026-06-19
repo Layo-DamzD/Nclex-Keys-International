@@ -4,6 +4,7 @@ const TestResult = require('../models/testResult');
 const CatSession = require('../models/CatSession');
 const Activity = require('../models/Activity');
 const Test = require('../models/Test');
+const CaseStudy = require('../models/CaseStudy');
 const Question = require('../models/Question');
 const StudyMaterial = require('../models/StudyMaterial');
 const Feedback = require('../models/Feedback');
@@ -830,14 +831,15 @@ const countQuestionBank = async () => {
 
   const subjectIds = new Set();
   const clientNeedIds = new Set();
-  const caseStudyIds = new Set();
+
+  // Count case studies from the CaseStudy collection directly
+  const caseStudyCount = await CaseStudy.countDocuments({ isActive: true });
 
   for (const q of allQuestions) {
     const qId = String(q._id);
 
-    // Case-study type questions have their own separate counter
+    // Skip case-study type (counted separately above)
     if (q.type === 'case-study') {
-      caseStudyIds.add(qId);
       continue;
     }
 
@@ -855,8 +857,8 @@ const countQuestionBank = async () => {
   return {
     subjectCount: subjectIds.size,
     clientNeedCount: clientNeedIds.size,
-    caseStudyCount: caseStudyIds.size,
-    total: new Set([...subjectIds, ...clientNeedIds, ...caseStudyIds]).size
+    caseStudyCount: caseStudyCount,
+    total: new Set([...subjectIds, ...clientNeedIds]).size + caseStudyCount
   };
 };
 
