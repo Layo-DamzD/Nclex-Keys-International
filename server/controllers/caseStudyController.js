@@ -24,11 +24,15 @@ const CASE_STUDY_TYPE_MAP = {
 const sanitizeQuestionsForLinkedDoc = (questions) =>
   (Array.isArray(questions) ? questions : []).map((q) => {
     const sanitized = { ...q };
-    // Only keep matrix rows that actually have text
+    // Only keep matrix rows that actually have text (rowText or rowLabel as fallback)
     if (Array.isArray(sanitized.matrixRows)) {
       sanitized.matrixRows = sanitized.matrixRows
-        .filter((r) => r.rowText && r.rowText.trim())
-        .map((r) => ({ ...r, rowText: r.rowText.trim() }));
+        .filter((r) => (r.rowText && r.rowText.trim()) || (r.rowLabel && r.rowLabel.trim()))
+        .map((r) => ({
+          ...r,
+          rowText: (r.rowText && r.rowText.trim()) ? r.rowText.trim() : (r.rowLabel || '').trim(),
+          rowLabel: (r.rowLabel || '').trim(),
+        }));
     }
     return sanitized;
   });
@@ -130,6 +134,8 @@ const createCaseStudy = async (req, res) => {
     } catch (linkedError) {
       console.error('Linked question creation failed (case study saved without link):', linkedError.message);
       // Case study is still saved, just without a linked question
+      // Include warning in response so frontend knows
+      caseStudy._linkedQuestionWarning = 'Case study saved but linked question sync failed. Questions may not appear in tests.';
     }
 
     res.status(201).json(caseStudy);

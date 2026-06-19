@@ -568,22 +568,21 @@ const UploadQuestion = () => {
       return null;
     }
 
-    const cleanedRows = matrixRows.map((row) => ({
-      rowLabel: (row.rowLabel || '').trim(),
-      rowText: (row.rowText || '').trim(),
-      correctColumns: Array.isArray(row.correctColumns) ? row.correctColumns : (row.correctColumn !== undefined ? [Number(row.correctColumn)] : []),
-    }));
+    // Clean rows: use rowLabel as fallback for rowText, strip completely empty rows
+    const cleanedRows = matrixRows
+      .map((row) => ({
+        rowLabel: (row.rowLabel || '').trim(),
+        rowText: (row.rowText || '').trim() || (row.rowLabel || '').trim(),
+        correctColumns: Array.isArray(row.correctColumns) ? row.correctColumns : (row.correctColumn !== undefined ? [Number(row.correctColumn)] : []),
+      }))
+      .filter((r) => r.rowText); // only keep rows that have text
 
     if (cleanedRows.length < 1) {
-      setError('Please add at least one matrix row');
+      setError('Please add at least one matrix row with text');
       return null;
     }
 
     for (let i = 0; i < cleanedRows.length; i += 1) {
-      if (!cleanedRows[i].rowText) {
-        setError(`Matrix row ${i + 1} text is required`);
-        return null;
-      }
       const cols = cleanedRows[i].correctColumns;
       if (!Array.isArray(cols) || cols.length === 0) {
         setError(`Matrix row ${i + 1} must have at least one correct column selected`);

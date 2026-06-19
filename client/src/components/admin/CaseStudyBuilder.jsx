@@ -456,24 +456,37 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
 
     // Type-specific validation
     if (currentQuestion.type === 'matrix') {
-      const rows = currentQuestion.matrixRows || [];
-      const cols = currentQuestion.matrixColumns || [];
+      const rows = (currentQuestion.matrixRows || []).filter(r => (r.rowText || '').trim());
+      const cols = (currentQuestion.matrixColumns || []).map(c => c.trim()).filter(Boolean);
       if (cols.length < 2) {
         alert('Please add at least 2 columns');
         return;
       }
-      if (rows.length < 1 || !rows.some(r => r.rowText?.trim())) {
+      if (rows.length < 1) {
         alert('Please add at least one row with text');
         return;
       }
-      currentQuestion.correctAnswer = rows.map(r => r.correctColumns || (r.correctColumn !== undefined ? [r.correctColumn] : []));
       for (const r of rows) {
-        const cols = r.correctColumns || (r.correctColumn !== undefined ? [r.correctColumn] : []);
-        if (!Array.isArray(cols) || cols.length === 0) {
+        const rCols = r.correctColumns || (r.correctColumn !== undefined ? [r.correctColumn] : []);
+        if (!Array.isArray(rCols) || rCols.length === 0) {
           alert('Each row must have at least one correct column selected');
           return;
         }
+        for (const c of rCols) {
+          if (c < 0 || c >= cols.length) {
+            alert('A row has an invalid correct column index');
+            return;
+          }
+        }
       }
+      // Remove empty rows before saving
+      currentQuestion.matrixRows = rows.map(r => ({
+        rowLabel: (r.rowLabel || '').trim(),
+        rowText: (r.rowText || '').trim(),
+        correctColumns: r.correctColumns || (r.correctColumn !== undefined ? [r.correctColumn] : [])
+      }));
+      currentQuestion.matrixColumns = cols;
+      currentQuestion.correctAnswer = currentQuestion.matrixRows.map(r => r.correctColumns);
     } else if (currentQuestion.type === 'multiple-choice') {
       const opts = currentQuestion.options || [];
       if (opts.length < 2) { alert('Please add at least 2 options'); return; }
@@ -618,6 +631,41 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
       setError('Please add at least one question');
       return;
     }
+
+    // Pre-save: sanitize all matrix questions in the case study
+    // Strip empty matrix rows and ensure rowText is filled
+    const sanitizedQuestions = caseStudy.questions.map(q => {
+      if (q.type === 'matrix' && Array.isArray(q.matrixRows)) {
+        const cleanRows = q.matrixRows
+          .filter(r => (r.rowText || '').trim() || (r.rowLabel || '').trim())
+          .map(r => ({
+            ...r,
+            rowText: (r.rowText || r.rowLabel || '').trim(),
+            rowLabel: (r.rowLabel || '').trim(),
+            correctColumns: r.correctColumns || (r.correctColumn !== undefined ? [r.correctColumn] : [])
+          }));
+        return { ...q, matrixRows: cleanRows };
+      }
+      return q;
+    });
+
+    // Validate matrix questions have at least 1 row with text
+    for (let i = 0; i < sanitizedQuestions.length; i++) {
+      const q = sanitizedQuestions[i];
+      if (q.type === 'matrix') {
+        if (!q.matrixRows || q.matrixRows.length < 1) {
+          setError(`Question ${i + 1}: matrix must have at least one row with text`);
+          return;
+        }
+        if (!q.matrixColumns || q.matrixColumns.length < 2) {
+          setError(`Question ${i + 1}: matrix must have at least 2 columns`);
+          return;
+        }
+      }
+    }
+
+    // Replace questions with sanitized version
+    caseStudy.questions = sanitizedQuestions;
 
     setLoading(true);
     setError('');
