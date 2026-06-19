@@ -524,8 +524,6 @@ const CATEGORY_ALIASES = {
   "Pharm": "Pharmacology",
   "Pharma": "Pharmacology",
   "Dosage": "Dosage Calculations",
-  "Drug Calculation": "Dosage Calculations",
-  "Drug Calculations": "Dosage Calculations",
   "EKG": "EKG/Cardiac Monitoring",
   "ECG Interpretation": "EKG/Cardiac Monitoring",
   "Lab": "Lab Values & Diagnostics",
@@ -604,32 +602,6 @@ const SUBCATEGORY_ALIASES = {
   "Snake Bites": "Snake bites",
   "Insect Bites": "Insect bites",
 
-  // Dosage Calculations / Drug Calculation subcategory aliases
-  "Basic Injectable Dosage": "Basic Dosage Calculations",
-  "Subcutaneous Injectable Dosage": "Basic Dosage Calculations",
-  "Injectable Medication": "Basic Dosage Calculations",
-  "Tablet Calculation with Unit Conversion": "Tablet / Capsule Calculations",
-  "Oral Tablet Calculation": "Tablet / Capsule Calculations",
-  "Oral Liquid Medication": "Liquid Medication Calculations",
-  "Oral Liquid Dose": "Liquid Medication Calculations",
-  "Unit Conversion": "Unit Conversions",
-  "Metric Conversion": "Unit Conversions",
-  "Pounds to Kilograms": "Unit Conversions",
-  "Kilograms to Pounds": "Unit Conversions",
-  "Weight-Based Dosage": "Weight-Based Dosing",
-  "Weight-Based Medication with Unit Conversion": "Weight-Based Dosing",
-  "Pediatric Weight-Based Dose": "Pediatric Dosage Calculations",
-  "Pediatric Dosage": "Pediatric Dosage Calculations",
-  "Divided Dose": "Basic Dosage Calculations",
-  "Parenteral Dosage with Unit Conversion": "Medication Reconstitution",
-  "Safe Dosage Range": "Safe Dose Range Calculations",
-  "Safe Dosage Range Calculation": "Safe Dose Range Calculations",
-  "Safe Decimal Rules": "Medication Calculations",
-  "Advanced IV Flow Rate Calculation": "IV Flow Rate Calculations",
-  "Advanced Gravity Drip Calculation": "Drop Factor Calculations",
-  "Heparin Infusion Calculation": "Heparin Dose Calculations",
-  "Advanced Multi-Step Pediatric Dosage Calculation": "Pediatric Dosage Calculations",
-
   // EKG aliases
   "ECG Basics": "ECG Basics",
   "12-Lead": "ECG Basics",
@@ -689,9 +661,6 @@ const SUBCATEGORY_ALIASES = {
   "Musculoskeletal Disorders": "Musculoskeletal",
   "Hyperkalemia ECG Changes": "Electrolyte Labs",
   "Sepsis Recognition": "Sepsis",
-
-  // Safe Decimal Rules → proper Dosage Calculations subcategory
-  "Safe Decimal Rules": "Basic Dosage Calculations",
 
   // Pediatric Musculoskeletal alias (under Pediatrics)
   "Pediatric Musculoskeletal": "Chronic Illness in Children"
