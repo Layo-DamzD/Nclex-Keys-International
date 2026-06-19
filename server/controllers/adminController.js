@@ -427,20 +427,22 @@ const updateQuestion = async (req, res) => {
   try {
     const updates = req.body;
 
-    // When publishing, only check that correctAnswer is not empty.
-    // Format conversion (full-text → letter) is handled silently by the pre-save hook.
-    if (updates.isDraft === false || updates.isDraft === 'false') {
-      const { correctAnswer } = updates;
-      if (!correctAnswer || (typeof correctAnswer === 'string' && correctAnswer.trim() === '') ||
-          (Array.isArray(correctAnswer) && correctAnswer.length === 0)) {
-        return res.status(400).json({ message: 'Cannot publish: correctAnswer is required' });
-      }
-    }
-
     // Use findOneAndUpdate + save() to trigger pre-save middleware
     const question = await Question.findById(req.params.id);
     if (!question) {
       return res.status(404).json({ message: 'Question not found' });
+    }
+
+    // When publishing, only check that correctAnswer is not empty.
+    // Read from the DB document (which has it) rather than the request body
+    // (which may be stripped by the list endpoint's .select() projection).
+    // Format conversion (full-text → letter) is handled silently by the pre-save hook.
+    if (updates.isDraft === false || updates.isDraft === 'false') {
+      const answerSource = updates.correctAnswer !== undefined ? updates.correctAnswer : question.correctAnswer;
+      if (!answerSource || (typeof answerSource === 'string' && answerSource.trim() === '') ||
+          (Array.isArray(answerSource) && answerSource.length === 0)) {
+        return res.status(400).json({ message: 'Cannot publish: correctAnswer is required' });
+      }
     }
     Object.assign(question, updates);
     await question.save();
