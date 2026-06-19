@@ -533,7 +533,18 @@ const CATEGORY_ALIASES = {
   "Health Promotion": "Health Promotion & Maintenance",
   "Health Promotion and Maintenance": "Health Promotion & Maintenance",
   "Child Health": "Pediatrics",
-  "Child": "Pediatrics"
+  "Child": "Pediatrics",
+
+  // Client needs mistakenly used as categories
+  "Physiological Integrity": "Fundamentals",
+  "Safe and Effective Care Environment": "Fundamentals",
+  "Psychosocial Integrity": "Mental Health",
+  "Health Promotion and Maintenance": "Health Promotion & Maintenance",
+  "Psychiatric Nursing": "Mental Health",
+  "Infection Control": "Fundamentals",
+  "Electrolyte Imbalance": "Adult Health",
+  "Endocrine": "Adult Health",
+  "Management of Care": "Leadership & Management"
 };
 
 // ── Subcategory alias map ───────────────────────────────────────
@@ -621,7 +632,69 @@ const SUBCATEGORY_ALIASES = {
 
   // EKG aliases
   "ECG Basics": "ECG Basics",
-  "12-Lead": "ECG Basics"
+  "12-Lead": "ECG Basics",
+
+  // Pediatrics subcategory aliases
+  "Pediatric Nursing": "Pediatric Assessment",
+  "Respiratory Disorders": "Pediatric Respiratory",
+  "Cardiac Disorders": "Pediatric Cardiac",
+  "Musculoskeletal": "Musculoskeletal",
+  "Endocrine Disorders": "Pediatric Endocrine",
+  "Musculoskeletal Disorders": "Pediatric Musculoskeletal",
+
+  // Mental Health / Psych subcategory aliases
+  "Substance Abuse": "Substance Use & Addiction",
+  "Cultural Competence": "Cultural Considerations in Mental Health",
+  "Community Health": "Community Mental Health",
+
+  // Emergency Nursing subcategory aliases
+  "Sepsis Recognition": "Sepsis",
+  "Clinical Deterioration": "Rapid Response / Code Blue",
+
+  // Adult Health subcategory aliases
+  "Physiological Adaptation": "Fluid & Electrolytes",
+  "Basic Care and Comfort": "Basic Care & Comfort",
+  "Pharmacology": "Medication Administration",
+  "Skin Integrity": "Integumentary",
+  "Burns": "Burns",
+  "Diagnostics": "Diagnostic Tests & Procedures",
+  "Basic Care": "Basic Care & Comfort",
+
+  // Maternal subcategory aliases
+  "Maternal-Newborn": "Prenatal Care",
+  "Obstetric Emergencies": "Obstetric Emergencies",
+
+  // Pharmacology subcategory aliases
+  "Diuretics": "Cardiovascular Drugs",
+  "Endocrine Medications": "Endocrine Drugs",
+  "Cardiac Medications": "Cardiovascular Drugs",
+  "Medication Administration": "Medication Administration & Safety",
+  "Hyperkalemia ECG Changes": "Electrolyte Replacement Medications",
+
+  // Leadership & Management subcategory aliases
+  "Management of Care": "Management Principles",
+
+  // Fundamentals subcategory aliases
+  "Skills & Procedures": "Vital Signs",
+  "Basic Care": "Basic Care & Comfort",
+  "Physiological Adaptation": "Vital Signs",
+  "Community Health": "Patient Education",
+  "Emergency Preparedness": "Patient Safety",
+  "Infection Control": "Infection Control",
+
+  // Adult Health / other subcategory aliases
+  "Burns": "Burns",
+  "Newborn Care": "Newborn Care",
+  "Musculoskeletal": "Musculoskeletal",
+  "Musculoskeletal Disorders": "Musculoskeletal",
+  "Hyperkalemia ECG Changes": "Electrolyte Labs",
+  "Sepsis Recognition": "Sepsis",
+
+  // Safe Decimal Rules → proper Dosage Calculations subcategory
+  "Safe Decimal Rules": "Basic Dosage Calculations",
+
+  // Pediatric Musculoskeletal alias (under Pediatrics)
+  "Pediatric Musculoskeletal": "Chronic Illness in Children"
 };
 
 // ── Helper: normalize a string for fuzzy comparison ─────────────
