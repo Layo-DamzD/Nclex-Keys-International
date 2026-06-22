@@ -159,8 +159,8 @@ function renderBlockElement(block, key) {
           fontSize: sizes[block.level] || '1rem',
           fontWeight: weights[block.level] || 600,
           color: '#1e293b',
-          marginTop: '16px',
-          marginBottom: '6px',
+          marginTop: '18px',
+          marginBottom: '8px',
         }}>
           {renderMarkdownInline(block.content)}
         </div>

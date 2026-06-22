@@ -488,7 +488,6 @@ const TestSession = () => {
         {q.rationale && (
           <RationaleContent
             text={q.rationale}
-            label="Rationale:"
             style={{ fontSize: '0.9rem', color: '#374151', lineHeight: '1.5', borderTop: '1px solid #e5e7eb', paddingTop: '8px' }}
           />
         )}
