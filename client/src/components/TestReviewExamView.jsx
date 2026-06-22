@@ -1069,7 +1069,7 @@ const TestReviewExamView = ({
             <div className="exam-review-runtime-explanation-tab">Explanation</div>
             <div className="exam-review-rationale-box exam-review-rationale-runtime">
               {active.rationale && typeof active.rationale === 'string' && active.rationale.trim() ? (
-                <div className="rationale-text-block"><RationaleContent text={active.rationale} label="Rationale:" /></div>
+                <div className="rationale-text-block"><RationaleContent text={active.rationale} /></div>
               ) : (
                 <div style={{ color: '#94a3b8', fontStyle: 'italic', padding: '8px 0' }}>
                   <i className="fas fa-info-circle me-2"></i>No rationale available for this question.
