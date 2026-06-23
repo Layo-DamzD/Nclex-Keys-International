@@ -1351,6 +1351,7 @@ const CatSession = () => {
   // RENDER MCQ OPTIONS (shared between case-study sub-questions and regular)
   // ========================
   const renderMCQOptions = (options, questionId, currentAns, isCase, q) => {
+    if (!Array.isArray(options)) return null;
     return (
       <div className="options">
         {options.map((opt, idx) => {
@@ -1384,6 +1385,7 @@ const CatSession = () => {
   // RENDER SATA OPTIONS
   // ========================
   const renderSATAOptions = (options, questionId, isCase, q) => {
+    if (!Array.isArray(options)) return null;
     return (
       <div className="options">
         {options.map((opt, idx) => {

@@ -1744,7 +1744,7 @@ const TestSession = () => {
                 </div>
               )}
 
-              {subQ.type === 'multiple-choice' && (
+              {subQ.type === 'multiple-choice' && Array.isArray(subQ.options) && (
                 <div className="options">
                   {subQ.options.map((opt, idx) => {
                     const letter = String.fromCharCode(65 + idx);
@@ -1774,7 +1774,7 @@ const TestSession = () => {
                   })}
                 </div>
               )}
-              {subQ.type === 'sata' && (
+              {subQ.type === 'sata' && Array.isArray(subQ.options) && (
                 <div className="options">
                   {subQ.options.map((opt, idx) => {
                     const letter = String.fromCharCode(65 + idx);
@@ -2382,7 +2382,7 @@ const TestSession = () => {
           </div>
         )}
 
-        {currentQ.type === 'multiple-choice' && (
+        {currentQ.type === 'multiple-choice' && Array.isArray(currentQ.options) && (
           <div className="options">
             {currentQ.options.map((opt, idx) => {
               const letter = String.fromCharCode(65 + idx);
@@ -2412,7 +2412,7 @@ const TestSession = () => {
             })}
           </div>
         )}
-        {currentQ.type === 'sata' && (
+        {currentQ.type === 'sata' && Array.isArray(currentQ.options) && (
           <div className="options">
             {currentQ.options.map((opt, idx) => {
               const letter = String.fromCharCode(65 + idx);
