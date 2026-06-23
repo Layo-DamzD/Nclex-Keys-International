@@ -86,14 +86,6 @@ function renderBlock(text) {
       continue;
     }
 
-    // Markdown bold-only heading: **Major Concept** on its own line
-    if (/^\*\*(.+?)\*\*\s*$/.test(line)) {
-      const content = line.replace(/^\*\*(.+?)\*\*\s*$/, '$1').trim();
-      blocks.push({ type: 'heading', level: 2, content });
-      i++;
-      continue;
-    }
-
     // Table: | ... | with |---| separator
     if (line.startsWith('|') && line.endsWith('|') && i + 1 < lines.length && /^\|[\s\-:|]+\|$/.test(lines[i + 1])) {
       const headerCells = parseTableRow(line);
@@ -160,7 +152,7 @@ function renderBlockElement(block, key) {
           fontWeight: weights[block.level] || 600,
           color: '#1e293b',
           marginTop: '18px',
-          marginBottom: '8px',
+          marginBottom: '2px',
         }}>
           {renderMarkdownInline(block.content)}
         </div>
@@ -248,7 +240,7 @@ function renderBlockElement(block, key) {
     case 'p':
     default:
       return (
-        <p key={key} style={{ margin: '6px 0', lineHeight: 1.75 }}>
+        <p key={key} style={{ margin: '4px 0', lineHeight: 1.75 }}>
           {renderMarkdownInline(block.content)}
         </p>
       );
