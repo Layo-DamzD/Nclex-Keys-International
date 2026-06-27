@@ -86,6 +86,14 @@ function renderBlock(text) {
       continue;
     }
 
+    // Bold-only heading: **Major Concept** (on its own line, no other text)
+    const boldHeadingMatch = line.match(/^\*\*(.+?)\*\*\s*$/);
+    if (boldHeadingMatch) {
+      blocks.push({ type: 'heading', level: 2, content: boldHeadingMatch[1].trim() });
+      i++;
+      continue;
+    }
+
     // Table: | ... | with |---| separator
     if (line.startsWith('|') && line.endsWith('|') && i + 1 < lines.length && /^\|[\s\-:|]+\|$/.test(lines[i + 1])) {
       const headerCells = parseTableRow(line);
@@ -129,7 +137,7 @@ function renderBlock(text) {
 
     // Regular paragraph — each non-empty, non-special line becomes its own paragraph
     // This preserves line breaks (e.g., multi-line correct answers)
-    while (i < lines.length && lines[i].trim() !== '' && !/^#{1,3}\s/.test(lines[i]) && !/^[-*]\s/.test(lines[i]) && !/^\d+\.\s/.test(lines[i]) && !/^\|/.test(lines[i]) && !/^(-{3,}|\*{3,})\s*$/.test(lines[i])) {
+    while (i < lines.length && lines[i].trim() !== '' && !/^#{1,3}\s/.test(lines[i]) && !/^\*\*.+?\*\*\s*$/.test(lines[i]) && !/^[-*]\s/.test(lines[i]) && !/^\d+\.\s/.test(lines[i]) && !/^\|/.test(lines[i]) && !/^(-{3,}|\*{3,})\s*$/.test(lines[i])) {
       blocks.push({ type: 'p', content: lines[i] });
       i++;
     }

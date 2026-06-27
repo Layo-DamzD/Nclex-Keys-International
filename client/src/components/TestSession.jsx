@@ -1620,6 +1620,23 @@ const TestSession = () => {
       const sectionId = section?.sectionId || `section-${index + 1}`;
       const allowed = Array.isArray(subQ?.visibleSectionIds) ? subQ.visibleSectionIds : [];
       return allowed.length === 0 || allowed.includes(sectionId);
+    }).map((section, index) => {
+      // Resolve which version of this section to show for THIS question
+      const sectionId = section?.sectionId || `section-${index + 1}`;
+      const versionEntry = (Array.isArray(subQ?.visibleSectionVersions) ? subQ.visibleSectionVersions : [])
+        .find(v => v.sectionId === sectionId);
+      const versions = Array.isArray(section.versions) ? section.versions : [];
+
+      if (versions.length > 0) {
+        // Use the version specified by the question, default to latest
+        const vIdx = versionEntry ? versionEntry.versionIndex : (versions.length - 1);
+        const ver = versions[vIdx];
+        if (ver) {
+          return { ...section, _displayContent: ver.content, _displayLabel: ver.label };
+        }
+      }
+      // Fallback: no versions array, use current content
+      return { ...section, _displayContent: section.content, _displayLabel: section.title };
     });
     const activeCaseTab = activeCaseTabByQuestion[subQId] || 'scenario';
     const selectedSection = visibleSections.find((section, index) => {
@@ -1705,8 +1722,8 @@ const TestSession = () => {
                   const sectionId = section?.sectionId || `section-${index + 1}`;
                   return (
                     <div key={sectionId} className="section-box p-3 mb-3 bg-white border rounded">
-                      <h6>{section.title}</h6>
-                      <p>{section.content}</p>
+                      <h6>{section._displayLabel || section.title}</h6>
+                      <p>{section._displayContent || section.content}</p>
                     </div>
                   );
                 })}

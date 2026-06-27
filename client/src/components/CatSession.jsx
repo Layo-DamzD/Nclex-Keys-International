@@ -1908,6 +1908,20 @@ const CatSession = () => {
       const sectionId = section?.sectionId || `section-${index + 1}`;
       const allowed = Array.isArray(subQ?.visibleSectionIds) ? subQ.visibleSectionIds : [];
       return allowed.length === 0 || allowed.includes(sectionId);
+    }).map((section, index) => {
+      const sectionId = section?.sectionId || `section-${index + 1}`;
+      const versionEntry = (Array.isArray(subQ?.visibleSectionVersions) ? subQ.visibleSectionVersions : [])
+        .find(v => v.sectionId === sectionId);
+      const versions = Array.isArray(section.versions) ? section.versions : [];
+
+      if (versions.length > 0) {
+        const vIdx = versionEntry ? versionEntry.versionIndex : (versions.length - 1);
+        const ver = versions[vIdx];
+        if (ver) {
+          return { ...section, _displayContent: ver.content, _displayLabel: ver.label };
+        }
+      }
+      return { ...section, _displayContent: section.content, _displayLabel: section.title };
     });
     const activeCaseTab = activeCaseTabByQuestion[subQId] || 'scenario';
 
@@ -2048,7 +2062,7 @@ const CatSession = () => {
                       className={`btn btn-sm ${activeCaseTab === sectionId ? 'btn-primary' : 'btn-outline-primary'}`}
                       onClick={() => setActiveCaseTabByQuestion(prev => ({ ...prev, [subQId]: sectionId }))}
                     >
-                      {section.title}
+                      {section._displayLabel || section.title}
                     </button>
                   );
                 })}
@@ -2076,8 +2090,8 @@ const CatSession = () => {
               });
               return selectedSection ? (
                 <div className="section-box p-3 mb-3 bg-white border rounded">
-                  <h6>{selectedSection.title}</h6>
-                  <p>{selectedSection.content}</p>
+                  <h6>{selectedSection._displayLabel || selectedSection.title}</h6>
+                  <p>{selectedSection._displayContent || selectedSection.content}</p>
                 </div>
               ) : (
                 <div className="scenario-box p-3 mb-3 bg-light border rounded">

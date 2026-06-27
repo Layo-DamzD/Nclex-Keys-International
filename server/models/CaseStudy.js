@@ -13,7 +13,14 @@ const caseStudySchema = new mongoose.Schema({
   sections: [{
     sectionId: String,
     title: String,
-    content: String
+    content: String,
+    // versions[0] = original, versions[1] = 1st update, versions[2] = 2nd update, etc.
+    // Each version: { label: "Nurses Note" | "Updated Nurses Note" | "Updated 2 Nurses Note", content }
+    versions: [{
+      label: String,
+      content: String,
+      updatedAt: { type: Date, default: Date.now }
+    }]
   }], // For additional patient data (vitals, labs, etc.)
   questions: [{
     type: { 
@@ -37,6 +44,12 @@ const caseStudySchema = new mongoose.Schema({
     }],
     // For bowtie questions
     visibleSectionIds: [String],
+    // Per-question section version selector: [{ sectionId, versionIndex }]
+    // versionIndex 0 = original, 1 = 1st update, 2 = 2nd update, etc.
+    visibleSectionVersions: [{
+      sectionId: String,
+      versionIndex: { type: Number, default: 0 }
+    }],
     bowtieCondition: [String],
     bowtieActions: [String],
     bowtieParameters: [String],

@@ -63,6 +63,8 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
   // For editing sections
   const [editingSectionIndex, setEditingSectionIndex] = useState(-1);
   const [editSectionData, setEditSectionData] = useState({ title: '', content: '' });
+  // For viewing section version history
+  const [sectionVersionView, setSectionVersionView] = useState({ index: -1, versionKey: null });
 
   // For adding new questions
   const [currentQuestion, setCurrentQuestion] = useState({
@@ -71,6 +73,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
     options: [],
     correctAnswer: [],
     visibleSectionIds: [],
+    visibleSectionVersions: [],
     matrixColumns: ['Column 1', 'Column 2', 'Column 3'],
     matrixRows: [
       { rowText: '', correctColumns: [0] },
@@ -233,6 +236,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
     options: [],
     correctAnswer: [],
     visibleSectionIds: [],
+    visibleSectionVersions: [],
     matrixColumns: ['Column 1', 'Column 2', 'Column 3'],
     matrixRows: [
       { rowLabel: '', rowText: '', correctColumns: [0] },
@@ -541,6 +545,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
       category: caseStudy.category,
       subcategory: caseStudy.subcategory,
       visibleSectionIds: Array.isArray(currentQuestion.visibleSectionIds) ? currentQuestion.visibleSectionIds : [],
+      visibleSectionVersions: Array.isArray(currentQuestion.visibleSectionVersions) ? currentQuestion.visibleSectionVersions : [],
     };
 
     if (editingQuestionIndex >= 0) {
@@ -589,6 +594,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
       highlightStart: Number(nextQuestion.highlightStart || 0),
       highlightEnd: Number(nextQuestion.highlightEnd || 0),
       visibleSectionIds: Array.isArray(nextQuestion.visibleSectionIds) ? nextQuestion.visibleSectionIds : [],
+      visibleSectionVersions: Array.isArray(nextQuestion.visibleSectionVersions) ? nextQuestion.visibleSectionVersions : [],
       bowtieCondition: Array.isArray(nextQuestion.bowtieCondition) && nextQuestion.bowtieCondition.length ? nextQuestion.bowtieCondition : ['', '', '', ''],
       bowtieActions: Array.isArray(nextQuestion.bowtieActions) && nextQuestion.bowtieActions.length ? nextQuestion.bowtieActions : ['', '', '', ''],
       bowtieParameters: Array.isArray(nextQuestion.bowtieParameters) && nextQuestion.bowtieParameters.length ? nextQuestion.bowtieParameters : ['', '', '', ''],
@@ -1062,71 +1068,118 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
             <p className="text-muted">Add sections like Vital Signs, Lab Results, Nurses' Notes, etc.</p>
 
             <div className="section-list mb-4">
-              {caseStudy.sections.map((section, index) => (
-                <div key={index} className="card mb-2">
-                  <div className="card-body">
-                    {editingSectionIndex === index ? (
-                      // Edit mode
-                      <div className="edit-section-form">
-                        <div className="form-group mb-2">
-                          <label className="form-label">Section Title</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            value={editSectionData.title}
-                            onChange={(e) => setEditSectionData({ ...editSectionData, title: e.target.value })}
-                            placeholder="e.g., Vital Signs, Lab Results, Nurses' Notes"
-                          />
+              {caseStudy.sections.map((section, index) => {
+                const versions = Array.isArray(section.versions) ? section.versions : [];
+                // If no versions array yet, treat current content as the only version
+                const hasMultipleVersions = versions.length > 1;
+                const isViewingVersion = sectionVersionView.index === index && sectionVersionView.versionKey !== null;
+
+                return (
+                  <div key={index} className="card mb-2">
+                    <div className="card-body">
+                      {editingSectionIndex === index ? (
+                        // Edit mode
+                        <div className="edit-section-form">
+                          <div className="form-group mb-2">
+                            <label className="form-label">Section Title</label>
+                            <input
+                              type="text"
+                              className="form-control"
+                              value={editSectionData.title}
+                              onChange={(e) => setEditSectionData({ ...editSectionData, title: e.target.value })}
+                              placeholder="e.g., Vital Signs, Lab Results, Nurses' Notes"
+                            />
+                          </div>
+                          <div className="form-group mb-2">
+                            <label className="form-label">Content</label>
+                            <textarea
+                              className="form-control"
+                              rows="4"
+                              value={editSectionData.content}
+                              onChange={(e) => setEditSectionData({ ...editSectionData, content: e.target.value })}
+                              placeholder="Enter the patient data..."
+                            />
+                          </div>
+                          <div className="d-flex gap-2">
+                            <button type="button" className="btn btn-success btn-sm" onClick={saveEditSection}>
+                              <i className="fas fa-save me-1"></i> Save
+                            </button>
+                            <button type="button" className="btn btn-secondary btn-sm" onClick={cancelEditSection}>
+                              Cancel
+                            </button>
+                          </div>
                         </div>
-                        <div className="form-group mb-2">
-                          <label className="form-label">Content</label>
-                          <textarea
-                            className="form-control"
-                            rows="4"
-                            value={editSectionData.content}
-                            onChange={(e) => setEditSectionData({ ...editSectionData, content: e.target.value })}
-                            placeholder="Enter the patient data..."
-                          />
-                        </div>
-                        <div className="d-flex gap-2">
-                          <button type="button" className="btn btn-success btn-sm" onClick={saveEditSection}>
-                            <i className="fas fa-save me-1"></i> Save
-                          </button>
-                          <button type="button" className="btn btn-secondary btn-sm" onClick={cancelEditSection}>
-                            Cancel
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      // View mode
-                      <div className="d-flex justify-content-between align-items-center">
+                      ) : (
+                        // View mode
                         <div>
-                          <h6>{section.title}</h6>
-                          <p className="mb-0 small text-muted">{section.content.substring(0, 100)}{section.content.length > 100 ? '...' : ''}</p>
+                          <div className="d-flex justify-content-between align-items-center mb-2">
+                            <h6 className="mb-0">{section.title}</h6>
+                            <div className="d-flex gap-2">
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline-primary"
+                                onClick={() => startEditSection(index)}
+                                title="Edit section"
+                              >
+                                <i className="fas fa-edit"></i>
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline-danger"
+                                onClick={() => removeSection(index)}
+                                title="Remove section"
+                              >
+                                <i className="fas fa-trash"></i>
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Version tabs — only show if more than 1 version exists */}
+                          {hasMultipleVersions && (
+                            <div className="d-flex flex-wrap gap-1 mb-2" style={{ borderBottom: '1px solid #dee2e6', paddingBottom: '6px' }}>
+                              {versions.map((ver, vIdx) => (
+                                <button
+                                  key={vIdx}
+                                  type="button"
+                                  className={`btn btn-sm ${(!isViewingVersion && vIdx === versions.length - 1) || (isViewingVersion && sectionVersionView.versionKey === vIdx) ? 'btn-primary' : 'btn-outline-secondary'}`}
+                                  style={{ fontSize: '0.72rem', padding: '2px 10px' }}
+                                  onClick={() => setSectionVersionView({ index, versionKey: vIdx })}
+                                >
+                                  {ver.label}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* Display content — show selected version or latest */}
+                          {isViewingVersion && versions[sectionVersionView.versionKey] ? (
+                            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '6px', padding: '10px' }}>
+                              <p className="mb-0 small" style={{ whiteSpace: 'pre-wrap' }}>
+                                {versions[sectionVersionView.versionKey].content}
+                              </p>
+                              <small className="text-muted" style={{ fontSize: '0.68rem' }}>
+                                {versions[sectionVersionView.versionKey].label} — {versions[sectionVersionView.versionKey].updatedAt
+                                  ? new Date(versions[sectionVersionView.versionKey].updatedAt).toLocaleString()
+                                  : ''}
+                              </small>
+                            </div>
+                          ) : (
+                            <p className="mb-0 small text-muted" style={{ whiteSpace: 'pre-wrap' }}>
+                              {section.content.substring(0, hasMultipleVersions ? 300 : 100)}{section.content.length > (hasMultipleVersions ? 300 : 100) ? '...' : ''}
+                            </p>
+                          )}
+
+                          {hasMultipleVersions && (
+                            <small className="text-muted" style={{ fontSize: '0.68rem' }}>
+                              <i className="fas fa-history me-1"></i>{versions.length} version{versions.length > 1 ? 's' : ''} — editing will create a new version
+                            </small>
+                          )}
                         </div>
-                        <div className="d-flex gap-2">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-primary"
-                            onClick={() => startEditSection(index)}
-                            title="Edit section"
-                          >
-                            <i className="fas fa-edit"></i>
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            onClick={() => removeSection(index)}
-                            title="Remove section"
-                          >
-                            <i className="fas fa-trash"></i>
-                          </button>
-                        </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="add-section-form">
@@ -1791,26 +1844,60 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
                 <div className="form-group">
                   <label className="form-label">Visible Patient Tabs for this Question</label>
                   <div className="row g-2">
-                    {caseStudy.sections.map((section) => (
-                      <div key={section.sectionId} className="col-md-4">
-                        <label className="form-label d-flex align-items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={currentQuestion.visibleSectionIds.includes(section.sectionId)}
-                            onChange={(e) => {
-                              const nextIds = e.target.checked
-                                ? [...currentQuestion.visibleSectionIds, section.sectionId]
-                                : currentQuestion.visibleSectionIds.filter((id) => id !== section.sectionId);
-                              handleQuestionChange('visibleSectionIds', nextIds);
-                            }}
-                          />
-                          <span>{section.title}</span>
-                        </label>
-                      </div>
-                    ))}
+                    {caseStudy.sections.map((section) => {
+                      const versions = Array.isArray(section.versions) ? section.versions : [];
+                      const hasMultipleVersions = versions.length > 1;
+                      const isVisible = currentQuestion.visibleSectionIds.includes(section.sectionId);
+                      const versionEntry = (currentQuestion.visibleSectionVersions || []).find(v => v.sectionId === section.sectionId);
+                      const selectedVersion = versionEntry ? versionEntry.versionIndex : (hasMultipleVersions ? versions.length - 1 : 0);
+
+                      return (
+                        <div key={section.sectionId} className="col-md-6" style={{ marginBottom: '6px' }}>
+                          <label className="form-label d-flex align-items-center gap-2 mb-1">
+                            <input
+                              type="checkbox"
+                              checked={isVisible}
+                              onChange={(e) => {
+                                let nextIds, nextVersions;
+                                if (e.target.checked) {
+                                  nextIds = [...currentQuestion.visibleSectionIds, section.sectionId];
+                                  const existing = (currentQuestion.visibleSectionVersions || []).filter(v => v.sectionId !== section.sectionId);
+                                  const defaultVIdx = hasMultipleVersions ? versions.length - 1 : 0;
+                                  nextVersions = [...existing, { sectionId: section.sectionId, versionIndex: defaultVIdx }];
+                                } else {
+                                  nextIds = currentQuestion.visibleSectionIds.filter((id) => id !== section.sectionId);
+                                  nextVersions = (currentQuestion.visibleSectionVersions || []).filter(v => v.sectionId !== section.sectionId);
+                                }
+                                setCurrentQuestion(prev => ({ ...prev, visibleSectionIds: nextIds, visibleSectionVersions: nextVersions }));
+                              }}
+                            />
+                            <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>{section.title}</span>
+                          </label>
+                          {isVisible && hasMultipleVersions && (
+                            <select
+                              className="form-select form-select-sm ms-4"
+                              style={{ fontSize: '0.78rem', maxWidth: '280px' }}
+                              value={selectedVersion}
+                              onChange={(e) => {
+                                const newIdx = parseInt(e.target.value, 10);
+                                const existing = (currentQuestion.visibleSectionVersions || []).filter(v => v.sectionId !== section.sectionId);
+                                const nextVersions = [...existing, { sectionId: section.sectionId, versionIndex: newIdx }];
+                                setCurrentQuestion(prev => ({ ...prev, visibleSectionVersions: nextVersions }));
+                              }}
+                            >
+                              {versions.map((ver, vIdx) => (
+                                <option key={vIdx} value={vIdx}>{ver.label}</option>
+                              ))}
+                            </select>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                   <small className="text-muted">
-                    Example: show Nurses&apos; Notes only on question 3, Lab Results on question 2, etc.
+                    {caseStudy.sections.some(s => (s.versions || []).length > 1)
+                      ? "Sections with multiple versions show a dropdown — pick which version tab appears for this question."
+                      : "Example: show Nurses' Notes only on question 3, Lab Results on question 2, etc."}
                   </small>
                 </div>
               )}

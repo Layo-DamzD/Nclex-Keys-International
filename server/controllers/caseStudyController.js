@@ -173,6 +173,45 @@ const updateCaseStudy = async (req, res) => {
       if (field === 'category') caseStudy.category = nextCategory;
       else if (field === 'subcategory') caseStudy.subcategory = nextSubcategory;
       else if (field === 'questions') caseStudy.questions = nextQuestions;
+      else if (field === 'sections' && Array.isArray(req.body.sections)) {
+        // Section versioning: store ALL versions chronologically
+        // versions[0] = original, versions[1] = 1st update, versions[2] = 2nd update, etc.
+        const incomingSections = req.body.sections;
+        caseStudy.sections = incomingSections.map((incoming) => {
+          const existing = caseStudy.sections.find(s => s.sectionId === incoming.sectionId);
+          const sectionTitle = incoming.title || 'Section';
+
+          if (!existing) {
+            // Brand new section — seed versions with original content
+            return {
+              ...incoming,
+              versions: [{ label: sectionTitle, content: incoming.content, updatedAt: new Date() }]
+            };
+          }
+
+          // Section already exists — work with existing versions
+          let versions = Array.isArray(existing.versions) ? [...existing.versions] : [];
+
+          // If no versions exist yet (pre-feature section), seed with current DB content as original
+          if (versions.length === 0 && existing.content) {
+            versions = [{ label: existing.title || sectionTitle, content: existing.content, updatedAt: new Date() }];
+          }
+
+          // If content actually changed, push the new version
+          if (incoming.content && existing.content && incoming.content !== existing.content) {
+            const updateNum = versions.length; // 1st update, 2nd update, etc.
+            const label = updateNum === 1
+              ? `Updated ${sectionTitle}`
+              : `Updated ${updateNum} ${sectionTitle}`;
+            versions.push({ label, content: incoming.content, updatedAt: new Date() });
+          }
+
+          return {
+            ...incoming,
+            versions
+          };
+        });
+      }
       else if (req.body[field] !== undefined) caseStudy[field] = req.body[field];
     });
     await caseStudy.save();
