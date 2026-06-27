@@ -34,7 +34,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
   
   // Get edit ID from props (passed from AdminDashboard), route params, or location state
   const editingId = propEditId || id || location?.state?.caseStudyId || '';
-  const isEditing = Boolean(editingId);
+  const isEditing = Boolean(editingId && editingId !== 'new');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -250,7 +250,8 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
   });
 
   useEffect(() => {
-    if (isEditing) {
+    // Only fetch if we have a valid edit ID (not 'new')
+    if (editingId && editingId !== 'new') {
       fetchCaseStudy();
     }
   }, [editingId]);
@@ -311,6 +312,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
   };
 
   const handleCreateNew = () => {
+    // Clear ALL state to prevent previous case study data from leaking
     setCaseStudy({
       title: '',
       category: '',
@@ -321,6 +323,17 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
       questions: [],
       isActive: true
     });
+    setCurrentQuestion(getEmptyQuestion());
+    setEditingQuestionIndex(-1);
+    setActiveQuestionTab('new');
+    setActiveTab('details');
+    setNewSection({ title: '', content: '' });
+    setEditingSectionIndex(-1);
+    setEditSectionData({ title: '', content: '' });
+    setSectionVersionView({ index: -1, versionKey: null });
+    setError('');
+    // Navigate to clean URL (no edit ID) so useEffect doesn't reload previous
+    navigate('/admin/dashboard?section=case-studies/new');
     setShowList(false);
   };
 
