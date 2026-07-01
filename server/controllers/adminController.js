@@ -1459,11 +1459,16 @@ const createAdminTest = async (req, res) => {
     });
 
 
-    if (assignmentType === 'individual' && studentsForAssignment.length > 0) {
+    // Send notifications and emails for both individual and all-students assignments
+    const notifyStudentIds = assignmentType === 'individual'
+      ? studentsForAssignment
+      : (await User.find({ role: 'student', status: 'active' }).select('_id').lean()).map(s => s._id);
+
+    if (notifyStudentIds.length > 0) {
       const now = new Date();
       const noticeTitle = 'Prepared Test Available';
       const noticeDetail = `Your tutor has prepared a new test for you: ${String(title).trim()}`;
-      const activities = studentsForAssignment.map((studentId) => ({
+      const activities = notifyStudentIds.map((studentId) => ({
         student: studentId,
         type: 'notification',
         text: noticeTitle,
@@ -1492,7 +1497,7 @@ const createAdminTest = async (req, res) => {
 
       // Send email notifications to assigned students
       try {
-        const students = await User.find({ _id: { $in: studentsForAssignment }, role: 'student' })
+        const students = await User.find({ _id: { $in: notifyStudentIds }, role: 'student' })
           .select('name email')
           .lean();
         const adminName = req.user?.name || 'Your Tutor';

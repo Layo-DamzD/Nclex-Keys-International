@@ -381,7 +381,7 @@ const submitTest = async (req, res) => {
     if (req._existingInProgressResult) {
       // Update the existing in_progress record
       testResult = req._existingInProgressResult;
-      testResult.testId = testId ? mongoose.Types.ObjectId(testId) : undefined;
+      testResult.testId = testId ? new mongoose.Types.ObjectId(testId) : undefined;
       testResult.testName = testName;
       testResult.score = correctAnswerCount;
       testResult.totalQuestions = actualAnswerCount;
@@ -400,7 +400,7 @@ const submitTest = async (req, res) => {
     } else {
       testResult = new TestResult({
         student: studentId,
-        testId: testId ? mongoose.Types.ObjectId(testId) : undefined,
+        testId: testId ? new mongoose.Types.ObjectId(testId) : undefined,
         testName,
         date: now,
         startTime: now,
@@ -723,7 +723,7 @@ const getAvailableTests = async (req, res) => {
     if (tests.length > 0) {
       const testIds = tests.map(t => t._id);
       const results = await TestResult.aggregate([
-        { $match: { student: mongoose.Types.ObjectId(studentId), testId: { $in: testIds } } },
+        { $match: { student: new mongoose.Types.ObjectId(studentId), testId: { $in: testIds } } },
         { $group: { _id: '$testId', count: { $sum: 1 } } }
       ]);
       for (const r of results) {
