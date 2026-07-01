@@ -473,7 +473,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
 
     // Type-specific validation
     if (currentQuestion.type === 'matrix') {
-      const rows = (currentQuestion.matrixRows || []).filter(r => (r.rowText || '').trim());
+      const rows = (currentQuestion.matrixRows || []).filter(r => (r.rowText || '').trim() || (r.rowLabel || '').trim());
       const cols = (currentQuestion.matrixColumns || []).map(c => c.trim()).filter(Boolean);
       if (cols.length < 2) {
         alert('Please add at least 2 columns');
@@ -499,7 +499,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
       // Remove empty rows before saving
       currentQuestion.matrixRows = rows.map(r => ({
         rowLabel: (r.rowLabel || '').trim(),
-        rowText: (r.rowText || '').trim(),
+        rowText: (r.rowText || r.rowLabel || '').trim(),
         correctColumns: r.correctColumns || (r.correctColumn !== undefined ? [r.correctColumn] : [])
       }));
       currentQuestion.matrixColumns = cols;
@@ -1746,23 +1746,23 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
                             style={{ width: '140px' }}
                             value={col}
                             onChange={(e) => {
-                              const next = [...(currentQuestion.matrixColumns || ['Column 1', 'Column 2', 'Column 3'])];
-                              next[idx] = e.target.value;
-                              handleQuestionChange('matrixColumns', next);
+                              setCurrentQuestion(prev => {
+                                const next = [...(prev.matrixColumns || ['Column 1', 'Column 2', 'Column 3'])];
+                                next[idx] = e.target.value;
+                                return { ...prev, matrixColumns: next };
+                              });
                             }}
                             placeholder={`Col ${idx + 1}`}
                           />
                           {(currentQuestion.matrixColumns || []).length > 2 && (
                             <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => {
-                              const next = (currentQuestion.matrixColumns || []).filter((_, i) => i !== idx);
-                              handleQuestionChange('matrixColumns', next);
+                              setCurrentQuestion(prev => ({ ...prev, matrixColumns: (prev.matrixColumns || []).filter((_, i) => i !== idx) }));
                             }} style={{ padding: '2px 6px' }}>×</button>
                           )}
                         </div>
                       ))}
                       <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => {
-                        const next = [...(currentQuestion.matrixColumns || ['Column 1', 'Column 2', 'Column 3']), `Column ${(currentQuestion.matrixColumns || []).length + 1}`];
-                        handleQuestionChange('matrixColumns', next);
+                        setCurrentQuestion(prev => ({ ...prev, matrixColumns: [...(prev.matrixColumns || ['Column 1', 'Column 2', 'Column 3']), `Column ${(prev.matrixColumns || []).length + 1}`] }));
                       }} style={{ padding: '2px 8px' }}>+ Col</button>
                     </div>
                   </div>
@@ -1778,9 +1778,11 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
                           style={{ width: '100px', fontWeight: 600, color: '#475569', textAlign: 'center' }}
                           value={row.rowLabel || `Row ${rowIdx + 1}`}
                           onChange={(e) => {
-                            const next = [...(currentQuestion.matrixRows || [])];
-                            next[rowIdx] = { ...next[rowIdx], rowLabel: e.target.value };
-                            handleQuestionChange('matrixRows', next);
+                            setCurrentQuestion(prev => {
+                              const next = [...(prev.matrixRows || [])];
+                              next[rowIdx] = { ...next[rowIdx], rowLabel: e.target.value };
+                              return { ...prev, matrixRows: next };
+                            });
                           }}
                           placeholder={`Row ${rowIdx + 1}`}
                         />
@@ -1790,9 +1792,11 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
                           style={{ flex: 1 }}
                           value={row.rowText || ''}
                           onChange={(e) => {
-                            const next = [...(currentQuestion.matrixRows || [])];
-                            next[rowIdx] = { ...next[rowIdx], rowText: e.target.value };
-                            handleQuestionChange('matrixRows', next);
+                            setCurrentQuestion(prev => {
+                              const next = [...(prev.matrixRows || [])];
+                              next[rowIdx] = { ...next[rowIdx], rowText: e.target.value };
+                              return { ...prev, matrixRows: next };
+                            });
                           }}
                           placeholder="Row description..."
                         />
@@ -1811,14 +1815,16 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
                                   type="checkbox"
                                   checked={isSelected}
                                   onChange={() => {
-                                    const next = [...(currentQuestion.matrixRows || [])];
-                                    const current = Array.isArray(next[rowIdx].correctColumns) ? [...next[rowIdx].correctColumns] : (next[rowIdx].correctColumn !== undefined ? [next[rowIdx].correctColumn] : []);
-                                    if (isSelected) {
-                                      next[rowIdx] = { ...next[rowIdx], correctColumns: current.filter(c => c !== cIdx) };
-                                    } else {
-                                      next[rowIdx] = { ...next[rowIdx], correctColumns: [...current, cIdx] };
-                                    }
-                                    handleQuestionChange('matrixRows', next);
+                                    setCurrentQuestion(prev => {
+                                      const next = [...(prev.matrixRows || [])];
+                                      const current = Array.isArray(next[rowIdx].correctColumns) ? [...next[rowIdx].correctColumns] : (next[rowIdx].correctColumn !== undefined ? [next[rowIdx].correctColumn] : []);
+                                      if (isSelected) {
+                                        next[rowIdx] = { ...next[rowIdx], correctColumns: current.filter(c => c !== cIdx) };
+                                      } else {
+                                        next[rowIdx] = { ...next[rowIdx], correctColumns: [...current, cIdx] };
+                                      }
+                                      return { ...prev, matrixRows: next };
+                                    });
                                   }}
                                   style={{ margin: 0 }}
                                 />
@@ -1829,15 +1835,13 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
                         </div>
                         {(currentQuestion.matrixRows || []).length > 1 && (
                           <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => {
-                            const next = (currentQuestion.matrixRows || []).filter((_, i) => i !== rowIdx);
-                            handleQuestionChange('matrixRows', next);
+                            setCurrentQuestion(prev => ({ ...prev, matrixRows: (prev.matrixRows || []).filter((_, i) => i !== rowIdx) }));
                           }} style={{ padding: '2px 6px' }}>×</button>
                         )}
                       </div>
                     ))}
                     <button type="button" className="btn btn-sm btn-outline-primary mt-2" onClick={() => {
-                      const next = [...(currentQuestion.matrixRows || []), { rowLabel: '', rowText: '', correctColumns: [0] }];
-                      handleQuestionChange('matrixRows', next);
+                      setCurrentQuestion(prev => ({ ...prev, matrixRows: [...(prev.matrixRows || []), { rowLabel: '', rowText: '', correctColumns: [0] }] }));
                     }}>+ Add Row</button>
                   </div>
 
