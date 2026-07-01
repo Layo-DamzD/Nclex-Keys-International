@@ -35,6 +35,8 @@ const caseStudySchema = new mongoose.Schema({
     difficulty: { type: String, enum: ['easy', 'medium', 'hard'], default: 'medium' },
     highlightStart: Number,
     highlightEnd: Number,
+    highlightSelectableWords: [String],
+    highlightCorrectWords: [Number],
     matrixColumns: [String],
     matrixRows: [{
       rowLabel: String,
