@@ -65,6 +65,7 @@ const caseStudySchema = new mongoose.Schema({
     clozeBlanks: [{
       key: String,
       options: [String],
+      optionsText: String,
       correctAnswer: String
     }],
     // For trend questions
