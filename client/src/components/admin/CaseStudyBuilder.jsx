@@ -540,7 +540,12 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
       if (!clozeTemplate.trim()) { alert('Please enter a sentence with blanks'); return; }
       if (clozeBlanks.length === 0) { alert('Please add at least one blank'); return; }
       currentQuestion.clozeTemplate = clozeTemplate;
-      currentQuestion.clozeBlanks = clozeBlanks;
+      currentQuestion.clozeBlanks = clozeBlanks.map(b => ({
+        key: b.key,
+        optionsText: b.optionsText,
+        options: b.optionsText ? b.optionsText.split(',').map(s => s.trim()).filter(Boolean) : (b.options || []),
+        correctAnswer: b.correctAnswer
+      }));
     } else if (currentQuestion.type === 'bowtie') {
       const conditions = (currentQuestion.bowtieCondition || []).filter(Boolean);
       const actions = (currentQuestion.bowtieActions || []).filter(Boolean);
@@ -614,6 +619,34 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
       matrixColumns: Array.isArray(nextQuestion.matrixColumns) && nextQuestion.matrixColumns.length ? nextQuestion.matrixColumns : ['Column 1', 'Column 2', 'Column 3'],
       matrixRows: Array.isArray(nextQuestion.matrixRows) && nextQuestion.matrixRows.length ? nextQuestion.matrixRows : [{ rowText: '', correctColumns: [0] }, { rowText: '', correctColumns: [0] }],
     });
+
+    // Load cloze-specific state from saved data
+    if (nextQuestion.type === 'cloze-dropdown') {
+      const template = nextQuestion.clozeTemplate || '';
+      setClozeTemplate(template);
+      if (Array.isArray(nextQuestion.clozeBlanks) && nextQuestion.clozeBlanks.length) {
+        setClozeBlanks(nextQuestion.clozeBlanks.map(b => ({
+          key: b.key || '',
+          optionsText: b.optionsText || (Array.isArray(b.options) ? b.options.join(', ') : ''),
+          correctAnswer: b.correctAnswer || ''
+        })));
+      } else {
+        // Auto-detect {{blankN}} placeholders from template
+        const placeholderRegex = /\{\{(\w+)\}\}/g;
+        const found = [];
+        let m;
+        while ((m = placeholderRegex.exec(template)) !== null) found.push(m[1]);
+        if (found.length) {
+          setClozeBlanks(found.map(key => ({ key, optionsText: '', correctAnswer: '' })));
+        } else {
+          setClozeBlanks([]);
+        }
+      }
+    } else {
+      setClozeTemplate('');
+      setClozeBlanks([]);
+    }
+
     setEditingQuestionIndex(index);
     setActiveQuestionTab(index);
     setActiveTab('questions');
