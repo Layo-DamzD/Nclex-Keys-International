@@ -2142,23 +2142,23 @@ const TestSession = () => {
                 );
               })()}
 
-              {subQ.type === 'matrix' && (
+              {subQ.type === 'matrix' && (subQ.matrixColumns || []).length > 0 && (subQ.matrixRows || []).length > 0 && (
                 <div className="matrix-container">
                   <p className="mb-3">For each item, select the correct option:</p>
                   <table className="matrix-table table table-bordered">
                     <thead>
                       <tr>
                         <th></th>
-                        {subQ.matrixColumns.map((col, idx) => (
+                        {(subQ.matrixColumns || []).map((col, idx) => (
                           <th key={idx} className="text-center">{col}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
-                      {subQ.matrixRows.map((row, rowIdx) => (
+                      {(subQ.matrixRows || []).map((row, rowIdx) => (
                         <tr key={rowIdx}>
                           <td>{row.rowText}</td>
-                          {subQ.matrixColumns.map((col, colIdx) => (
+                          {(subQ.matrixColumns || []).map((col, colIdx) => (
                             <td key={colIdx} className="text-center">
                               <input
                                 type="checkbox"
@@ -2674,23 +2674,23 @@ const TestSession = () => {
           </div>
         )}
 
-        {currentQ.type === 'matrix' && (
+        {currentQ.type === 'matrix' && (currentQ.matrixColumns || []).length > 0 && (currentQ.matrixRows || []).length > 0 && (
           <div className="matrix-container">
             <p className="mb-3">For each item, select the correct option:</p>
             <table className="matrix-table table table-bordered">
               <thead>
                 <tr>
                   <th></th>
-                  {currentQ.matrixColumns.map((col, idx) => (
+                  {(currentQ.matrixColumns || []).map((col, idx) => (
                     <th key={idx} className="text-center">{col}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {currentQ.matrixRows.map((row, rowIdx) => (
+                {(currentQ.matrixRows || []).map((row, rowIdx) => (
                   <tr key={rowIdx}>
                     <td>{row.rowText}</td>
-                    {currentQ.matrixColumns.map((col, colIdx) => (
+                    {(currentQ.matrixColumns || []).map((col, colIdx) => (
                       <td key={colIdx} className="text-center">
                         <input
                           type="checkbox"
