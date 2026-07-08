@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { CATEGORIES } from '../constants/Categories';
-import { NCLEX_CLIENT_NEEDS_CATEGORIES } from '../constants/ClientNeeds';
+import { NCLEX_CLIENT_NEEDS_CATEGORIES, SUBJECT_CATEGORIES } from '../constants/ClientNeeds';
 import './TestCustomization.css';
 
 // Use the imported constant
@@ -31,12 +30,7 @@ const TestCustomization = () => {
   // ─── Wizard step ───
   const [step, setStep] = useState(1);
 
-  // ─── Selected categories for Step 2 ───
-  const [selectedCategories, setSelectedCategories] = useState([]);
-
   // ─── All existing state variables preserved ───
-  const [selectedSubcategoryPairs, setSelectedSubcategoryPairs] = useState([]);
-  const [expandedCategory, setExpandedCategory] = useState(null);
   const [questionCount, setQuestionCount] = useState(85);
   const [questionCountInput, setQuestionCountInput] = useState('85');
   const [timed, setTimed] = useState(true);
@@ -46,23 +40,17 @@ const TestCustomization = () => {
   const [questionTypeFilter, setQuestionTypeFilter] = useState([]); // [] = all, or ['sata','unfolding','standalone'] multi-select
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [subcategoryCounts, setSubcategoryCounts] = useState({});
-  const [usedSubcategoryCounts, setUsedSubcategoryCounts] = useState({});
-  const [omittedSubcategoryCounts, setOmittedSubcategoryCounts] = useState({});
-  // NGN (case-study) counts per subject — separate from normal questions
-  const [ngnSubcategoryCounts, setNgnSubcategoryCounts] = useState({});
-  const [ngnCategoryCounts, setNgnCategoryCounts] = useState({});
-  const [usedNgnCategoryCounts, setUsedNgnCategoryCounts] = useState({});
-  const [categoryMap, setCategoryMap] = useState(CATEGORIES);
   const [countLoadError, setCountLoadError] = useState('');
-
-  // Category tab: 'subjects' or 'clientNeeds'
-  const [categoryTab, setCategoryTab] = useState('clientNeeds');
 
   // Client Needs selections
   const [selectedClientNeeds, setSelectedClientNeeds] = useState([]);
   const [clientNeedsCounts, setClientNeedsCounts] = useState({});
   const [clientNeedsNgnCounts, setClientNeedsNgnCounts] = useState({});
+
+  // Subject categories selections (parallel to client needs — used in "Subjects" tab)
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  // categoryTab: 'subjects' | 'clientNeeds' — toggles which list is shown in Step 2
+  const [categoryTab, setCategoryTab] = useState('clientNeeds');
 
   // Question status filters
   const [statusFilters, setStatusFilters] = useState({
@@ -73,7 +61,7 @@ const TestCustomization = () => {
     correct: false
   });
 
-  // Question status counts — tab-specific
+  // Question status counts
   const [statusCounts, setStatusCounts] = useState({
     unused: 0,
     unusedNgn: 0,
@@ -87,11 +75,14 @@ const TestCustomization = () => {
     correctNgn: 0,
     total: 0
   });
-  const [subjectStatusCounts, setSubjectStatusCounts] = useState(null);
-  const [subjectNgnStatusCounts, setSubjectNgnStatusCounts] = useState(null);
   const [clientNeedStatusCounts, setClientNeedStatusCounts] = useState(null);
   const [clientNeedNgnStatusCounts, setClientNeedNgnStatusCounts] = useState(null);
-  const [caseStudyTotalCount, setCaseStudyTotalCount] = useState(0);
+  // Per-clientNeed status breakdown — map of clientNeed -> { unused, correct, incorrect, correctOnReattempt, marked, omitted, total }
+  const [perClientNeedStatus, setPerClientNeedStatus] = useState(null);
+  const [perClientNeedNgnStatus, setPerClientNeedNgnStatus] = useState(null);
+  // Per-subject (category) status breakdown — same shape, keyed by the 13 subject categories
+  const [perCategoryStatus, setPerCategoryStatus] = useState(null);
+  const [perCategoryNgnStatus, setPerCategoryNgnStatus] = useState(null);
   const [typeCounts, setTypeCounts] = useState({ sata: { total: 0 }, unfolding: { total: 0 }, standalone: { total: 0 } });
 
   // Dismissed info banners — persisted to localStorage
@@ -145,54 +136,44 @@ const TestCustomization = () => {
     }
   };
 
-  const getPairKey = (category, subcategory) => `${category}:::${subcategory}`;
-
-  const isSubcategorySelected = (category, subcategory) =>
-    selectedSubcategoryPairs.includes(getPairKey(category, subcategory));
-
-  const getSubcategoryCount = (category, subcategory) => {
-    return subcategoryCounts?.[category]?.[subcategory] || 0;
+  // ─── Subject category handlers ───
+  const handleCategoryToggle = (category) => {
+    setSelectedCategories(prev =>
+      prev.includes(category)
+        ? prev.filter(c => c !== category)
+        : [...prev, category]
+    );
   };
 
-  const getUsedSubcategoryCount = (category, subcategory) => {
-    return usedSubcategoryCounts?.[category]?.[subcategory] || 0;
+  const handleSelectAllCategories = () => {
+    if (selectedCategories.length === SUBJECT_CATEGORIES.length) {
+      setSelectedCategories([]);
+    } else {
+      setSelectedCategories([...SUBJECT_CATEGORIES]);
+    }
   };
 
-  const getOmittedSubcategoryCount = (category, subcategory) => {
-    return omittedSubcategoryCounts?.[category]?.[subcategory] || 0;
+  // Helper: get per-category status counts (with fallback to 0s)
+  const getCategoryStatus = (category, isNgn) => {
+    const src = isNgn ? perCategoryNgnStatus : perCategoryStatus;
+    const entry = src?.[category] || {};
+    return {
+      unused: entry.unused || 0,
+      correct: entry.correct || 0,
+      incorrect: entry.incorrect || 0,
+      correctOnReattempt: entry.correctOnReattempt || 0,
+      marked: entry.marked || 0,
+      omitted: entry.omitted || 0,
+      total: entry.total || 0
+    };
   };
 
-  // NGN (case-study) count helpers — separate from normal questions
-  const getNgnSubcategoryCount = (category, subcategory) => {
-    return ngnSubcategoryCounts?.[category]?.[subcategory] || 0;
-  };
-
-  const getNgnCategoryCount = (category) => {
-    return ngnCategoryCounts?.[category] || 0;
-  };
-
-  // ─── Existing useEffect for fetching counts preserved ───
+  // ─── useEffect for fetching counts ───
   useEffect(() => {
     const fetchCounts = async () => {
       try {
         setCountLoadError('');
         const token = localStorage.getItem('token');
-        const response = await axios.get('/api/student/subcategory-counts', {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const totalRawNestedCounts =
-          response.data?.totalCountsByCategorySubcategory || response.data?.countsByCategorySubcategory || {};
-        const usedRawNestedCounts = response.data?.usedCountsByCategorySubcategory || {};
-        const omittedRawNestedCounts = response.data?.omittedCountsByCategorySubcategory || {};
-
-        setSubcategoryCounts(totalRawNestedCounts);
-        setUsedSubcategoryCounts(usedRawNestedCounts);
-        setOmittedSubcategoryCounts(omittedRawNestedCounts);
-
-        // NGN (case-study) counts per subject — separate from normal
-        setNgnSubcategoryCounts(response.data?.ngnCountsByCategorySubcategory || {});
-        setNgnCategoryCounts(response.data?.ngnCountsByCategory || {});
-        setUsedNgnCategoryCounts(response.data?.usedNgnCountsByCategory || {});
 
         // Fetch client needs counts
         try {
@@ -225,18 +206,6 @@ const TestCustomization = () => {
             correctNgn: statusResponse.data?.correctNgn || 0,
             total: statusResponse.data?.total || 0
           });
-          if (statusResponse.data?.subjects) {
-            setSubjectStatusCounts({
-              ...statusResponse.data.subjects,
-              total: statusResponse.data.subjects.total || 0
-            });
-          }
-          if (statusResponse.data?.subjectsNgn) {
-            setSubjectNgnStatusCounts({
-              ...statusResponse.data.subjectsNgn,
-              total: statusResponse.data.subjectsNgn.total || 0
-            });
-          }
           if (statusResponse.data?.clientNeeds) {
             setClientNeedStatusCounts({
               ...statusResponse.data.clientNeeds,
@@ -249,8 +218,19 @@ const TestCustomization = () => {
               total: statusResponse.data.clientNeedsNgn.total || 0
             });
           }
-          if (statusResponse.data?.caseStudies) {
-            setCaseStudyTotalCount(statusResponse.data.caseStudies.total || 0);
+          // Per-clientNeed status breakdown (new field for the test creation UI counters)
+          if (statusResponse.data?.perClientNeedStatus) {
+            setPerClientNeedStatus(statusResponse.data.perClientNeedStatus);
+          }
+          if (statusResponse.data?.perClientNeedNgnStatus) {
+            setPerClientNeedNgnStatus(statusResponse.data.perClientNeedNgnStatus);
+          }
+          // Per-subject (category) status breakdown
+          if (statusResponse.data?.perCategoryStatus) {
+            setPerCategoryStatus(statusResponse.data.perCategoryStatus);
+          }
+          if (statusResponse.data?.perCategoryNgnStatus) {
+            setPerCategoryNgnStatus(statusResponse.data.perCategoryNgnStatus);
           }
           if (statusResponse.data?.byType) {
             setTypeCounts({
@@ -263,7 +243,7 @@ const TestCustomization = () => {
           console.error('Failed to load question status counts', statusErr);
         }
       } catch (err) {
-        console.error('Failed to load subcategory counts', err);
+        console.error('Failed to load counts', err);
         setCountLoadError('Could not load question counts');
       }
     };
@@ -276,42 +256,7 @@ const TestCustomization = () => {
   const showNormalCount = examMode !== 'ngn';
   const showNgnCount = examMode !== 'classic';
 
-  // ─── Existing computed values preserved ───
-  const categoryTotals = useMemo(() => {
-    return Object.fromEntries(
-      Object.entries(categoryMap).map(([category, subcats]) => [
-        category,
-        subcats.reduce((sum, sub) => sum + getSubcategoryCount(category, sub), 0)
-      ])
-    );
-  }, [subcategoryCounts, categoryMap]);
-
-  const usedCategoryTotals = useMemo(() => {
-    return Object.fromEntries(
-      Object.entries(categoryMap).map(([category, subcats]) => [
-        category,
-        subcats.reduce((sum, sub) => sum + getUsedSubcategoryCount(category, sub), 0)
-      ])
-    );
-  }, [usedSubcategoryCounts, categoryMap]);
-
-  const categoryColumns = useMemo(() => {
-    const cols = [[], []];
-    const entries = Object.entries(categoryMap);
-    entries.forEach((entry, index) => {
-      cols[index % 2].push(entry);
-    });
-    return cols;
-  }, [categoryMap]);
-
-  const clientNeedsColumns = useMemo(() => {
-    const cols = [[], []];
-    CLIENT_NEEDS_CATEGORIES.forEach((clientNeed, index) => {
-      cols[index % 2].push(clientNeed);
-    });
-    return cols;
-  }, []);
-
+  // ─── Computed values (client needs only) ───
   const clientNeedsTotal = useMemo(() => {
     const normalTotal = CLIENT_NEEDS_CATEGORIES.reduce((sum, cn) => sum + getClientNeedCount(cn), 0);
     const ngnTotal = CLIENT_NEEDS_CATEGORIES.reduce((sum, cn) => sum + getClientNeedNgnCount(cn), 0);
@@ -331,40 +276,6 @@ const TestCustomization = () => {
     }, 0);
   }, [selectedClientNeeds, clientNeedsCounts, clientNeedsNgnCounts, clientNeedsTotal, showNormalCount, showNgnCount]);
 
-  const allPossiblePairs = useMemo(() => {
-    return Object.entries(categoryMap).flatMap(([category, subcategories]) =>
-      subcategories.map(sub => getPairKey(category, sub))
-    );
-  }, [categoryMap]);
-
-  const selectedStats = useMemo(() => {
-    const allSelected = selectedSubcategoryPairs.length === 0 ||
-      selectedSubcategoryPairs.length === allPossiblePairs.length;
-
-    if (allSelected) {
-      return {
-        available: (showNormalCount ? (subjectStatusCounts?.total || statusCounts.total || 0) : 0) +
-                  (showNgnCount ? (subjectNgnStatusCounts?.total || 0) : 0),
-        used: 0,
-        omitted: 0,
-      };
-    }
-
-    return selectedSubcategoryPairs.reduce((totals, pairKey) => {
-      const [category, subcategory] = pairKey.split(':::');
-      const normalAvailable = showNormalCount ? getSubcategoryCount(category, subcategory) : 0;
-      const ngnAvailable = showNgnCount ? getNgnSubcategoryCount(category, subcategory) : 0;
-      const used = getUsedSubcategoryCount(category, subcategory);
-      const omitted = getOmittedSubcategoryCount(category, subcategory);
-
-      return {
-        available: totals.available + normalAvailable + ngnAvailable,
-        used: totals.used + used,
-        omitted: totals.omitted + omitted,
-      };
-    }, { available: 0, used: 0, omitted: 0 });
-  }, [selectedSubcategoryPairs, allPossiblePairs, subcategoryCounts, ngnSubcategoryCounts, usedSubcategoryCounts, omittedSubcategoryCounts, categoryMap, statusCounts, subjectStatusCounts, subjectNgnStatusCounts, showNormalCount, showNgnCount]);
-
   const questionRangeMin = 5;
   const questionRangeMax = 150;
 
@@ -374,64 +285,19 @@ const TestCustomization = () => {
     }
   }, [questionCount, questionRangeMax, questionRangeMin, testType]);
 
-  const toggleCategory = (category) => {
-    setExpandedCategory((prev) => (prev === category ? null : category));
-  };
-
-  const handleSubcategoryToggle = (category, subcat) => {
-    const key = getPairKey(category, subcat);
-    setSelectedSubcategoryPairs(prev =>
-      prev.includes(key) ? prev.filter(s => s !== key) : [...prev, key]
-    );
-  };
-
-  const handleCategorySelectAll = (category, subcats) => {
-    const allSelected = subcats.every(sub => isSubcategorySelected(category, sub));
-    if (allSelected) {
-      const subcatKeys = new Set(subcats.map(sub => getPairKey(category, sub)));
-      setSelectedSubcategoryPairs(prev => prev.filter(s => !subcatKeys.has(s)));
-    } else {
-      const missing = subcats
-        .map(sub => getPairKey(category, sub))
-        .filter(key => !selectedSubcategoryPairs.includes(key));
-      setSelectedSubcategoryPairs(prev => [...prev, ...missing]);
-    }
-  };
-
-  const handleSelectAllSubjects = () => {
-    const allPairs = Object.entries(categoryMap).flatMap(([category, subcategories]) =>
-      subcategories.map(sub => getPairKey(category, sub))
-    );
-    if (selectedSubcategoryPairs.length === allPairs.length) {
-      setSelectedSubcategoryPairs([]);
-    } else {
-      setSelectedSubcategoryPairs(allPairs);
-    }
-  };
-
-  // ─── Existing computed stats ───
-  const activeStatusCounts = categoryTab === 'subjects'
-    ? (subjectStatusCounts || statusCounts)
-    : categoryTab === 'clientNeeds'
-      ? (clientNeedStatusCounts || statusCounts)
-      : statusCounts;
-  const activeNgnStatusCounts = categoryTab === 'subjects'
-    ? subjectNgnStatusCounts
-    : categoryTab === 'clientNeeds'
-      ? clientNeedNgnStatusCounts
-      : null;
+  // ─── Computed stats ───
+  const activeStatusCounts = clientNeedStatusCounts || statusCounts;
+  const activeNgnStatusCounts = clientNeedNgnStatusCounts;
 
   // Total question bank respecting examMode (showNormalCount/showNgnCount defined above)
   const totalNgnBank = activeNgnStatusCounts?.total || 0;
   const normalBankTotal = activeStatusCounts.total || 0;
   const totalQuestionBank = (showNormalCount ? normalBankTotal : 0) + (showNgnCount ? totalNgnBank : 0);
 
-  const currentAvailable = categoryTab === 'clientNeeds'
-    ? selectedClientNeedsTotal
-    : selectedStats.available;
+  const currentAvailable = selectedClientNeedsTotal;
   const maxAllowed = Math.min(questionRangeMax, currentAvailable);
 
-  // ─── Existing handleSubmit preserved exactly ───
+  // ─── handleSubmit ───
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
 
@@ -499,28 +365,13 @@ const TestCustomization = () => {
     const effectiveTutorMode = false; // No tutoring for assessments
     const effectiveTimed = timed;
 
-    if (categoryTab === 'clientNeeds') {
-      if (currentAvailable === 0) {
-        setError('No questions are available in the selected client needs.');
-        return;
-      }
-      if (questionCount > currentAvailable) {
-        setError(`Only ${currentAvailable} questions match your current selection.`);
-        return;
-      }
-    } else {
-      if (selectedSubcategoryPairs.length === 0) {
-        setError('Select at least one subcategory');
-        return;
-      }
-      if (selectedStats.available === 0) {
-        setError('No questions are available in the selected subcategories.');
-        return;
-      }
-      if (questionCount > selectedStats.available) {
-        setError(`Only ${selectedStats.available} questions match your current selection.`);
-        return;
-      }
+    if (currentAvailable === 0) {
+      setError('No questions are available in the selected client needs.');
+      return;
+    }
+    if (questionCount > currentAvailable) {
+      setError(`Only ${currentAvailable} questions match your current selection.`);
+      return;
     }
 
     if (questionCount < questionRangeMin || questionCount > questionRangeMax) {
@@ -533,45 +384,39 @@ const TestCustomization = () => {
     try {
       const token = localStorage.getItem('token');
 
-      if (categoryTab === 'clientNeeds') {
-        const clientNeedsSelections = selectedClientNeeds.length > 0
-          ? selectedClientNeeds.map(cn => ({ clientNeed: cn, clientNeedSubcategory: cn }))
-          : CLIENT_NEEDS_CATEGORIES.map(cn => ({ clientNeed: cn, clientNeedSubcategory: cn }));
+      // Build payload depending on which tab is active in Step 2.
+      // - 'clientNeeds' tab → send clientNeeds array
+      // - 'subjects' tab → send categories array
+      // - both → send both (server intersects them)
+      const payload = {
+        questionCount,
+        timed: effectiveTimed,
+        tutorMode: effectiveTutorMode,
+        statusFilters,
+        testType,
+        ...(isPractice ? { examMode, questionTypeFilter } : {})
+      };
 
-        const response = await axios.post('/api/student/generate-test', {
-          clientNeedsSelections: clientNeedsSelections,
-          filterMode: 'clientNeeds',
-          questionCount,
-          timed: effectiveTimed,
-          tutorMode: effectiveTutorMode,
-          statusFilters,
-          testType,
-          ...(isPractice ? { examMode, questionTypeFilter } : {})
-        }, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const navData = { ...response.data, testType };
-        navigate('/test-session', { state: navData });
+      if (categoryTab === 'subjects') {
+        const categoriesPayload = selectedCategories.length > 0
+          ? selectedCategories
+          : [...SUBJECT_CATEGORIES];
+        payload.categories = categoriesPayload;
+        payload.filterMode = 'subjects';
       } else {
-        const selections = selectedSubcategoryPairs.map((pairKey) => {
-          const [category, subcategory] = pairKey.split(':::');
-          return { category, subcategory };
-        });
-        const response = await axios.post('/api/student/generate-test', {
-          selections,
-          subcategories: selections.map((item) => item.subcategory),
-          questionCount,
-          timed: effectiveTimed,
-          tutorMode: effectiveTutorMode,
-          statusFilters,
-          testType,
-          ...(isPractice ? { examMode, questionTypeFilter } : {})
-        }, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const navData = { ...response.data, testType };
-        navigate('/test-session', { state: navData });
+        // clientNeeds tab (default)
+        const clientNeedsPayload = selectedClientNeeds.length > 0
+          ? selectedClientNeeds
+          : [...CLIENT_NEEDS_CATEGORIES];
+        payload.clientNeeds = clientNeedsPayload;
+        payload.filterMode = 'clientNeeds';
       }
+
+      const response = await axios.post('/api/student/generate-test', payload, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const navData = { ...response.data, testType };
+      navigate('/test-session', { state: navData });
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to generate test');
     } finally {
@@ -591,41 +436,14 @@ const TestCustomization = () => {
 
   const handleNextFromStep2 = () => {
     setError('');
-    // If Client Needs organization, no Step 3 — generate directly
-    if (categoryTab === 'clientNeeds') {
-      handleSubmit();
-      return;
-    }
-    // If subjects, ensure at least one category is selected for expansion in step 3
-    if (selectedCategories.length === 0) {
-      // Default to first category
-      setSelectedCategories([Object.keys(categoryMap)[0]]);
-    }
-    setStep(3);
+    // No Step 3 — generate the test directly
+    handleSubmit();
   };
 
   const handleBack = () => {
     setError('');
     if (step > 1) {
       setStep(step - 1);
-    }
-  };
-
-  // ─── Category selection for Step 2 ───
-  const handleCategoryToggle = (category) => {
-    setSelectedCategories(prev =>
-      prev.includes(category)
-        ? prev.filter(c => c !== category)
-        : [...prev, category]
-    );
-  };
-
-  const handleSelectAllCategories = () => {
-    const allCats = Object.keys(categoryMap);
-    if (selectedCategories.length === allCats.length) {
-      setSelectedCategories([]);
-    } else {
-      setSelectedCategories(allCats);
     }
   };
 
@@ -637,16 +455,13 @@ const TestCustomization = () => {
     { key: 'standalone', label: `Standalone (${typeCounts.standalone.total || 0})` },
   ];
 
-  // ─── Active status filter for display ───
-  const activeStatusFilter = 'unused'; // simplified: always showing unused by default
-
   // ─── Render helpers ───
   const renderCheckbox = (checked, onClick) => (
     <div
       role="checkbox"
       aria-checked={checked}
-      onClick={onClick}
-      onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onClick(); } }}
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
+      onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); onClick(); } }}
       tabIndex={0}
       className={`tc-checkbox-custom ${checked ? 'tc-checkbox-custom--checked' : ''}`}
     >
@@ -762,25 +577,6 @@ const TestCustomization = () => {
             ))}
           </div>
 
-          {/* ORGANIZATION */}
-          <div className="tc-section-title">ORGANIZATION</div>
-          <div className="tc-radio-group tc-radio-group--vertical">
-            <div
-              className={`tc-radio-item ${categoryTab === 'subjects' ? 'tc-radio-item--active' : ''}`}
-              onClick={() => setCategoryTab('subjects')}
-            >
-              {renderRadioCircle(categoryTab === 'subjects')}
-              <span className="tc-radio-text">Subject or System</span>
-            </div>
-            <div
-              className={`tc-radio-item ${categoryTab === 'clientNeeds' ? 'tc-radio-item--active' : ''}`}
-              onClick={() => setCategoryTab('clientNeeds')}
-            >
-              {renderRadioCircle(categoryTab === 'clientNeeds')}
-              <span className="tc-radio-text">Client Need Areas</span>
-            </div>
-          </div>
-
           {/* QUESTION TYPES (horizontal scrollable pills — multi-select) */}
           {/* Only show SATA/Unfolding/Standalone filters in NGN or mixed mode */}
           {examMode !== 'classic' && (
@@ -814,47 +610,108 @@ const TestCustomization = () => {
             </>
           )}
 
-          {/* Status Filter */}
+          {/* QUESTION STATUS — vertical selectable list with 5 counters */}
+          <div className="tc-section-title">QUESTION STATUS</div>
           <div className="tc-status-list">
-            <div style={{ padding: '12px 14px', borderRadius: '10px', background: 'linear-gradient(135deg, #eef2ff, #e0f2fe)', border: '1px solid #c7d2fe' }}>
-              <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#4338ca' }}>{totalQuestionBank}</div>
-              <div style={{ fontSize: '0.78rem', color: '#475569', marginTop: '4px', lineHeight: '1.45' }}>
-                questions currently available in your QBank. Categorized breakdowns are being updated — thank you for your patience.
-              </div>
-            </div>
-            {/* Hidden status filters still active for test generation logic */}
             {[
-              { key: 'unused', label: 'Unused', count: showNormalCount ? (activeStatusCounts.unused || 0) : 0, ngnCount: showNgnCount ? (activeNgnStatusCounts?.unused || 0) : 0 },
-              { key: 'marked', label: 'Marked', count: showNormalCount ? (activeStatusCounts.marked || 0) : 0, ngnCount: showNgnCount ? (activeNgnStatusCounts?.marked || 0) : 0 },
-              { key: 'incorrect', label: 'Incorrect', count: showNormalCount ? (activeStatusCounts.incorrect || 0) : 0, ngnCount: showNgnCount ? (activeNgnStatusCounts?.incorrect || 0) : 0 },
-              { key: 'all', label: 'All', count: totalQuestionBank, ngnCount: showNgnCount ? totalNgnBank : 0 },
-              { key: 'correct', label: 'Correct On Reattempt', count: showNormalCount ? (activeStatusCounts.correct || 0) : 0, ngnCount: showNgnCount ? (activeNgnStatusCounts?.correct || 0) : 0 },
-              { key: 'omitted', label: 'Omitted', count: showNormalCount ? (activeStatusCounts.omitted || 0) : 0, ngnCount: showNgnCount ? (activeNgnStatusCounts?.omitted || 0) : 0 },
-            ].map((status) => (
-              <div
-                key={status.key}
-                className={`tc-radio-item ${statusFilters[status.key === 'all' ? 'unused' : status.key] ? 'tc-radio-item--active' : ''}`}
-                onClick={() => {
-                  if (status.key === 'all') {
-                    setStatusFilters({ unused: true, incorrect: true, marked: true, omitted: true, correct: true });
-                  } else {
-                    setStatusFilters(prev => ({ ...prev, [status.key]: !prev[status.key] }));
-                  }
-                }}
-                style={{ display: 'none' }}
-              >
-                {renderRadioCircle(statusFilters[status.key === 'all' ? 'unused' : status.key])}
-                <span className="tc-radio-text">{status.label}</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 'auto' }}>
-                  {status.ngnCount > 0 && (
-                    <span className="tc-status-count" style={{ color: '#2E7D32', fontSize: 11 }}>
-                      +{status.ngnCount} NGN
+              {
+                key: 'correct',
+                label: 'Correct',
+                count: showNormalCount ? (activeStatusCounts.correct || 0) : 0,
+                ngnCount: showNgnCount ? (activeNgnStatusCounts?.correct || 0) : 0,
+                color: '#16a34a', bg: '#dcfce7', desc: 'Answered correctly on first attempt'
+              },
+              {
+                key: 'incorrect',
+                label: 'Incorrect',
+                count: showNormalCount ? (activeStatusCounts.incorrect || 0) : 0,
+                ngnCount: showNgnCount ? (activeNgnStatusCounts?.incorrect || 0) : 0,
+                color: '#dc2626', bg: '#fecaca', desc: 'Answered incorrectly, not yet re-attempted'
+              },
+              {
+                key: 'correctOnReattempt',
+                label: 'Correct on Reattempt',
+                count: showNormalCount ? (activeStatusCounts.correctOnReattempt || 0) : 0,
+                ngnCount: showNgnCount ? (activeNgnStatusCounts?.correctOnReattempt || 0) : 0,
+                color: '#d97706', bg: '#fef3c7', desc: 'Was incorrect before, now answered correctly'
+              },
+              {
+                key: 'unused',
+                label: 'Unused',
+                count: showNormalCount ? (activeStatusCounts.unused || 0) : 0,
+                ngnCount: showNgnCount ? (activeNgnStatusCounts?.unused || 0) : 0,
+                color: '#64748b', bg: '#f1f5f9', desc: 'Never seen in any test'
+              },
+              {
+                key: 'all',
+                label: 'Total Available',
+                count: totalQuestionBank,
+                ngnCount: showNgnCount ? totalNgnBank : 0,
+                color: '#4338ca', bg: '#eef2ff', desc: 'All questions in your QBank'
+              }
+            ].map((status) => {
+              // Map 'all' and 'correctOnReattempt' to the statusFilters keys
+              const filterKey = status.key === 'all' ? null : status.key === 'correctOnReattempt' ? 'correct' : status.key;
+              const isActive = status.key === 'all'
+                ? (statusFilters.unused && statusFilters.incorrect && statusFilters.correct && statusFilters.marked && statusFilters.omitted)
+                : (filterKey ? statusFilters[filterKey] : false);
+              const combined = status.count + status.ngnCount;
+
+              return (
+                <div
+                  key={status.key}
+                  className={`tc-radio-item ${isActive ? 'tc-radio-item--active' : ''}`}
+                  onClick={() => {
+                    if (status.key === 'all') {
+                      // "Total Available" = select ALL statuses
+                      setStatusFilters({ unused: true, incorrect: true, marked: true, omitted: true, correct: true });
+                    } else if (status.key === 'correctOnReattempt') {
+                      // "Correct on Reattempt" → only correct filter (which includes reattempt in server logic)
+                      setStatusFilters({ unused: false, incorrect: false, marked: false, omitted: false, correct: !statusFilters.correct });
+                    } else {
+                      setStatusFilters(prev => ({ ...prev, [status.key]: !prev[status.key] }));
+                    }
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '10px 12px',
+                    borderRadius: '8px',
+                    border: `1.5px solid ${isActive ? status.color : '#e2e8f0'}`,
+                    background: isActive ? status.bg : '#fff',
+                    cursor: 'pointer',
+                    marginBottom: '8px',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  {renderRadioCircle(isActive)}
+                  <div style={{ flex: 1, marginLeft: '8px' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.9rem', color: isActive ? status.color : '#1e293b' }}>
+                      {status.label}
+                    </div>
+                    <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '2px' }}>
+                      {status.desc}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    {status.ngnCount > 0 && (
+                      <span className="tc-status-count" style={{ color: '#2E7D32', fontSize: 11 }}>
+                        +{status.ngnCount} NGN
+                      </span>
+                    )}
+                    <span style={{
+                      fontSize: '1.1rem',
+                      fontWeight: 800,
+                      color: isActive ? status.color : '#475569',
+                      minWidth: '32px',
+                      textAlign: 'right'
+                    }}>
+                      {combined}
                     </span>
-                  )}
-                  <span className="tc-status-count">{status.count}</span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* TEST LENGTH */}
@@ -949,62 +806,225 @@ const TestCustomization = () => {
   );
 
   // ═══════════════════════════════════════════════
-  // STEP 2: Category/Subject Selection (or Client Needs)
+  // STEP 2: Category / Client Need Selection (with tab toggle)
   // ═══════════════════════════════════════════════
-  const renderStep2 = () => {
-    if (categoryTab === 'clientNeeds') {
-      return renderStep2ClientNeeds();
-    }
-    return renderStep2Subjects();
-  };
+  const renderStep2ClientNeeds = () => {
+    // Helper: get per-clientNeed status counts
+    const getStatusFor = (clientNeed, isNgn) => {
+      const src = isNgn ? perClientNeedNgnStatus : perClientNeedStatus;
+      const entry = src?.[clientNeed] || {};
+      return {
+        unused: entry.unused || 0,
+        correct: entry.correct || 0,
+        incorrect: entry.incorrect || 0,
+        correctOnReattempt: entry.correctOnReattempt || 0,
+        total: entry.total || 0
+      };
+    };
 
-  const renderStep2Subjects = () => {
-    const categories = Object.keys(categoryMap);
-    const allSelected = selectedCategories.length === categories.length;
+    // Helper: aggregate counters across a list of items (for the summary card)
+    const aggregateSelected = (list, allList, getFn, isNgn) => {
+      const allSelected = list.length === 0 || list.length === allList.length;
+      const effectiveList = allSelected ? allList : list;
+      const totals = { unused: 0, correct: 0, incorrect: 0, correctOnReattempt: 0, total: 0 };
+      for (const item of effectiveList) {
+        const s = getFn(item, isNgn);
+        totals.unused += s.unused;
+        totals.correct += s.correct;
+        totals.incorrect += s.incorrect;
+        totals.correctOnReattempt += s.correctOnReattempt;
+        totals.total += s.total;
+      }
+      return totals;
+    };
 
-    return (
-      <div className="tc-step" key="step2-subjects">
-        <div className="tc-section-title">SUBJECTS</div>
-        <div className="tc-checkbox-list-header">
-          <span>Select All</span>
-          {renderCheckbox(allSelected, handleSelectAllCategories)}
-        </div>
-        <hr className="tc-divider" />
-        <div className="tc-checkbox-list">
-          {categories.map((category) => {
-            const count = showNormalCount ? (categoryTotals[category] || 0) : 0;
-            const ngnCount = showNgnCount ? getNgnCategoryCount(category) : 0;
-            const isSelected = selectedCategories.includes(category);
-            return (
-              <div
-                key={category}
-                className="tc-checkbox-item"
-                onClick={() => handleCategoryToggle(category)}
-              >
-                {renderCheckbox(isSelected, () => handleCategoryToggle(category))}
-                <span className="tc-checkbox-item-name">{category}</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {showNgnCount && ngnCount > 0 && (
-                    <span className="tc-count-badge" style={{ background: '#E8F5E9', color: '#2E7D32', fontSize: 11, fontWeight: 600 }}>
-                      {ngnCount} NGN
-                    </span>
-                  )}
-                  {showNormalCount && <span className="tc-count-badge">{count}</span>}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+    // Tab toggle: Subjects (13 categories) vs Client Needs (15 clientNeeds)
+    const tabToggle = (
+      <div style={{ display: 'flex', gap: '4px', padding: '4px', background: '#f1f5f9', borderRadius: '8px', marginBottom: '12px' }}>
+        <button
+          type="button"
+          onClick={() => setCategoryTab('subjects')}
+          style={{
+            flex: 1, padding: '8px 12px', border: 'none', borderRadius: '6px',
+            background: categoryTab === 'subjects' ? '#fff' : 'transparent',
+            color: categoryTab === 'subjects' ? '#4338ca' : '#64748b',
+            fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer',
+            boxShadow: categoryTab === 'subjects' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+          }}
+        >
+          Subjects
+        </button>
+        <button
+          type="button"
+          onClick={() => setCategoryTab('clientNeeds')}
+          style={{
+            flex: 1, padding: '8px 12px', border: 'none', borderRadius: '6px',
+            background: categoryTab === 'clientNeeds' ? '#fff' : 'transparent',
+            color: categoryTab === 'clientNeeds' ? '#4338ca' : '#64748b',
+            fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer',
+            boxShadow: categoryTab === 'clientNeeds' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+          }}
+        >
+          Client Needs
+        </button>
       </div>
     );
-  };
 
-  const renderStep2ClientNeeds = () => {
+    // ── Subjects tab ──
+    if (categoryTab === 'subjects') {
+      const allSelected = selectedCategories.length === SUBJECT_CATEGORIES.length;
+      const normalAgg = aggregateSelected(selectedCategories, SUBJECT_CATEGORIES, getCategoryStatus, false);
+      const ngnAgg = aggregateSelected(selectedCategories, SUBJECT_CATEGORIES, getCategoryStatus, true);
+
+      return (
+        <div className="tc-step" key="step2-subjects">
+          {tabToggle}
+          <div className="tc-section-title">SUBJECT AREAS</div>
+
+          {/* Per-status summary card */}
+          <div style={{
+            padding: '12px 14px', borderRadius: '10px',
+            background: 'linear-gradient(135deg, #eef2ff, #e0f2fe)',
+            border: '1px solid #c7d2fe', marginBottom: '12px'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#4338ca', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Selected Question Pool
+              </span>
+              <span style={{ fontSize: '1.3rem', fontWeight: 800, color: '#4338ca' }}>
+                {(showNormalCount ? normalAgg.total : 0) + (showNgnCount ? ngnAgg.total : 0)}
+              </span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+              <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #e0e7ff' }}>
+                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#64748b' }}>
+                  {(showNormalCount ? normalAgg.unused : 0) + (showNgnCount ? ngnAgg.unused : 0)}
+                </div>
+                <div style={{ fontSize: '0.65rem', color: '#64748b', marginTop: '2px', lineHeight: '1.2' }}>Unused</div>
+              </div>
+              <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #dcfce7' }}>
+                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#16a34a' }}>
+                  {(showNormalCount ? normalAgg.correct : 0) + (showNgnCount ? ngnAgg.correct : 0)}
+                </div>
+                <div style={{ fontSize: '0.65rem', color: '#16a34a', marginTop: '2px', lineHeight: '1.2' }}>Correct</div>
+              </div>
+              <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #fecaca' }}>
+                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#dc2626' }}>
+                  {(showNormalCount ? normalAgg.incorrect : 0) + (showNgnCount ? ngnAgg.incorrect : 0)}
+                </div>
+                <div style={{ fontSize: '0.65rem', color: '#dc2626', marginTop: '2px', lineHeight: '1.2' }}>Incorrect</div>
+              </div>
+              <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #fef3c7' }}>
+                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#d97706' }}>
+                  {(showNormalCount ? normalAgg.correctOnReattempt : 0) + (showNgnCount ? ngnAgg.correctOnReattempt : 0)}
+                </div>
+                <div style={{ fontSize: '0.65rem', color: '#d97706', marginTop: '2px', lineHeight: '1.2' }}>Reattempt</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="tc-checkbox-list-header">
+            <span>Select All</span>
+            {renderCheckbox(allSelected, handleSelectAllCategories)}
+          </div>
+          <hr className="tc-divider" />
+          <div className="tc-checkbox-list">
+            {SUBJECT_CATEGORIES.map((category) => {
+              const isSelected = selectedCategories.includes(category);
+              const statusNormal = getCategoryStatus(category, false);
+              const statusNgn = getCategoryStatus(category, true);
+              const combinedUnused = (showNormalCount ? statusNormal.unused : 0) + (showNgnCount ? statusNgn.unused : 0);
+              const combinedCorrect = (showNormalCount ? statusNormal.correct : 0) + (showNgnCount ? statusNgn.correct : 0);
+              const combinedIncorrect = (showNormalCount ? statusNormal.incorrect : 0) + (showNgnCount ? statusNgn.incorrect : 0);
+              const combinedReattempt = (showNormalCount ? statusNormal.correctOnReattempt : 0) + (showNgnCount ? statusNgn.correctOnReattempt : 0);
+              const combinedTotal = (showNormalCount ? statusNormal.total : 0) + (showNgnCount ? statusNgn.total : 0);
+
+              return (
+                <div
+                  key={category}
+                  className="tc-checkbox-item"
+                  onClick={() => handleCategoryToggle(category)}
+                  style={{ flexDirection: 'column', alignItems: 'stretch', gap: '6px' }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    {renderCheckbox(isSelected, () => handleCategoryToggle(category))}
+                    <span className="tc-checkbox-item-name">{category}</span>
+                    <span className="tc-count-badge" style={{ marginLeft: 'auto' }}>{combinedTotal}</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: '6px', marginLeft: '34px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '0.65rem', padding: '2px 7px', borderRadius: '10px', background: '#f1f5f9', color: '#64748b', fontWeight: 600 }}>
+                      Unused: {combinedUnused}
+                    </span>
+                    <span style={{ fontSize: '0.65rem', padding: '2px 7px', borderRadius: '10px', background: '#dcfce7', color: '#16a34a', fontWeight: 600 }}>
+                      Correct: {combinedCorrect}
+                    </span>
+                    <span style={{ fontSize: '0.65rem', padding: '2px 7px', borderRadius: '10px', background: '#fecaca', color: '#dc2626', fontWeight: 600 }}>
+                      Incorrect: {combinedIncorrect}
+                    </span>
+                    <span style={{ fontSize: '0.65rem', padding: '2px 7px', borderRadius: '10px', background: '#fef3c7', color: '#d97706', fontWeight: 600 }}>
+                      Reattempt: {combinedReattempt}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    // ── Client Needs tab (default) ──
     const allSelected = selectedClientNeeds.length === NCLEX_CLIENT_NEEDS_CATEGORIES.length;
+    const normalAgg = aggregateSelected(selectedClientNeeds, NCLEX_CLIENT_NEEDS_CATEGORIES, getStatusFor, false);
+    const ngnAgg = aggregateSelected(selectedClientNeeds, NCLEX_CLIENT_NEEDS_CATEGORIES, getStatusFor, true);
 
     return (
       <div className="tc-step" key="step2-clientneeds">
+        {tabToggle}
         <div className="tc-section-title">CLIENT NEED AREAS</div>
+
+        {/* Per-status summary card */}
+        <div style={{
+          padding: '12px 14px', borderRadius: '10px',
+          background: 'linear-gradient(135deg, #eef2ff, #e0f2fe)',
+          border: '1px solid #c7d2fe', marginBottom: '12px'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#4338ca', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              Selected Question Pool
+            </span>
+            <span style={{ fontSize: '1.3rem', fontWeight: 800, color: '#4338ca' }}>
+              {(showNormalCount ? normalAgg.total : 0) + (showNgnCount ? ngnAgg.total : 0)}
+            </span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+            <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #e0e7ff' }}>
+              <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#64748b' }}>
+                {(showNormalCount ? normalAgg.unused : 0) + (showNgnCount ? ngnAgg.unused : 0)}
+              </div>
+              <div style={{ fontSize: '0.65rem', color: '#64748b', marginTop: '2px', lineHeight: '1.2' }}>Unused</div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #dcfce7' }}>
+              <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#16a34a' }}>
+                {(showNormalCount ? normalAgg.correct : 0) + (showNgnCount ? ngnAgg.correct : 0)}
+              </div>
+              <div style={{ fontSize: '0.65rem', color: '#16a34a', marginTop: '2px', lineHeight: '1.2' }}>Correct</div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #fecaca' }}>
+              <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#dc2626' }}>
+                {(showNormalCount ? normalAgg.incorrect : 0) + (showNgnCount ? ngnAgg.incorrect : 0)}
+              </div>
+              <div style={{ fontSize: '0.65rem', color: '#dc2626', marginTop: '2px', lineHeight: '1.2' }}>Incorrect</div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #fef3c7' }}>
+              <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#d97706' }}>
+                {(showNormalCount ? normalAgg.correctOnReattempt : 0) + (showNgnCount ? ngnAgg.correctOnReattempt : 0)}
+              </div>
+              <div style={{ fontSize: '0.65rem', color: '#d97706', marginTop: '2px', lineHeight: '1.2' }}>Correct on Reattempt</div>
+            </div>
+          </div>
+        </div>
+
         <div className="tc-checkbox-list-header">
           <span>Select All</span>
           {renderCheckbox(allSelected, handleSelectAllClientNeeds)}
@@ -1015,21 +1035,58 @@ const TestCustomization = () => {
             const count = showNormalCount ? getClientNeedCount(clientNeed) : 0;
             const ngnCount = showNgnCount ? getClientNeedNgnCount(clientNeed) : 0;
             const isSelected = selectedClientNeeds.includes(clientNeed);
+            const statusNormal = getStatusFor(clientNeed, false);
+            const statusNgn = getStatusFor(clientNeed, true);
+
+            const combinedUnused = (showNormalCount ? statusNormal.unused : 0) + (showNgnCount ? statusNgn.unused : 0);
+            const combinedCorrect = (showNormalCount ? statusNormal.correct : 0) + (showNgnCount ? statusNgn.correct : 0);
+            const combinedIncorrect = (showNormalCount ? statusNormal.incorrect : 0) + (showNgnCount ? statusNgn.incorrect : 0);
+            const combinedReattempt = (showNormalCount ? statusNormal.correctOnReattempt : 0) + (showNgnCount ? statusNgn.correctOnReattempt : 0);
+
             return (
               <div
                 key={clientNeed}
                 className="tc-checkbox-item"
                 onClick={() => handleClientNeedToggle(clientNeed)}
+                style={{ flexDirection: 'column', alignItems: 'stretch', gap: '6px' }}
               >
-                {renderCheckbox(isSelected, () => handleClientNeedToggle(clientNeed))}
-                <span className="tc-checkbox-item-name">{clientNeed}</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {showNgnCount && ngnCount > 0 && (
-                    <span className="tc-count-badge" style={{ background: '#E8F5E9', color: '#2E7D32', fontSize: 11, fontWeight: 600 }}>
-                      {ngnCount} NGN
-                    </span>
-                  )}
-                  {showNormalCount && <span className="tc-count-badge">{count}</span>}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  {renderCheckbox(isSelected, () => handleClientNeedToggle(clientNeed))}
+                  <span className="tc-checkbox-item-name">{clientNeed}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
+                    {showNgnCount && ngnCount > 0 && (
+                      <span className="tc-count-badge" style={{ background: '#E8F5E9', color: '#2E7D32', fontSize: 11, fontWeight: 600 }}>
+                        {ngnCount} NGN
+                      </span>
+                    )}
+                    {showNormalCount && <span className="tc-count-badge">{count}</span>}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: '6px', marginLeft: '34px', flexWrap: 'wrap' }}>
+                  <span style={{
+                    fontSize: '0.65rem', padding: '2px 7px', borderRadius: '10px',
+                    background: '#f1f5f9', color: '#64748b', fontWeight: 600
+                  }}>
+                    Unused: {combinedUnused}
+                  </span>
+                  <span style={{
+                    fontSize: '0.65rem', padding: '2px 7px', borderRadius: '10px',
+                    background: '#dcfce7', color: '#16a34a', fontWeight: 600
+                  }}>
+                    Correct: {combinedCorrect}
+                  </span>
+                  <span style={{
+                    fontSize: '0.65rem', padding: '2px 7px', borderRadius: '10px',
+                    background: '#fecaca', color: '#dc2626', fontWeight: 600
+                  }}>
+                    Incorrect: {combinedIncorrect}
+                  </span>
+                  <span style={{
+                    fontSize: '0.65rem', padding: '2px 7px', borderRadius: '10px',
+                    background: '#fef3c7', color: '#d97706', fontWeight: 600
+                  }}>
+                    Reattempt: {combinedReattempt}
+                  </span>
                 </div>
               </div>
             );
@@ -1040,86 +1097,12 @@ const TestCustomization = () => {
   };
 
   // ═══════════════════════════════════════════════
-  // STEP 3: Subcategory/Lessons Selection
-  // ═══════════════════════════════════════════════
-  const renderStep3 = () => {
-    // Show subcategories for all selected categories
-    const categoriesToShow = selectedCategories.length > 0
-      ? selectedCategories
-      : [Object.keys(categoryMap)[0]];
-
-    return (
-      <div className="tc-step" key="step3">
-        <div className="tc-section-title">LESSONS</div>
-        {categoriesToShow.map((category) => {
-          const subcategories = categoryMap[category] || [];
-          const allCatSelected = subcategories.every(sub => isSubcategorySelected(category, sub));
-          const catNgnCount = showNgnCount ? getNgnCategoryCount(category) : 0;
-
-          return (
-            <div key={category}>
-              {/* Category header with select all */}
-              <div className="tc-subcategory-header">
-                <i className="fas fa-folder" />
-                <span>{category}</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
-                  {showNgnCount && catNgnCount > 0 && (
-                    <span className="tc-count-badge" style={{ background: '#E8F5E9', color: '#2E7D32', fontSize: 11, fontWeight: 600 }}>
-                      {catNgnCount} NGN
-                    </span>
-                  )}
-                  {showNormalCount && (
-                    <span className="tc-count-badge">
-                      {categoryTotals[category] || 0}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div className="tc-checkbox-list-header">
-                <span style={{ fontSize: 12 }}>Select All for {category}</span>
-                {renderCheckbox(allCatSelected, () => handleCategorySelectAll(category, subcategories))}
-              </div>
-              <hr className="tc-divider" />
-              <div className="tc-checkbox-list" style={{ maxHeight: '30vh' }}>
-                {subcategories.map((sub) => {
-                  const count = showNormalCount ? getSubcategoryCount(category, sub) : 0;
-                  const ngnCount = showNgnCount ? getNgnSubcategoryCount(category, sub) : 0;
-                  const isSelected = isSubcategorySelected(category, sub);
-                  return (
-                    <div
-                      key={sub}
-                      className="tc-checkbox-item"
-                      onClick={() => handleSubcategoryToggle(category, sub)}
-                    >
-                      {renderCheckbox(isSelected, () => handleSubcategoryToggle(category, sub))}
-                      <span className="tc-checkbox-item-name">{sub}</span>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        {showNgnCount && ngnCount > 0 && (
-                          <span className="tc-count-badge" style={{ background: '#E8F5E9', color: '#2E7D32', fontSize: 11, fontWeight: 600 }}>
-                            {ngnCount} NGN
-                          </span>
-                        )}
-                        {showNormalCount && <span className="tc-count-badge">{count}</span>}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
-
-  // ═══════════════════════════════════════════════
   // Header title based on step
   // ═══════════════════════════════════════════════
   const getHeaderTitle = () => {
     switch (step) {
       case 1: return 'Create Test';
-      case 2: return categoryTab === 'clientNeeds' ? 'Client Need Areas' : 'Subjects';
-      case 3: return 'Lessons';
+      case 2: return 'Client Need Areas';
       default: return 'Create Test';
     }
   };
@@ -1158,8 +1141,7 @@ const TestCustomization = () => {
       {/* Content */}
       <div className="tc-content">
         {step === 1 && renderStep1()}
-        {step === 2 && renderStep2()}
-        {step === 3 && renderStep3()}
+        {step === 2 && renderStep2ClientNeeds()}
       </div>
 
       {/* Bottom Action Buttons */}
@@ -1201,22 +1183,7 @@ const TestCustomization = () => {
         </div>
       )}
 
-      {step === 2 && categoryTab === 'subjects' && (
-        <div className="tc-actions">
-          <button className="tc-btn-back" type="button" onClick={handleBack}>
-            Back
-          </button>
-          <button
-            className="tc-btn-next"
-            type="button"
-            onClick={handleNextFromStep2}
-          >
-            Next <i className="fas fa-arrow-right" />
-          </button>
-        </div>
-      )}
-
-      {step === 2 && categoryTab === 'clientNeeds' && (
+      {step === 2 && (
         <div className="tc-actions">
           <button className="tc-btn-back" type="button" onClick={handleBack}>
             Back
@@ -1225,22 +1192,6 @@ const TestCustomization = () => {
             className="tc-btn-next tc-btn-generate"
             type="button"
             onClick={handleNextFromStep2}
-            disabled={loading}
-          >
-            {loading ? 'Loading...' : 'GENERATE TEST'}
-          </button>
-        </div>
-      )}
-
-      {step === 3 && (
-        <div className="tc-actions">
-          <button className="tc-btn-back" type="button" onClick={handleBack}>
-            Back
-          </button>
-          <button
-            className="tc-btn-next tc-btn-generate"
-            type="button"
-            onClick={handleSubmit}
             disabled={loading}
           >
             {loading ? 'Loading...' : 'GENERATE TEST'}

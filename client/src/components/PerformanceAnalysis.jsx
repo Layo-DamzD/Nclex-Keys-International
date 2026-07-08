@@ -7,66 +7,20 @@ import {
   Tooltip,
   Legend
 } from 'chart.js';
+import { NCLEX_CLIENT_NEEDS_CATEGORIES } from '../constants/ClientNeeds';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
-
-// ─── Constants ──────────────────────────────────────────────────────────
-const SUBJECT_CATEGORIES = [
-  "Adult Health", "Critical Care", "Dosage Calculations", "EKG/Cardiac Monitoring",
-  "Emergency Nursing", "Fundamentals", "Health Promotion & Maintenance",
-  "Lab Values & Diagnostics", "Leadership & Management", "Maternal & Newborn Health",
-  "Mental Health", "Pediatrics", "Pharmacology"
-];
 
 const PerformanceAnalysis = () => {
   const [loading, setLoading] = useState(true);
   const [allAnswers, setAllAnswers] = useState([]);
-  const [bankBySubject, setBankBySubject] = useState({});
-  const [bankByLesson, setBankByLesson] = useState({});
   const [bankByClientNeed, setBankByClientNeed] = useState({});
-  const [bankByClientNeedSub, setBankByClientNeedSub] = useState({});
   const [totalQuestionBank, setTotalQuestionBank] = useState(0);
   const [usedQuestionCount, setUsedQuestionCount] = useState(0);
   const [stats, setStats] = useState({ totalTests: 0, averageScore: 0, bestScore: 0 });
 
-  // Dropdown selections
-  const [selectedSubject, setSelectedSubject] = useState('all');
-  const [selectedLesson, setSelectedLesson] = useState('all');
+  // Dropdown selection — only client need (15 flat categories)
   const [selectedClientNeed, setSelectedClientNeed] = useState('all');
-  const [selectedClientNeedSub, setSelectedClientNeedSub] = useState('all');
-
-  // Available lessons based on selected subject
-  const availableLessons = useMemo(() => {
-    if (selectedSubject === 'all') {
-      return Object.keys(bankByLesson).sort();
-    }
-    // Get lessons from CATEGORIES for the selected subject
-    const lessonSet = new Set();
-    allAnswers.forEach(a => {
-      if (a.category === selectedSubject || a.category?.includes(selectedSubject)) {
-        if (a.subcategory) lessonSet.add(a.subcategory);
-      }
-    });
-    return [...lessonSet].sort();
-  }, [selectedSubject, bankByLesson, allAnswers]);
-
-  // Available client need subcategories based on selected client need
-  const availableClientNeedSubs = useMemo(() => {
-    if (selectedClientNeed === 'all') {
-      return Object.keys(bankByClientNeedSub).sort();
-    }
-    const subSet = new Set();
-    allAnswers.forEach(a => {
-      if (a.clientNeed === selectedClientNeed || a.clientNeed?.includes(selectedClientNeed)) {
-        if (a.clientNeedSubcategory) subSet.add(a.clientNeedSubcategory);
-      }
-    });
-    return [...subSet].sort();
-  }, [selectedClientNeed, bankByClientNeedSub, allAnswers]);
-
-  // Reset dependent dropdowns
-  useEffect(() => { setSelectedLesson('all'); }, [selectedSubject]);
-  useEffect(() => { setSelectedClientNeedSub('all'); }, [selectedClientNeed]);
 
   useEffect(() => {
     const fetchPerformance = async () => {
@@ -77,10 +31,7 @@ const PerformanceAnalysis = () => {
         });
         const data = response.data;
         setAllAnswers(data.allAnswers || []);
-        setBankBySubject(data.bankBySubject || {});
-        setBankByLesson(data.bankByLesson || {});
         setBankByClientNeed(data.bankByClientNeed || {});
-        setBankByClientNeedSub(data.bankByClientNeedSub || {});
         setTotalQuestionBank(data.totalQuestionBank || 0);
         setUsedQuestionCount(data.usedQuestionCount || 0);
         setStats(data.stats || { totalTests: 0, averageScore: 0, bestScore: 0 });
@@ -125,58 +76,11 @@ const PerformanceAnalysis = () => {
     return { total, correct, incorrect, corrected, correctedFirst };
   }, [allAnswers, correctedSet]);
 
-  // ── Subject filter stats ──
-  const subjectFilteredStats = useMemo(() => {
-    let filtered = allAnswers;
-    if (selectedSubject !== 'all') {
-      filtered = allAnswers.filter(a => a.category === selectedSubject);
-    }
-    const total = filtered.length;
-    const correct = filtered.filter(a => a.isCorrect === true).length;
-    const incorrect = filtered.filter(a => a.isCorrect === false).length;
-    const corrected = filtered.filter(a => correctedSet.has(String(a.questionId))).length;
-
-    // Bank stats
-    let bankTotal = 0, bankUsed = 0;
-    if (selectedSubject !== 'all' && bankBySubject[selectedSubject]) {
-      bankTotal = bankBySubject[selectedSubject].total;
-      bankUsed = bankBySubject[selectedSubject].used;
-    } else {
-      bankTotal = totalQuestionBank;
-      bankUsed = usedQuestionCount;
-    }
-
-    return { total, correct, incorrect, corrected, bankTotal, bankUsed };
-  }, [allAnswers, selectedSubject, correctedSet, bankBySubject, totalQuestionBank, usedQuestionCount]);
-
-  // ── Lesson filter stats ──
-  const lessonFilteredStats = useMemo(() => {
-    let filtered = allAnswers;
-    if (selectedLesson !== 'all') {
-      filtered = allAnswers.filter(a => a.subcategory === selectedLesson);
-    }
-    const total = filtered.length;
-    const correct = filtered.filter(a => a.isCorrect === true).length;
-    const incorrect = filtered.filter(a => a.isCorrect === false).length;
-    const corrected = filtered.filter(a => correctedSet.has(String(a.questionId))).length;
-
-    let bankTotal = 0, bankUsed = 0;
-    if (selectedLesson !== 'all' && bankByLesson[selectedLesson]) {
-      bankTotal = bankByLesson[selectedLesson].total;
-      bankUsed = bankByLesson[selectedLesson].used;
-    } else {
-      bankTotal = totalQuestionBank;
-      bankUsed = usedQuestionCount;
-    }
-
-    return { total, correct, incorrect, corrected, bankTotal, bankUsed };
-  }, [allAnswers, selectedLesson, correctedSet, bankByLesson, totalQuestionBank, usedQuestionCount]);
-
   // ── Client Need filter stats ──
   const clientNeedFilteredStats = useMemo(() => {
     let filtered = allAnswers;
     if (selectedClientNeed !== 'all') {
-      filtered = allAnswers.filter(a => a.clientNeed === selectedClientNeed);
+      filtered = allAnswers.filter(a => (a.clientNeed || a.category) === selectedClientNeed);
     }
     const total = filtered.length;
     const correct = filtered.filter(a => a.isCorrect === true).length;
@@ -194,29 +98,6 @@ const PerformanceAnalysis = () => {
 
     return { total, correct, incorrect, corrected, bankTotal, bankUsed };
   }, [allAnswers, selectedClientNeed, correctedSet, bankByClientNeed]);
-
-  // ── Client Need Sub filter stats ──
-  const clientNeedSubFilteredStats = useMemo(() => {
-    let filtered = allAnswers;
-    if (selectedClientNeedSub !== 'all') {
-      filtered = allAnswers.filter(a => a.clientNeedSubcategory === selectedClientNeedSub);
-    }
-    const total = filtered.length;
-    const correct = filtered.filter(a => a.isCorrect === true).length;
-    const incorrect = filtered.filter(a => a.isCorrect === false).length;
-    const corrected = filtered.filter(a => correctedSet.has(String(a.questionId))).length;
-
-    let bankTotal = 0, bankUsed = 0;
-    if (selectedClientNeedSub !== 'all' && bankByClientNeedSub[selectedClientNeedSub]) {
-      bankTotal = bankByClientNeedSub[selectedClientNeedSub].total;
-      bankUsed = bankByClientNeedSub[selectedClientNeedSub].used;
-    } else {
-      bankTotal = Object.values(bankByClientNeedSub).reduce((s, v) => s + v.total, 0);
-      bankUsed = Object.values(bankByClientNeedSub).reduce((s, v) => s + v.used, 0);
-    }
-
-    return { total, correct, incorrect, corrected, bankTotal, bankUsed };
-  }, [allAnswers, selectedClientNeedSub, correctedSet, bankByClientNeedSub]);
 
   // ── Chart configs ──
   const chartBaseOptions = {
@@ -319,96 +200,9 @@ const PerformanceAnalysis = () => {
       </div>
 
       {/* ════════════════════════════════════════════════════════════════
-          ROW 2: Subjects + Lessons
+          ROW 2: Client Need Areas
       ════════════════════════════════════════════════════════════════ */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
-        {/* ── Subjects Statistics ── */}
-        <div style={cardStyle}>
-          <div style={{ ...sectionTitleRow, marginBottom: '12px' }}>
-            <span style={sectionTitle}>Subjects Statistics</span>
-          </div>
-          <CustomSelect
-            value={selectedSubject}
-            onChange={setSelectedSubject}
-            options={[
-              { value: 'all', label: 'All Subjects' },
-              ...SUBJECT_CATEGORIES.filter(s => bankBySubject[s]).map(s => ({
-                value: s,
-                label: `${s} (${bankBySubject[s]?.total || 0})`
-              }))
-            ]}
-          />
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: '16px' }}>
-            <div style={{ width: 130, height: 130, flexShrink: 0 }}>
-              <Doughnut
-                data={{
-                  labels: ['Correct', 'Incorrect'],
-                  datasets: [{
-                    data: [subjectFilteredStats.correct, subjectFilteredStats.incorrect],
-                    backgroundColor: ['#22c55e', '#f97316'],
-                    borderWidth: 0,
-                    cutout: '72%',
-                  }]
-                }}
-                options={chartBaseOptions}
-              />
-            </div>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <StatRow label="Total Questions" value={subjectFilteredStats.bankTotal} />
-              <StatRow label="Used Questions" value={subjectFilteredStats.bankUsed} badgeColor="#8b5cf6" />
-              <StatRow label="Correct Questions" value={subjectFilteredStats.correct} badgeColor="#22c55e" />
-              <StatRow label="Incorrect Questions" value={subjectFilteredStats.incorrect} badgeColor="#f97316" />
-              <StatRow label="Corrected Questions" value={subjectFilteredStats.corrected} badgeColor="#3b82f6" />
-            </div>
-          </div>
-        </div>
-
-        {/* ── Lessons Statistics ── */}
-        <div style={cardStyle}>
-          <div style={{ ...sectionTitleRow, marginBottom: '12px' }}>
-            <span style={sectionTitle}>Lessons Statistics</span>
-          </div>
-          <CustomSelect
-            value={selectedLesson}
-            onChange={setSelectedLesson}
-            options={[
-              { value: 'all', label: 'All Lessons' },
-              ...availableLessons.map(l => ({
-                value: l,
-                label: `${l} (${bankByLesson[l]?.total || 0})`
-              }))
-            ]}
-          />
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: '16px' }}>
-            <div style={{ width: 130, height: 130, flexShrink: 0 }}>
-              <Doughnut
-                data={{
-                  labels: ['Correct', 'Incorrect'],
-                  datasets: [{
-                    data: [lessonFilteredStats.correct, lessonFilteredStats.incorrect],
-                    backgroundColor: ['#22c55e', '#f97316'],
-                    borderWidth: 0,
-                    cutout: '72%',
-                  }]
-                }}
-                options={chartBaseOptions}
-              />
-            </div>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <StatRow label="Total Questions" value={lessonFilteredStats.bankTotal} />
-              <StatRow label="Used Questions" value={lessonFilteredStats.bankUsed} badgeColor="#8b5cf6" />
-              <StatRow label="Correct Questions" value={lessonFilteredStats.correct} badgeColor="#22c55e" />
-              <StatRow label="Incorrect Questions" value={lessonFilteredStats.incorrect} badgeColor="#f97316" />
-              <StatRow label="Corrected Questions" value={lessonFilteredStats.corrected} badgeColor="#3b82f6" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ════════════════════════════════════════════════════════════════
-          ROW 3: Client Need Areas + Subcategory
-      ════════════════════════════════════════════════════════════════ */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '20px', marginBottom: '20px' }}>
         {/* ── Client Need Areas Statistics ── */}
         <div style={cardStyle}>
           <div style={{ ...sectionTitleRow, marginBottom: '12px' }}>
@@ -419,7 +213,7 @@ const PerformanceAnalysis = () => {
             onChange={setSelectedClientNeed}
             options={[
               { value: 'all', label: 'All Client Need Areas' },
-              ...Object.keys(bankByClientNeed).sort().map(cn => ({
+              ...NCLEX_CLIENT_NEEDS_CATEGORIES.filter(cn => bankByClientNeed[cn]).map(cn => ({
                 value: cn,
                 label: `${cn} (${bankByClientNeed[cn]?.total || 0})`
               }))
@@ -446,47 +240,6 @@ const PerformanceAnalysis = () => {
               <StatRow label="Correct Questions" value={clientNeedFilteredStats.correct} badgeColor="#22c55e" />
               <StatRow label="Incorrect Questions" value={clientNeedFilteredStats.incorrect} badgeColor="#f97316" />
               <StatRow label="Corrected Questions" value={clientNeedFilteredStats.corrected} badgeColor="#3b82f6" />
-            </div>
-          </div>
-        </div>
-
-        {/* ── Subcategory Statistics ── */}
-        <div style={cardStyle}>
-          <div style={{ ...sectionTitleRow, marginBottom: '12px' }}>
-            <span style={sectionTitle}>Subcategory Statistics</span>
-          </div>
-          <CustomSelect
-            value={selectedClientNeedSub}
-            onChange={setSelectedClientNeedSub}
-            options={[
-              { value: 'all', label: 'All Subcategories' },
-              ...availableClientNeedSubs.map(sub => ({
-                value: sub,
-                label: `${sub} (${bankByClientNeedSub[sub]?.total || 0})`
-              }))
-            ]}
-          />
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: '16px' }}>
-            <div style={{ width: 130, height: 130, flexShrink: 0 }}>
-              <Doughnut
-                data={{
-                  labels: ['Correct', 'Incorrect'],
-                  datasets: [{
-                    data: [clientNeedSubFilteredStats.correct, clientNeedSubFilteredStats.incorrect],
-                    backgroundColor: ['#22c55e', '#f97316'],
-                    borderWidth: 0,
-                    cutout: '72%',
-                  }]
-                }}
-                options={chartBaseOptions}
-              />
-            </div>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <StatRow label="Total Questions" value={clientNeedSubFilteredStats.bankTotal} />
-              <StatRow label="Used Questions" value={clientNeedSubFilteredStats.bankUsed} badgeColor="#8b5cf6" />
-              <StatRow label="Correct Questions" value={clientNeedSubFilteredStats.correct} badgeColor="#22c55e" />
-              <StatRow label="Incorrect Questions" value={clientNeedSubFilteredStats.incorrect} badgeColor="#f97316" />
-              <StatRow label="Corrected Questions" value={clientNeedSubFilteredStats.corrected} badgeColor="#3b82f6" />
             </div>
           </div>
         </div>

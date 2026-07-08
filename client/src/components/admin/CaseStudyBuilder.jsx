@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation, useNavigate, useParams, useBlocker } from 'react-router-dom';
 import axios from 'axios';
-import { CATEGORIES } from '../../constants/Categories';
+import { NCLEX_CLIENT_NEEDS_CATEGORIES } from '../../constants/ClientNeeds';
 import bowtiePreviewImage from '../../assets/exam-previews/bowtie-preview.svg';
 import caseStudyPreviewImage from '../../assets/exam-previews/case-study-preview.svg';
 import RationaleContent from '../../utils/RationaleContent';
@@ -48,8 +48,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
   // Case study data
   const [caseStudy, setCaseStudy] = useState({
     title: '',
-    category: '',
-    subcategory: '',
+    clientNeed: '',
     type: '6-question',
     scenario: '',
     sections: [],
@@ -113,7 +112,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
   const caseStudyRationaleRef = useRef(null);
 
   const getCaseStudyFormData = useCallback(() => ({
-    caseStudy: { title: caseStudy.title, category: caseStudy.category, subcategory: caseStudy.subcategory, type: caseStudy.type, scenario: caseStudy.scenario, sections: caseStudy.sections, questions: caseStudy.questions, isActive: caseStudy.isActive },
+    caseStudy: { title: caseStudy.title, clientNeed: caseStudy.clientNeed, type: caseStudy.type, scenario: caseStudy.scenario, sections: caseStudy.sections, questions: caseStudy.questions, isActive: caseStudy.isActive },
     currentQuestion, activeTab, newSection, editingSectionIndex, editSectionData,
   }), [caseStudy, currentQuestion, activeTab, newSection, editingSectionIndex, editSectionData]);
 
@@ -315,8 +314,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
     // Clear ALL state to prevent previous case study data from leaking
     setCaseStudy({
       title: '',
-      category: '',
-      subcategory: '',
+      clientNeed: '',
       type: '6-question',
       scenario: '',
       sections: [],
@@ -560,8 +558,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
 
     const normalizedQuestion = {
       ...currentQuestion,
-      category: caseStudy.category,
-      subcategory: caseStudy.subcategory,
+      clientNeed: caseStudy.clientNeed,
       visibleSectionIds: Array.isArray(currentQuestion.visibleSectionIds) ? currentQuestion.visibleSectionIds : [],
       visibleSectionVersions: Array.isArray(currentQuestion.visibleSectionVersions) ? currentQuestion.visibleSectionVersions : [],
     };
@@ -670,8 +667,8 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
       setError('Please enter a title');
       return;
     }
-    if (!caseStudy.category || !caseStudy.subcategory) {
-      setError('Please select a section and sub section');
+    if (!caseStudy.clientNeed) {
+      setError('Please select a client need');
       return;
     }
     // Scenario (patient data) is not required for trend type
@@ -810,8 +807,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
                         </span>
                       </div>
                       <div style={{ display: 'flex', gap: '16px', color: '#64748b', fontSize: '14px', marginBottom: '8px' }}>
-                        <span><i className="fas fa-folder" style={{ marginRight: '6px' }}></i>{cs.category || 'No category'}</span>
-                        <span><i className="fas fa-tag" style={{ marginRight: '6px' }}></i>{cs.subcategory || 'No subcategory'}</span>
+                        <span><i className="fas fa-folder" style={{ marginRight: '6px' }}></i>{cs.clientNeed || cs.category || 'No client need'}</span>
                         <span><i className="fas fa-question-circle" style={{ marginRight: '6px' }}></i>{cs.questions?.length || 0} items</span>
                       </div>
                       <p style={{ color: '#64748b', margin: 0, fontSize: '14px' }}>
@@ -1044,34 +1040,17 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Section (Category)</label>
+              <label className="form-label">Client Need</label>
               <select
-                name="category"
+                name="clientNeed"
                 className="form-control"
-                value={caseStudy.category}
-                onChange={(e) => setCaseStudy((prev) => ({ ...prev, category: e.target.value, subcategory: '' }))}
-                required
-              >
-                <option value="">Select Section</option>
-                {Object.keys(CATEGORIES).map((cat) => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Sub Section (Subcategory)</label>
-              <select
-                name="subcategory"
-                className="form-control"
-                value={caseStudy.subcategory}
+                value={caseStudy.clientNeed}
                 onChange={handleCaseStudyChange}
-                disabled={!caseStudy.category}
                 required
               >
-                <option value="">Select Sub Section</option>
-                {(CATEGORIES[caseStudy.category] || []).map((sub) => (
-                  <option key={sub} value={sub}>{sub}</option>
+                <option value="">Select Client Need</option>
+                {NCLEX_CLIENT_NEEDS_CATEGORIES.map((cn) => (
+                  <option key={cn} value={cn}>{cn}</option>
                 ))}
               </select>
             </div>

@@ -176,8 +176,10 @@ const claimLatestPublicTestResultForUser = async (user) => {
         questionText: item?.questionText || '',
         options: Array.isArray(item?.options) ? item.options : [],
         type: item?.type || 'multiple-choice',
-        category: item?.category || 'Public Test',
-        subcategory: item?.subcategory || '',
+        clientNeed: item?.clientNeed || 'Public Test',
+        // Backward-compat mirror for old analytics readers that read answer.category
+        category: item?.clientNeed || 'Public Test',
+        subcategory: '',
         rationale: item?.rationale || ''
       }))
     : [];

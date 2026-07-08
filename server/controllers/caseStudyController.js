@@ -1,11 +1,10 @@
 const CaseStudy = require('../models/CaseStudy');
 const Question = require('../models/Question');
 
-const normalizeCaseStudyQuestions = (questions, category, subcategory) =>
+const normalizeCaseStudyQuestions = (questions, clientNeed) =>
   (Array.isArray(questions) ? questions : []).map((q) => ({
     ...q,
-    category,
-    subcategory
+    clientNeed
   }));
 
 // Map CaseStudy type to the linked Question's caseStudyType field
@@ -39,10 +38,7 @@ const sanitizeQuestionsForLinkedDoc = (questions) =>
 
 const buildLinkedQuestionPayload = (caseStudyDoc) => ({
   type: 'case-study',
-  category: caseStudyDoc.category,
-  subcategory: caseStudyDoc.subcategory,
   clientNeed: caseStudyDoc.clientNeed || '',
-  clientNeedSubcategory: caseStudyDoc.clientNeedSubcategory || '',
   questionText: caseStudyDoc.title,
   rationale: caseStudyDoc.scenario,
   difficulty: 'medium',
@@ -60,7 +56,7 @@ const getCaseStudies = async (req, res) => {
   try {
     const caseStudies = await CaseStudy.find()
       .sort({ createdAt: -1 })
-      .select('title type category subcategory createdAt isActive linkedQuestionId scenario sections questions');
+      .select('title type clientNeed createdAt isActive linkedQuestionId scenario sections questions');
 
     // Backfill: fix any linked questions missing caseStudyType
     // This runs silently in the background to repair existing data
@@ -108,8 +104,8 @@ const getCaseStudy = async (req, res) => {
 const createCaseStudy = async (req, res) => {
   try {
     const payload = { ...req.body };
-    if (!payload.title || !payload.category || !payload.subcategory) {
-      return res.status(400).json({ message: 'Title, category, and subcategory are required' });
+    if (!payload.title || !payload.clientNeed) {
+      return res.status(400).json({ message: 'Title and clientNeed are required' });
     }
     // Scenario is required for 6-question and matrix, optional for trend and bowtie
     if (!['trend', 'bowtie'].includes(payload.type) && !payload.scenario) {
@@ -119,7 +115,7 @@ const createCaseStudy = async (req, res) => {
       return res.status(400).json({ message: 'Valid case study type is required (6-question, bowtie, trend, or matrix)' });
     }
 
-    payload.questions = normalizeCaseStudyQuestions(payload.questions, payload.category, payload.subcategory);
+    payload.questions = normalizeCaseStudyQuestions(payload.questions, payload.clientNeed);
 
     const caseStudy = new CaseStudy({
       ...payload,
@@ -159,19 +155,17 @@ const updateCaseStudy = async (req, res) => {
       return res.status(404).json({ message: 'Case study not found' });
     }
 
-    const nextCategory = req.body.category || caseStudy.category;
-    const nextSubcategory = req.body.subcategory || caseStudy.subcategory;
-    const nextQuestions = normalizeCaseStudyQuestions(req.body.questions, nextCategory, nextSubcategory);
+    const nextClientNeed = req.body.clientNeed || caseStudy.clientNeed;
+    const nextQuestions = normalizeCaseStudyQuestions(req.body.questions, nextClientNeed);
 
     // Only allow safe fields — never let frontend overwrite _id, linkedQuestionId,
     // createdBy, createdAt etc.
     const safeFields = [
-      'title', 'category', 'subcategory', 'scenario', 'type', 'sections',
-      'questions', 'isActive', 'clientNeed', 'clientNeedSubcategory'
+      'title', 'clientNeed', 'scenario', 'type', 'sections',
+      'questions', 'isActive'
     ];
     safeFields.forEach((field) => {
-      if (field === 'category') caseStudy.category = nextCategory;
-      else if (field === 'subcategory') caseStudy.subcategory = nextSubcategory;
+      if (field === 'clientNeed') caseStudy.clientNeed = nextClientNeed;
       else if (field === 'questions') caseStudy.questions = nextQuestions;
       else if (field === 'sections' && Array.isArray(req.body.sections)) {
         // Section versioning: store ALL versions chronologically

@@ -36,9 +36,7 @@ const RecentQuestions = () => {
               {q.questionText.length > 100 ? `${q.questionText.substring(0, 100)}...` : q.questionText}
             </div>
             <div className="recent-question-meta">
-              <span>{q.category}</span>
-              <span>•</span>
-              <span>{q.subcategory}</span>
+              <span>{q.clientNeed || q.category}</span>
               <span>•</span>
               <span>{q.type}</span>
             </div>

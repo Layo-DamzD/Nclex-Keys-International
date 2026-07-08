@@ -53,7 +53,10 @@ const catSessionSchema = new mongoose.Schema({
   currentQuestionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Question' },
   questionNumber: { type: Number, default: 1 },
 
-  // For assessment mode: track weak area selections used during pool building
+  // For assessment mode: track weak/strong clientNeed selections used during pool building
+  weakClientNeeds: [String],
+  strongClientNeeds: [String],
+  // Legacy field aliases (kept for backward compatibility with old sessions)
   weakCategories: [String],
   strongCategories: [String],
 

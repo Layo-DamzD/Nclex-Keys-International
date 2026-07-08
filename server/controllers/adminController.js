@@ -2,7 +2,7 @@ const Question = require('../models/Question');
 const TestResult = require('../models/testResult');
 const User = require('../models/user');
 const CaseStudy = require('../models/CaseStudy');
-const { matchCategory, matchSubcategory, CATEGORIES, getClientNeedMatches } = require('../constants/categories');
+const { NCLEX_CLIENT_NEEDS_CATEGORIES, SUBJECT_CATEGORIES, isValidClientNeed, isValidCategory } = require('../constants/clientNeeds');
 const Test = require('../models/Test');
 const StudyMaterial = require('../models/StudyMaterial');
 const SystemLog = require('../models/SystemLog');
@@ -78,15 +78,13 @@ const isStudentSubscriptionExpired = (student) => {
 // @access  Private (admin only)
 const getAdminStats = async (req, res) => {
   try {
-    // Use the SAME counting logic as the student dashboard.
-    // Exclude drafts, exclude case-study type (they have their own tab),
-    // and count subjects and client needs independently (a question can be both).
+    // Single-field clientNeed model — every published question must have
+    // one of the 15 canonical NCLEX clientNeed values.
     const allQuestions = await Question.find(
       { isDraft: { $ne: true } },
-      '_id category subcategory clientNeed clientNeedSubcategory type reviewed'
+      '_id clientNeed type reviewed'
     ).lean();
 
-    const subjectIds = new Set();
     const clientNeedIds = new Set();
     let reviewedCount = 0;
 
@@ -105,23 +103,14 @@ const getAdminStats = async (req, res) => {
         continue;
       }
 
-      // Subjects: canonical category + subcategory match
-      const canonicalCat = matchCategory(q.category);
-      const canonicalSub = canonicalCat ? matchSubcategory(canonicalCat, q.subcategory) : null;
-      if (canonicalCat && canonicalSub && CATEGORIES[canonicalCat] && CATEGORIES[canonicalCat].includes(canonicalSub)) {
-        subjectIds.add(qId);
-      }
-
-      // Client needs: at least one match to a predefined NCLEX client need
-      const cnMatches = getClientNeedMatches(q);
-      if (cnMatches.size > 0) {
+      // Single clientNeed field — count if it's a valid canonical value
+      if (q.clientNeed && isValidClientNeed(q.clientNeed)) {
         clientNeedIds.add(qId);
       }
     }
 
     const totalQuestions = allQuestions.length;
-    const unionIds = new Set([...subjectIds, ...clientNeedIds]);
-    const uncategorized = totalQuestions - unionIds.size;
+    const uncategorized = totalQuestions - clientNeedIds.size;
 
     const totalStudents = await User.countDocuments({ role: 'student' });
 
@@ -139,7 +128,6 @@ const getAdminStats = async (req, res) => {
 
     res.json({
       totalQuestions,
-      subjectQuestions: subjectIds.size,
       clientNeedQuestions: clientNeedIds.size,
       caseStudyQuestions: caseStudyCount,
       uncategorized,
@@ -170,21 +158,20 @@ const exportQuestions = async (req, res) => {
     const questions = await Question.find().lean();
     
     // Define CSV headers - MUST match import expected headers (lowercase)
-    // type, category, subcategory, questiontext are required for import
-    const headers = ['type', 'category', 'subcategory', 'clientneed', 'clientneedsubcategory', 'questiontext', 'options', 'correctanswer', 'rationale', 'difficulty'];
-    
+    // type, clientneed, questiontext are required for import
+    const headers = ['type', 'category', 'clientneed', 'questiontext', 'options', 'correctanswer', 'rationale', 'difficulty', 'isnextgen'];
+
     // Convert questions to CSV rows with proper escaping
     const rows = questions.map(q => [
       escapeCsvField(q.type || ''),
       escapeCsvField(q.category || ''),
-      escapeCsvField(q.subcategory || ''),
       escapeCsvField(q.clientNeed || ''),
-      escapeCsvField(q.clientNeedSubcategory || ''),
       escapeCsvField(q.questionText || ''),
       escapeCsvField(q.options ? q.options.join('; ') : ''),
       escapeCsvField(Array.isArray(q.correctAnswer) ? q.correctAnswer.join(';') : (q.correctAnswer || '')),
       escapeCsvField(q.rationale || ''),
-      escapeCsvField(q.difficulty || 'medium')
+      escapeCsvField(q.difficulty || 'medium'),
+      escapeCsvField(q.isNextGen ? 'true' : 'false')
     ]);
 
     // Build CSV string with CRLF line endings (standard CSV format)
@@ -208,7 +195,7 @@ const exportQuestions = async (req, res) => {
 // @access  Private (admin only)
 const getQuestions = async (req, res) => {
   try {
-    const { category, subcategory, type, difficulty, clientNeed, uncategorized, isDraft, search, excludeReviewed } = req.query;
+    const { type, difficulty, clientNeed, uncategorized, isDraft, search, excludeReviewed } = req.query;
     const rawPage = Number(req.query.page || 1);
     const rawLimit = String(req.query.limit || '10').trim().toLowerCase();
     const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
@@ -216,8 +203,6 @@ const getQuestions = async (req, res) => {
     const parsedLimit = Number(rawLimit);
     const limit = includeAll ? 0 : (Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 10);
     let filter = {};
-    if (category) filter.category = category;
-    if (subcategory) filter.subcategory = subcategory;
     if (type) filter.type = type;
     if (difficulty) filter.difficulty = String(difficulty).toLowerCase();
     if (clientNeed) filter.clientNeed = clientNeed;
@@ -242,26 +227,18 @@ const getQuestions = async (req, res) => {
       }
     }
 
-    // Handle uncategorized filter: return questions not matching any
-    // canonical subject category or predefined client need category
+    // Handle uncategorized filter: return questions without a valid clientNeed
+    // (missing clientNeed or clientNeed not one of the 15 canonical values)
     if (uncategorized === 'true') {
       const allQuestions = await Question.find(
         {},
-        '_id category subcategory clientNeed clientNeedSubcategory questionText type difficulty timesUsed correctAttempts incorrectAttempts caseStudyId isDraft reviewed'
+        '_id clientNeed questionText type difficulty timesUsed correctAttempts incorrectAttempts caseStudyId isDraft reviewed'
       ).sort({ createdAt: -1 }).lean().maxTimeMS(30000);
 
-      const matchedIds = new Set();
-      for (const q of allQuestions) {
-        const canonicalCat = matchCategory(q.category);
-        const canonicalSub = canonicalCat ? matchSubcategory(canonicalCat, q.subcategory) : null;
-        const isSubject = canonicalCat && canonicalSub && CATEGORIES[canonicalCat] && CATEGORIES[canonicalCat].includes(canonicalSub);
-        const isClientNeed = getClientNeedMatches(q).size > 0;
-        if (isSubject || isClientNeed) matchedIds.add(String(q._id));
-      }
-
-      const filtered = allQuestions.filter(q => !matchedIds.has(String(q._id)) && (excludeReviewed !== 'true' || !q.reviewed));
-      const total = filtered.length;
-      const paged = includeAll ? filtered : filtered.slice((page - 1) * limit, page * limit);
+      const filtered = allQuestions.filter(q => !q.clientNeed || !isValidClientNeed(q.clientNeed));
+      const finalFiltered = filtered.filter(q => (excludeReviewed !== 'true' || !q.reviewed));
+      const total = finalFiltered.length;
+      const paged = includeAll ? finalFiltered : finalFiltered.slice((page - 1) * limit, page * limit);
 
       return res.json({
         questions: paged,
@@ -274,7 +251,7 @@ const getQuestions = async (req, res) => {
     const total = await Question.countDocuments(filter).maxTimeMS(15000);
     let query = Question.find(filter)
       .sort({ createdAt: -1 })
-      .select('questionText type category subcategory difficulty timesUsed correctAttempts incorrectAttempts caseStudyId isDraft reviewed')
+      .select('questionText type clientNeed difficulty timesUsed correctAttempts incorrectAttempts caseStudyId isDraft reviewed')
       .maxTimeMS(30000);
 
     if (!includeAll) {
@@ -383,10 +360,8 @@ const createQuestion = async (req, res) => {
 
     const payload = {
       type,
-      category: req.body?.category,
-      subcategory: req.body?.subcategory,
       clientNeed: req.body?.clientNeed,
-      clientNeedSubcategory: req.body?.clientNeedSubcategory,
+      category: req.body?.category,
       isNextGen: req.body?.isNextGen,
       isDraft: req.body?.isDraft,
       questionText: req.body?.questionText,
@@ -550,7 +525,7 @@ const bulkImportQuestions = async (req, res) => {
     const headers = rows[0].map(h => String(h || '').toLowerCase().trim());
     console.log(`📋 CSV Headers: ${headers.join(', ')}`);
 
-    const requiredHeaders = ['type', 'category', 'subcategory', 'questiontext'];
+    const requiredHeaders = ['type', 'clientneed', 'questiontext'];
 
     const normalizeImportedText = (value) => String(value || '')
       .replace(/\r\n/g, '\n')
@@ -599,8 +574,22 @@ const bulkImportQuestions = async (req, res) => {
       });
 
       // Basic validation
-      if (!row.type || !row.category || !row.subcategory || !row.questiontext) {
-        errors.push(`Row ${i + 1}: missing required fields`);
+      if (!row.type || !row.clientneed || !row.questiontext) {
+        errors.push(`Row ${i + 1}: missing required fields (type, clientneed, questiontext)`);
+        continue;
+      }
+
+      // Validate clientNeed value against the 15 canonical categories
+      const rawClientNeed = String(row.clientneed || '').trim();
+      if (!isValidClientNeed(rawClientNeed)) {
+        errors.push(`Row ${i + 1}: invalid clientNeed "${rawClientNeed}". Must be one of the 15 NCLEX categories.`);
+        continue;
+      }
+
+      // Validate category (optional but if provided must be one of the 13 subjects)
+      const rawCategory = String(row.category || '').trim();
+      if (rawCategory && !isValidCategory(rawCategory)) {
+        errors.push(`Row ${i + 1}: invalid category "${rawCategory}". Must be one of the 13 subject categories.`);
         continue;
       }
 
@@ -739,10 +728,8 @@ const bulkImportQuestions = async (req, res) => {
 
       const question = {
         type: questionType,
-        category: row.category,
-        subcategory: row.subcategory,
-        clientNeed: String(row.clientneed || '').trim(),
-        clientNeedSubcategory: String(row.clientneedsubcategory || '').trim(),
+        clientNeed: rawClientNeed,
+        category: rawCategory || '',
         questionText: rawQuestionText,
         options,
         correctAnswer,
@@ -1013,8 +1000,7 @@ const bulkImportQuestions = async (req, res) => {
             caseStudyQuestions = parsedQuestions
               .map((subQ) => ({
                 ...subQ,
-                category: subQ?.category || row.category,
-                subcategory: subQ?.subcategory || row.subcategory
+                clientNeed: subQ?.clientNeed || rawClientNeed
               }))
               .filter((subQ) => subQ?.type && subQ?.questionText);
           }
@@ -1046,8 +1032,7 @@ const bulkImportQuestions = async (req, res) => {
       for (const question of questions) {
         const keyFilter = {
           type: String(question.type || '').trim(),
-          category: String(question.category || '').trim(),
-          subcategory: String(question.subcategory || '').trim(),
+          clientNeed: String(question.clientNeed || '').trim(),
           questionText: String(question.questionText || '').trim()
         };
 
@@ -1247,8 +1232,7 @@ const importFromUrl = async (req, res) => {
       try {
         const question = new Question({
           type: 'multiple-choice',
-          category: 'Uncategorized',
-          subcategory: 'General',
+          clientNeed: 'Management of Care',
           questionText: q.questionText,
           options: q.options.length >= 2 ? q.options : ['', '', '', ''],
           correctAnswer: q.correctAnswer || '',
@@ -1317,7 +1301,7 @@ const checkDuplicate = async (req, res) => {
     let query = Question.find({
       $and: orConditions,
       isDraft: false, // Only compare against published questions
-    }).select('_id questionText type category subcategory difficulty').lean();
+    }).select('_id questionText type clientNeed difficulty').lean();
     
     if (excludeId) {
       query = query.where('_id').ne(String(excludeId));
@@ -1340,8 +1324,7 @@ const checkDuplicate = async (req, res) => {
         _id: candidate._id,
         questionText: candidate.questionText,
         type: candidate.type,
-        category: candidate.category,
-        subcategory: candidate.subcategory,
+        clientNeed: candidate.clientNeed,
         difficulty: candidate.difficulty,
         similarity: Math.round(similarity * 100),
       };
@@ -1912,27 +1895,28 @@ const getStudentProgress = async (req, res) => {
     const totalQuestions = testResults.reduce((sum, t) => sum + t.totalQuestions, 0);
     const totalCorrect = testResults.reduce((sum, t) => sum + t.score, 0);
 
-    // Calculate weak areas by category
-    const categoryStats = {};
+    // Calculate weak areas by clientNeed (with fallback to legacy answer.category for old snapshots)
+    const clientNeedStats = {};
     testResults.forEach(result => {
       if (result.answers) {
         result.answers.forEach(answer => {
-          if (answer.category) {
-            if (!categoryStats[answer.category]) {
-              categoryStats[answer.category] = { total: 0, correct: 0 };
+          const bucket = answer.clientNeed || answer.category;
+          if (bucket) {
+            if (!clientNeedStats[bucket]) {
+              clientNeedStats[bucket] = { total: 0, correct: 0 };
             }
-            categoryStats[answer.category].total += 1;
+            clientNeedStats[bucket].total += 1;
             if (answer.isCorrect) {
-              categoryStats[answer.category].correct += 1;
+              clientNeedStats[bucket].correct += 1;
             }
           }
         });
       }
     });
 
-    const weakAreas = Object.entries(categoryStats)
-      .map(([category, stats]) => ({
-        category,
+    const weakAreas = Object.entries(clientNeedStats)
+      .map(([clientNeed, stats]) => ({
+        clientNeed,
         accuracy: stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0,
         attempts: stats.total
       }))
@@ -2741,7 +2725,7 @@ const getRecentQuestions = async (req, res) => {
     const questions = await Question.find()
       .sort({ createdAt: -1 })
       .limit(5)
-      .select('questionText type category subcategory createdAt');
+      .select('questionText type clientNeed createdAt');
 
     res.json(questions);
   } catch (error) {
@@ -2817,7 +2801,7 @@ const getQuestionFlags = async (req, res) => {
 
     const [flags, total] = await Promise.all([
       QuestionFlag.find(filter)
-        .populate('questionId', 'questionText type category subcategory questionId')
+        .populate('questionId', 'questionText type clientNeed questionId')
         .populate('studentId', 'name email')
         .populate('resolvedBy', 'name')
         .sort({ createdAt: -1 })
@@ -2890,22 +2874,22 @@ const toggleQuestionReviewed = async (req, res) => {
 // @access  Private (admin only)
 const getReviewedQuestions = async (req, res) => {
   try {
-    const { page = 1, limit = 25, search, category } = req.query;
+    const { page = 1, limit = 25, search, clientNeed } = req.query;
     const filter = { reviewed: true };
 
     if (search) {
       filter.$or = [
         { questionText: { $regex: search, $options: 'i' } },
-        { category: { $regex: search, $options: 'i' } }
+        { clientNeed: { $regex: search, $options: 'i' } }
       ];
     }
-    if (category) {
-      filter.category = category;
+    if (clientNeed) {
+      filter.clientNeed = clientNeed;
     }
 
     const total = await Question.countDocuments(filter);
     const questions = await Question.find(filter)
-      .select('questionText type category subcategory reviewedAt reviewedBy difficulty isNextGen')
+      .select('questionText type clientNeed reviewedAt reviewedBy difficulty isNextGen')
       .populate('reviewedBy', 'name')
       .sort({ reviewedAt: -1 })
       .skip((page - 1) * limit)

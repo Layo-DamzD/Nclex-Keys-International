@@ -1,8 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useLocation, useNavigate, useBlocker } from 'react-router-dom';
 import axios from 'axios';
-import { CATEGORIES } from '../../constants/Categories';
-import { NCLEX_CLIENT_NEEDS_CATEGORIES } from '../../constants/ClientNeeds';
+import { NCLEX_CLIENT_NEEDS_CATEGORIES, SUBJECT_CATEGORIES } from '../../constants/ClientNeeds';
 import { resolveMediaCandidates, withCacheBust } from '../../utils/imageUpload';
 import MarkdownToolbar from '../../utils/MarkdownToolbar';
 import RationaleContent from '../../utils/RationaleContent';
@@ -24,10 +23,8 @@ const UploadQuestion = () => {
   const editingQuestion = location.state?.question;
 
   const [type, setType] = useState('multiple-choice');
-  const [category, setCategory] = useState('');
-  const [subcategory, setSubcategory] = useState('');
   const [clientNeed, setClientNeed] = useState('');
-  const [clientNeedSubcategory, setClientNeedSubcategory] = useState('');
+  const [category, setCategory] = useState('');
   const [isNextGen, setIsNextGen] = useState(false);
   const [questionText, setQuestionText] = useState('');
   const [questionImageUrl, setQuestionImageUrl] = useState('');
@@ -83,10 +80,8 @@ const UploadQuestion = () => {
     if (!editingQuestion) return;
 
     setType(editingQuestion.type || 'multiple-choice');
-    setCategory(editingQuestion.category || '');
-    setSubcategory(editingQuestion.subcategory || '');
     setClientNeed(editingQuestion.clientNeed || '');
-    setClientNeedSubcategory(editingQuestion.clientNeedSubcategory || '');
+    setCategory(editingQuestion.category || '');
     setIsNextGen(editingQuestion.isNextGen || false);
     setQuestionText(editingQuestion.questionText || '');
     setQuestionImageUrl(editingQuestion.questionImageUrl || '');
@@ -149,12 +144,12 @@ const UploadQuestion = () => {
   const rationaleRef = useRef(null);
 
   const getCurrentFormData = useCallback(() => ({
-    type, category, subcategory, clientNeed, clientNeedSubcategory, isNextGen,
+    type, clientNeed, category, isNextGen,
     questionText, questionImageUrl, options, optionImages, correctAnswer,
     rationale, rationaleImageUrl, difficulty, highlightSelectableWords,
     highlightCorrectWords, dragDropItems, matrixColumns, matrixRows,
     hotspotImageUrl, hotspotTargets, clozeTemplate, clozeBlanks,
-  }), [type, category, subcategory, clientNeed, clientNeedSubcategory, isNextGen,
+  }), [type, clientNeed, category, isNextGen,
     questionText, questionImageUrl, options, optionImages, correctAnswer,
     rationale, rationaleImageUrl, difficulty, highlightSelectableWords,
     highlightCorrectWords, dragDropItems, matrixColumns, matrixRows,
@@ -219,10 +214,8 @@ const UploadQuestion = () => {
     if (!recoveredDraft) return;
     const d = recoveredDraft;
     setType(d.type || 'multiple-choice');
-    setCategory(d.category || '');
-    setSubcategory(d.subcategory || '');
     setClientNeed(d.clientNeed || '');
-    setClientNeedSubcategory(d.clientNeedSubcategory || '');
+    setCategory(d.category || '');
     setIsNextGen(d.isNextGen || false);
     setQuestionText(d.questionText || '');
     setQuestionImageUrl(d.questionImageUrl || '');
@@ -275,12 +268,6 @@ const UploadQuestion = () => {
   const markSaved = () => {
     hasSavedRef.current = true;
     localStorage.removeItem(DRAFT_KEY);
-  };
-
-  const handleCategoryChange = (e) => {
-    const newCategory = e.target.value;
-    setCategory(newCategory);
-    setSubcategory('');
   };
 
   const handleOptionChange = (index, value) => {
@@ -361,10 +348,7 @@ const UploadQuestion = () => {
 
   const resetForm = () => {
     setType('multiple-choice');
-    setCategory('');
-    setSubcategory('');
     setClientNeed('');
-    setClientNeedSubcategory('');
     setIsNextGen(false);
     setQuestionText('');
     setQuestionImageUrl('');
@@ -610,10 +594,8 @@ const UploadQuestion = () => {
 
     const questionData = {
       type,
-      category,
-      subcategory,
       clientNeed,
-      clientNeedSubcategory,
+      category,
       isNextGen,
       questionText,
       questionImageUrl,
@@ -818,10 +800,8 @@ const UploadQuestion = () => {
 
     const questionData = {
       type,
-      category,
-      subcategory,
       clientNeed,
-      clientNeedSubcategory,
+      category,
       isNextGen,
       questionText,
       questionImageUrl,
@@ -829,7 +809,6 @@ const UploadQuestion = () => {
       rationaleImageUrl,
       exhibitUrl,
       difficulty,
-      isDraft: true, // Mark as draft
       options: options.filter((opt) => opt.trim() !== ''),
       optionImages,
       correctAnswer: correctAnswer || '',
@@ -842,6 +821,7 @@ const UploadQuestion = () => {
       hotspotTargets,
       clozeTemplate,
       clozeBlanks,
+      isDraft: true, // Mark as draft
     };
 
     try {
@@ -1006,7 +986,7 @@ const UploadQuestion = () => {
                       </span>
                     </div>
                     <div style={{ marginTop: '4px', color: '#94a3b8', fontSize: '0.8rem' }}>
-                      {m.category} &gt; {m.subcategory} | {m.type} | {m.difficulty}
+                      {m.clientNeed || m.category} | {m.type} | {m.difficulty}
                     </div>
                   </div>
                 ))}
@@ -1050,45 +1030,34 @@ const UploadQuestion = () => {
           </div>
         </div>
 
-        <div className="upload-grid-two">
-          <div className="form-group">
-            <label className="form-label">Main Category (Subject)</label>
-            <select className="form-control" value={category} onChange={handleCategoryChange} required>
-              <option value="">Select Category</option>
-              {Object.keys(CATEGORIES).filter((cat) => cat !== 'Standalone NGN' && cat !== 'Unfolding NGN').map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-          </div>
-          <div className="form-group">
-            <label className="form-label">Subcategory</label>
-            <select className="form-control" value={subcategory} onChange={(e) => setSubcategory(e.target.value)} required>
-              <option value="">Select Subcategory</option>
-              {category && CATEGORIES[category]?.map((sub) => (
-                <option key={sub} value={sub}>{sub}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
         {/* NCLEX Client Needs Classification */}
         <div className="form-group" style={{ marginTop: '16px', padding: '16px', background: '#f0f9ff', borderRadius: '8px', border: '1px solid #bae6fd' }}>
           <label className="form-label" style={{ color: '#0369a1', fontWeight: 600 }}>
             <i className="fas fa-clipboard-list me-2"></i>
-            NCLEX Client Needs Classification (Optional)
+            NCLEX Client Needs Classification
           </label>
           <p className="text-muted small mb-3">
             Categorize this question by NCLEX Client Needs framework for better test filtering.
           </p>
           <div className="form-group">
+            <label className="form-label">Subject Category</label>
+            <select
+              className="form-control"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="">Select Subject</option>
+              {SUBJECT_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+          </div>
+          <div className="form-group">
             <label className="form-label">Client Need Category</label>
-            <select 
-              className="form-control" 
-              value={clientNeedSubcategory || clientNeed} 
-              onChange={(e) => {
-                setClientNeed(e.target.value);
-                setClientNeedSubcategory(e.target.value);
-              }}
+            <select
+              className="form-control"
+              value={clientNeed}
+              onChange={(e) => setClientNeed(e.target.value)}
             >
               <option value="">Select Client Need</option>
               {NCLEX_CLIENT_NEEDS_CATEGORIES.map((cn) => (
@@ -2329,11 +2298,10 @@ const UploadQuestion = () => {
         <p className="bulk-import-help">
           Upload a CSV file to import multiple questions at once.
           <br />
-          <strong>CSV format recommended:</strong> First row headers: type, category, subcategory, clientneed, clientneedsubcategory, questiontext, options, correctanswer, rationale, difficulty
+          <strong>CSV format recommended:</strong> First row headers: type, clientneed, questiontext, options, correctanswer, rationale, difficulty, isnextgen
           <br />- no row limit per import
           <br />- type: multiple-choice | sata | fill-blank | highlight | drag-drop | matrix | hotspot | cloze-dropdown
           <br />- clientneed: NCLEX Client Need category (e.g., "Management of Care", "Safety and Infection Control", etc.)
-          <br />- clientneedsubcategory: NCLEX Client Need subcategory (e.g., "Advance Directives", "Ethical Practice", etc.)
           <br />- options: semicolon-separated (e.g., A) Option1;B) Option2)
           <br />- correctAnswer: letters (e.g., A) or comma-separated for SATA
           <br />- hotspot: use hotspotImageUrl and hotspotTargets (JSON or id|label|x|y|radius;...)

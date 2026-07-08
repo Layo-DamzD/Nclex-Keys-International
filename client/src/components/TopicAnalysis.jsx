@@ -14,6 +14,7 @@ import {
   Legend,
   Filler
 } from 'chart.js';
+import { NCLEX_CLIENT_NEEDS_CATEGORIES } from '../constants/ClientNeeds';
 
 ChartJS.register(
   CategoryScale,
@@ -28,77 +29,13 @@ ChartJS.register(
   Filler
 );
 
-// NCLEX Client Needs Framework
-const CLIENT_NEEDS_FRAMEWORK = {
-  "Safe and Effective Care Environment": [
-    "Management of Care",
-    "Safety and Infection Control"
-  ],
-  "Health Promotion and Maintenance": [
-    "Aging Process",
-    "Ante/Intra/Postpartum and Newborn Care",
-    "Developmental Stages and Transitions",
-    "Health Promotion/Disease Prevention",
-    "Health Screening",
-    "High Risk Behaviors",
-    "Immunizations",
-    "Lifestyle Choices",
-    "Physical Assessment Techniques",
-    "Self-Care"
-  ],
-  "Psychosocial Integrity": [
-    "Abuse/Neglect",
-    "Behavioral Interventions",
-    "Chemical and Other Dependencies",
-    "Coping Mechanisms",
-    "Crisis Intervention",
-    "Cultural Awareness",
-    "End of Life Care",
-    "Grief and Loss",
-    "Mental Health Concepts",
-    "Religious and Spiritual Influences on Health",
-    "Sensory/Perceptual Alterations",
-    "Situational Role Changes",
-    "Stress Management",
-    "Support Systems",
-    "Therapeutic Communication",
-    "Therapeutic Environment"
-  ],
-  "Physiological Integrity": [
-    "Basic Care and Comfort",
-    "Pharmacological and Parenteral Therapies",
-    "Reduction of Risk Potential",
-    "Physiological Adaptation"
-  ]
-};
-
-// Subject Categories
-const SUBJECT_CATEGORIES = [
-  "Adult Health",
-  "Child Health",
-  "Fundamentals",
-  "Leadership & Management",
-  "Maternal & Newborn Health",
-  "Mental Health",
-  "Pharmacology"
-];
-
 const TopicAnalysis = () => {
   const [loading, setLoading] = useState(true);
   const [allAnswers, setAllAnswers] = useState([]);
-  const [testHistory, setTestHistory] = useState([]);
 
-  // Filter states
-  const [selectedSubject, setSelectedSubject] = useState('all');
+  // Filter states — only client need (15 flat categories)
   const [selectedClientNeed, setSelectedClientNeed] = useState('all');
-  const [selectedSubcategory, setSelectedSubcategory] = useState('all');
   const [chartType, setChartType] = useState('bar'); // 'bar' or 'line' or 'doughnut'
-
-  // Available subcategories based on selected client need
-  const availableSubcategories = useMemo(() => {
-    if (selectedClientNeed === 'all') return [];
-    return CLIENT_NEEDS_FRAMEWORK[selectedClientNeed] || [];
-  }, [selectedClientNeed]);
 
   useEffect(() => {
     const fetchPerformance = async () => {
@@ -110,7 +47,6 @@ const TopicAnalysis = () => {
         const data = response.data;
 
         setAllAnswers(data.allAnswers || []);
-        setTestHistory(data.trend || []);
       } catch (error) {
         console.error('Error fetching performance data:', error);
       } finally {
@@ -120,20 +56,14 @@ const TopicAnalysis = () => {
     fetchPerformance();
   }, []);
 
-  // Reset subcategory when client need changes
-  useEffect(() => {
-    setSelectedSubcategory('all');
-  }, [selectedClientNeed]);
-
-  // Filter answers based on selected filters
+  // Filter answers based on selected client need
   const filteredAnswers = useMemo(() => {
     return allAnswers.filter(answer => {
-      if (selectedSubject !== 'all' && answer.category !== selectedSubject) return false;
-      if (selectedClientNeed !== 'all' && answer.clientNeed !== selectedClientNeed) return false;
-      if (selectedSubcategory !== 'all' && answer.clientNeedSubcategory !== selectedSubcategory) return false;
+      if (selectedClientNeed !== 'all' &&
+        (answer.clientNeed || answer.category) !== selectedClientNeed) return false;
       return true;
     });
-  }, [allAnswers, selectedSubject, selectedClientNeed, selectedSubcategory]);
+  }, [allAnswers, selectedClientNeed]);
 
   // Calculate overall statistics
   const overallStats = useMemo(() => {
@@ -155,11 +85,11 @@ const TopicAnalysis = () => {
     };
   }, [filteredAnswers]);
 
-  // Calculate topic breakdown (by subject category)
+  // Calculate topic breakdown — now grouped by clientNeed (with legacy fallback)
   const topicBreakdown = useMemo(() => {
     const breakdown = {};
     filteredAnswers.forEach(answer => {
-      const topic = answer.category || 'Unknown';
+      const topic = answer.clientNeed || answer.category || 'Unknown';
       if (!breakdown[topic]) {
         breakdown[topic] = { total: 0, correct: 0, incorrect: 0, time: 0, count: 0 };
       }
@@ -181,7 +111,7 @@ const TopicAnalysis = () => {
   const clientNeedsBreakdown = useMemo(() => {
     const breakdown = {};
     filteredAnswers.forEach(answer => {
-      const cn = answer.clientNeed || 'Uncategorized';
+      const cn = answer.clientNeed || answer.category || 'Uncategorized';
       if (!breakdown[cn]) {
         breakdown[cn] = { total: 0, correct: 0, incorrect: 0 };
       }
@@ -195,27 +125,6 @@ const TopicAnalysis = () => {
       accuracy: stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0
     })).sort((a, b) => b.total - a.total);
   }, [filteredAnswers]);
-
-  // Calculate subcategory breakdown
-  const subcategoryBreakdown = useMemo(() => {
-    if (selectedClientNeed === 'all') return [];
-
-    const breakdown = {};
-    filteredAnswers.forEach(answer => {
-      const sub = answer.clientNeedSubcategory || 'Uncategorized';
-      if (!breakdown[sub]) {
-        breakdown[sub] = { total: 0, correct: 0, incorrect: 0 };
-      }
-      breakdown[sub].total += 1;
-      if (answer.isCorrect === true) breakdown[sub].correct += 1;
-      else if (answer.isCorrect === false) breakdown[sub].incorrect += 1;
-    });
-    return Object.entries(breakdown).map(([subcategory, stats]) => ({
-      subcategory,
-      ...stats,
-      accuracy: stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0
-    })).sort((a, b) => b.total - a.total);
-  }, [filteredAnswers, selectedClientNeed]);
 
   // Performance over time
   const performanceOverTime = useMemo(() => {
@@ -238,7 +147,7 @@ const TopicAnalysis = () => {
     })).slice(-10); // Last 10 days
   }, [filteredAnswers]);
 
-  // Chart data for topic accuracy
+  // Chart data for topic accuracy (now actually client need accuracy)
   const topicChartData = {
     labels: topicBreakdown.slice(0, 8).map(t => t.topic.length > 15 ? t.topic.substring(0, 15) + '...' : t.topic),
     datasets: [{
@@ -251,20 +160,6 @@ const TopicAnalysis = () => {
         t.accuracy >= 80 ? '#16a34a' : t.accuracy >= 60 ? '#d97706' : '#dc2626'
       ),
       borderWidth: 1,
-      borderRadius: 6,
-    }]
-  };
-
-  // Chart data for client needs
-  const clientNeedsChartData = {
-    labels: clientNeedsBreakdown.map(cn => cn.clientNeed.length > 20 ? cn.clientNeed.substring(0, 20) + '...' : cn.clientNeed),
-    datasets: [{
-      label: 'Accuracy %',
-      data: clientNeedsBreakdown.map(cn => cn.accuracy),
-      backgroundColor: clientNeedsBreakdown.map(cn =>
-        cn.accuracy >= 80 ? '#22c55e' : cn.accuracy >= 60 ? '#f59e0b' : '#ef4444'
-      ),
-      borderWidth: 0,
       borderRadius: 6,
     }]
   };
@@ -369,28 +264,13 @@ const TopicAnalysis = () => {
       {/* Header */}
       <div className="analysis-header">
         <h3>Topic Analysis</h3>
-        <p className="text-muted">Track your performance by subject and client needs</p>
+        <p className="text-muted">Track your performance by client needs</p>
       </div>
 
-      {/* Filter Dropdowns */}
+      {/* Filter Dropdown */}
       <div className="filter-section">
         <div className="row g-3">
-          <div className="col-md-4">
-            <label className="form-label">
-              <i className="fas fa-book-medical me-2"></i>Subject Category
-            </label>
-            <select
-              className="form-select filter-dropdown"
-              value={selectedSubject}
-              onChange={(e) => setSelectedSubject(e.target.value)}
-            >
-              <option value="all">All Subjects</option>
-              {SUBJECT_CATEGORIES.map(cat => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-          </div>
-          <div className="col-md-4">
+          <div className="col-md-6">
             <label className="form-label">
               <i className="fas fa-clipboard-list me-2"></i>Client Need
             </label>
@@ -400,24 +280,8 @@ const TopicAnalysis = () => {
               onChange={(e) => setSelectedClientNeed(e.target.value)}
             >
               <option value="all">All Client Needs</option>
-              {Object.keys(CLIENT_NEEDS_FRAMEWORK).map(cn => (
+              {NCLEX_CLIENT_NEEDS_CATEGORIES.map(cn => (
                 <option key={cn} value={cn}>{cn}</option>
-              ))}
-            </select>
-          </div>
-          <div className="col-md-4">
-            <label className="form-label">
-              <i className="fas fa-tags me-2"></i>Subcategory
-            </label>
-            <select
-              className="form-select filter-dropdown"
-              value={selectedSubcategory}
-              onChange={(e) => setSelectedSubcategory(e.target.value)}
-              disabled={selectedClientNeed === 'all'}
-            >
-              <option value="all">All Subcategories</option>
-              {availableSubcategories.map(sub => (
-                <option key={sub} value={sub}>{sub}</option>
               ))}
             </select>
           </div>
@@ -477,11 +341,11 @@ const TopicAnalysis = () => {
       {/* Charts Section */}
       <div className="charts-section">
         <div className="row g-4">
-          {/* Subject Performance Chart */}
+          {/* Client Need Performance Chart */}
           <div className="col-lg-6">
             <div className="chart-card">
               <div className="chart-header">
-                <h5><i className="fas fa-chart-bar me-2"></i>Subject Performance</h5>
+                <h5><i className="fas fa-chart-bar me-2"></i>Client Need Performance</h5>
                 <div className="chart-type-toggle">
                   <button
                     className={`toggle-btn ${chartType === 'bar' ? 'active' : ''}`}
@@ -568,57 +432,11 @@ const TopicAnalysis = () => {
             </div>
           </div>
 
-          {/* Subcategory Breakdown */}
-          {selectedClientNeed !== 'all' && (
-            <div className="col-lg-6">
-              <div className="table-card">
-                <div className="table-header">
-                  <h5><i className="fas fa-sitemap me-2"></i>{selectedClientNeed} - Subcategories</h5>
-                </div>
-                <div className="table-body">
-                  {subcategoryBreakdown.length > 0 ? (
-                    <div className="table-responsive">
-                      <table className="table table-hover">
-                        <thead>
-                          <tr>
-                            <th>Subcategory</th>
-                            <th>Total</th>
-                            <th>Correct</th>
-                            <th>Accuracy</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {subcategoryBreakdown.map((sub, idx) => (
-                            <tr key={idx}>
-                              <td>{sub.subcategory}</td>
-                              <td>{sub.total}</td>
-                              <td>{sub.correct}</td>
-                              <td>
-                                <span className={`accuracy-badge ${sub.accuracy >= 70 ? 'success' : sub.accuracy >= 50 ? 'warning' : 'danger'}`}>
-                                  {sub.accuracy}%
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <div className="no-data">
-                      <i className="fas fa-inbox"></i>
-                      <p>No subcategory data available</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Topic Details Table */}
+          {/* Client Need Details Table */}
           <div className="col-12">
             <div className="table-card">
               <div className="table-header">
-                <h5><i className="fas fa-list-alt me-2"></i>Subject Details</h5>
+                <h5><i className="fas fa-list-alt me-2"></i>Client Need Details</h5>
               </div>
               <div className="table-body">
                 {topicBreakdown.length > 0 ? (
@@ -626,7 +444,7 @@ const TopicAnalysis = () => {
                     <table className="table table-hover">
                       <thead>
                         <tr>
-                          <th>Subject</th>
+                          <th>Client Need</th>
                           <th>Total Questions</th>
                           <th>Correct</th>
                           <th>Incorrect</th>

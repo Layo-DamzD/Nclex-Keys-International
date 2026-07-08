@@ -8,8 +8,7 @@ import SEO from '../components/SEO';
 const RAW_QUESTIONS = [
   {
     type: 'multiple-choice',
-    category: 'Adult Health',
-    subcategory: 'Cardiovascular',
+    clientNeed: 'Physiological Adaptation',
     questionText: 'Which finding in a client with heart failure requires immediate intervention?',
     options: ['Weight gain of 1 lb overnight', 'Crackles in both lungs', 'Blood pressure 130/80', 'Heart rate 88'],
     correctAnswer: 'Crackles in both lungs',
@@ -17,8 +16,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Adult Health',
-    subcategory: 'Neurologic',
+    clientNeed: 'Physiological Adaptation',
     questionText:
       'A client with increased intracranial pressure develops bradycardia, hypertension, and irregular respirations. What does this indicate?',
     options: ['Cushing triad', 'Neurogenic shock', 'Stroke recovery', 'Hypovolemia'],
@@ -27,8 +25,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Adult Health',
-    subcategory: 'Endocrine',
+    clientNeed: 'Physiological Adaptation',
     questionText: 'Which finding indicates diabetic ketoacidosis?',
     options: ['Blood glucose 90 mg/dL', 'Kussmaul respirations', 'Bradycardia', 'Hypothermia'],
     correctAnswer: 'Kussmaul respirations',
@@ -36,8 +33,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Adult Health',
-    subcategory: 'Respiratory',
+    clientNeed: 'Physiological Adaptation',
     questionText: 'Which assessment finding suggests pulmonary embolism?',
     options: ['Gradual cough', 'Sudden dyspnea', 'Bradycardia', 'Productive sputum'],
     correctAnswer: 'Sudden dyspnea',
@@ -45,8 +41,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Maternal & Newborn Health',
-    subcategory: 'Antepartum',
+    clientNeed: 'Health Promotion and Maintenance',
     questionText: 'Which finding suggests placental abruption?',
     options: ['Painless bleeding', 'Rigid abdomen', 'Soft uterus', 'No pain'],
     correctAnswer: 'Rigid abdomen',
@@ -54,8 +49,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'sata',
-    category: 'Adult Health',
-    subcategory: 'Electrolytes',
+    clientNeed: 'Physiological Adaptation',
     questionText: 'Which findings indicate hyperkalemia? Select all that apply.',
     options: ['Peaked T waves', 'Muscle weakness', 'U waves', 'Bradycardia'],
     correctAnswer: 'Peaked T waves;Muscle weakness;Bradycardia',
@@ -63,8 +57,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'sata',
-    category: 'Adult Health',
-    subcategory: 'Respiratory',
+    clientNeed: 'Physiological Adaptation',
     questionText: 'Which findings suggest respiratory distress? Select all that apply.',
     options: ['Tachypnea', 'Nasal flaring', 'Oxygen saturation 88%', 'Stable breathing'],
     correctAnswer: 'Tachypnea;Nasal flaring;Oxygen saturation 88%',
@@ -72,8 +65,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'sata',
-    category: 'Fundamentals',
-    subcategory: 'Infection Control',
+    clientNeed: 'Safety and Infection Control',
     questionText: 'Which diseases require airborne precautions? Select all that apply.',
     options: ['Tuberculosis', 'Measles', 'MRSA', 'Varicella'],
     correctAnswer: 'Tuberculosis;Measles;Varicella',
@@ -81,8 +73,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'sata',
-    category: 'Pharmacology',
-    subcategory: 'Medication Safety',
+    clientNeed: 'Pharmacological and Parenteral Therapies',
     questionText: 'Which medications increase risk of digoxin toxicity? Select all that apply.',
     options: ['Furosemide', 'Verapamil', 'Potassium supplements', 'Quinidine'],
     correctAnswer: 'Furosemide;Verapamil;Quinidine',
@@ -90,8 +81,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'sata',
-    category: 'Child Health',
-    subcategory: 'Growth & Development',
+    clientNeed: 'Health Promotion and Maintenance',
     questionText: 'Which behaviors are expected in a 2-year-old child? Select all that apply.',
     options: ['Parallel play', 'Temper tantrums', 'Sharing toys easily', 'Walking independently'],
     correctAnswer: 'Parallel play;Temper tantrums;Walking independently',
@@ -99,8 +89,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'fill-blank',
-    category: 'Pharmacology',
-    subcategory: 'Dosage Calculation',
+    clientNeed: 'Pharmacological and Parenteral Therapies',
     questionText:
       'The provider orders heparin 18 units/kg/hr for a patient weighing 70 kg. Enter the dose in units per hour.',
     options: [],
@@ -109,8 +98,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'fill-blank',
-    category: 'Pharmacology',
-    subcategory: 'Dosage Calculation',
+    clientNeed: 'Pharmacological and Parenteral Therapies',
     questionText: 'A medication order reads 5 mg/kg for a patient weighing 60 kg. Enter the total dose in mg.',
     options: [],
     correctAnswer: '300',
@@ -118,8 +106,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'fill-blank',
-    category: 'Pharmacology',
-    subcategory: 'IV Calculation',
+    clientNeed: 'Pharmacological and Parenteral Therapies',
     questionText: 'An IV infusion of 1000 mL is ordered over 8 hours. Enter the infusion rate in mL/hr.',
     options: [],
     correctAnswer: '125',
@@ -127,8 +114,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Leadership & Management',
-    subcategory: 'Delegation',
+    clientNeed: 'Management of Care',
     questionText: 'Which task can an RN delegate to a UAP?',
     options: ['Assess pain', 'Administer IV medication', 'Ambulate stable patient', 'Provide teaching'],
     correctAnswer: 'Ambulate stable patient',
@@ -136,8 +122,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Adult Health',
-    subcategory: 'GI',
+    clientNeed: 'Physiological Adaptation',
     questionText: 'Which finding indicates peritonitis?',
     options: ['Soft abdomen', 'Rigid abdomen', 'Normal bowel sounds', 'Increased appetite'],
     correctAnswer: 'Rigid abdomen',
@@ -145,8 +130,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Adult Health',
-    subcategory: 'Hematology',
+    clientNeed: 'Physiological Adaptation',
     questionText: 'Which finding suggests anemia?',
     options: ['Fatigue', 'Hypertension', 'Hyperactivity', 'Normal oxygen'],
     correctAnswer: 'Fatigue',
@@ -154,8 +138,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Mental Health',
-    subcategory: 'Crisis',
+    clientNeed: 'Psychosocial Integrity',
     questionText: 'Which statement requires immediate intervention?',
     options: ['I feel sad today', 'Life is difficult', 'I plan to kill myself tonight', 'I am tired'],
     correctAnswer: 'I plan to kill myself tonight',
@@ -163,8 +146,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Adult Health',
-    subcategory: 'Shock',
+    clientNeed: 'Physiological Adaptation',
     questionText: 'Which sign indicates septic shock?',
     options: ['Warm flushed skin', 'Bradycardia', 'Cold dry skin', 'Slow breathing'],
     correctAnswer: 'Warm flushed skin',
@@ -172,8 +154,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Adult Health',
-    subcategory: 'Respiratory',
+    clientNeed: 'Physiological Adaptation',
     questionText: 'Which finding indicates ARDS?',
     options: ['Clear lungs', 'Bilateral infiltrates', 'Normal oxygen', 'Bradycardia'],
     correctAnswer: 'Bilateral infiltrates',
@@ -181,8 +162,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Child Health',
-    subcategory: 'Respiratory',
+    clientNeed: 'Physiological Adaptation',
     questionText: 'Which disease causes a barking cough in children?',
     options: ['Asthma', 'Croup', 'Pneumonia', 'Bronchiolitis'],
     correctAnswer: 'Croup',
@@ -190,8 +170,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Adult Health',
-    subcategory: 'Electrolytes',
+    clientNeed: 'Physiological Adaptation',
     questionText: 'Which ECG change indicates hypokalemia?',
     options: ['Peaked T waves', 'U waves', 'Wide QRS', 'Flat P wave'],
     correctAnswer: 'U waves',
@@ -199,8 +178,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'multiple-choice',
-    category: 'Adult Health',
-    subcategory: 'Renal',
+    clientNeed: 'Physiological Adaptation',
     questionText: 'Which finding suggests acute kidney injury?',
     options: ['Urine output 60 mL/hr', 'Urine output 10 mL/hr', 'Clear urine', 'Normal creatinine'],
     correctAnswer: 'Urine output 10 mL/hr',
@@ -208,8 +186,7 @@ const RAW_QUESTIONS = [
   },
   {
     type: 'sata',
-    category: 'Maternal & Newborn Health',
-    subcategory: 'Complications',
+    clientNeed: 'Health Promotion and Maintenance',
     questionText: 'Which findings suggest preeclampsia? Select all that apply.',
     options: ['Hypertension', 'Proteinuria', 'Headache', 'Hypoglycemia'],
     correctAnswer: 'Hypertension;Proteinuria;Headache',
@@ -347,8 +324,7 @@ const PublicKnowledgeTest = () => {
           questionText: question.questionText,
           options: Array.isArray(question.options) ? question.options : [],
           type: question.type,
-          category: question.category,
-          subcategory: question.subcategory,
+          clientNeed: question.clientNeed,
           rationale: question.rationale,
           correctAnswer:
             question.type === 'multiple-choice'
@@ -548,7 +524,7 @@ const PublicKnowledgeTest = () => {
                 <span>
                   Question {currentIndex + 1} of {questions.length}
                 </span>
-                <span>{current.category} / {current.subcategory}</span>
+                <span>{current.clientNeed}</span>
                 <span>Answered: {answeredCount}/{questions.length}</span>
               </div>
 

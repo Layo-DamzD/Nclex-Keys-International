@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { CATEGORIES } from '../../constants/Categories';
 import { NCLEX_CLIENT_NEEDS_CATEGORIES } from '../../constants/ClientNeeds';
 
 const CreateTest = () => {
@@ -16,12 +15,12 @@ const CreateTest = () => {
   const [studentsError, setStudentsError] = useState('');
   const [selectedQuestions, setSelectedQuestions] = useState([]);
   const [questions, setQuestions] = useState([]);
-  const [filters, setFilters] = useState({ categoryType: 'subject', category: '', subcategory: '', clientNeed: '', type: '', difficulty: '' });
+  const [filters, setFilters] = useState({ clientNeed: '', type: '', difficulty: '' });
 
   const [testData, setTestData] = useState({
     title: '',
     description: '',
-    category: '',
+    clientNeed: '',
     duration: 60,
     passingScore: 70,
     assignmentType: userRole === 'superadmin' ? 'all' : 'individual', // 'all' or 'individual'
@@ -65,9 +64,7 @@ const CreateTest = () => {
       const adminToken = sessionStorage.getItem('adminToken');
       const params = new URLSearchParams({
         limit: '100',
-        ...(filters.categoryType === 'subject' && filters.category && { category: filters.category }),
-        ...(filters.categoryType === 'subject' && filters.subcategory && { subcategory: filters.subcategory }),
-        ...(filters.categoryType === 'clientNeed' && filters.clientNeed && { clientNeed: filters.clientNeed }),
+        ...(filters.clientNeed && { clientNeed: filters.clientNeed }),
         ...(filters.type && { type: filters.type }),
         ...(filters.difficulty && { difficulty: filters.difficulty }),
       });
@@ -314,51 +311,14 @@ const CreateTest = () => {
           <div className="upload-grid-four" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px' }}>
             <select
               className="form-control"
-              value={filters.categoryType}
-              onChange={(e) => setFilters({ ...filters, categoryType: e.target.value, category: '', subcategory: '', clientNeed: '' })}
+              value={filters.clientNeed}
+              onChange={(e) => setFilters({ ...filters, clientNeed: e.target.value })}
             >
-              <option value="subject">By Subject</option>
-              <option value="clientNeed">By Client Need</option>
+              <option value="">All Client Needs</option>
+              {NCLEX_CLIENT_NEEDS_CATEGORIES.map(cn => (
+                <option key={cn} value={cn}>{cn}</option>
+              ))}
             </select>
-            {filters.categoryType === 'subject' ? (
-              <>
-                <select
-                  className="form-control"
-                  value={filters.category}
-                  onChange={(e) => setFilters({ ...filters, category: e.target.value, subcategory: '' })}
-                >
-                  <option value="">All Subjects</option>
-                  {Object.keys(CATEGORIES).map(cat => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
-                <select
-                  className="form-control"
-                  value={filters.subcategory}
-                  onChange={(e) => setFilters({ ...filters, subcategory: e.target.value })}
-                  disabled={!filters.category}
-                >
-                  <option value="">All Subcategories</option>
-                  {filters.category && CATEGORIES[filters.category]?.map(sub => (
-                    <option key={sub} value={sub}>{sub}</option>
-                  ))}
-                </select>
-              </>
-            ) : (
-              <>
-                <select
-                  className="form-control"
-                  value={filters.clientNeed}
-                  onChange={(e) => setFilters({ ...filters, clientNeed: e.target.value })}
-                >
-                  <option value="">All Client Needs</option>
-                  {NCLEX_CLIENT_NEEDS_CATEGORIES.map(cn => (
-                    <option key={cn} value={cn}>{cn}</option>
-                  ))}
-                </select>
-                <div></div>
-              </>
-            )}
             <select
               className="form-control"
               value={filters.type}
@@ -385,6 +345,7 @@ const CreateTest = () => {
               <option value="medium">Medium</option>
               <option value="hard">Hard</option>
             </select>
+            <div></div>
 
           </div>
         </div>
@@ -408,7 +369,7 @@ const CreateTest = () => {
                   <label className="form-check-label" htmlFor={`q-${q._id}`}>
                     <strong>[{q.type}]</strong> {q.questionText.substring(0, 100)}...
                     <br />
-                    <small className="text-muted">{q.category} › {q.subcategory} • {String(q.difficulty || 'medium').toUpperCase()}</small>
+                    <small className="text-muted">{q.clientNeed || q.category} • {String(q.difficulty || 'medium').toUpperCase()}</small>
                   </label>
                 </div>
               ))

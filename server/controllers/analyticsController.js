@@ -1,7 +1,7 @@
 const TestResult = require('../models/testResult');
 const Question = require('../models/Question');
 const User = require('../models/user');
-const { matchCategory, matchSubcategory, CATEGORIES, getCategoriesWithExtras, NCLEX_CLIENT_NEEDS_CATEGORIES, matchClientNeedCategory, normalizeClientNeedKey } = require('../constants/categories');
+const { NCLEX_CLIENT_NEEDS_CATEGORIES, isValidClientNeed } = require('../constants/clientNeeds');
 
 // @desc    Get question usage by type
 // @route   GET /api/admin/analytics/usage-by-type
@@ -75,33 +75,34 @@ const getUsageByType = async (req, res) => {
   }
 };
 
-// @desc    Get success rate by category
-// @route   GET /api/admin/analytics/success-by-category
+// @desc    Get success rate by clientNeed (renamed from getSuccessByCategory; old export name kept as alias)
+// @route   GET /api/admin/analytics/success-by-client-need
 // @access  Private (admin only)
-const getSuccessByCategory = async (req, res) => {
+const getSuccessByClientNeed = async (req, res) => {
   try {
     const testResults = await TestResult.find({ status: 'completed' }).populate('answers.questionId');
-    const categoryStats = {};
+    const clientNeedStats = {};
 
     testResults.forEach(result => {
       if (result.answers) {
         result.answers.forEach(answer => {
           if (answer.questionId) {
-            const category = answer.questionId.category || 'Uncategorized';
-            if (!categoryStats[category]) {
-              categoryStats[category] = { total: 0, correct: 0 };
+            // Prefer the question's clientNeed; fall back to legacy answer.category for old snapshots
+            const bucket = answer.questionId.clientNeed || answer.clientNeed || answer.category || 'Uncategorized';
+            if (!clientNeedStats[bucket]) {
+              clientNeedStats[bucket] = { total: 0, correct: 0 };
             }
-            categoryStats[category].total += 1;
+            clientNeedStats[bucket].total += 1;
             if (answer.isCorrect) {
-              categoryStats[category].correct += 1;
+              clientNeedStats[bucket].correct += 1;
             }
           }
         });
       }
     });
 
-    const result = Object.entries(categoryStats).map(([category, stats]) => ({
-      category,
+    const result = Object.entries(clientNeedStats).map(([clientNeed, stats]) => ({
+      clientNeed,
       successRate: stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0,
       attempts: stats.total
     }));
@@ -112,6 +113,9 @@ const getSuccessByCategory = async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 };
+
+// Legacy alias — route still imports `getSuccessByCategory`. Do not remove.
+const getSuccessByCategory = getSuccessByClientNeed;
 
 // @desc    Get difficulty distribution
 // @route   GET /api/admin/analytics/difficulty-distribution
@@ -240,268 +244,101 @@ const getMostUsedQuestions = async (req, res) => {
   }
 };
 
-// @desc    Get detailed category statistics
-// @route   GET /api/admin/analytics/category-stats
-// @access  Private (admin only)
-const getCategoryStats = async (req, res) => {
-  try {
-    // Exclude drafts — same filter used everywhere else in the app
-    const questions = await Question.find({ isDraft: { $ne: true } }).lean();
-    const testResults = await TestResult.find({ status: 'completed' }).populate('answers.questionId');
+// getCategoryStats endpoint has been REMOVED.
+// The single-field clientNeed model has no subcategories, so the per-subject
+// breakdown is meaningless. Use getClientNeedsStats instead.
 
-    const categoryStats = {};
-
-    // Initialize with canonical CATEGORIES (same as student view)
-    Object.keys(CATEGORIES).forEach(cat => {
-      categoryStats[cat] = {
-        totalQuestions: 0,
-        totalUsage: 0,
-        correctAttempts: 0,
-        subcategories: {}
-      };
-    });
-
-    // Count questions per category/subcategory using canonical mapping
-    // ONLY count questions that match a canonical category — skip everything else
-    // EXCLUDE case-study type questions (they have their own tab)
-    questions.forEach(q => {
-      if (q.type === 'case-study') return;
-
-      const cat = matchCategory(q.category);
-
-      // Skip questions whose category doesn't match any canonical category
-      if (!categoryStats[cat]) return;
-
-      const sub = matchSubcategory(cat, q.subcategory);
-
-      // Skip subcategories that don't match any canonical subcategory for this category
-      if (!CATEGORIES[cat]?.includes(sub)) return;
-
-      categoryStats[cat].totalQuestions += 1;
-
-      if (!categoryStats[cat].subcategories[sub]) {
-        categoryStats[cat].subcategories[sub] = {
-          count: 0,
-          usage: 0,
-          correct: 0
-        };
-      }
-      categoryStats[cat].subcategories[sub].count += 1;
-    });
-
-    // Aggregate usage data from test results using canonical mapping
-    // EXCLUDE case-study type questions from subject category stats
-    testResults.forEach(result => {
-      if (result.answers) {
-        result.answers.forEach(answer => {
-          if (answer.questionId) {
-            const q = answer.questionId;
-            // Skip case-study type questions
-            if (q.type === 'case-study') return;
-
-            const cat = matchCategory(q.category);
-            // Only count if category is canonical
-            if (categoryStats[cat]) {
-              categoryStats[cat].totalUsage += 1;
-              if (answer.isCorrect) {
-                categoryStats[cat].correctAttempts += 1;
-              }
-
-              const sub = matchSubcategory(cat, q.subcategory);
-              // Only count subcategory usage if it's a canonical subcategory
-              if (CATEGORIES[cat]?.includes(sub)) {
-                if (!categoryStats[cat].subcategories[sub]) {
-                  categoryStats[cat].subcategories[sub] = {
-                    count: 0,
-                    usage: 0,
-                    correct: 0
-                  };
-                }
-                categoryStats[cat].subcategories[sub].usage += 1;
-                if (answer.isCorrect) {
-                  categoryStats[cat].subcategories[sub].correct += 1;
-                }
-              }
-            }
-          }
-        });
-      }
-    });
-
-    // Format response — include ALL canonical categories (even those with 0 questions)
-    const result = {};
-    Object.entries(categoryStats)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .forEach(([category, stats]) => {
-        // Show all canonical subcategories for this category (even those with 0 count)
-        const allSubs = CATEGORIES[category] || [];
-        const subcategories = allSubs.map(subName => {
-          const subStats = stats.subcategories[subName] || { count: 0, usage: 0, correct: 0 };
-          return {
-            name: subName,
-            count: subStats.count,
-            usage: subStats.usage,
-            successRate: subStats.usage > 0
-              ? Math.round((subStats.correct / subStats.usage) * 100)
-              : 0
-          };
-        }).sort((a, b) => b.count - a.count);
-
-        result[category] = {
-          totalQuestions: stats.totalQuestions,
-          totalUsage: stats.totalUsage,
-          successRate: stats.totalUsage > 0
-            ? Math.round((stats.correctAttempts / stats.totalUsage) * 100)
-            : 0,
-          subcategoryCount: allSubs.length,
-          subcategories
-        };
-      });
-
-    res.json(result);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error' });
-  }
-};
-
-// @desc    Get detailed client needs statistics for admin
+// @desc    Get detailed client needs statistics for admin (15 flat categories)
 // @route   GET /api/admin/analytics/client-needs-stats
 // @access  Private (admin only)
+//
+// Single-field clientNeed model — no subcategories. Returns:
+//   { stats: [{ _id, totalQuestions, totalUsage, successRate }, ...] }
 const getClientNeedsStats = async (req, res) => {
   try {
     const questions = await Question.find(
       {
         isDraft: { $ne: true },
-        $or: [
-          { clientNeed: { $exists: true, $ne: null, $ne: '' } },
-          { clientNeedSubcategory: { $exists: true, $ne: null, $ne: '' } }
-        ]
+        clientNeed: { $in: NCLEX_CLIENT_NEEDS_CATEGORIES }
       },
-      '_id clientNeed clientNeedSubcategory'
+      '_id clientNeed'
     ).lean();
 
     const testResults = await TestResult.find({ status: 'completed' }).populate('answers.questionId');
 
-    // Use shared constants and matching from categories.js
-    // (same matching logic used by student endpoints, ensures consistency)
-    // Initialize stats for all 16 categories
+    // Initialize stats for all 15 canonical categories
     const cnStats = {};
     NCLEX_CLIENT_NEEDS_CATEGORIES.forEach(cn => {
       cnStats[cn] = {
         totalQuestions: 0,
         totalUsage: 0,
-        correctAttempts: 0,
-        subcategories: {}
+        correctAttempts: 0
       };
     });
 
-    // Build question ID → matched client need map
-    const questionClientNeedMap = new Map();
+    // Count questions per clientNeed (single-field — no subcategory mapping)
+    // EXCLUDE case-study type questions from these subject stats (they have their own tab)
     questions.forEach(q => {
-      const qId = String(q._id);
-      const matched = new Set();
-
-      // Collect all raw client need values from this question
-      const rawValues = [];
-      if (q.clientNeed) rawValues.push(String(q.clientNeed).trim());
-      if (q.clientNeedSubcategory) rawValues.push(String(q.clientNeedSubcategory).trim());
-
-      for (const raw of rawValues) {
-        const canonical = matchClientNeedCategory(raw);
-        if (canonical) matched.add(canonical);
-      }
-
-      // Store all matched canonical client needs for this question
-      questionClientNeedMap.set(qId, [...matched]);
-
-      for (const cn of matched) {
-        if (cnStats[cn]) {
-          cnStats[cn].totalQuestions += 1;
-          // Track subcategory (the raw clientNeedSubcategory)
-          const rawSub = q.clientNeedSubcategory ? String(q.clientNeedSubcategory).trim() : '';
-          if (rawSub) {
-            if (!cnStats[cn].subcategories[rawSub]) {
-              cnStats[cn].subcategories[rawSub] = { count: 0, usage: 0, correct: 0 };
-            }
-            cnStats[cn].subcategories[rawSub].count += 1;
-          }
-        }
+      if (q.type === 'case-study') return;
+      const cn = q.clientNeed;
+      if (cn && cnStats[cn]) {
+        cnStats[cn].totalQuestions += 1;
       }
     });
 
-    // Aggregate usage from test results
+    // Aggregate usage from test results — prefer question.clientNeed;
+    // fall back to answer.clientNeed (new snapshots) or answer.category (legacy snapshots)
     testResults.forEach(result => {
       if (result.answers) {
         result.answers.forEach(answer => {
-          if (answer.questionId) {
-            const qId = String(answer.questionId._id || answer.questionId);
-            const matchedCNs = questionClientNeedMap.get(qId);
-            if (matchedCNs) {
-              for (const cn of matchedCNs) {
-                if (cnStats[cn]) {
-                  cnStats[cn].totalUsage += 1;
-                  if (answer.isCorrect) {
-                    cnStats[cn].correctAttempts += 1;
-                  }
-                  // Sub usage
-                  const q = answer.questionId;
-                  const rawSub = q.clientNeedSubcategory ? String(q.clientNeedSubcategory).trim() : '';
-                  if (rawSub && cnStats[cn].subcategories[rawSub]) {
-                    cnStats[cn].subcategories[rawSub].usage += 1;
-                    if (answer.isCorrect) {
-                      cnStats[cn].subcategories[rawSub].correct += 1;
-                    }
-                  }
-                }
-              }
+          const q = answer.questionId;
+          if (!q) return;
+          if (q.type === 'case-study') return;
+
+          const cn = q.clientNeed || answer.clientNeed || answer.category;
+          if (cn && cnStats[cn]) {
+            cnStats[cn].totalUsage += 1;
+            if (answer.isCorrect) {
+              cnStats[cn].correctAttempts += 1;
             }
           }
         });
       }
     });
 
-    // Format response — include ALL 16 categories
-    const result = {};
-    NCLEX_CLIENT_NEEDS_CATEGORIES
+    // Format response — array of stats sorted alphabetically by clientNeed
+    const stats = NCLEX_CLIENT_NEEDS_CATEGORIES
+      .slice()
       .sort((a, b) => a.localeCompare(b))
-      .forEach(cn => {
-        const stats = cnStats[cn];
-        const subcategories = Object.entries(stats.subcategories)
-          .map(([name, subStats]) => ({
-            name,
-            count: subStats.count,
-            usage: subStats.usage,
-            successRate: subStats.usage > 0
-              ? Math.round((subStats.correct / subStats.usage) * 100)
-              : 0
-          }))
-          .sort((a, b) => b.count - a.count);
-
-        result[cn] = {
-          totalQuestions: stats.totalQuestions,
-          totalUsage: stats.totalUsage,
-          successRate: stats.totalUsage > 0
-            ? Math.round((stats.correctAttempts / stats.totalUsage) * 100)
-            : 0,
-          subcategoryCount: subcategories.length,
-          subcategories
+      .map(cn => {
+        const s = cnStats[cn];
+        return {
+          _id: cn,
+          totalQuestions: s.totalQuestions,
+          totalUsage: s.totalUsage,
+          successRate: s.totalUsage > 0
+            ? Math.round((s.correctAttempts / s.totalUsage) * 100)
+            : 0
         };
       });
 
-    res.json(result);
+    res.json({ stats });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error' });
   }
 };
 
+// getCategoryStats endpoint has been REMOVED.
+// The single-field clientNeed model has no subcategories, so the per-subject
+// breakdown is meaningless. Use getClientNeedsStats instead.
+
 module.exports = {
   getUsageByType,
   getSuccessByCategory,
+  getSuccessByClientNeed,
   getDifficultyDistribution,
   getDailyTrend,
   getMostUsedQuestions,
-  getCategoryStats,
   getClientNeedsStats
 };

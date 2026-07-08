@@ -10,8 +10,13 @@ const answerSchema = new mongoose.Schema({
   questionText: String,
   options: [String],
   type: String,
-  category: String,     
-  subcategory: String, 
+  // NCLEX Client Need (15 flat categories) — primary field going forward
+  clientNeed: String,
+  // Legacy fields — kept for backward compatibility with pre-migration test results.
+  // New test submissions will still write these (mirrored from clientNeed) so old
+  // analytics code continues to work until it's fully removed.
+  category: String,
+  subcategory: String,
   rationale: String,
   rationaleImageUrl: String,
   highlightStart: Number,

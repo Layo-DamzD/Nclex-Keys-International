@@ -142,7 +142,7 @@ const ReviewedQuestions = () => {
           <input
             type="text"
             className="form-control"
-            placeholder="Search by text or category..."
+            placeholder="Search by text or client need..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             style={{ paddingLeft: '36px', width: '100%' }}
@@ -184,8 +184,7 @@ const ReviewedQuestions = () => {
                 <tr>
                   <th>Question</th>
                   <th>Type</th>
-                  <th>Category</th>
-                  <th>Subcategory</th>
+                  <th>Client Need</th>
                   <th>Difficulty</th>
                   <th>Reviewed Date</th>
                   <th>Reviewed By</th>
@@ -206,10 +205,7 @@ const ReviewedQuestions = () => {
                       </span>
                     </td>
                     <td style={{ fontSize: '0.82rem', color: '#475569' }}>
-                      {q.category || q.question?.category || 'N/A'}
-                    </td>
-                    <td style={{ fontSize: '0.82rem', color: '#475569' }}>
-                      {q.subcategory || q.question?.subcategory || 'N/A'}
+                      {q.clientNeed || q.question?.clientNeed || q.category || q.question?.category || 'N/A'}
                     </td>
                     <td>
                       <span className={`badge ${getDifficultyBadge(q.difficulty || q.question?.difficulty)}`}>

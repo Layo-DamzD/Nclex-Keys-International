@@ -10,7 +10,7 @@ const StudyMaterial = require('../models/StudyMaterial');
 const Feedback = require('../models/Feedback');
 const ExamSupportMessage = require('../models/ExamSupportMessage');
 const { sendExamSupportUsageEmail } = require('../services/emailService');
-const { matchCategory, matchSubcategory, CATEGORIES, getCategoriesWithExtras, getClientNeedMatches, matchClientNeedCategory, normalizeClientNeedKey } = require('../constants/categories');
+const { NCLEX_CLIENT_NEEDS_CATEGORIES, SUBJECT_CATEGORIES, isValidClientNeed, isValidCategory, normalizeClientNeed } = require('../constants/clientNeeds');
 
 const MAX_FCM_TOKENS_PER_STUDENT = 8;
 
@@ -57,7 +57,7 @@ const submitTest = async (req, res) => {
     // Fetch question docs first so we can map sub-question IDs to parent case-study IDs
     // This is needed BEFORE the tracking loop so case-study counters use parent IDs
     let questionDocs = await Question.find({ _id: { $in: questionIds } })
-      .select('_id type category subcategory questionText questionImageUrl options correctAnswer rationale rationaleImageUrl matrixRows matrixColumns hotspotImageUrl hotspotTargets clozeTemplate clozeBlanks scenario sections caseStudyType questions');
+      .select('_id type clientNeed questionText questionImageUrl options correctAnswer rationale rationaleImageUrl matrixRows matrixColumns hotspotImageUrl hotspotTargets clozeTemplate clozeBlanks scenario sections caseStudyType questions');
 
     // For case-study sub-questions, also fetch the parent case-study documents.
     const foundIds = new Set(questionDocs.map(q => String(q._id)));
@@ -66,7 +66,7 @@ const submitTest = async (req, res) => {
       const parentCaseStudies = await Question.find({
         type: 'case-study',
         'questions._id': { $in: missingIds }
-      }).select('_id type category subcategory questions scenario sections caseStudyType');
+      }).select('_id type clientNeed questions scenario sections caseStudyType');
       for (const parent of parentCaseStudies) {
         if (!foundIds.has(String(parent._id))) {
           questionDocs.push(parent);
@@ -308,8 +308,10 @@ const submitTest = async (req, res) => {
       return {
         ...result,
         type: result.type || q?.type,
-        category: result.category || q?.category,
-        subcategory: result.subcategory || q?.subcategory,
+        clientNeed: result.clientNeed || q?.clientNeed,
+        // Backward-compat mirrors for old analytics readers that still read answer.category/answer.subcategory
+        category: result.clientNeed || q?.clientNeed || result.category || q?.category,
+        subcategory: '',
         questionText: result.questionText || q?.questionText,
         questionImageUrl: result.questionImageUrl || q?.questionImageUrl,
         options: result.options || q?.options,
@@ -434,129 +436,29 @@ const submitTest = async (req, res) => {
   }
 };
 
-// @desc    Get distinct categories from questions
-// @route   GET /api/student/categories
+// @desc    Get distinct clientNeeds from questions (legacy alias; route removed)
+// @route   GET /api/student/categories  [deprecated — use /api/student/client-needs instead]
 // @access  Private
 const getCategories = async (req, res) => {
   try {
-    const categories = await Question.distinct('category');
-    res.json(categories);
+    const clientNeeds = await Question.distinct('clientNeed');
+    res.json(clientNeeds.filter(Boolean));
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error' });
   }
 };
 
-// @desc    Get question counts by subcategory for student custom tests
-// @route   GET /api/student/subcategory-counts
-// @access  Private
-const getSubcategoryCounts = async (req, res) => {
-  try {
-    const user = await User.findById(req.user.id).select('customTestUsedQuestions customTestOmittedQuestions');
-    const customUsedIds = user?.customTestUsedQuestions || [];
-    const customOmittedIds = user?.customTestOmittedQuestions || [];
+// getSubcategoryCounts endpoint has been REMOVED.
+// Single-field clientNeed model has no subcategories — use getClientNeedsCounts instead.
 
-    // Fetch all questions and remap to canonical categories/subcategories
-    // Include 'type' field so we can count case-study (NGN) questions separately per subject
-    const allQuestions = await Question.find({ isDraft: { $ne: true } }, '_id category subcategory type').lean();
-    const usedQuestions = customUsedIds.length > 0
-      ? await Question.find({ _id: { $in: customUsedIds }, isDraft: { $ne: true } }, '_id category subcategory type').lean()
-      : [];
-    const omittedQuestions = customOmittedIds.length > 0
-      ? await Question.find({ _id: { $in: customOmittedIds }, isDraft: { $ne: true } }, '_id category subcategory type').lean()
-      : [];
-
-    // Build counts using canonical category/subcategory mapping
-    // Normal questions and NGN (case-study) are counted SEPARATELY per subject
-    const buildCounts = (questions) => {
-      const acc = {
-        countsByCategorySubcategory: {},
-        countsBySubcategory: {},
-        countsByCategory: {},
-        ngnCountsByCategorySubcategory: {},
-        ngnCountsBySubcategory: {},
-        ngnCountsByCategory: {}
-      };
-      questions.forEach((q) => {
-        const canonicalCat = matchCategory(q.category);
-        const canonicalSub = matchSubcategory(canonicalCat, q.subcategory);
-
-        // Skip if category is not in canonical list
-        if (!CATEGORIES[canonicalCat]) return;
-        // Skip if subcategory is not in canonical list for this category
-        if (!CATEGORIES[canonicalCat].includes(canonicalSub)) return;
-
-        if (q.type === 'case-study') {
-          // Count case studies as NGN under their subject category
-          acc.ngnCountsByCategorySubcategory[canonicalCat] = acc.ngnCountsByCategorySubcategory[canonicalCat] || {};
-          acc.ngnCountsByCategorySubcategory[canonicalCat][canonicalSub] =
-            (acc.ngnCountsByCategorySubcategory[canonicalCat][canonicalSub] || 0) + 1;
-
-          acc.ngnCountsBySubcategory[canonicalSub] =
-            (acc.ngnCountsBySubcategory[canonicalSub] || 0) + 1;
-
-          acc.ngnCountsByCategory[canonicalCat] =
-            (acc.ngnCountsByCategory[canonicalCat] || 0) + 1;
-        } else {
-          // Normal questions
-          acc.countsByCategorySubcategory[canonicalCat] = acc.countsByCategorySubcategory[canonicalCat] || {};
-          acc.countsByCategorySubcategory[canonicalCat][canonicalSub] =
-            (acc.countsByCategorySubcategory[canonicalCat][canonicalSub] || 0) + 1;
-
-          acc.countsBySubcategory[canonicalSub] =
-            (acc.countsBySubcategory[canonicalSub] || 0) + 1;
-
-          acc.countsByCategory[canonicalCat] =
-            (acc.countsByCategory[canonicalCat] || 0) + 1;
-        }
-      });
-      return acc;
-    };
-
-    const totalCounts = buildCounts(allQuestions);
-    const usedCounts = buildCounts(usedQuestions);
-    const omittedCounts = buildCounts(omittedQuestions);
-
-    // Send canonical CATEGORIES structure (no extras) so frontend uses the same list
-    const canonicalCategories = {};
-    Object.entries(CATEGORIES).forEach(([cat, subs]) => {
-      canonicalCategories[cat] = [...subs];
-    });
-
-    res.json({
-      countsByCategorySubcategory: totalCounts.countsByCategorySubcategory,
-      countsBySubcategory: totalCounts.countsBySubcategory,
-      totalCountsByCategorySubcategory: totalCounts.countsByCategorySubcategory,
-      totalCountsBySubcategory: totalCounts.countsBySubcategory,
-      usedCountsByCategorySubcategory: usedCounts.countsByCategorySubcategory,
-      usedCountsBySubcategory: usedCounts.countsBySubcategory,
-      omittedCountsByCategorySubcategory: omittedCounts.countsByCategorySubcategory,
-      omittedCountsBySubcategory: omittedCounts.countsBySubcategory,
-      countsByCategory: totalCounts.countsByCategory,
-      usedCountsByCategory: usedCounts.countsByCategory,
-      omittedCountsByCategory: omittedCounts.countsByCategory,
-      // NGN (case-study) counts per subject — separate from normal questions
-      ngnCountsByCategorySubcategory: totalCounts.ngnCountsByCategorySubcategory,
-      ngnCountsBySubcategory: totalCounts.ngnCountsBySubcategory,
-      ngnCountsByCategory: totalCounts.ngnCountsByCategory,
-      usedNgnCountsByCategorySubcategory: usedCounts.ngnCountsByCategorySubcategory,
-      usedNgnCountsByCategory: usedCounts.ngnCountsByCategory,
-      // Send canonical categories structure so frontend uses the same list
-      categoriesWithExtras: canonicalCategories
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error' });
-  }
-};
-
-// @desc    Generate a custom test based on selected subcategories
+// @desc    Generate a custom test based on selected clientNeeds (flat 15 NCLEX categories)
 // @route   POST /api/student/generate-test
 // @access  Private
 const generateTest = async (req, res) => {
   try {
-    const { subcategories, selections, questionCount, timed, tutorMode, filterMode, clientNeedsSelections, includeTraditional, includeNextGen, difficulty, questionTypeFilter, examMode } = req.body;
-    
+    const { subcategories, selections, questionCount, timed, tutorMode, filterMode, clientNeedsSelections, clientNeeds, categories, includeTraditional, includeNextGen, difficulty, questionTypeFilter, examMode } = req.body;
+
     // Assessment mode now uses the CAT engine (routed via /api/student/cat/start)
     // This static path is no longer used for assessments.
     if (req.body.testType === 'assessment') {
@@ -566,37 +468,91 @@ const generateTest = async (req, res) => {
     }
 
     let query = {};
-    
-    // Handle Client Needs filtering
-    if (filterMode === 'clientNeeds' && Array.isArray(clientNeedsSelections) && clientNeedsSelections.length > 0) {
-      // Build query for client needs - match either clientNeed or clientNeedSubcategory
-      query.$or = clientNeedsSelections.map((item) => ({
-        $or: [
-          { clientNeed: item.clientNeed },
-          { clientNeedSubcategory: item.clientNeedSubcategory },
-          { clientNeedSubcategory: item.clientNeed } // Sometimes the client need IS the subcategory
-        ]
-      }));
-    } else {
-      // Standard category/subcategory filtering
-      const parsedSelections = Array.isArray(selections)
-        ? selections.filter((item) => item?.category && item?.subcategory)
-        : [];
 
-      if (parsedSelections.length > 0) {
-        query.$or = parsedSelections.map((item) => ({
-          category: item.category,
-          subcategory: item.subcategory
-        }));
-      } else if (Array.isArray(subcategories) && subcategories.length > 0) {
-        query.subcategory = { $in: subcategories };
-      } else {
-        return res.status(400).json({ message: 'Select at least one subcategory' });
+    // ── Resolve selected subject categories (13 NCLEX subject areas) ──
+    // New: `categories` is an array of strings (each one of the 13 subject categories).
+    const { normalizeCategory } = require('../constants/clientNeeds');
+    const resolvedCategories = [];
+    if (Array.isArray(categories)) {
+      for (const c of categories) {
+        const normalized = normalizeCategory(c);
+        if (normalized) resolvedCategories.push(normalized);
       }
     }
 
-    // For case study mode: fetch ALL case-study type questions regardless of category/subcategory
-    // Admin creates case studies under various subject categories, so we must not filter by category
+    // ── Normalize clientNeeds selection (flat list of 15 NCLEX categories) ──
+    // New canonical contract: `clientNeeds` is an array of strings (each one of the 15).
+    // Backward-compat bridges for older frontends:
+    //   - `clientNeedsSelections` was an array of {clientNeed, clientNeedSubcategory}
+    //     — take item.clientNeed (and fall back to item.clientNeedSubcategory if that's
+    //        actually one of the 15 canonical names).
+    //   - `subcategories` (legacy) was an array of {category, subcategory} pairs — map via
+    //     normalizeClientNeed(subcategory) || normalizeClientNeed(category).
+    //   - `selections` (legacy) was an array of {category, subcategory} pairs — same mapping.
+    const normalizeLegacySelection = (item) => {
+      if (!item) return null;
+      if (typeof item === 'string') return normalizeClientNeed(item);
+      const tryVals = [item.clientNeed, item.clientNeedSubcategory, item.subcategory, item.category];
+      for (const v of tryVals) {
+        if (!v) continue;
+        const cn = normalizeClientNeed(v);
+        if (cn) return cn;
+      }
+      return null;
+    };
+
+    const resolvedClientNeeds = [];
+    if (Array.isArray(clientNeeds)) {
+      for (const cn of clientNeeds) {
+        const normalized = normalizeClientNeed(cn);
+        if (normalized) resolvedClientNeeds.push(normalized);
+      }
+    }
+    // Bridge from legacy clientNeedsSelections
+    if (resolvedClientNeeds.length === 0 && Array.isArray(clientNeedsSelections) && clientNeedsSelections.length > 0) {
+      for (const item of clientNeedsSelections) {
+        const normalized = normalizeLegacySelection(item);
+        if (normalized) resolvedClientNeeds.push(normalized);
+      }
+    }
+    // Bridge from legacy `selections` array
+    if (resolvedClientNeeds.length === 0 && Array.isArray(selections) && selections.length > 0) {
+      for (const item of selections) {
+        const normalized = normalizeLegacySelection(item);
+        if (normalized) resolvedClientNeeds.push(normalized);
+      }
+    }
+    // Bridge from legacy `subcategories` array (array of strings OR array of objects)
+    if (resolvedClientNeeds.length === 0 && Array.isArray(subcategories) && subcategories.length > 0) {
+      for (const item of subcategories) {
+        const normalized = normalizeLegacySelection(item);
+        if (normalized) resolvedClientNeeds.push(normalized);
+      }
+    }
+
+    // ── Build the query: subject categories AND/OR client needs ──
+    // If both are provided, we use $and to require both filters (intersection).
+    // If only one is provided, we use that one.
+    // If neither is provided, we reject the request.
+    const hasCategories = resolvedCategories.length > 0;
+    const hasClientNeeds = resolvedClientNeeds.length > 0;
+
+    if (hasCategories && hasClientNeeds) {
+      // Both filters active — intersection
+      query.$and = [
+        { category: { $in: resolvedCategories } },
+        { clientNeed: { $in: resolvedClientNeeds } }
+      ];
+    } else if (hasCategories) {
+      query.category = { $in: resolvedCategories };
+    } else if (hasClientNeeds) {
+      query.clientNeed = { $in: resolvedClientNeeds };
+    } else {
+      return res.status(400).json({ message: 'Select at least one category or clientNeed' });
+    }
+
+    // For case study mode: fetch ALL case-study type questions regardless of clientNeed
+    // Admin creates case studies under various clientNeeds, so we must not filter
     if (req.body.testType === 'caseStudy') {
       query = { type: 'case-study' };
     }
@@ -675,10 +631,7 @@ const generateTest = async (req, res) => {
       hotspotTargets: q.hotspotTargets,
       clozeTemplate: q.clozeTemplate,
       clozeBlanks: q.clozeBlanks,
-      category: q.category,
-      subcategory: q.subcategory,
       clientNeed: q.clientNeed,
-      clientNeedSubcategory: q.clientNeedSubcategory,
       isNextGen: q.isNextGen,
       ...(q.type === 'case-study'
         ? {
@@ -826,10 +779,9 @@ const formatTimeAgo = (date) => {
 const countQuestionBank = async () => {
   const allQuestions = await Question.find(
     { isDraft: { $ne: true } },
-    '_id category subcategory clientNeed clientNeedSubcategory type'
+    '_id clientNeed type'
   ).lean();
 
-  const subjectIds = new Set();
   const clientNeedIds = new Set();
 
   // Count case studies from the CaseStudy collection directly
@@ -843,22 +795,16 @@ const countQuestionBank = async () => {
       continue;
     }
 
-    const canonicalCat = matchCategory(q.category);
-    const canonicalSub = canonicalCat ? matchSubcategory(canonicalCat, q.subcategory) : null;
-    if (canonicalCat && CATEGORIES[canonicalCat] && CATEGORIES[canonicalCat].includes(canonicalSub)) {
-      subjectIds.add(qId);
-    }
-    const cnMatches = getClientNeedMatches(q);
-    if (cnMatches.size > 0) {
+    // Single clientNeed field — count if it's a valid canonical value
+    if (q.clientNeed && isValidClientNeed(q.clientNeed)) {
       clientNeedIds.add(qId);
     }
   }
 
   return {
-    subjectCount: subjectIds.size,
     clientNeedCount: clientNeedIds.size,
     caseStudyCount: caseStudyCount,
-    total: new Set([...subjectIds, ...clientNeedIds]).size + caseStudyCount
+    total: clientNeedIds.size + caseStudyCount
   };
 };
 
@@ -987,8 +933,7 @@ const getIncorrectQuestions = async (req, res) => {
       .map(item => ({
         _id: item.questionId._id,
         questionText: item.questionId.questionText,
-        category: item.questionId.category,
-        subcategory: item.questionId.subcategory,
+        clientNeed: item.questionId.clientNeed,
         type: item.questionId.type,
         options: item.questionId.options,
         correctAnswer: item.questionId.correctAnswer,
@@ -1226,8 +1171,8 @@ const getPerformanceData = async (req, res) => {
       score: t.percentage
     }));
 
-    // Aggregate weak areas by category
-    const categoryStats = {};
+    // Aggregate weak areas by clientNeed (with fallback to legacy answer.category for old snapshots)
+    const clientNeedStats = {};
 
     // Question statistics
     let totalQuestions = 0;
@@ -1261,29 +1206,29 @@ const getPerformanceData = async (req, res) => {
             totalIncorrect += 1;
           }
 
-          // Category stats
-          const cat = answer.category || answer.subcategory || 'Unknown';
+          // ClientNeed stats — prefer clientNeed, fall back to legacy answer.category
+          const bucket = answer.clientNeed || answer.category || 'Unknown';
 
-          if (!categoryStats[cat]) {
-            categoryStats[cat] = { total: 0, correct: 0 };
+          if (!clientNeedStats[bucket]) {
+            clientNeedStats[bucket] = { total: 0, correct: 0 };
           }
-          categoryStats[cat].total += 1;
+          clientNeedStats[bucket].total += 1;
           if (answer.isCorrect === true) {
-            categoryStats[cat].correct += 1;
+            clientNeedStats[bucket].correct += 1;
           }
         });
       }
     });
 
-    const weakAreas = Object.entries(categoryStats).map(([category, stats]) => ({
-      category,
+    const weakAreas = Object.entries(clientNeedStats).map(([clientNeed, stats]) => ({
+      clientNeed,
       accuracy: stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0
     })).sort((a, b) => a.accuracy - b.accuracy);
 
     res.json({
       trend,
       weakAreas: weakAreas.length > 0 ? weakAreas : [
-        { category: 'No data yet', accuracy: 0 }
+        { clientNeed: 'No data yet', accuracy: 0 }
       ],
       stats: {
         totalTests: testResults.length,
@@ -1553,7 +1498,8 @@ const isCATAnswerCorrect = (question, answer, scoringConfig) => {
   return evaluateCATAnswer(question, answer, scoringConfig).isCorrect === true;
 };
 
-// ── Helper: get weak categories for a student (for assessment pool building) ──
+// ── Helper: get weak clientNeeds for a student (for assessment pool building) ──
+// Exported under the legacy name `getWeakCategories` for backward compat with routes.
 const getWeakCategories = async (studentId) => {
   const pastResults = await TestResult.find({
     student: studentId,
@@ -1561,27 +1507,28 @@ const getWeakCategories = async (studentId) => {
     status: 'completed'
   }).select('answers');
 
-  const categoryStats = {};
+  const clientNeedStats = {};
   pastResults.forEach(result => {
     if (result.answers && Array.isArray(result.answers)) {
       result.answers.forEach(answer => {
-        const cat = answer.category || answer.subcategory || 'Unknown';
-        if (!categoryStats[cat]) categoryStats[cat] = { total: 0, correct: 0 };
-        categoryStats[cat].total += 1;
-        if (answer.isCorrect === true) categoryStats[cat].correct += 1;
+        const bucket = answer.clientNeed || answer.category || 'Unknown';
+        if (!clientNeedStats[bucket]) clientNeedStats[bucket] = { total: 0, correct: 0 };
+        clientNeedStats[bucket].total += 1;
+        if (answer.isCorrect === true) clientNeedStats[bucket].correct += 1;
       });
     }
   });
 
   const weak = new Set();
-  Object.entries(categoryStats).forEach(([category, stats]) => {
+  Object.entries(clientNeedStats).forEach(([clientNeed, stats]) => {
     const accuracy = stats.total > 0 ? (stats.correct / stats.total) : 0.5;
-    if (accuracy < 0.7) weak.add(category);
+    if (accuracy < 0.7) weak.add(clientNeed);
   });
   return weak;
 };
 
-// ── Helper: get strong categories for a student ──
+// ── Helper: get strong clientNeeds for a student ──
+// Exported under the legacy name `getStrongCategories` for backward compat with routes.
 const getStrongCategories = async (studentId) => {
   const pastResults = await TestResult.find({
     student: studentId,
@@ -1589,22 +1536,22 @@ const getStrongCategories = async (studentId) => {
     status: 'completed'
   }).select('answers');
 
-  const categoryStats = {};
+  const clientNeedStats = {};
   pastResults.forEach(result => {
     if (result.answers && Array.isArray(result.answers)) {
       result.answers.forEach(answer => {
-        const cat = answer.category || answer.subcategory || 'Unknown';
-        if (!categoryStats[cat]) categoryStats[cat] = { total: 0, correct: 0 };
-        categoryStats[cat].total += 1;
-        if (answer.isCorrect === true) categoryStats[cat].correct += 1;
+        const bucket = answer.clientNeed || answer.category || 'Unknown';
+        if (!clientNeedStats[bucket]) clientNeedStats[bucket] = { total: 0, correct: 0 };
+        clientNeedStats[bucket].total += 1;
+        if (answer.isCorrect === true) clientNeedStats[bucket].correct += 1;
       });
     }
   });
 
   const strong = new Set();
-  Object.entries(categoryStats).forEach(([category, stats]) => {
+  Object.entries(clientNeedStats).forEach(([clientNeed, stats]) => {
     const accuracy = stats.total > 0 ? (stats.correct / stats.total) : 0.5;
-    if (accuracy >= 0.7) strong.add(category);
+    if (accuracy >= 0.7) strong.add(clientNeed);
   });
   return strong;
 };
@@ -1879,28 +1826,28 @@ const startCATSession = async (req, res) => {
         testType: { $in: ['practice', 'assessment', 'cat'] }
       }).select('answers');
 
-      // Aggregate accuracy by category
-      const categoryStats = {};
+      // Aggregate accuracy by clientNeed (with fallback to legacy answer.category)
+      const clientNeedStats = {};
       pastResults.forEach(result => {
         if (result.answers && Array.isArray(result.answers)) {
           result.answers.forEach(answer => {
-            const cat = answer.category || answer.subcategory || 'Unknown';
-            if (!categoryStats[cat]) {
-              categoryStats[cat] = { total: 0, correct: 0 };
+            const bucket = answer.clientNeed || answer.category || 'Unknown';
+            if (!clientNeedStats[bucket]) {
+              clientNeedStats[bucket] = { total: 0, correct: 0 };
             }
-            categoryStats[cat].total += 1;
-            if (answer.isCorrect === true) categoryStats[cat].correct += 1;
+            clientNeedStats[bucket].total += 1;
+            if (answer.isCorrect === true) clientNeedStats[bucket].correct += 1;
           });
         }
       });
 
-      // Build weak categories (accuracy < 70%) and strong categories (>= 70%)
+      // Build weak clientNeeds (accuracy < 70%) and strong clientNeeds (>= 70%)
       const weakCategories = new Set();
       const strongCategories = new Set();
-      Object.entries(categoryStats).forEach(([category, stats]) => {
+      Object.entries(clientNeedStats).forEach(([clientNeed, stats]) => {
         const accuracy = stats.total > 0 ? (stats.correct / stats.total) : 0.5;
-        if (accuracy < 0.7) weakCategories.add(category);
-        else strongCategories.add(category);
+        if (accuracy < 0.7) weakCategories.add(clientNeed);
+        else strongCategories.add(clientNeed);
       });
 
       // Separate questions into weak and strong pools
@@ -1908,10 +1855,10 @@ const startCATSession = async (req, res) => {
       const caseStudyQuestions = allQuestions.filter(q => q.type === 'case-study');
 
       const weakQuestions = regularQuestions.filter(q =>
-        weakCategories.has(q.category) || weakCategories.has(q.subcategory)
+        weakCategories.has(q.clientNeed)
       );
       const strongQuestions = regularQuestions.filter(q =>
-        !weakCategories.has(q.category) && !weakCategories.has(q.subcategory)
+        !weakCategories.has(q.clientNeed)
       );
 
       // Prioritise weak areas: target ~70% from weak, ~30% from strong
@@ -2276,8 +2223,9 @@ const submitCATAnswer = async (req, res) => {
           clozeBlanks: questionData?.clozeBlanks,
           highlightStart: questionData?.highlightStart,
           highlightEnd: questionData?.highlightEnd,
-          category: questionData?.category,
-          subcategory: questionData?.subcategory,
+          category: questionData?.clientNeed || questionData?.category,
+          subcategory: '',
+          clientNeed: questionData?.clientNeed,
           parentCaseStudyId: detail.subQuestionId ? detail.questionId : undefined,
           parentCaseStudyType: detail.subQuestionId ? (questionPool.find(d => String(d._id) === String(detail.questionId))?.caseStudyType || 'layered') : undefined,
           timeSpentSeconds: detail.timeSpentSeconds || session.questionTimeSpent?.[detail.subQuestionId || detail.questionId] || 0,
@@ -2713,7 +2661,7 @@ const getPerformanceDataDetailed = async (req, res) => {
 
     // Aggregate all answers for filtering
     const allAnswers = [];
-    const categoryStats = {};
+    const clientNeedStats = {};
 
     testResults.forEach(result => {
       if (result.answers && Array.isArray(result.answers)) {
@@ -2724,81 +2672,48 @@ const getPerformanceDataDetailed = async (req, res) => {
             testId: result._id
           });
 
-          // Category stats
-          const cat = answer.category || answer.subcategory || 'Unknown';
-          if (!categoryStats[cat]) {
-            categoryStats[cat] = { total: 0, correct: 0 };
+          // ClientNeed stats — prefer clientNeed, fall back to legacy answer.category
+          const bucket = answer.clientNeed || answer.category || 'Unknown';
+          if (!clientNeedStats[bucket]) {
+            clientNeedStats[bucket] = { total: 0, correct: 0 };
           }
-          categoryStats[cat].total += 1;
+          clientNeedStats[bucket].total += 1;
           if (answer.isCorrect === true) {
-            categoryStats[cat].correct += 1;
+            clientNeedStats[bucket].correct += 1;
           }
         });
       }
     });
 
-    const weakAreas = Object.entries(categoryStats).map(([category, stats]) => ({
-      category,
+    const weakAreas = Object.entries(clientNeedStats).map(([clientNeed, stats]) => ({
+      clientNeed,
       accuracy: stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0
     })).sort((a, b) => a.accuracy - b.accuracy);
 
-    // ── Bank-level statistics per subject/lesson/client need ──
+    // ── Bank-level statistics per clientNeed (single-field model) ──
     const allQuestions = await Question.find(
       { isDraft: { $ne: true } },
-      '_id category subcategory clientNeed clientNeedSubcategory type'
+      '_id clientNeed type'
     ).lean();
 
-    // Per-subject: { total, used }
-    const bankBySubject = {};
-    // Per-lesson (subcategory): { total, used }
-    const bankByLesson = {};
     // Per-client-need: { total, used }
     const bankByClientNeed = {};
-    // Per-client-need-subcategory: { total, used }
-    const bankByClientNeedSub = {};
 
     for (const q of allQuestions) {
       const qId = String(q._id);
       const isUsed = seenSet.has(qId);
 
-      // Subject mapping
-      const canonicalCat = matchCategory(q.category);
-      if (canonicalCat && CATEGORIES[canonicalCat]) {
-        if (!bankBySubject[canonicalCat]) bankBySubject[canonicalCat] = { total: 0, used: 0 };
-        bankBySubject[canonicalCat].total++;
-        if (isUsed) bankBySubject[canonicalCat].used++;
-
-        const canonicalSub = matchSubcategory(canonicalCat, q.subcategory);
-        if (canonicalSub) {
-          if (!bankByLesson[canonicalSub]) bankByLesson[canonicalSub] = { total: 0, used: 0 };
-          bankByLesson[canonicalSub].total++;
-          if (isUsed) bankByLesson[canonicalSub].used++;
-        }
-      }
-
-      // Client Need mapping
-      const cnMatches = getClientNeedMatches(q);
-      for (const cn of cnMatches) {
-        if (!bankByClientNeed[cn]) bankByClientNeed[cn] = { total: 0, used: 0 };
-        bankByClientNeed[cn].total++;
-        if (isUsed) bankByClientNeed[cn].used++;
-      }
-
-      // Client Need Subcategory mapping
-      if (q.clientNeedSubcategory && String(q.clientNeedSubcategory).trim()) {
-        const cnSub = matchClientNeedCategory(q.clientNeedSubcategory);
-        if (cnSub) {
-          if (!bankByClientNeedSub[cnSub]) bankByClientNeedSub[cnSub] = { total: 0, used: 0 };
-          bankByClientNeedSub[cnSub].total++;
-          if (isUsed) bankByClientNeedSub[cnSub].used++;
-        }
+      if (q.clientNeed && isValidClientNeed(q.clientNeed)) {
+        if (!bankByClientNeed[q.clientNeed]) bankByClientNeed[q.clientNeed] = { total: 0, used: 0 };
+        bankByClientNeed[q.clientNeed].total++;
+        if (isUsed) bankByClientNeed[q.clientNeed].used++;
       }
     }
 
     res.json({
       trend,
       weakAreas: weakAreas.length > 0 ? weakAreas : [
-        { category: 'No data yet', accuracy: 0 }
+        { clientNeed: 'No data yet', accuracy: 0 }
       ],
       stats: {
         totalTests: testResults.length,
@@ -2814,10 +2729,7 @@ const getPerformanceDataDetailed = async (req, res) => {
       // (seenQuestions can contain IDs of deleted/drafted questions)
       totalQuestionBank: allQuestions.length,
       usedQuestionCount: Math.min(seenSet.size, allQuestions.length),
-      bankBySubject,
-      bankByLesson,
-      bankByClientNeed,
-      bankByClientNeedSub
+      bankByClientNeed
     });
   } catch (error) {
     console.error(error);
@@ -2825,67 +2737,60 @@ const getPerformanceDataDetailed = async (req, res) => {
   }
 };
 
-// @desc    Get question counts by NCLEX Client Needs
+// @desc    Get question counts by NCLEX Client Needs (15 flat categories)
 // @route   GET /api/student/client-needs-counts
 // @access  Private
 const getClientNeedsCounts = async (req, res) => {
   try {
-    // Aggregate counts by BOTH clientNeed and clientNeedSubcategory fields.
-    // This mirrors how generateTest queries (it matches either field),
-    // ensuring the displayed counts match the questions actually available.
+    // Single-field clientNeed model — query questions whose clientNeed is one
+    // of the 15 canonical NCLEX categories. This mirrors how generateTest
+    // queries (it matches clientNeed via $in), ensuring the displayed counts
+    // match the questions actually available.
     const questions = await Question.find(
       {
         isDraft: { $ne: true },
-        $or: [
-          { clientNeed: { $exists: true, $ne: null, $ne: '' } },
-          { clientNeedSubcategory: { $exists: true, $ne: null, $ne: '' } }
-        ]
+        clientNeed: { $in: NCLEX_CLIENT_NEEDS_CATEGORIES }
       },
-      'clientNeed clientNeedSubcategory isNextGen type'
+      'clientNeed category isNextGen type'
     ).lean();
 
-    // Build counts keyed by normalised canonical client-need name.
-    // Use matchClientNeedCategory to map each raw DB value to one of the
-    // 16 predefined categories, then normalise with normalizeClientNeedKey
-    // (identical to the frontend's normalizeKey) so the key matches exactly
-    // what the frontend looks up.
+    // Build counts keyed by canonical clientNeed name (already a canonical
+    // string — no normalization needed since the Question schema enforces
+    // the enum).
     const countsByClientNeed = {};
     const ngnCountsByClientNeed = {};
+    const countsByCategory = {};
+    const ngnCountsByCategory = {};
 
     for (const q of questions) {
-      // Collect ALL matched canonical categories for this question
-      const matchedCNs = new Set();
-      const rawValues = [];
-      if (q.clientNeed && String(q.clientNeed).trim()) {
-        rawValues.push(String(q.clientNeed).trim());
-      }
-      if (q.clientNeedSubcategory && String(q.clientNeedSubcategory).trim()) {
-        rawValues.push(String(q.clientNeedSubcategory).trim());
-      }
-      for (const rv of rawValues) {
-        const canonical = matchClientNeedCategory(rv);
-        if (canonical) matchedCNs.add(canonical);
-      }
+      const key = q.clientNeed;
+      if (!key) continue;
 
       // Determine if this is an NGN question (case-study type)
       const isNgn = q.type === 'case-study';
+      if (isNgn) {
+        // Case studies (NGN) counted separately
+        ngnCountsByClientNeed[key] = (ngnCountsByClientNeed[key] || 0) + 1;
+      } else {
+        // Normal questions
+        countsByClientNeed[key] = (countsByClientNeed[key] || 0) + 1;
+      }
 
-      // Count under each matched canonical category (normalised key)
-      for (const cn of matchedCNs) {
-        const key = normalizeClientNeedKey(cn);
+      // Also bucket by subject category (parallel axis — every question has both)
+      if (q.category && isValidCategory(q.category)) {
         if (isNgn) {
-          // Case studies (NGN) counted separately
-          ngnCountsByClientNeed[key] = (ngnCountsByClientNeed[key] || 0) + 1;
+          ngnCountsByCategory[q.category] = (ngnCountsByCategory[q.category] || 0) + 1;
         } else {
-          // Normal questions
-          countsByClientNeed[key] = (countsByClientNeed[key] || 0) + 1;
+          countsByCategory[q.category] = (countsByCategory[q.category] || 0) + 1;
         }
       }
     }
 
     res.json({
       countsByClientNeed,
-      ngnCountsByClientNeed
+      ngnCountsByClientNeed,
+      countsByCategory,
+      ngnCountsByCategory
     });
   } catch (error) {
     console.error(error);
@@ -2911,7 +2816,7 @@ const getQuestionStatusCounts = async (req, res) => {
         console.log(`[backfill] Found ${broken.length} case-study questions missing caseStudyType, repairing...`);
         for (const q of broken) {
           // Find matching CaseStudy by linkedQuestionId or caseStudyId
-          const cs = await CaseStudy.findOne({ $or: [{ linkedQuestionId: q._id }, { _id: q.caseStudyId }] }).select('type linkedQuestionId title category subcategory scenario sections questions clientNeed clientNeedSubcategory').lean();
+          const cs = await CaseStudy.findOne({ $or: [{ linkedQuestionId: q._id }, { _id: q.caseStudyId }] }).select('type linkedQuestionId title clientNeed scenario sections questions').lean();
           if (cs) {
             const mapped = TYPE_MAP[cs.type] || 'layered';
             await Question.findByIdAndUpdate(q._id, { $set: { caseStudyType: mapped } });
@@ -2930,10 +2835,7 @@ const getQuestionStatusCounts = async (req, res) => {
           const mapped = TYPE_MAP[cs.type] || 'layered';
           const payload = {
             type: 'case-study',
-            category: cs.category || '',
-            subcategory: cs.subcategory || '',
             clientNeed: cs.clientNeed || '',
-            clientNeedSubcategory: cs.clientNeedSubcategory || '',
             questionText: cs.title || '',
             rationale: cs.scenario || '',
             difficulty: 'medium',
@@ -2960,7 +2862,7 @@ const getQuestionStatusCounts = async (req, res) => {
     // Get all questions with fields needed to determine which "tab" they belong to
     const allQuestions = await Question.find(
       { isDraft: { $ne: true } },
-      '_id category subcategory clientNeed clientNeedSubcategory isNextGen type caseStudyType questions'
+      '_id clientNeed isNextGen type caseStudyType questions'
     ).lean();
 
     // Get status sets from user document
@@ -2969,15 +2871,24 @@ const getQuestionStatusCounts = async (req, res) => {
     const markedSet = new Set((user.markedQuestions || []).map(id => String(id)));
     const omittedSet = new Set((user.customTestOmittedQuestions || []).map(id => String(id)));
 
-    // Helper: compute status counts for a given list of question IDs
+    // Helper: compute status counts for a given list of question IDs.
+    // Five-bucket classification:
+    //   unused                — never seen by this student
+    //   correct               — answered correctly on first attempt (in seenSet, NOT in incorrectSet)
+    //   incorrect             — answered incorrectly and never re-attempted correctly (in incorrectSet, NOT in seenSet)
+    //   correctOnReattempt    — was incorrect at some point, now answered correctly (in BOTH incorrectSet AND seenSet)
+    //   marked / omitted      — flagged by student (takes precedence)
     const computeCounts = (questionIds) => {
-      const counts = { unused: 0, correct: 0, incorrect: 0, marked: 0, omitted: 0 };
+      const counts = { unused: 0, correct: 0, incorrect: 0, correctOnReattempt: 0, marked: 0, omitted: 0 };
 
       for (const qId of questionIds) {
         if (markedSet.has(qId)) {
           counts.marked++;
         } else if (omittedSet.has(qId)) {
           counts.omitted++;
+        } else if (incorrectSet.has(qId) && seenSet.has(qId)) {
+          // Was wrong, now correct → correct on reattempt
+          counts.correctOnReattempt++;
         } else if (incorrectSet.has(qId)) {
           counts.incorrect++;
         } else if (seenSet.has(qId)) {
@@ -2989,12 +2900,29 @@ const getQuestionStatusCounts = async (req, res) => {
       return counts;
     };
 
-    // Partition questions into subjects (canonical categories) vs client needs vs case studies (NGN)
-    const subjectQuestionIds = [];       // Normal questions matching canonical subjects
-    const subjectNgnIds = [];             // Case studies (NGN) matching canonical subjects
-    const clientNeedQuestionIds = [];     // Normal questions matching client needs
-    const clientNeedNgnIds = [];          // Case studies (NGN) matching client needs
+    // Partition questions into buckets for both Subjects (category) AND Client Needs tabs.
+    // Every question has BOTH `category` AND `clientNeed` — no subcategories.
+    const subjectQuestionIds = [];        // Normal questions (non-case-study) with a valid category
+    const subjectNgnIds = [];              // Case studies with a valid category
+    const clientNeedQuestionIds = [];     // Normal questions with valid clientNeed
+    const clientNeedNgnIds = [];          // Case studies with valid clientNeed
     const caseStudyQuestionIds = [];      // All case studies
+
+    // Per-subject status buckets — map of category -> { questionIds: [], ngnIds: [] }
+    const perCategoryIds = {};
+    const perCategoryNgnIds = {};
+    for (const cat of SUBJECT_CATEGORIES) {
+      perCategoryIds[cat] = [];
+      perCategoryNgnIds[cat] = [];
+    }
+
+    // Per-clientNeed status buckets — map of clientNeed -> { questionIds: [], ngnIds: [] }
+    const perClientNeedIds = {};
+    const perClientNeedNgnIds = {};
+    for (const cn of NCLEX_CLIENT_NEEDS_CATEGORIES) {
+      perClientNeedIds[cn] = [];
+      perClientNeedNgnIds[cn] = [];
+    }
 
     // Per-type question ID buckets for type-filter pills
     const sataQuestionIds = [];
@@ -3013,45 +2941,38 @@ const getQuestionStatusCounts = async (req, res) => {
 
         // Classify case studies into unfolding vs standalone
         if (q.caseStudyType === 'layered') {
-          // Layered = unfolding (6-question case study) — count regardless of questions array
           unfoldingQuestionIds.push(qId);
         } else if (q.caseStudyType === 'trend' || q.caseStudyType === 'bowtie') {
-          // Bowtie / trend = standalone NGN
           standaloneQuestionIds.push(qId);
         } else if (q.caseStudyType === 'matrix') {
           // Matrix case studies — not classified as unfolding or standalone
         } else if (!q.caseStudyType) {
-          // No caseStudyType set — classify by sub-question count
           if (subQCount > 1) {
             unfoldingQuestionIds.push(qId);
           } else if (subQCount === 1) {
             standaloneQuestionIds.push(qId);
           }
-          // If 0 sub-questions, skip — can't classify
         }
 
-        // Also count SATA sub-questions inside case studies for SATA total
+        // Count SATA sub-questions inside case studies for SATA total
         if (Array.isArray(q.questions)) {
           for (const subQ of q.questions) {
             if (subQ.type === 'sata') {
-              sataQuestionIds.push(qId); // Use parent ID for status tracking
+              sataQuestionIds.push(qId);
             }
           }
         }
 
-        // Also count case studies under their subject/category as NGN
-        const canonicalCat = matchCategory(q.category);
-        const canonicalSub = canonicalCat ? matchSubcategory(canonicalCat, q.subcategory) : null;
-        const isCanonicalSubject = canonicalCat && CATEGORIES[canonicalCat] && CATEGORIES[canonicalCat].includes(canonicalSub);
-
-        if (isCanonicalSubject) {
+        // Subjects tab — count case studies as NGN under their category
+        if (q.category && isValidCategory(q.category)) {
           subjectNgnIds.push(qId);
+          perCategoryNgnIds[q.category].push(qId);
         }
 
-        // Also count case studies under client needs as NGN
-        const cnMatches = getClientNeedMatches(q);
-        if (cnMatches.size > 0) {
+        // Client Needs tab — count case studies as NGN under their clientNeed
+        if (q.clientNeed && isValidClientNeed(q.clientNeed)) {
           clientNeedNgnIds.push(qId);
+          perClientNeedNgnIds[q.clientNeed].push(qId);
         }
 
         continue;
@@ -3061,24 +2982,18 @@ const getQuestionStatusCounts = async (req, res) => {
         sataQuestionIds.push(qId);
       }
 
-      const canonicalCat = matchCategory(q.category);
-      const canonicalSub = canonicalCat ? matchSubcategory(canonicalCat, q.subcategory) : null;
-      const isCanonicalSubject = canonicalCat && CATEGORIES[canonicalCat] && CATEGORIES[canonicalCat].includes(canonicalSub);
-
-      if (isCanonicalSubject) {
+      // Subjects tab — normal questions
+      if (q.category && isValidCategory(q.category)) {
         subjectQuestionIds.push(qId);
+        perCategoryIds[q.category].push(qId);
       }
 
-      // Only count as "client need" if at least one clientNeed/clientNeedSubcategory
-      // value maps to one of the 16 predefined NCLEX Client Needs categories.
-      const cnMatches = getClientNeedMatches(q);
-      if (cnMatches.size > 0) {
+      // Client Needs tab — normal questions
+      if (q.clientNeed && isValidClientNeed(q.clientNeed)) {
         clientNeedQuestionIds.push(qId);
+        perClientNeedIds[q.clientNeed].push(qId);
       }
     }
-
-    // Some questions may belong to both (have both canonical category AND clientNeed).
-    // That's fine — they show up in both tabs.
 
     const subjectCounts = computeCounts(subjectQuestionIds);
     const subjectNgnCounts = computeCounts(subjectNgnIds);
@@ -3089,6 +3004,58 @@ const getQuestionStatusCounts = async (req, res) => {
 
     // Compute overall NGN counts (all case studies combined)
     const allNgnCounts = computeCounts(caseStudyQuestionIds);
+
+    // Per-subject status counts (for the Subjects tab in Create Test)
+    const perCategoryStatus = {};
+    const perCategoryNgnStatus = {};
+    for (const cat of SUBJECT_CATEGORIES) {
+      const normalCounts = computeCounts(perCategoryIds[cat]);
+      const ngnCounts = computeCounts(perCategoryNgnIds[cat]);
+      perCategoryStatus[cat] = {
+        unused: normalCounts.unused,
+        correct: normalCounts.correct,
+        incorrect: normalCounts.incorrect,
+        correctOnReattempt: normalCounts.correctOnReattempt,
+        marked: normalCounts.marked,
+        omitted: normalCounts.omitted,
+        total: perCategoryIds[cat].length
+      };
+      perCategoryNgnStatus[cat] = {
+        unused: ngnCounts.unused,
+        correct: ngnCounts.correct,
+        incorrect: ngnCounts.incorrect,
+        correctOnReattempt: ngnCounts.correctOnReattempt,
+        marked: ngnCounts.marked,
+        omitted: ngnCounts.omitted,
+        total: perCategoryNgnIds[cat].length
+      };
+    }
+
+    // Per-clientNeed status counts (for the Client Needs tab in Create Test)
+    const perClientNeedStatus = {};
+    const perClientNeedNgnStatus = {};
+    for (const cn of NCLEX_CLIENT_NEEDS_CATEGORIES) {
+      const normalCounts = computeCounts(perClientNeedIds[cn]);
+      const ngnCounts = computeCounts(perClientNeedNgnIds[cn]);
+      perClientNeedStatus[cn] = {
+        unused: normalCounts.unused,
+        correct: normalCounts.correct,
+        incorrect: normalCounts.incorrect,
+        correctOnReattempt: normalCounts.correctOnReattempt,
+        marked: normalCounts.marked,
+        omitted: normalCounts.omitted,
+        total: perClientNeedIds[cn].length
+      };
+      perClientNeedNgnStatus[cn] = {
+        unused: ngnCounts.unused,
+        correct: ngnCounts.correct,
+        incorrect: ngnCounts.incorrect,
+        correctOnReattempt: ngnCounts.correctOnReattempt,
+        marked: ngnCounts.marked,
+        omitted: ngnCounts.omitted,
+        total: perClientNeedNgnIds[cn].length
+      };
+    }
 
     res.json({
       // Overall (kept for backward compat)
@@ -3142,7 +3109,15 @@ const getQuestionStatusCounts = async (req, res) => {
           ...computeCounts(standaloneQuestionIds),
           total: standaloneQuestionIds.length
         }
-      }
+      },
+      // Per-clientNeed status breakdown (used by test creation UI to show
+      // unused/correct/incorrect/correctOnReattempt counters per clientNeed category).
+      // Keys are the 15 canonical clientNeed names; values are { unused, correct, incorrect, correctOnReattempt, marked, omitted, total }.
+      perClientNeedStatus,
+      perClientNeedNgnStatus,
+      // Per-subject (category) status breakdown — same shape as perClientNeedStatus but keyed by the 13 subject categories.
+      perCategoryStatus,
+      perCategoryNgnStatus
     });
 
     // Debug log for counter verification
@@ -3503,8 +3478,10 @@ const exitTestSession = async (req, res) => {
             sections: q.sections || [],
             highlightStart: subQ.highlightStart,
             highlightEnd: subQ.highlightEnd,
-            category: subQ.category || q.category,
-            subcategory: subQ.subcategory || q.subcategory,
+            clientNeed: subQ.clientNeed || q.clientNeed,
+            // Backward-compat mirrors for old analytics readers
+            category: subQ.clientNeed || q.clientNeed || subQ.category || q.category,
+            subcategory: '',
             matrixColumns: subQ.matrixColumns,
             matrixRows: subQ.matrixRows,
             hotspotImageUrl: subQ.hotspotImageUrl,
@@ -3599,8 +3576,10 @@ const exitTestSession = async (req, res) => {
           rationaleImageUrl: q.rationaleImageUrl,
           highlightStart: q.highlightStart,
           highlightEnd: q.highlightEnd,
-          category: q.category,
-          subcategory: q.subcategory,
+          clientNeed: q.clientNeed,
+          // Backward-compat mirrors for old analytics readers
+          category: q.clientNeed || q.category,
+          subcategory: '',
           matrixColumns: q.matrixColumns,
           matrixRows: q.matrixRows,
           hotspotImageUrl: q.hotspotImageUrl,
@@ -3735,8 +3714,10 @@ const exitCATSession = async (req, res) => {
           type: detail.questionType || dbQ?.type || '',
           rationale: dbQ?.rationale || '',
           rationaleImageUrl: dbQ?.rationaleImageUrl || '',
-          category: dbQ?.category || '',
-          subcategory: dbQ?.subcategory || '',
+          clientNeed: dbQ?.clientNeed || '',
+          // Backward-compat mirrors for old analytics readers
+          category: dbQ?.clientNeed || dbQ?.category || '',
+          subcategory: '',
           scenario: detail.scenario || dbQ?.scenario || '',
           highlightStart: dbQ?.highlightStart,
           highlightEnd: dbQ?.highlightEnd,
@@ -3839,7 +3820,7 @@ const getStudentFlags = async (req, res) => {
   try {
     const QuestionFlag = require('../models/QuestionFlag');
     const flags = await QuestionFlag.find({ studentId: req.user._id })
-      .populate('questionId', 'questionText type category subcategory')
+      .populate('questionId', 'questionText type clientNeed')
       .sort({ createdAt: -1 });
     res.json(flags);
   } catch (error) {
@@ -3856,7 +3837,6 @@ module.exports = {
   unregisterFcmToken,
   getAvailableTests,
   getCategories,
-  getSubcategoryCounts,
   generateTest,
   getIncorrectQuestions,
   redoQuestion,

@@ -8,8 +8,8 @@ const IncorrectQuestions = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [sortBy, setSortBy] = useState('lastAttempted'); // 'lastAttempted', 'attemptCount', 'category'
+  const [selectedClientNeed, setSelectedClientNeed] = useState('all');
+  const [sortBy, setSortBy] = useState('lastAttempted'); // 'lastAttempted', 'attemptCount', 'clientNeed'
   const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'list'
 
   useEffect(() => {
@@ -37,19 +37,19 @@ const IncorrectQuestions = () => {
     }
   };
 
-  // Get unique categories
-  const categories = useMemo(() => {
-    const cats = new Set(questions.map(q => q.category).filter(Boolean));
-    return ['all', ...Array.from(cats).sort()];
+  // Get unique client needs
+  const clientNeeds = useMemo(() => {
+    const cns = new Set(questions.map(q => q.clientNeed || q.category).filter(Boolean));
+    return ['all', ...Array.from(cns).sort()];
   }, [questions]);
 
   // Filter and sort questions
   const filteredQuestions = useMemo(() => {
     let result = [...questions];
 
-    // Filter by category
-    if (selectedCategory !== 'all') {
-      result = result.filter(q => q.category === selectedCategory);
+    // Filter by client need
+    if (selectedClientNeed !== 'all') {
+      result = result.filter(q => (q.clientNeed || q.category) === selectedClientNeed);
     }
 
     // Filter by search term
@@ -57,8 +57,7 @@ const IncorrectQuestions = () => {
       const term = searchTerm.toLowerCase();
       result = result.filter(q =>
         q.questionText?.toLowerCase().includes(term) ||
-        q.category?.toLowerCase().includes(term) ||
-        q.subcategory?.toLowerCase().includes(term)
+        (q.clientNeed || q.category)?.toLowerCase().includes(term)
       );
     }
 
@@ -67,8 +66,8 @@ const IncorrectQuestions = () => {
       switch (sortBy) {
         case 'attemptCount':
           return (b.attemptCount || 0) - (a.attemptCount || 0);
-        case 'category':
-          return (a.category || '').localeCompare(b.category || '');
+        case 'clientNeed':
+          return (a.clientNeed || a.category || '').localeCompare(b.clientNeed || b.category || '');
         case 'lastAttempted':
         default:
           const dateA = a.lastAttempted ? new Date(a.lastAttempted).getTime() : 0;
@@ -78,17 +77,17 @@ const IncorrectQuestions = () => {
     });
 
     return result;
-  }, [questions, selectedCategory, searchTerm, sortBy]);
+  }, [questions, selectedClientNeed, searchTerm, sortBy]);
 
   // Calculate stats
   const stats = useMemo(() => {
     const total = questions.length;
-    const byCategory = {};
+    const byClientNeed = {};
     questions.forEach(q => {
-      const cat = q.category || 'Unknown';
-      byCategory[cat] = (byCategory[cat] || 0) + 1;
+      const cn = q.clientNeed || q.category || 'Unknown';
+      byClientNeed[cn] = (byClientNeed[cn] || 0) + 1;
     });
-    return { total, byCategory };
+    return { total, byClientNeed };
   }, [questions]);
 
   const handleRetakeQuestion = (question) => {
@@ -133,13 +132,21 @@ const IncorrectQuestions = () => {
 
   const getCategoryColor = (category) => {
     const colors = {
-      'Adult Health': { bg: '#fef3c7', border: '#f59e0b', accent: '#d97706' },
-      'Child Health': { bg: '#dbeafe', border: '#3b82f6', accent: '#2563eb' },
-      'Fundamentals': { bg: '#dcfce7', border: '#22c55e', accent: '#16a34a' },
-      'Leadership & Management': { bg: '#f3e8ff', border: '#a855f7', accent: '#9333ea' },
-      'Maternal & Newborn Health': { bg: '#fce7f3', border: '#ec4899', accent: '#db2777' },
-      'Mental Health': { bg: '#e0e7ff', border: '#6366f1', accent: '#4f46e5' },
-      'Pharmacology': { bg: '#cffafe', border: '#06b6d4', accent: '#0891b2' },
+      'Management of Care': { bg: '#dbeafe', border: '#3b82f6', accent: '#2563eb' },
+      'Safety and Infection Control': { bg: '#dcfce7', border: '#22c55e', accent: '#16a34a' },
+      'Health Promotion and Maintenance': { bg: '#fef3c7', border: '#f59e0b', accent: '#d97706' },
+      'Psychosocial Integrity': { bg: '#e0e7ff', border: '#6366f1', accent: '#4f46e5' },
+      'Basic Care and Comfort': { bg: '#fce7f3', border: '#ec4899', accent: '#db2777' },
+      'Pharmacological and Parenteral Therapies': { bg: '#cffafe', border: '#06b6d4', accent: '#0891b2' },
+      'Reduction of Risk Potential': { bg: '#ffedd5', border: '#f97316', accent: '#ea580c' },
+      'Physiological Adaptation': { bg: '#fee2e2', border: '#ef4444', accent: '#dc2626' },
+      'Clinical Judgment': { bg: '#f3e8ff', border: '#a855f7', accent: '#9333ea' },
+      'Recognize Cues': { bg: '#e0f2fe', border: '#0ea5e9', accent: '#0284c7' },
+      'Analyze Cues': { bg: '#ede9fe', border: '#7c3aed', accent: '#6d28d9' },
+      'Prioritize Hypotheses': { bg: '#fae8ff', border: '#c026d3', accent: '#a21caf' },
+      'Generate Solutions': { bg: '#d1fae5', border: '#10b981', accent: '#059669' },
+      'Take Actions': { bg: '#fef9c3', border: '#eab308', accent: '#ca8a04' },
+      'Evaluate Outcomes': { bg: '#fce7f3', border: '#ec4899', accent: '#db2777' },
     };
     return colors[category] || { bg: '#f1f5f9', border: '#64748b', accent: '#475569' };
   };
@@ -187,8 +194,8 @@ const IncorrectQuestions = () => {
               <div className="iq-stat-label">Total Incorrect</div>
             </div>
             <div className="iq-stat-card">
-              <div className="iq-stat-value">{Object.keys(stats.byCategory).length}</div>
-              <div className="iq-stat-label">Categories</div>
+              <div className="iq-stat-value">{Object.keys(stats.byClientNeed).length}</div>
+              <div className="iq-stat-label">Client Needs</div>
             </div>
           </div>
         </div>
@@ -224,12 +231,12 @@ const IncorrectQuestions = () => {
         <div className="iq-filter-group">
           <select
             className="iq-select"
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
+            value={selectedClientNeed}
+            onChange={(e) => setSelectedClientNeed(e.target.value)}
           >
-            {categories.map(cat => (
-              <option key={cat} value={cat}>
-                {cat === 'all' ? 'All Categories' : cat}
+            {clientNeeds.map(cn => (
+              <option key={cn} value={cn}>
+                {cn === 'all' ? 'All Client Needs' : cn}
               </option>
             ))}
           </select>
@@ -241,7 +248,7 @@ const IncorrectQuestions = () => {
           >
             <option value="lastAttempted">Most Recent</option>
             <option value="attemptCount">Most Attempts</option>
-            <option value="category">By Category</option>
+            <option value="clientNeed">By Client Need</option>
           </select>
 
           <div className="iq-view-toggle">
@@ -284,16 +291,16 @@ const IncorrectQuestions = () => {
           </div>
           <h3>Great Job!</h3>
           <p>
-            {searchTerm || selectedCategory !== 'all'
+            {searchTerm || selectedClientNeed !== 'all'
               ? 'No questions match your current filters.'
               : 'You have no incorrect questions to review.'}
           </p>
-          {(searchTerm || selectedCategory !== 'all') && (
+          {(searchTerm || selectedClientNeed !== 'all') && (
             <button
               className="iq-btn iq-btn-secondary"
               onClick={() => {
                 setSearchTerm('');
-                setSelectedCategory('all');
+                setSelectedClientNeed('all');
               }}
             >
               Clear Filters
@@ -303,7 +310,7 @@ const IncorrectQuestions = () => {
       ) : (
         <div className={`iq-questions-${viewMode}`}>
           {filteredQuestions.map((q, idx) => {
-            const colorStyle = getCategoryColor(q.category);
+            const colorStyle = getCategoryColor(q.clientNeed || q.category);
             return (
               <div
                 key={q._id}
@@ -317,7 +324,7 @@ const IncorrectQuestions = () => {
                 <div className="iq-card-header">
                   <div className="iq-card-category">
                     <i className="fas fa-folder me-1"></i>
-                    {q.category || 'Unknown'}
+                    {q.clientNeed || q.category || 'Unknown'}
                   </div>
                   <div className="iq-card-badges">
                     {q.type && (
@@ -338,12 +345,6 @@ const IncorrectQuestions = () => {
                     {(idx + 1)}. {q.questionText?.substring(0, 150)}
                     {q.questionText?.length > 150 ? '...' : ''}
                   </p>
-                  {q.subcategory && (
-                    <div className="iq-subcategory">
-                      <i className="fas fa-tag me-1"></i>
-                      {q.subcategory}
-                    </div>
-                  )}
                 </div>
 
                 <div className="iq-card-footer">

@@ -2,8 +2,39 @@ const mongoose = require('mongoose');
 
 const caseStudySchema = new mongoose.Schema({
   title: { type: String, required: true },
-  category: { type: String, required: true },
-  subcategory: { type: String, required: true },
+  // Subject category — 13 NCLEX subject areas (no subcategory)
+  category: {
+    type: String,
+    required: true,
+    enum: [
+      'Adult Health', 'Critical Care', 'Dosage Calculations', 'EKG/Cardiac Monitoring',
+      'Emergency Nursing', 'Fundamentals', 'Health Promotion & Maintenance',
+      'Lab Values & Diagnostics', 'Leadership & Management', 'Maternal & Newborn Health',
+      'Mental Health', 'Pediatrics', 'Pharmacology'
+    ]
+  },
+  // NCLEX Client Need — 15 flat categories
+  clientNeed: {
+    type: String,
+    required: true,
+    enum: [
+      'Management of Care',
+      'Safety and Infection Control',
+      'Health Promotion and Maintenance',
+      'Psychosocial Integrity',
+      'Basic Care and Comfort',
+      'Pharmacological and Parenteral Therapies',
+      'Reduction of Risk Potential',
+      'Physiological Adaptation',
+      'Clinical Judgment',
+      'Recognize Cues',
+      'Analyze Cues',
+      'Prioritize Hypotheses',
+      'Generate Solutions',
+      'Take Actions',
+      'Evaluate Outcomes'
+    ]
+  },
   scenario: { type: String, required: false }, // The patient scenario (optional for trend/bowtie)
   type: { 
     type: String, 
@@ -28,6 +59,8 @@ const caseStudySchema = new mongoose.Schema({
       enum: ['multiple-choice', 'sata', 'fill-blank', 'highlight', 'drag-drop', 'matrix', 'hotspot', 'cloze-dropdown', 'bowtie'],
       required: true 
     },
+    // Per-question clientNeed (inherits from parent case study by default)
+    clientNeed: { type: String, default: '' },
     questionText: String,
     options: [String],
     correctAnswer: mongoose.Schema.Types.Mixed,

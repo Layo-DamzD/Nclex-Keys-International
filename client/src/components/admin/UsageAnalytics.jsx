@@ -52,7 +52,7 @@ const UsageAnalytics = () => {
         axios.get('/api/admin/analytics/usage-by-type', {
           headers: { Authorization: `Bearer ${token}` }
         }),
-        axios.get('/api/admin/analytics/success-by-category', {
+        axios.get('/api/admin/analytics/success-by-client-need', {
           headers: { Authorization: `Bearer ${token}` }
         }),
         axios.get('/api/admin/analytics/difficulty-distribution', {
@@ -92,7 +92,7 @@ const UsageAnalytics = () => {
   };
 
   const categoryChartData = {
-    labels: successByCategory.map(item => item.category),
+    labels: successByCategory.map(item => item.clientNeed || item.category),
     datasets: [{
       label: 'Success Rate (%)',
       data: successByCategory.map(item => item.successRate),
@@ -179,9 +179,9 @@ const UsageAnalytics = () => {
           </div>
         </div>
 
-        {/* Success Rate by Category */}
+        {/* Success Rate by Client Need */}
         <div className="admin-analytics-card">
-          <h3>Success Rate by Category</h3>
+          <h3>Success Rate by Client Need</h3>
           <div className="admin-analytics-chart-body">
             {successByCategory.length > 0 ? (
               <Bar 

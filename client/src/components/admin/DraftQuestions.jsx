@@ -150,8 +150,7 @@ const DraftQuestions = () => {
       <div style={{ maxWidth: '100%' }}>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
           <span className={`badge ${getTypeBadge(q.type)}`} style={{ fontSize: '0.75rem' }}>{getTypeLabel(q.type)}</span>
-          <span className="badge" style={{ background: '#f1f5f9', color: '#475569', fontSize: '0.75rem' }}>{q.category || ''}</span>
-          <span className="badge" style={{ background: '#f1f5f9', color: '#475569', fontSize: '0.75rem' }}>{q.subcategory || ''}</span>
+          <span className="badge" style={{ background: '#f1f5f9', color: '#475569', fontSize: '0.75rem' }}>{q.clientNeed || q.category || ''}</span>
           {q.difficulty && <span className={`badge ${getDifficultyBadge(q.difficulty)}`} style={{ fontSize: '0.75rem' }}>{q.difficulty}</span>}
           <span className="badge" style={{ background: '#fef3c7', color: '#92400e', fontSize: '0.75rem' }}>DRAFT</span>
         </div>
@@ -368,8 +367,7 @@ const DraftQuestions = () => {
                       <span className="badge" style={{ background: '#e0f2fe', color: '#0369a1', fontSize: '12px', padding: '4px 10px', borderRadius: '12px' }}>{getTypeLabel(draft.type)}</span>
                     </div>
                     <div style={{ display: 'flex', gap: '16px', color: '#64748b', fontSize: '14px', marginBottom: '8px' }}>
-                      <span><i className="fas fa-folder me-1"></i>{draft.category || 'No category'}</span>
-                      <span><i className="fas fa-tag me-1"></i>{draft.subcategory || 'No subcategory'}</span>
+                      <span><i className="fas fa-folder me-1"></i>{draft.clientNeed || draft.category || 'No client need'}</span>
                       {draft.difficulty && <span><i className="fas fa-signal me-1"></i>{draft.difficulty}</span>}
                     </div>
                     <p style={{ color: '#94a3b8', margin: 0, fontSize: '12px' }}>

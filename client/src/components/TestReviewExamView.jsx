@@ -391,7 +391,7 @@ const TestReviewExamView = ({
 
     const sectionsMap = {};
     answers.forEach((a) => {
-      const section = a.category || a.subcategory || 'Uncategorized';
+      const section = a.clientNeed || a.category || 'Uncategorized';
       if (!sectionsMap[section]) {
         sectionsMap[section] = {
           section,
@@ -454,7 +454,7 @@ const TestReviewExamView = ({
         ...item,
         index: idx,
         status: getAnswerStatusMeta(item),
-        sectionLabel: item.category || item.subcategory || 'General',
+        sectionLabel: item.clientNeed || item.category || 'General',
         qidLabel: item.qid || item.questionCode || (item.questionId ? String(item.questionId).slice(-6) : `${idx + 1}`),
         difficultyLabel: item.difficulty ? normalizeTypeLabel(item.difficulty) : normalizeTypeLabel(item.type || 'Unknown'),
         marksLabel: formatMarksLabel(item),
@@ -546,22 +546,17 @@ const TestReviewExamView = ({
 
   const analysisBlocks = useMemo(() => {
     const bySubject = {};
-    const bySystem = {};
 
     answers.forEach((item) => {
-      const subjectKey = item.category || 'General';
-      const systemKey = item.subcategory || item.category || 'General';
+      const subjectKey = item.clientNeed || item.category || 'General';
       const isCorrect = item?.isCorrect === true;
 
       if (!bySubject[subjectKey]) bySubject[subjectKey] = { name: subjectKey, total: 0, correct: 0 };
-      if (!bySystem[systemKey]) bySystem[systemKey] = { name: systemKey, total: 0, correct: 0 };
 
       bySubject[subjectKey].total += 1;
-      bySystem[systemKey].total += 1;
 
       if (isCorrect) {
         bySubject[subjectKey].correct += 1;
-        bySystem[systemKey].correct += 1;
       }
     });
 
@@ -575,7 +570,7 @@ const TestReviewExamView = ({
 
     return {
       subjects: sortRows(bySubject),
-      systems: sortRows(bySystem),
+      systems: [],
     };
   }, [answers]);
 
@@ -1658,17 +1653,17 @@ const TestReviewExamView = ({
               </div>
             </div>
 
-            {/* Subjects and Systems Tables */}
+            {/* Client Needs and Systems Tables */}
             <div className="analysis-tables-grid">
-              {/* Subjects Table */}
+              {/* Client Needs Table */}
               <div className="analysis-table-section">
                 <div className="analysis-section-header">
-                  <h4><i className="fas fa-book-medical"></i> Subjects</h4>
+                  <h4><i className="fas fa-book-medical"></i> Client Needs</h4>
                   <span className="analysis-section-count">{analysisBlocks.subjects.length} items</span>
                 </div>
                 <div className="analysis-table-container">
                   {analysisBlocks.subjects.length === 0 ? (
-                    <p className="text-muted p-3">No subject data available</p>
+                    <p className="text-muted p-3">No client need data available</p>
                   ) : (
                     analysisBlocks.subjects.map((row, idx) => (
                       <div key={`subject-${row.name}-${idx}`} className="analysis-row">
@@ -1691,8 +1686,8 @@ const TestReviewExamView = ({
                 </div>
               </div>
 
-              {/* Systems Table */}
-              <div className="analysis-table-section">
+              {/* Systems Table (collapsed into Client Needs — kept for layout compat, always empty) */}
+              <div className="analysis-table-section" style={{ display: 'none' }}>
                 <div className="analysis-section-header">
                   <h4><i className="fas fa-heartbeat"></i> Systems</h4>
                   <span className="analysis-section-count">{analysisBlocks.systems.length} items</span>

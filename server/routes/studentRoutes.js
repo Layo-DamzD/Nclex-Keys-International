@@ -8,8 +8,6 @@ const {
   registerFcmToken,
   unregisterFcmToken,
   getAvailableTests,
-  getCategories,
-  getSubcategoryCounts,
   generateTest,
   getIncorrectQuestions,
   redoQuestion,
@@ -55,8 +53,14 @@ router.get('/activity', protect, getRecentActivity);
 router.post('/fcm-token', protect, registerFcmToken);
 router.delete('/fcm-token', protect, unregisterFcmToken);
 router.get('/available-tests', protect, getAvailableTests);
-router.get('/categories', protect, getCategories);
-router.get('/subcategory-counts', protect, getSubcategoryCounts);
+router.get(
+  '/client-needs',
+  protect,
+  (req, res) => {
+    const { NCLEX_CLIENT_NEEDS_CATEGORIES } = require('../constants/clientNeeds');
+    res.json(NCLEX_CLIENT_NEEDS_CATEGORIES);
+  }
+);
 router.get('/client-needs-counts', protect, getClientNeedsCounts);
 router.get('/question-status-counts', protect, getQuestionStatusCounts);
 router.post('/generate-test', protect, generateTest);

@@ -33,8 +33,10 @@ const caseStudyQuestionSchema = new mongoose.Schema({
     enum: ['multiple-choice', 'sata', 'fill-blank', 'highlight', 'drag-drop', 'cloze-dropdown', 'bowtie', 'matrix', 'hotspot'],
     required: true
   },
+  // NCLEX Client Need (one of 15 flat categories — no subcategories)
+  clientNeed: { type: String, default: '' },
+  // Subject category (13 subject areas — no subcategory)
   category: { type: String, default: '' },
-  subcategory: { type: String, default: '' },
   questionText: { type: String, default: '' },
   questionImageUrl: { type: String, default: '' },
   options: [String],
@@ -149,14 +151,52 @@ const questionSchema = new mongoose.Schema({
     required: true
   },
 
-  // Basic fields
-  category: { type: String, required: true },
-  subcategory: { type: String, required: true },
+  // Subject category — 13 NCLEX subject areas (no subcategory).
+  // Used for the "Subjects" tab on student dashboard / Create Test.
+  category: {
+    type: String,
+    required: true,
+    enum: [
+      'Adult Health',
+      'Critical Care',
+      'Dosage Calculations',
+      'EKG/Cardiac Monitoring',
+      'Emergency Nursing',
+      'Fundamentals',
+      'Health Promotion & Maintenance',
+      'Lab Values & Diagnostics',
+      'Leadership & Management',
+      'Maternal & Newborn Health',
+      'Mental Health',
+      'Pediatrics',
+      'Pharmacology'
+    ]
+  },
 
-  // Client Needs framework (NCLEX categorization)
-  clientNeed: { type: String, default: '' }, // e.g., "Safe and Effective Care Environment"
-  clientNeedSubcategory: { type: String, default: '' }, // e.g., "Management of Care"
-  
+  // NCLEX Client Need — 15 flat categories (see constants/clientNeeds.js).
+  // Used for the "Client Needs" tab on student dashboard / Create Test.
+  clientNeed: {
+    type: String,
+    required: true,
+    enum: [
+      'Management of Care',
+      'Safety and Infection Control',
+      'Health Promotion and Maintenance',
+      'Psychosocial Integrity',
+      'Basic Care and Comfort',
+      'Pharmacological and Parenteral Therapies',
+      'Reduction of Risk Potential',
+      'Physiological Adaptation',
+      'Clinical Judgment',
+      'Recognize Cues',
+      'Analyze Cues',
+      'Prioritize Hypotheses',
+      'Generate Solutions',
+      'Take Actions',
+      'Evaluate Outcomes'
+    ]
+  },
+
   // Next Generation NCLEX flag
   isNextGen: { type: Boolean, default: false },
 
@@ -226,6 +266,7 @@ const questionSchema = new mongoose.Schema({
 questionSchema.index({ isDraft: 1, reviewed: 1, createdAt: -1 });
 questionSchema.index({ reviewed: 1, createdAt: -1 });
 questionSchema.index({ isDraft: 1, createdAt: -1 });
+questionSchema.index({ clientNeed: 1 });
 
 // Pre-save hook: validate and sanitize correctAnswer for all non-draft MC/SATA questions
 // Mongoose 9+ requires async middleware — do NOT use callback-style function(next)

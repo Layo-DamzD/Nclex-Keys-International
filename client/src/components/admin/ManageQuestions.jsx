@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
-import { CATEGORIES } from '../../constants/Categories';
+import { NCLEX_CLIENT_NEEDS_CATEGORIES } from '../../constants/ClientNeeds';
 import RationaleContent from '../../utils/RationaleContent';
 import OptionContent from '../../utils/OptionContent';
 
@@ -17,7 +17,7 @@ const ManageQuestions = ({ onSectionChange }) => {
   const searchTimerRef = useRef(null);
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [filters, setFilters] = useState({
-    category: '',
+    clientNeed: '',
     type: '',
     uncategorized: searchParams.get('uncategorized') === 'true'
   });
@@ -33,14 +33,14 @@ const ManageQuestions = ({ onSectionChange }) => {
   const [markingReviewed, setMarkingReviewed] = useState(null);
   const [unmarkingId, setUnmarkingId] = useState(null);
 
-  const categories = ['__uncategorized__', '', ...Object.keys(CATEGORIES).filter((cat) => cat !== 'Standalone NGN' && cat !== 'Unfolding NGN')];
+  const clientNeeds = ['__uncategorized__', '', ...NCLEX_CLIENT_NEEDS_CATEGORIES];
   const types = ['', 'multiple-choice', 'sata', 'fill-blank', 'highlight', 'drag-drop', 'matrix', 'hotspot', 'cloze-dropdown', 'case-study'];
 
   // Sync filters with URL search params (e.g. when clicking "Uncategorized" from AdminStats)
   useEffect(() => {
     const uncategorizedParam = searchParams.get('uncategorized') === 'true';
     if (uncategorizedParam && !filters.uncategorized) {
-      setFilters((prev) => ({ ...prev, category: '', type: '', uncategorized: true }));
+      setFilters((prev) => ({ ...prev, clientNeed: '', type: '', uncategorized: true }));
       setPagination((prev) => ({ ...prev, page: 1 }));
     }
   }, [searchParams]);
@@ -73,7 +73,7 @@ const ManageQuestions = ({ onSectionChange }) => {
         limit: pagination.perPage,
         isDraft: 'false',
         ...(filters.uncategorized && { uncategorized: 'true' }),
-        ...(!filters.uncategorized && filters.category && { category: filters.category }),
+        ...(!filters.uncategorized && filters.clientNeed && { clientNeed: filters.clientNeed }),
         ...(!filters.uncategorized && filters.type && { type: filters.type }),
         excludeReviewed: 'true',
         ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
@@ -108,12 +108,12 @@ const ManageQuestions = ({ onSectionChange }) => {
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
-    if (name === 'category') {
+    if (name === 'clientNeed') {
       if (value === '__uncategorized__') {
-        setFilters({ category: '', type: '', uncategorized: true });
+        setFilters({ clientNeed: '', type: '', uncategorized: true });
         setSearchParams({ uncategorized: 'true' });
       } else {
-        setFilters((prev) => ({ ...prev, category: value, uncategorized: false }));
+        setFilters((prev) => ({ ...prev, clientNeed: value, uncategorized: false }));
         setSearchParams({});
       }
     } else {
@@ -568,8 +568,7 @@ const ManageQuestions = ({ onSectionChange }) => {
         {/* Question meta */}
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
           <span className={`badge ${getTypeBadge(q.type)}`} style={{ fontSize: '0.75rem' }}>{getTypeLabel(q.type)}</span>
-          <span className="badge" style={{ background: '#f1f5f9', color: '#475569', fontSize: '0.75rem' }}>{q.category}</span>
-          <span className="badge" style={{ background: '#f1f5f9', color: '#475569', fontSize: '0.75rem' }}>{q.subcategory}</span>
+          <span className="badge" style={{ background: '#f1f5f9', color: '#475569', fontSize: '0.75rem' }}>{q.clientNeed || q.category}</span>
           <span className={`badge ${getDifficultyBadge(q.difficulty)}`} style={{ fontSize: '0.75rem' }}>{q.difficulty}</span>
         </div>
 
@@ -822,15 +821,15 @@ const ManageQuestions = ({ onSectionChange }) => {
             )}
           </div>
           <select
-            name="category"
-            value={filters.uncategorized ? '__uncategorized__' : filters.category}
+            name="clientNeed"
+            value={filters.uncategorized ? '__uncategorized__' : filters.clientNeed}
             onChange={handleFilterChange}
             className="form-control manage-questions-filter-control"
             style={{ width: 'min(220px, 100%)' }}
           >
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat === '__uncategorized__' ? '⚠️ Uncategorized' : (cat || 'All Categories')}
+            {clientNeeds.map((cn) => (
+              <option key={cn} value={cn}>
+                {cn === '__uncategorized__' ? '⚠️ Uncategorized' : (cn || 'All Client Needs')}
               </option>
             ))}
           </select>
@@ -890,7 +889,7 @@ const ManageQuestions = ({ onSectionChange }) => {
           <button
             className="btn btn-sm btn-outline-secondary"
             onClick={() => {
-              setFilters({ category: '', type: '', uncategorized: false });
+              setFilters({ clientNeed: '', type: '', uncategorized: false });
               setSearchParams({});
               setPagination((prev) => ({ ...prev, page: 1 }));
             }}
@@ -958,7 +957,7 @@ const ManageQuestions = ({ onSectionChange }) => {
                   </div>
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
                     <span className="badge" style={{ background: '#e0e7ff', color: '#3730a3', fontSize: '0.7rem' }}>{result.question.type || 'N/A'}</span>
-                    <span className="badge" style={{ background: '#f1f5f9', color: '#475569', fontSize: '0.7rem' }}>{result.question.category || 'N/A'}</span>
+                    <span className="badge" style={{ background: '#f1f5f9', color: '#475569', fontSize: '0.7rem' }}>{result.question.clientNeed || result.question.category || 'N/A'}</span>
                     <span className="badge" style={{ background: '#f1f5f9', color: '#475569', fontSize: '0.7rem' }}>ID: {result.question._id?.substring(0, 8)}</span>
                   </div>
                 </div>
@@ -982,7 +981,7 @@ const ManageQuestions = ({ onSectionChange }) => {
                     </div>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
                       <span className="badge" style={{ background: '#fef3c7', color: '#92400e', fontSize: '0.7rem' }}>{match.type || 'N/A'}</span>
-                      <span className="badge" style={{ background: '#f1f5f9', color: '#475569', fontSize: '0.7rem' }}>{match.category || 'N/A'}</span>
+                      <span className="badge" style={{ background: '#f1f5f9', color: '#475569', fontSize: '0.7rem' }}>{match.clientNeed || match.category || 'N/A'}</span>
                       <span className="badge" style={{ background: '#f1f5f9', color: '#475569', fontSize: '0.7rem' }}>ID: {match._id?.substring(0, 8)}</span>
                     </div>
 
@@ -1068,7 +1067,6 @@ const ManageQuestions = ({ onSectionChange }) => {
             <col className="col-question" />
             <col className="col-type" />
             <col className="col-category" />
-            <col className="col-subcategory" />
             <col className="col-difficulty" />
             <col className="col-times" />
             <col className="col-success" />
@@ -1087,8 +1085,7 @@ const ManageQuestions = ({ onSectionChange }) => {
               <th>ID</th>
               <th>Question</th>
               <th>Type</th>
-              <th>Category</th>
-              <th>Subcategory</th>
+              <th>Client Need</th>
               <th>Difficulty</th>
               <th>Times Used</th>
               <th>Success Rate</th>
@@ -1140,10 +1137,7 @@ const ManageQuestions = ({ onSectionChange }) => {
                     {getTypeLabel(q.type)}
                   </span>
                 </td>
-                <td className="mq-category-cell">{q.category}</td>
-                <td>
-                  <span className="mq-subcategory-text">{q.subcategory}</span>
-                </td>
+                <td className="mq-category-cell">{q.clientNeed || q.category}</td>
                 <td>
                   <span className={`badge ${getDifficultyBadge(q.difficulty)}`}>
                     {q.difficulty}
@@ -1390,7 +1384,7 @@ const ManageQuestions = ({ onSectionChange }) => {
                           <strong>Question:</strong> {cleanQuestionPrefix(mergeModal.fullOriginal?.questionText || mergeModal.original?.questionText || '')}
                         </p>
                         <p style={{ marginBottom: '4px' }}><strong>Type:</strong> <span className="badge bg-primary">{mergeModal.fullOriginal?.type || mergeModal.original?.type || 'N/A'}</span></p>
-                        <p style={{ marginBottom: '4px' }}><strong>Category:</strong> {mergeModal.fullOriginal?.category || 'N/A'} / {mergeModal.fullOriginal?.subcategory || 'N/A'}</p>
+                        <p style={{ marginBottom: '4px' }}><strong>Client Need:</strong> {mergeModal.fullOriginal?.clientNeed || mergeModal.fullOriginal?.category || 'N/A'}</p>
                         <p style={{ marginBottom: '4px' }}><strong>Difficulty:</strong> <span className="badge bg-secondary">{mergeModal.fullOriginal?.difficulty || 'N/A'}</span></p>
                         {Array.isArray(mergeModal.fullOriginal?.options) && mergeModal.fullOriginal.options.length > 0 && (
                           <div style={{ marginTop: '8px' }}>
@@ -1430,7 +1424,7 @@ const ManageQuestions = ({ onSectionChange }) => {
                           <strong>Question:</strong> {cleanQuestionPrefix(mergeModal.fullMatch?.questionText || mergeModal.match?.questionText || '')}
                         </p>
                         <p style={{ marginBottom: '4px' }}><strong>Type:</strong> <span className="badge bg-primary">{mergeModal.fullMatch?.type || mergeModal.match?.type || 'N/A'}</span></p>
-                        <p style={{ marginBottom: '4px' }}><strong>Category:</strong> {mergeModal.fullMatch?.category || mergeModal.match?.category || 'N/A'} / {mergeModal.fullMatch?.subcategory || mergeModal.match?.subcategory || 'N/A'}</p>
+                        <p style={{ marginBottom: '4px' }}><strong>Client Need:</strong> {mergeModal.fullMatch?.clientNeed || mergeModal.match?.clientNeed || mergeModal.fullMatch?.category || mergeModal.match?.category || 'N/A'}</p>
                         <p style={{ marginBottom: '4px' }}><strong>Difficulty:</strong> <span className="badge bg-secondary">{mergeModal.fullMatch?.difficulty || mergeModal.match?.difficulty || 'N/A'}</span></p>
                         {Array.isArray(mergeModal.fullMatch?.options) && mergeModal.fullMatch.options.length > 0 && (
                           <div style={{ marginTop: '8px' }}>
