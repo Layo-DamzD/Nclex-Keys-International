@@ -2862,7 +2862,7 @@ const getQuestionStatusCounts = async (req, res) => {
     // Get all questions with fields needed to determine which "tab" they belong to
     const allQuestions = await Question.find(
       { isDraft: { $ne: true } },
-      '_id clientNeed isNextGen type caseStudyType questions'
+      '_id clientNeed category isNextGen type caseStudyType questions'
     ).lean();
 
     // Get status sets from user document
