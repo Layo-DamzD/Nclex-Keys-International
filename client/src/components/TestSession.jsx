@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef, useReducer, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import useProctoring from '../hooks/useProctoring';
+import ProctoringStartModal from './ProctoringStartModal';
+import ProctoringViolationBanner from './ProctoringViolationBanner';
 import RationaleContent from '../utils/RationaleContent';
 import OptionContent from '../utils/OptionContent';
 import { Doughnut } from 'react-chartjs-2';
@@ -326,6 +329,20 @@ const TestSession = () => {
   const settings = restoredState?.settings || locationSettings;
   const testType = restoredState?.testType || locationTestType;
   const dashboardReturnPath = restoredState?.dashboardReturnPath || settings?.returnTo || '/dashboard';
+
+  // ── Proctoring hook (only activates when settings.proctored is true) ──
+  // Handles all 4 tiers: browser lockdown, webcam snapshots, face verification,
+  // and screen recording. Auto-submits on 3rd violation.
+  const proctor = useProctoring({
+    enabled: Boolean(settings?.proctored) && !submitted,
+    testId: settings?.testId || serverTestId,
+    onAutoSubmit: (reason) => {
+      // Fire the existing submit handler with the auto-submit reason
+      console.warn('[proctoring] AUTO-SUBMIT triggered:', reason);
+      handleSubmit({ autoSubmitted: true, autoSubmitReason: reason });
+    }
+  });
+
   const [currentIndex, setCurrentIndex] = useState(restoredState?.currentIndex || 0);
   const [answers, setAnswers] = useState(restoredState?.answers || {});
   // Timer: 85 seconds per question
@@ -1335,7 +1352,7 @@ const TestSession = () => {
     };
   };
 
-  async function handleSubmit() {
+  async function handleSubmit(options = {}) {
     if (submitted) return;
     setIsPaused(false);
     // Reveal tutor rationale for the last question before submitting
@@ -1486,6 +1503,27 @@ const TestSession = () => {
     const earnedTotal = allResults.reduce((sum, row) => sum + Number(row?.earnedMarks ?? (row?.isCorrect === true ? 1 : 0)), 0);
     const possibleTotal = allResults.reduce((sum, row) => sum + Number(row?.totalMarks ?? 1), 0) || 1;
 
+    // ── Finalize proctoring (upload recording + final snapshot) BEFORE submit ──
+    // This ensures the recording URL is attached to the in_progress TestResult
+    // before the submit-test endpoint marks it completed.
+    let proctoringPayload = null;
+    if (proctor.active) {
+      try {
+        await proctor.finalize();
+        proctoringPayload = {
+          violations: proctor.violations,
+          snapshotCount: proctor.snapshotCount,
+          recordingDurationSeconds: proctor.recordingDuration,
+          faceVerified: proctor.faceVerified,
+          faceScore: proctor.faceVerified === true ? 1 : 0,  // score not exposed by hook for privacy
+          autoSubmitted: options?.autoSubmitted === true,
+          autoSubmitReason: options?.autoSubmitReason || null
+        };
+      } catch (err) {
+        console.warn('[proctoring] finalize failed (non-blocking):', err?.message);
+      }
+    }
+
     try {
       const token = localStorage.getItem('token');
       const submitResponse = await axios.post('/api/student/submit-test', {
@@ -1497,7 +1535,9 @@ const TestSession = () => {
         timeTaken: settings.timed ? (settings.totalQuestions * 85 - timeLeft) / 60 : 0,
         passed: (earnedTotal / possibleTotal) >= 0.7,
         isCustomTest: !settings?.fromPreparedTest,
-        proctoring: null,
+        proctoring: proctoringPayload,
+        autoSubmitted: options?.autoSubmitted === true,
+        autoSubmitReason: options?.autoSubmitReason || null,
         inProgressResultId: serverTestId || null, // Link to existing in_progress record
       }, {
         headers: { Authorization: `Bearer ${token}` },
@@ -1526,6 +1566,31 @@ const TestSession = () => {
     setIsPaused((prev) => !prev);
   }
 
+
+  // ── Proctoring start modal — must render BEFORE the test UI loads ──
+  // Blocks the test from starting until user consents + permissions granted + face verified
+  if (proctor.showStartModal) {
+    return (
+      <ProctoringStartModal
+        proctor={proctor}
+        onCancel={() => navigate(dashboardReturnPath)}
+      />
+    );
+  }
+
+  // If proctoring is enabled but not yet active (e.g. face verification in progress
+  // or failed), show a blank screen while the modal handles it
+  if (settings?.proctored && !proctor.active && !submitted) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: '#f8fafc' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '50%', border: '4px solid #e0e7ff', borderTopColor: '#4338ca', margin: '0 auto 16px', animation: 'spin 1s linear infinite' }} />
+          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+          <div style={{ color: '#475569', fontSize: '0.9rem' }}>Initializing proctoring…</div>
+        </div>
+      </div>
+    );
+  }
 
   if (isBooting) {
     return (
@@ -2309,6 +2374,9 @@ const TestSession = () => {
   // Regular (non-case) question
   return (
     <div className="test-session exam-runtime-skin app-no-copy" style={{ position: 'relative' }}>
+      {/* Proctoring violation banner — sticky at top */}
+      <ProctoringViolationBanner proctor={proctor} />
+
       {/* Nclex Keys Watermark */}
       <div style={{
         position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',

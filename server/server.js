@@ -79,6 +79,7 @@ app.use('/api/admin/case-studies', require('./routes/caseStudyRoutes'));
 app.use('/api/admin/tests', require('./routes/testRoutes'));
 app.use('/api/admin/analytics', require('./routes/analyticsRoutes'));
 app.use('/api/chat', require('./routes/chatRoutes'));
+app.use('/api/student/proctoring', require('./routes/proctoringRoutes'));
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'Server is running' });
 });

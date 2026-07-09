@@ -19,7 +19,7 @@ const MAX_FCM_TOKENS_PER_STUDENT = 8;
 // @access  Private
 const submitTest = async (req, res) => {
   try {
-    const { testName, results, totalQuestions, timeTaken, passed, isCustomTest = false, proctoring = null, testId = null, inProgressResultId = null } = req.body;
+    const { testName, results, totalQuestions, timeTaken, passed, isCustomTest = false, proctoring = null, testId = null, inProgressResultId = null, autoSubmitted = false, autoSubmitReason = null } = req.body;
     const studentId = req.user.id;
 
     // If an in_progress TestResult was provided, update it instead of creating a new one
@@ -393,7 +393,20 @@ const submitTest = async (req, res) => {
       testResult.percentage = computedPercentage;
       testResult.passed = typeof passed === 'boolean' ? passed : computedPercentage >= 70;
       testResult.answers = enrichedAnswers;
-      testResult.proctoring = proctoring;
+      // Merge proctoring payload into existing proctoring object (preserves
+      // snapshots/violations that were streamed in during the test)
+      if (proctoring) {
+        testResult.proctoring = {
+          ...(testResult.proctoring?.toObject?.() || testResult.proctoring || {}),
+          ...proctoring,
+          autoSubmitted,
+          autoSubmitReason
+        };
+      } else if (testResult.proctoring) {
+        // Mark auto-submit flag even if no new proctoring payload
+        testResult.proctoring.autoSubmitted = autoSubmitted;
+        testResult.proctoring.autoSubmitReason = autoSubmitReason;
+      }
       testResult.status = 'completed';
       testResult.startTime = testResult.startTime || testResult.createdAt;
       testResult.endTime = now;
@@ -2924,6 +2937,18 @@ const getQuestionStatusCounts = async (req, res) => {
       perClientNeedNgnIds[cn] = [];
     }
 
+    // Per-category-per-type buckets — used by Step 1 pills to show
+    // All/Unfolding/Standalone breakdown within selected categories.
+    // Shape: { [category]: { all: [], unfolding: [], standalone: [] } }
+    const perCategoryByType = {};
+    const perClientNeedByType = {};
+    for (const cat of SUBJECT_CATEGORIES) {
+      perCategoryByType[cat] = { all: [], unfolding: [], standalone: [] };
+    }
+    for (const cn of NCLEX_CLIENT_NEEDS_CATEGORIES) {
+      perClientNeedByType[cn] = { all: [], unfolding: [], standalone: [] };
+    }
+
     // Per-type question ID buckets for type-filter pills
     const sataQuestionIds = [];
     const unfoldingQuestionIds = [];
@@ -2933,65 +2958,75 @@ const getQuestionStatusCounts = async (req, res) => {
       const qId = String(q._id);
       const isCaseStudy = q.type === 'case-study';
 
+      // Determine the question's "type bucket" for the Step 1 pills:
+      //   - 'unfolding'  = layered case studies (6-question)
+      //   - 'standalone'  = bowtie or trend case studies (single-question NGN)
+      //   - 'all'         = everything else (multiple-choice, sata, fill-blank, etc.) + matrix case studies
+      // We compute this once per question and use it for both the global type
+      // buckets AND the per-category-by-type / per-clientNeed-by-type buckets.
+      let typeBucket = 'all';
+      if (isCaseStudy) {
+        const subQCount = Array.isArray(q.questions) ? q.questions.length : 0;
+        if (q.caseStudyType === 'layered') {
+          typeBucket = 'unfolding';
+        } else if (q.caseStudyType === 'trend' || q.caseStudyType === 'bowtie') {
+          typeBucket = 'standalone';
+        } else if (!q.caseStudyType) {
+          if (subQCount > 1) typeBucket = 'unfolding';
+          else if (subQCount === 1) typeBucket = 'standalone';
+        }
+      }
+
+      // Push into the global type buckets (used for the Step 1 pills when no
+      // categories/clientNeeds are selected yet).
+      if (typeBucket === 'unfolding') {
+        unfoldingQuestionIds.push(qId);
+      } else if (typeBucket === 'standalone') {
+        standaloneQuestionIds.push(qId);
+      }
+      if (q.type === 'sata') {
+        sataQuestionIds.push(qId);
+      }
+
       if (isCaseStudy) {
         caseStudyQuestionIds.push(qId);
-
-        // Determine sub-question count from questions array (may be unpopulated)
-        const subQCount = Array.isArray(q.questions) ? q.questions.length : 0;
-
-        // Classify case studies into unfolding vs standalone
-        if (q.caseStudyType === 'layered') {
-          unfoldingQuestionIds.push(qId);
-        } else if (q.caseStudyType === 'trend' || q.caseStudyType === 'bowtie') {
-          standaloneQuestionIds.push(qId);
-        } else if (q.caseStudyType === 'matrix') {
-          // Matrix case studies — not classified as unfolding or standalone
-        } else if (!q.caseStudyType) {
-          if (subQCount > 1) {
-            unfoldingQuestionIds.push(qId);
-          } else if (subQCount === 1) {
-            standaloneQuestionIds.push(qId);
-          }
-        }
 
         // Count SATA sub-questions inside case studies for SATA total
         if (Array.isArray(q.questions)) {
           for (const subQ of q.questions) {
             if (subQ.type === 'sata') {
-              sataQuestionIds.push(qId);
+              // (already pushed parent qId above for the global SATA bucket)
             }
           }
         }
+      }
 
-        // Subjects tab — count case studies as NGN under their category
-        if (q.category && isValidCategory(q.category)) {
+      // Subjects tab — bucket by category AND by type-within-category
+      if (q.category && isValidCategory(q.category)) {
+        if (isCaseStudy) {
           subjectNgnIds.push(qId);
           perCategoryNgnIds[q.category].push(qId);
+        } else {
+          subjectQuestionIds.push(qId);
+          perCategoryIds[q.category].push(qId);
         }
+        // type-within-category bucket (Step 1 pills)
+        perCategoryByType[q.category][typeBucket].push(qId);
+        perCategoryByType[q.category].all.push(qId);
+      }
 
-        // Client Needs tab — count case studies as NGN under their clientNeed
-        if (q.clientNeed && isValidClientNeed(q.clientNeed)) {
+      // Client Needs tab — bucket by clientNeed AND by type-within-clientNeed
+      if (q.clientNeed && isValidClientNeed(q.clientNeed)) {
+        if (isCaseStudy) {
           clientNeedNgnIds.push(qId);
           perClientNeedNgnIds[q.clientNeed].push(qId);
+        } else {
+          clientNeedQuestionIds.push(qId);
+          perClientNeedIds[q.clientNeed].push(qId);
         }
-
-        continue;
-      }
-
-      if (q.type === 'sata') {
-        sataQuestionIds.push(qId);
-      }
-
-      // Subjects tab — normal questions
-      if (q.category && isValidCategory(q.category)) {
-        subjectQuestionIds.push(qId);
-        perCategoryIds[q.category].push(qId);
-      }
-
-      // Client Needs tab — normal questions
-      if (q.clientNeed && isValidClientNeed(q.clientNeed)) {
-        clientNeedQuestionIds.push(qId);
-        perClientNeedIds[q.clientNeed].push(qId);
+        // type-within-clientNeed bucket (Step 1 pills)
+        perClientNeedByType[q.clientNeed][typeBucket].push(qId);
+        perClientNeedByType[q.clientNeed].all.push(qId);
       }
     }
 
@@ -3057,6 +3092,28 @@ const getQuestionStatusCounts = async (req, res) => {
       };
     }
 
+    // Per-category-per-type status counts (used by Step 1 pills to show
+    // All/Unfolding/Standalone breakdown WITHIN selected categories).
+    // Shape: { [category]: { all: {unused,correct,incorrect,correctOnReattempt,total}, unfolding: {...}, standalone: {...} } }
+    const perCategoryByTypeStatus = {};
+    for (const cat of SUBJECT_CATEGORIES) {
+      perCategoryByTypeStatus[cat] = {
+        all: { ...computeCounts(perCategoryByType[cat].all), total: perCategoryByType[cat].all.length },
+        unfolding: { ...computeCounts(perCategoryByType[cat].unfolding), total: perCategoryByType[cat].unfolding.length },
+        standalone: { ...computeCounts(perCategoryByType[cat].standalone), total: perCategoryByType[cat].standalone.length }
+      };
+    }
+
+    // Per-clientNeed-per-type status counts (same shape, keyed by clientNeed)
+    const perClientNeedByTypeStatus = {};
+    for (const cn of NCLEX_CLIENT_NEEDS_CATEGORIES) {
+      perClientNeedByTypeStatus[cn] = {
+        all: { ...computeCounts(perClientNeedByType[cn].all), total: perClientNeedByType[cn].all.length },
+        unfolding: { ...computeCounts(perClientNeedByType[cn].unfolding), total: perClientNeedByType[cn].unfolding.length },
+        standalone: { ...computeCounts(perClientNeedByType[cn].standalone), total: perClientNeedByType[cn].standalone.length }
+      };
+    }
+
     res.json({
       // Overall (kept for backward compat)
       unused: allCounts.unused,
@@ -3117,7 +3174,13 @@ const getQuestionStatusCounts = async (req, res) => {
       perClientNeedNgnStatus,
       // Per-subject (category) status breakdown — same shape as perClientNeedStatus but keyed by the 13 subject categories.
       perCategoryStatus,
-      perCategoryNgnStatus
+      perCategoryNgnStatus,
+      // Per-category-per-type breakdown — used by Step 1 pills to show
+      // All/Unfolding/Standalone counts WITHIN the selected categories.
+      // Shape: { [category]: { all: {unused,correct,incorrect,correctOnReattempt,total}, unfolding: {...}, standalone: {...} } }
+      perCategoryByTypeStatus,
+      // Per-clientNeed-per-type breakdown — same shape, keyed by clientNeed
+      perClientNeedByTypeStatus
     });
 
     // Debug log for counter verification

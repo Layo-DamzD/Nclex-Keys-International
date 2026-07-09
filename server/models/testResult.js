@@ -59,7 +59,24 @@ const testResultSchema = new mongoose.Schema({
     percentage: Number      // Numeric confidence percentage
   },
   answers: [answerSchema],
-  proctoring: mongoose.Schema.Types.Mixed,
+  proctoring: {
+    snapshots: [{
+      url: String,                // Cloudinary URL (null if Cloudinary not configured)
+      reason: String,             // 'periodic' | 'violation' | 'final' | 'verification'
+      timestamp: String
+    }],
+    violations: [{
+      type: String,               // 'tab_switch' | 'window_blur' | 'right_click' | 'copy' | etc.
+      message: String,
+      timestamp: String
+    }],
+    recordingUrl: String,         // Cloudinary URL for the screen recording
+    recordingDurationSeconds: Number,
+    snapshotCount: { type: Number, default: 0 },
+    faceVerified: { type: Boolean, default: null },
+    faceScore: { type: Number, default: 0 },
+    completedAt: String
+  },
 
   // Full session snapshot for in_progress tests (enables resume)
   testSessionData: {

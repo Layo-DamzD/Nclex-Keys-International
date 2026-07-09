@@ -83,6 +83,10 @@ const TestCustomization = () => {
   // Per-subject (category) status breakdown — same shape, keyed by the 13 subject categories
   const [perCategoryStatus, setPerCategoryStatus] = useState(null);
   const [perCategoryNgnStatus, setPerCategoryNgnStatus] = useState(null);
+  // Per-category-per-type breakdown — { [cat]: { all: {unused,correct,incorrect,correctOnReattempt,total}, unfolding: {...}, standalone: {...} } }
+  // Used by Step 1 pills to show All/Unfolding/Standalone WITHIN selected categories.
+  const [perCategoryByTypeStatus, setPerCategoryByTypeStatus] = useState(null);
+  const [perClientNeedByTypeStatus, setPerClientNeedByTypeStatus] = useState(null);
   const [typeCounts, setTypeCounts] = useState({ sata: { total: 0 }, unfolding: { total: 0 }, standalone: { total: 0 } });
 
   // Dismissed info banners — persisted to localStorage
@@ -231,6 +235,13 @@ const TestCustomization = () => {
           }
           if (statusResponse.data?.perCategoryNgnStatus) {
             setPerCategoryNgnStatus(statusResponse.data.perCategoryNgnStatus);
+          }
+          // Per-category-per-type breakdown (for Step 1 pills)
+          if (statusResponse.data?.perCategoryByTypeStatus) {
+            setPerCategoryByTypeStatus(statusResponse.data.perCategoryByTypeStatus);
+          }
+          if (statusResponse.data?.perClientNeedByTypeStatus) {
+            setPerClientNeedByTypeStatus(statusResponse.data.perClientNeedByTypeStatus);
           }
           if (statusResponse.data?.byType) {
             setTypeCounts({
@@ -449,10 +460,52 @@ const TestCustomization = () => {
 
   // ─── Question type filter pills ───
   // Unfolding = Layered Case Study (6 questions), Standalone = Bowtie + Trend
+  // Counts reflect what's currently selected in Step 2 (categories or clientNeeds).
+  // If nothing selected → global counts. If categories selected → sum within those.
+  // Each pill also shows a 3-chip breakdown: Correct / Incorrect / Unused.
+  const computePillBreakdown = () => {
+    const src = categoryTab === 'subjects' ? perCategoryByTypeStatus : perClientNeedByTypeStatus;
+    const allKeys = categoryTab === 'subjects' ? SUBJECT_CATEGORIES : NCLEX_CLIENT_NEEDS_CATEGORIES;
+    const selectedKeys = categoryTab === 'subjects' ? selectedCategories : selectedClientNeeds;
+    const effectiveKeys = selectedKeys.length > 0 ? selectedKeys : allKeys;
+
+    const totals = { all: { unused: 0, correct: 0, incorrect: 0, correctOnReattempt: 0, total: 0 },
+                     unfolding: { unused: 0, correct: 0, incorrect: 0, correctOnReattempt: 0, total: 0 },
+                     standalone: { unused: 0, correct: 0, incorrect: 0, correctOnReattempt: 0, total: 0 } };
+    for (const key of effectiveKeys) {
+      const entry = src?.[key];
+      if (!entry) continue;
+      for (const t of ['all', 'unfolding', 'standalone']) {
+        const e = entry[t] || {};
+        totals[t].unused += e.unused || 0;
+        totals[t].correct += e.correct || 0;
+        totals[t].incorrect += e.incorrect || 0;
+        totals[t].correctOnReattempt += e.correctOnReattempt || 0;
+        totals[t].total += e.total || 0;
+      }
+    }
+    // Respect examMode: classic = no NGN (so unfolding/standalone = 0), ngn = only NGN (so all=unfolding+standalone)
+    if (examMode === 'classic') {
+      totals.unfolding = { unused: 0, correct: 0, incorrect: 0, correctOnReattempt: 0, total: 0 };
+      totals.standalone = { unused: 0, correct: 0, incorrect: 0, correctOnReattempt: 0, total: 0 };
+    } else if (examMode === 'ngn') {
+      totals.all = {
+        unused: totals.unfolding.unused + totals.standalone.unused,
+        correct: totals.unfolding.correct + totals.standalone.correct,
+        incorrect: totals.unfolding.incorrect + totals.standalone.incorrect,
+        correctOnReattempt: totals.unfolding.correctOnReattempt + totals.standalone.correctOnReattempt,
+        total: totals.unfolding.total + totals.standalone.total
+      };
+    }
+    return totals;
+  };
+
+  const pillBreakdown = computePillBreakdown();
+
   const questionTypePills = [
-    { key: 'all', label: `All (${totalQuestionBank})` },
-    { key: 'unfolding', label: `Unfolding (${typeCounts.unfolding.total || 0})` },
-    { key: 'standalone', label: `Standalone (${typeCounts.standalone.total || 0})` },
+    { key: 'all',         label: 'All',         counts: pillBreakdown.all },
+    { key: 'unfolding',   label: 'Unfolding',   counts: pillBreakdown.unfolding },
+    { key: 'standalone',  label: 'Standalone',  counts: pillBreakdown.standalone }
   ];
 
   // ─── Render helpers ───
@@ -577,36 +630,94 @@ const TestCustomization = () => {
             ))}
           </div>
 
-          {/* QUESTION TYPES (horizontal scrollable pills — multi-select) */}
-          {/* Only show SATA/Unfolding/Standalone filters in NGN or mixed mode */}
+          {/* ORGANIZATION — drives what the QUESTION TYPES pills count.
+              User picks Subjects or Client Needs here; the actual category
+              CHECKBOX selection still happens in Step 2, but the pills in
+              Step 1 already reflect the chosen organization mode (and any
+              categories they pre-selected in Step 2 via the Back button). */}
+          <div className="tc-section-title">ORGANIZATION</div>
+          <div className="tc-radio-group">
+            <div
+              className={`tc-radio-item tc-radio-item--horizontal ${categoryTab === 'subjects' ? 'tc-radio-item--active' : ''}`}
+              onClick={() => setCategoryTab('subjects')}
+            >
+              {renderRadioCircle(categoryTab === 'subjects')}
+              <span className="tc-radio-text">Subject or System</span>
+            </div>
+            <div
+              className={`tc-radio-item tc-radio-item--horizontal ${categoryTab === 'clientNeeds' ? 'tc-radio-item--active' : ''}`}
+              onClick={() => setCategoryTab('clientNeeds')}
+            >
+              {renderRadioCircle(categoryTab === 'clientNeeds')}
+              <span className="tc-radio-text">Client Need Areas</span>
+            </div>
+          </div>
+
+          {/* QUESTION TYPES — counts reflect ORGANIZATION + selected categories.
+              Each pill shows: total count + 3 mini-chips (Correct/Incorrect/Unused).
+              Clicking a pill filters the test by that type. */}
           {examMode !== 'classic' && (
             <>
               <div className="tc-section-title">QUESTION TYPES</div>
-              <div className="tc-filter-pills">
-                {questionTypePills.map((pill) => (
-                  <div
-                    key={pill.key}
-                    className={`tc-filter-pill ${pill.key === 'all'
-                      ? questionTypeFilter.length === 0
-                      : questionTypeFilter.includes(pill.key)
-                  ? 'tc-filter-pill--active' : ''}`}
-                onClick={() => {
-                  if (pill.key === 'all') {
-                    setQuestionTypeFilter([]);
-                  } else {
-                    setQuestionTypeFilter((prev) => {
-                      const next = prev.includes(pill.key)
-                        ? prev.filter((k) => k !== pill.key)
-                        : [...prev, pill.key];
-                      return next;
-                    });
-                  }
-                }}
-              >
-                {pill.label}
+              <div className="tc-filter-pills" style={{ flexWrap: 'wrap', gap: '8px' }}>
+                {questionTypePills.map((pill) => {
+                  const isActive = pill.key === 'all'
+                    ? questionTypeFilter.length === 0
+                    : questionTypeFilter.includes(pill.key);
+                  const c = pill.counts;
+                  const total = c.total || 0;
+                  const correct = c.correct || 0;
+                  const incorrect = c.incorrect || 0;
+                  const unused = c.unused || 0;
+                  const reattempt = c.correctOnReattempt || 0;
+
+                  return (
+                    <div
+                      key={pill.key}
+                      className={`tc-filter-pill ${isActive ? 'tc-filter-pill--active' : ''}`}
+                      onClick={() => {
+                        if (pill.key === 'all') {
+                          setQuestionTypeFilter([]);
+                        } else {
+                          setQuestionTypeFilter((prev) => {
+                            const next = prev.includes(pill.key)
+                              ? prev.filter((k) => k !== pill.key)
+                              : [...prev, pill.key];
+                            return next;
+                          });
+                        }
+                      }}
+                      style={{
+                        display: 'flex', flexDirection: 'column', alignItems: 'stretch',
+                        padding: '8px 12px', minWidth: '110px', gap: '4px'
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>{pill.label}</span>
+                        <span style={{ fontWeight: 800, fontSize: '0.95rem', color: isActive ? '#4338ca' : '#475569' }}>{total}</span>
+                      </div>
+                      {total > 0 && (
+                        <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '0.6rem', padding: '1px 5px', borderRadius: '8px', background: '#dcfce7', color: '#16a34a', fontWeight: 700 }}>
+                            ✓ {correct}
+                          </span>
+                          {reattempt > 0 && (
+                            <span style={{ fontSize: '0.6rem', padding: '1px 5px', borderRadius: '8px', background: '#fef3c7', color: '#d97706', fontWeight: 700 }}>
+                              ↻ {reattempt}
+                            </span>
+                          )}
+                          <span style={{ fontSize: '0.6rem', padding: '1px 5px', borderRadius: '8px', background: '#fecaca', color: '#dc2626', fontWeight: 700 }}>
+                            ✗ {incorrect}
+                          </span>
+                          <span style={{ fontSize: '0.6rem', padding: '1px 5px', borderRadius: '8px', background: '#f1f5f9', color: '#64748b', fontWeight: 700 }}>
+                            ○ {unused}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
             </>
           )}
 
