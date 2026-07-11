@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useReducer, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import useProctoring from '../hooks/useProctoring';
+import ProctoringStartModal from './ProctoringStartModal';
+import ProctoringViolationBanner from './ProctoringViolationBanner';
 import { resolveMediaCandidates } from '../utils/imageUpload';
 import OptionContent from '../utils/OptionContent';
 
@@ -366,53 +369,41 @@ const CatSession = () => {
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Proctoring: tab-switch / visibility detection ──
-  const [proctorViolations, setProctorViolations] = useState(0);
-  const [proctorWarnings, setProctorWarnings] = useState([]);
+  // ── Proctoring: full 4-tier system (browser lockdown + webcam + face verify + screen recording) ──
+  // Both CAT and Assessment use the same proctoring system. The hook activates
+  // when the test is proctored (admin sets this flag when creating the test).
+  // On 3rd violation, calls onAutoSubmit which forces the current answer.
+  const proctor = useProctoring({
+    enabled: status !== 'completed' && !loading,  // active during the test
+    testId: `cat-${testType}`,
+    onAutoSubmit: (reason) => {
+      console.warn('[proctoring] AUTO-SUBMIT triggered:', reason);
+      // Force-submit the current answer (empty if needed) to end the test
+      submitAnswerWithCurrent();
+    }
+  });
+
+  // Legacy proctoring state (kept for backward compat with existing UI elements
+  // that reference proctorViolations — now driven by the new hook)
+  const proctorViolations = proctor.warningLevel;
+  const MAX_VIOLATIONS = 3;  // Updated from 5 to 3 to match new system
   const [showProctorWarning, setShowProctorWarning] = useState(false);
-  const MAX_VIOLATIONS = 5; // Auto-submit after 5 violations
+  const [proctorWarnings, setProctorWarnings] = useState([]);
 
+  // Show warning popup when warning level changes
   useEffect(() => {
-    if (status === 'completed' || loading) return;
+    if (proctor.warningLevel > 0 && proctor.violations.length > 0) {
+      const lastV = proctor.violations[proctor.violations.length - 1];
+      setProctorWarnings(prev => [...prev, { time: new Date().toLocaleTimeString(), message: lastV.message }]);
+      setShowProctorWarning(true);
+      setTimeout(() => setShowProctorWarning(false), 4000);
+    }
+  }, [proctor.warningLevel, proctor.violations]);
 
-    const handleVisibilityChange = () => {
-      if (document.hidden && status !== 'completed' && !isPaused) {
-        // User switched away from the test tab
-        setProctorViolations(prev => {
-          const newCount = prev + 1;
-          const warning = `Leaving the test window detected (Violation ${newCount}/${MAX_VIOLATIONS}). ${newCount >= MAX_VIOLATIONS ? 'Your test will be auto-submitted.' : 'Continuing to leave may result in automatic submission.'}`;
-          setProctorWarnings(prevWarnings => [...prevWarnings, { time: new Date().toLocaleTimeString(), message: warning }]);
-          setShowProctorWarning(true);
-          setTimeout(() => setShowProctorWarning(false), 4000);
+  // Old visibility-change handler — REMOVED (replaced by useProctoring hook).
+  // The hook handles all violation detection internally.
 
-          // Auto-submit after MAX_VIOLATIONS
-          if (newCount >= MAX_VIOLATIONS) {
-            setTimeout(() => {
-              submitAnswerWithCurrent();
-            }, 2000);
-          }
-          return newCount;
-        });
-      }
-    };
-
-    const handleWindowBlur = (e) => {
-      // Also detect when window loses focus (e.g., switching apps)
-      if (status !== 'completed' && !isPaused && !document.hidden) {
-        // Only count if not already hidden (avoid double-counting with visibilitychange)
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('blur', handleWindowBlur);
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('blur', handleWindowBlur);
-    };
-  }, [status, loading, isPaused]);
-
-  // Block copy/paste during exam
+  // ── Pause/Resume: Save CAT state to localStorage when paused ──  // Block copy/paste during exam
   useEffect(() => {
     const blockEvent = (event) => event.preventDefault();
     const blockShortcuts = (event) => {
@@ -653,6 +644,10 @@ const CatSession = () => {
 
         // Handle server response (next question or completed)
         if (response.data.status === 'completed') {
+          // Finalize proctoring (upload recording + final snapshot)
+          if (proctor.active) {
+            try { await proctor.finalize(); } catch (e) { console.warn('[proctoring] finalize failed:', e?.message); }
+          }
           if (response.data.result?._id) {
             localStorage.removeItem('nclex-cat-session-state');
             setIsCatSubmitting(true);
@@ -677,12 +672,19 @@ const CatSession = () => {
           answer: userAnswer,
           timeSpentSeconds,
           proctoring: {
-            violations: proctorViolations,
-            warnings: proctorWarnings
+            violations: proctor.violations,
+            warningLevel: proctor.warningLevel,
+            snapshotCount: proctor.snapshotCount,
+            faceVerified: proctor.faceVerified
           }
         }, {
           headers: { Authorization: `Bearer ${token}` }
         });
+
+        // If the test is completed, finalize proctoring (upload recording + final snapshot)
+        if (response.data.status === 'completed' && proctor.active) {
+          try { await proctor.finalize(); } catch (e) { console.warn('[proctoring] finalize failed:', e?.message); }
+        }
 
         handleCatResponse(response);
       }
@@ -1337,6 +1339,32 @@ const CatSession = () => {
   }
 
   // ========================
+  // PROCTORING START MODAL — shown before test begins (if proctoring enabled)
+  // ========================
+  if (proctor.showStartModal) {
+    return (
+      <ProctoringStartModal
+        proctor={proctor}
+        onCancel={() => navigate('/dashboard')}
+      />
+    );
+  }
+
+  // If proctoring is enabled but not yet active (face verification in progress),
+  // show a loading screen while the modal handles it
+  if (!proctor.active && status !== 'completed') {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: '#f8fafc' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '50%', border: '4px solid #e0e7ff', borderTopColor: '#4338ca', margin: '0 auto 16px', animation: 'spin 1s linear infinite' }} />
+          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+          <div style={{ color: '#475569', fontSize: '0.9rem' }}>Initializing proctoring…</div>
+        </div>
+      </div>
+    );
+  }
+
+  // ========================
   // LOADING STATE
   // ========================
   if (!currentQuestion) {
@@ -1945,6 +1973,8 @@ const CatSession = () => {
 
     return (
       <div className="test-session case-study-session app-no-copy exam-runtime-skin" style={{ position: 'relative' }}>
+        {/* Proctoring violation banner — sticky at top */}
+        <ProctoringViolationBanner proctor={proctor} />
         {/* Nclex Keys Watermark */}
         <div style={{
           position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
@@ -2210,6 +2240,8 @@ const CatSession = () => {
   // ========================
   return (
     <div className="test-session app-no-copy exam-runtime-skin" style={{ position: 'relative' }}>
+      {/* Proctoring violation banner — sticky at top */}
+      <ProctoringViolationBanner proctor={proctor} />
       {/* Nclex Keys Watermark */}
       <div style={{
         position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
