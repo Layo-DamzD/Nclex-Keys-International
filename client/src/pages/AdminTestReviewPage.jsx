@@ -1,16 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useUser } from '../context/UserContext';
 import TestReviewExamView from '../components/TestReviewExamView';
 import ProctoringReviewPanel from '../components/admin/ProctoringReviewPanel';
 
 const AdminTestReviewPage = () => {
   const { resultId } = useParams();
   const navigate = useNavigate();
+  const { user } = useUser();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [testResult, setTestResult] = useState(null);
   const [showProctoringPanel, setShowProctoringPanel] = useState(false);
+
+  // Proctoring review panel is SUPERADMIN-ONLY.
+  // Regular admins can still view the test result, just not the proctoring data
+  // (snapshots, screen recording, violation log).
+  const isSuperAdmin = user?.role === 'superadmin';
 
   useEffect(() => {
     const fetchReview = async () => {
@@ -53,7 +60,7 @@ const AdminTestReviewPage = () => {
   }
 
   // Detect if this test was proctored
-  const hasProctoring = testResult?.proctoring &&
+  const hasProctoring = isSuperAdmin && testResult?.proctoring &&
     (testResult.proctoring.snapshots?.length > 0 ||
      testResult.proctoring.violations?.length > 0 ||
      testResult.proctoring.recordingUrl ||
@@ -62,7 +69,7 @@ const AdminTestReviewPage = () => {
 
   return (
     <div>
-      {/* Proctoring toggle button — only shown if proctoring data exists */}
+      {/* Proctoring toggle button — SUPERADMIN ONLY */}
       {hasProctoring && (
         <div style={{ padding: '12px 16px', background: '#1e293b' }}>
           <button
@@ -83,7 +90,25 @@ const AdminTestReviewPage = () => {
               </span>
             )}
           </button>
+          <span style={{ marginLeft: '12px', color: '#94a3b8', fontSize: '0.75rem' }}>
+            <i className="fas fa-lock" /> Super Admin only
+          </span>
         </div>
+      )}
+
+      {/* If regular admin views a proctored test, show a notice instead of the data */}
+      {!isSuperAdmin && testResult?.proctoring && (
+        (testResult.proctoring.snapshots?.length > 0 ||
+         testResult.proctoring.violations?.length > 0 ||
+         testResult.proctoring.recordingUrl) && (
+          <div style={{
+            padding: '10px 16px', background: '#fef3c7', color: '#92400e',
+            fontSize: '0.82rem', borderBottom: '1px solid #f59e0b'
+          }}>
+            <i className="fas fa-lock" style={{ marginRight: '6px' }} />
+            This test was proctored. Proctoring data (snapshots, recordings, violation log) is restricted to Super Admins.
+          </div>
+        )
       )}
 
       {showProctoringPanel && hasProctoring && (

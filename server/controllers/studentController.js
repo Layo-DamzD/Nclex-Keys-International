@@ -1806,7 +1806,9 @@ const startCATSession = async (req, res) => {
     };
 
     // ── Build question pool ──
-    // For assessment: prioritise questions from student's weak areas
+    // ASSESSMENT: hard questions from student's weak areas (most challenging
+    //   content where they need the most practice).
+    // CAT: hard questions only (purely challenging adaptive test).
     let questionPool = [];
 
     if (testType === 'assessment') {
@@ -1857,41 +1859,57 @@ const startCATSession = async (req, res) => {
         }
       });
 
-      // Build weak clientNeeds (accuracy < 70%) and strong clientNeeds (>= 70%)
+      // Build weak clientNeeds (accuracy < 70%)
       const weakCategories = new Set();
-      const strongCategories = new Set();
       Object.entries(clientNeedStats).forEach(([clientNeed, stats]) => {
         const accuracy = stats.total > 0 ? (stats.correct / stats.total) : 0.5;
         if (accuracy < 0.7) weakCategories.add(clientNeed);
-        else strongCategories.add(clientNeed);
       });
 
-      // Separate questions into weak and strong pools
+      // ── Assessment pool: HARD questions from weak areas ──
+      // User spec: "assessment automatically picks from their weak areas but
+      // HARD questions from their weak areas"
       const regularQuestions = allQuestions.filter(q => q.type !== 'case-study');
       const caseStudyQuestions = allQuestions.filter(q => q.type === 'case-study');
 
-      const weakQuestions = regularQuestions.filter(q =>
-        weakCategories.has(q.clientNeed)
-      );
-      const strongQuestions = regularQuestions.filter(q =>
-        !weakCategories.has(q.clientNeed)
+      // Step 1: try hard questions from weak areas
+      let weakHardQuestions = regularQuestions.filter(q =>
+        weakCategories.has(q.clientNeed) && q.difficulty === 'hard'
       );
 
-      // Prioritise weak areas: target ~70% from weak, ~30% from strong
-      // Need up to 150 questions total (maxItems), ensure at least 85 available
-      const targetWeak = Math.min(Math.ceil(150 * 0.7), weakQuestions.length);
-      const targetStrong = Math.min(Math.ceil(150 * 0.3), strongQuestions.length);
+      // Step 2: if not enough hard questions in weak areas, also pull medium
+      // questions from weak areas as a fallback
+      if (weakHardQuestions.length < 50 && weakCategories.size > 0) {
+        const weakMedium = regularQuestions.filter(q =>
+          weakCategories.has(q.clientNeed) && q.difficulty === 'medium'
+        );
+        weakHardQuestions = weakHardQuestions.concat(weakMedium);
+      }
 
-      // Shuffle and select
-      const shuffledWeak = [...weakQuestions].sort(() => Math.random() - 0.5);
-      const shuffledStrong = [...strongQuestions].sort(() => Math.random() - 0.5);
-      const shuffledCaseStudies = [...caseStudyQuestions].sort(() => Math.random() - 0.5).slice(0, 15);
+      // Step 3: fill remainder with hard questions from any area
+      const allHardQuestions = regularQuestions.filter(q => q.difficulty === 'hard');
+      const weakIds = new Set(weakHardQuestions.map(q => String(q._id)));
+      const fillerHard = allHardQuestions.filter(q => !weakIds.has(String(q._id)));
 
-      questionPool = [
-        ...shuffledWeak.slice(0, targetWeak),
-        ...shuffledStrong.slice(0, targetStrong),
-        ...shuffledCaseStudies
-      ];
+      // Step 4: if still not enough, fall back to all questions (new student
+      // with no past data, or no hard questions at all)
+      let pool = [...weakHardQuestions, ...fillerHard];
+      if (pool.length < 15) {
+        // New student or very small QBank — use all questions
+        pool = [...allQuestions].sort(() => Math.random() - 0.5);
+      }
+
+      // Shuffle each sub-pool independently so the order is random
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+
+      // Include up to 15 hard case studies (NGN items) for assessment
+      const hardCaseStudies = caseStudyQuestions.filter(q => q.difficulty === 'hard');
+      const fallbackCaseStudies = caseStudyQuestions; // fall back to all if no hard
+      const selectedCaseStudies = hardCaseStudies.length > 0
+        ? hardCaseStudies.sort(() => Math.random() - 0.5).slice(0, 15)
+        : fallbackCaseStudies.sort(() => Math.random() - 0.5).slice(0, 15);
+
+      questionPool = [...shuffled, ...selectedCaseStudies];
 
       // If weak areas had no data (new student), use all questions
       if (weakCategories.size === 0) {
@@ -1908,16 +1926,19 @@ const startCATSession = async (req, res) => {
         });
       }
     } else {
-      // CAT mode: all calibrated questions
+      // ── CAT mode: purely HARD questions ──
+      // User spec: "cat is purely hard questions"
       const allQuestions = await Question.find({
         irtDiscrimination: { $exists: true },
         irtDifficulty: { $exists: true },
-        isDraft: { $ne: true }
+        isDraft: { $ne: true },
+        difficulty: 'hard'   // CAT = hard questions only
       }).lean();
 
       const caseStudies = await Question.find({
         type: 'case-study',
-        isDraft: { $ne: true }
+        isDraft: { $ne: true },
+        difficulty: 'hard'   // hard case studies only
       }).lean();
 
       const difficultyToIRT = {
@@ -1928,12 +1949,24 @@ const startCATSession = async (req, res) => {
       const existingIds = new Set(allQuestions.map(q => String(q._id)));
       const freshCaseStudies = caseStudies.filter(cs => !existingIds.has(String(cs._id)));
       for (const cs of freshCaseStudies) {
-        const irtParams = difficultyToIRT[cs.difficulty] || difficultyToIRT.medium;
+        const irtParams = difficultyToIRT[cs.difficulty] || difficultyToIRT.hard;
         Object.assign(cs, irtParams);
         allQuestions.push(cs);
       }
 
       questionPool = allQuestions;
+
+      // If we don't have enough hard questions, fall back to medium as a last
+      // resort so CAT can still run (better than blocking the student)
+      if (questionPool.length < 15) {
+        const mediumFallback = await Question.find({
+          irtDiscrimination: { $exists: true },
+          irtDifficulty: { $exists: true },
+          isDraft: { $ne: true },
+          difficulty: 'medium'
+        }).lean();
+        questionPool = questionPool.concat(mediumFallback);
+      }
 
       // Soft minimum for CAT (same rationale as assessment above)
       if (questionPool.length < 15) {
