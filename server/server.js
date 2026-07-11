@@ -84,6 +84,21 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'Server is running' });
 });
 
+// ── Keep-alive endpoint ──────────────────────────────────────────────
+// Lightweight endpoint that returns immediately. Used by:
+//   1. The client-side useKeepAlive hook (pings every 10 min while site is open)
+//   2. External monitors like UptimeRobot / cron-job.org (free, pings every 5 min)
+// Purpose: prevent Render's free tier from sleeping after 15 min of inactivity.
+// This endpoint intentionally does NOT touch the DB so it returns in <50ms.
+app.get('/api/keep-alive', (req, res) => {
+  res.json({
+    status: 'OK',
+    message: 'Server is awake',
+    timestamp: new Date().toISOString(),
+    uptime: Math.floor(process.uptime())
+  });
+});
+
 // Serve images stored in MongoDB (PUBLIC endpoint - accessible without auth)
 app.get('/api/images/:imageId', async (req, res) => {
   try {

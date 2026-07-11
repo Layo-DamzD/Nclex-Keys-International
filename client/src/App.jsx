@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider, Outlet, Navigate } from 'react-router-dom';
 import { UserProvider } from './context/UserContext';
+import useKeepAlive from './hooks/useKeepAlive';
 import Home from './pages/Home';
 import About from './pages/About';
 import Contact from './pages/Contact';
@@ -163,6 +164,10 @@ function MaintenancePage() {
 
 // Root layout with theme providers and global components
 function AppLayout() {
+  // Ping the backend every 10 minutes to prevent Render free-tier sleep.
+  // Fires on mount + every 10 min + when tab becomes visible again.
+  useKeepAlive();
+
   return (
     <AppThemeProvider>
       <PwaInstallPrompt />
