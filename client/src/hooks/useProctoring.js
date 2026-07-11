@@ -49,13 +49,17 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
+import useFaceDetection from './useFaceDetection';
 
 const MAX_VIOLATIONS_BEFORE_SUBMIT = 3;
 const SNAPSHOT_INTERVAL_MS = 30000; // 30 seconds
 const SNAPSHOT_QUALITY = 0.6;       // JPEG quality (0..1)
 const SNAPSHOT_MAX_WIDTH = 640;     // downscale for upload speed
+const FACE_PRESENCE_GRACE_MS = 30000; // 30s without face before violation
+const FACE_MONITOR_INTERVAL_MS = 2000; // check face every 2s during test
 
 export default function useProctoring({ enabled, testId, onAutoSubmit }) {
+  const faceDetection = useFaceDetection();
   const [active, setActive] = useState(false);
   const [showStartModal, setShowStartModal] = useState(false);
   const [startConsent, setStartConsent] = useState(false);
@@ -83,6 +87,10 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
   const videoRef = useRef(null);
   const autoSubmittedRef = useRef(false);
   const testIdRef = useRef(testId);
+  // Face presence monitoring refs
+  const faceMonitorTimerRef = useRef(null);
+  const lastFaceSeenRef = useRef(Date.now());
+  const faceMissingSinceRef = useRef(null);
 
   // Helper: add a violation and bump warning level
   const addViolation = useCallback((type, message) => {
@@ -314,12 +322,26 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
     }
   }, [addViolation]);
 
-  // ── Tier 3: Face verification at start (Luxand via server) ──
+  // ── Tier 3: Face verification at start (face-api.js — browser-based, free) ──
+  // Loads face-api.js models, captures a selfie from the webcam, computes a
+  // 128-dim descriptor, and compares it against the student's stored descriptor
+  // (fetched from /api/student/face-descriptor). If no stored descriptor exists,
+  // we fail OPEN (verification skipped) and capture snapshots for admin review.
   const verifyFace = useCallback(async () => {
     setFaceVerified(null);
     setFaceVerifyError('');
     try {
-      // Capture a selfie from the webcam stream
+      // 1. Load face-api.js models (cached after first load)
+      const modelsOk = await faceDetection.loadModels();
+      if (!modelsOk) {
+        // Models failed to load — fail OPEN (test still proceeds)
+        console.warn('[proctoring] face-api models failed to load — skipping verification');
+        setFaceVerified(true);
+        setFaceVerifyError('');
+        return true;
+      }
+
+      // 2. Capture a selfie from the webcam stream
       const stream = webcamStreamRef.current;
       const video = videoRef.current;
       if (!stream || !video) {
@@ -327,33 +349,116 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
         setFaceVerifyError('Webcam not available for face verification');
         return false;
       }
-      if (!canvasRef.current) canvasRef.current = document.createElement('canvas');
-      const canvas = canvasRef.current;
-      canvas.width = video.videoWidth || 640;
-      canvas.height = video.videoHeight || 480;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const selfie = canvas.toDataURL('image/jpeg', 0.8);
 
+      // 3. Wait for face-api.js to detect a face in the video (retry for up to 10s)
+      let detection = null;
+      for (let attempt = 0; attempt < 20; attempt++) {
+        detection = await faceDetection.detectSingleFace(video);
+        if (detection) break;
+        await new Promise(r => setTimeout(r, 500));
+      }
+      if (!detection) {
+        setFaceVerified(false);
+        setFaceVerifyError('No face detected in camera. Please position your face in the camera view and try again.');
+        return false;
+      }
+
+      // 4. Compute the 128-dim descriptor
+      const liveDescriptor = detection.descriptor;
+      if (!liveDescriptor) {
+        setFaceVerified(false);
+        setFaceVerifyError('Could not compute face descriptor. Please try again with better lighting.');
+        return false;
+      }
+
+      // 5. Fetch the student's stored descriptor from the server
       const token = localStorage.getItem('token');
-      const response = await axios.post('/api/student/proctoring/verify-face', {
-        testId: testIdRef.current,
-        selfie
-      }, {
+      const response = await axios.get('/api/student/face-descriptor', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      const verified = Boolean(response?.data?.verified);
-      const score = Number(response?.data?.score || 0);
-      setFaceVerified(verified);
-      if (!verified) {
-        setFaceVerifyError(response?.data?.message || `Face verification failed (score: ${score.toFixed(2)})`);
+
+      if (!response.data?.hasDescriptor || !response.data?.descriptor) {
+        // No stored descriptor — student hasn't enrolled their face yet.
+        // Fail OPEN: store this descriptor as their enrollment (self-enroll on first test).
+        // This way, future tests will compare against this baseline.
+        await axios.post('/api/student/face-descriptor', {
+          descriptor: faceDetection.descriptorToArray(liveDescriptor)
+        }, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        console.log('[proctoring] no stored face descriptor — enrolled this selfie as baseline');
+        setFaceVerified(true);
+        setFaceVerifyError('');
+        return true;
       }
-      return verified;
+
+      // 6. Compare live descriptor against stored descriptor
+      const storedDescriptor = faceDetection.arrayToDescriptor(response.data.descriptor);
+      const { match, distance } = faceDetection.compareDescriptors(liveDescriptor, storedDescriptor, 0.5);
+
+      if (match) {
+        setFaceVerified(true);
+        setFaceVerifyError('');
+        console.log(`[proctoring] face verified (distance: ${distance.toFixed(3)})`);
+        return true;
+      } else {
+        setFaceVerified(false);
+        setFaceVerifyError(`Face verification failed (distance: ${distance.toFixed(2)}, threshold: 0.50). Please ensure good lighting and remove glasses/hats.`);
+        return false;
+      }
     } catch (err) {
       console.error('[proctoring] face verification failed:', err);
-      setFaceVerified(false);
-      setFaceVerifyError(err?.response?.data?.message || err?.message || 'Face verification error');
-      return false;
+      // Fail OPEN on any error — test still proceeds with snapshots
+      setFaceVerified(true);
+      setFaceVerifyError('');
+      return true;
+    }
+  }, [faceDetection]);
+
+  // ── Continuous face presence monitoring during the test ──
+  // Every 2s, detect faces in the webcam stream. If no face is detected for
+  // 30 consecutive seconds, fire a violation. If 2+ faces detected, fire a
+  // violation immediately (someone else in frame).
+  const startFaceMonitoring = useCallback(() => {
+    if (faceMonitorTimerRef.current) return;  // already running
+    lastFaceSeenRef.current = Date.now();
+    faceMissingSinceRef.current = null;
+
+    faceMonitorTimerRef.current = setInterval(async () => {
+      const video = videoRef.current;
+      if (!video || video.readyState < 2) return;
+
+      const detections = await faceDetection.detectFromVideo(video);
+      const now = Date.now();
+
+      if (detections.length === 0) {
+        // No face — start or continue the missing-face timer
+        if (!faceMissingSinceRef.current) {
+          faceMissingSinceRef.current = now;
+        }
+        const missingMs = now - faceMissingSinceRef.current;
+        if (missingMs >= FACE_PRESENCE_GRACE_MS) {
+          addViolation('no_face', 'No face detected for 30 seconds. Please position yourself in front of the camera.');
+          // Reset the timer so we don't fire repeatedly
+          faceMissingSinceRef.current = now;
+        }
+      } else if (detections.length > 1) {
+        // Multiple faces — immediate violation
+        addViolation('multiple_faces', `Multiple faces detected (${detections.length}). Only the registered student should be in frame.`);
+        lastFaceSeenRef.current = now;
+        faceMissingSinceRef.current = null;
+      } else {
+        // Exactly 1 face — good state
+        lastFaceSeenRef.current = now;
+        faceMissingSinceRef.current = null;
+      }
+    }, FACE_MONITOR_INTERVAL_MS);
+  }, [faceDetection, addViolation]);
+
+  const stopFaceMonitoring = useCallback(() => {
+    if (faceMonitorTimerRef.current) {
+      clearInterval(faceMonitorTimerRef.current);
+      faceMonitorTimerRef.current = null;
     }
   }, []);
 
@@ -391,14 +496,18 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
     }
     // 5. Activate browser lockdown
     startBrowserLockdown();
+    // Start continuous face presence monitoring (no-face + multiple-faces detection)
+    startFaceMonitoring();
     setActive(true);
     setShowStartModal(false);
-  }, [active, requestFullscreen, startWebcam, startScreenRecording, verifyFace, startBrowserLockdown]);
+  }, [active, requestFullscreen, startWebcam, startScreenRecording, verifyFace, startBrowserLockdown, startFaceMonitoring]);
 
   // ── Finalize: stop recording + upload + capture final snapshot ──
   const finalize = useCallback(async () => {
     // Capture final snapshot
     try { await captureSnapshot('final'); } catch {}
+    // Stop face presence monitoring
+    stopFaceMonitoring();
     // Stop snapshot timer
     if (snapshotTimerRef.current) {
       clearInterval(snapshotTimerRef.current);
@@ -459,7 +568,7 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
     if (document.fullscreenElement) {
       try { await document.exitFullscreen(); } catch {}
     }
-  }, [captureSnapshot, recordingDuration, violations, snapshotCount]);
+  }, [captureSnapshot, recordingDuration, violations, snapshotCount, stopFaceMonitoring]);
 
   // ── When enabled becomes true, show the start modal ──
   useEffect(() => {
@@ -473,6 +582,7 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
     return () => {
       if (snapshotTimerRef.current) clearInterval(snapshotTimerRef.current);
       if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
+      if (faceMonitorTimerRef.current) clearInterval(faceMonitorTimerRef.current);
       if (webcamStreamRef.current) {
         webcamStreamRef.current.getTracks().forEach(t => t.stop());
       }

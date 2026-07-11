@@ -28,6 +28,9 @@ const userSchema = new mongoose.Schema({
   faceVerificationProvider: { type: String, default: 'luxand' },
   luxandPersonId: { type: String },
   faceEnrolledAt: { type: Date },
+  // face-api.js 128-dim descriptor (browser-based face recognition — replaces Luxand)
+  // Stored as array of 128 numbers. Used by useProctoring hook for face verification.
+  faceDescriptor: { type: [Number], default: undefined },
   seenQuestions: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Question' }],
   // Tracks questions attempted in student's custom (Create Test) exams.
   // This is separate from seenQuestions because students can "see" questions in

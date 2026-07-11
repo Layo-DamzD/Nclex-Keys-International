@@ -80,6 +80,9 @@ app.use('/api/admin/tests', require('./routes/testRoutes'));
 app.use('/api/admin/analytics', require('./routes/analyticsRoutes'));
 app.use('/api/chat', require('./routes/chatRoutes'));
 app.use('/api/student/proctoring', require('./routes/proctoringRoutes'));
+const faceDescriptorRoutes = require('./routes/faceDescriptorRoutes');
+app.use('/api/student/face-descriptor', faceDescriptorRoutes.studentRouter);
+app.use('/api/admin/face-descriptor', faceDescriptorRoutes.adminRouter);
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'Server is running' });
 });
