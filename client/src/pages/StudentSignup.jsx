@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { COUNTRIES } from '../constants/Countries';
 import SEO from '../components/SEO';
+import FaceCapture from '../components/FaceCapture';
 
 const DEVICE_STORAGE_KEY = 'nclexkeys:student-device-id';
 const getOrCreateDeviceId = () => {
@@ -146,11 +147,13 @@ const StudentSignup = () => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [step, setStep] = useState(1); // 1 = form, 2 = OTP verification
+  const [step, setStep] = useState(1); // 1 = form, 2 = OTP verification, 3 = face capture
   const [otp, setOtp] = useState('');
   const [otpError, setOtpError] = useState('');
   const [resendDisabled, setResendDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
+  const [pendingOtp, setPendingOtp] = useState(null); // OTP stored between step 2 → 3
+  const [faceDescriptor, setFaceDescriptor] = useState(null); // 128-dim Float32Array from face-api.js
   const navigate = useNavigate();
   const deviceId = useMemo(() => getOrCreateDeviceId(), []);
   const deviceLabel = useMemo(() => getDeviceLabel(), []);
@@ -210,7 +213,7 @@ const StudentSignup = () => {
     }
   };
 
-  // Handle OTP verification and registration
+  // Handle OTP verification — advances to face capture step (step 3)
   const onVerifyAndRegister = async () => {
     if (!otp || otp.length < 6) {
       setOtpError('Please enter a valid 6-digit OTP');
@@ -219,18 +222,57 @@ const StudentSignup = () => {
 
     setLoading(true);
     setOtpError('');
-    
+
     try {
-      await registerUser(getValues(), otp);
+      // If email is not configured, server may have already created the user
+      // during send-otp (skipOtp path). In that case we register immediately
+      // with the OTP and skip face capture (existing behavior).
+      // For the OTP-required path, we advance to step 3 (face capture) first,
+      // then call registerUser with both OTP + faceDescriptor.
+      // We detect the skipOtp case by checking if the send-otp response had skipOtp=true.
+      // For simplicity, we always advance to step 3 — registerUser handles both paths.
+      setPendingOtp(otp);
+      setStep(3);
     } catch (error) {
-      setOtpError(error.response?.data?.message || 'Registration failed');
+      setOtpError('Registration failed. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
-  // Register user with or without OTP
-  const registerUser = async (data, otpValue) => {
+  // Called when FaceCapture component captures a face in step 3
+  const onFaceCaptured = async (descriptor) => {
+    // descriptor is a Float32Array — convert to regular array for JSON transport
+    const descriptorArray = Array.from(descriptor);
+    setFaceDescriptor(descriptorArray);
+
+    // Auto-submit registration after face capture
+    setLoading(true);
+    try {
+      await registerUser(getValues(), pendingOtp, descriptorArray);
+    } catch (error) {
+      setOtpError(error.response?.data?.message || 'Registration failed');
+      setStep(2); // back to OTP step on error
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Allow student to skip face capture (existing students / no camera)
+  const onSkipFaceCapture = async () => {
+    setLoading(true);
+    try {
+      await registerUser(getValues(), pendingOtp, null);
+    } catch (error) {
+      setOtpError(error.response?.data?.message || 'Registration failed');
+      setStep(2);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Register user with or without OTP + face descriptor
+  const registerUser = async (data, otpValue, faceDesc = null) => {
     const payload = {
       name: `${data.firstName} ${data.lastName}`,
       email: data.email,
@@ -246,6 +288,11 @@ const StudentSignup = () => {
 
     if (otpValue) {
       payload.otp = otpValue;
+    }
+
+    // Include face descriptor if provided (128-dim array of numbers)
+    if (faceDesc && Array.isArray(faceDesc) && faceDesc.length === 128) {
+      payload.faceDescriptor = faceDesc;
     }
 
     // Always use verify-otp-and-register endpoint - it handles both cases
@@ -292,8 +339,8 @@ const StudentSignup = () => {
         <div className="signup-clean-card">
           <div className="signup-clean-header">
             <i className="fas fa-user-graduate signup-clean-header-icon" aria-hidden="true" />
-            <h1>{step === 1 ? 'Signup' : 'Verify Email'}</h1>
-            <p>{step === 1 ? 'Create your NCLEX KEYS account' : `Enter the OTP sent to ${email}`}</p>
+            <h1>{step === 1 ? 'Signup' : step === 2 ? 'Verify Email' : 'Face Verification'}</h1>
+            <p>{step === 1 ? 'Create your NCLEX KEYS account' : step === 2 ? `Enter the OTP sent to ${email}` : 'Capture your face to complete registration'}</p>
           </div>
           <div className="signup-clean-form-wrap">
             {step === 1 ? (
@@ -546,6 +593,55 @@ const StudentSignup = () => {
                     disabled={resendDisabled || loading}
                   >
                     {resendDisabled ? `Resend OTP in ${countdown}s` : 'Resend OTP'}
+                  </button>
+                </div>
+              </>
+            ) : (
+              // Step 3: Face Capture (for new student enrollment)
+              <>
+                {otpError && (
+                  <div className="alert alert-danger">{otpError}</div>
+                )}
+
+                <div style={{
+                  background: '#eef2ff', border: '1px solid #c7d2fe',
+                  borderRadius: '8px', padding: '12px', marginBottom: '16px',
+                  fontSize: '0.82rem', color: '#4338ca'
+                }}>
+                  <i className="fas fa-info-circle me-2"></i>
+                  <strong>Face Verification Required</strong> — We use your face to verify your
+                  identity on future logins from new devices. This keeps your account secure.
+                </div>
+
+                {loading ? (
+                  <div style={{ textAlign: 'center', padding: '40px 0' }}>
+                    <div style={{
+                      width: '40px', height: '40px', borderRadius: '50%',
+                      border: '4px solid #e0e7ff', borderTopColor: '#4338ca',
+                      margin: '0 auto 12px', animation: 'spin 1s linear infinite'
+                    }} />
+                    <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+                    <p style={{ color: '#475569', fontSize: '0.85rem' }}>Creating your account…</p>
+                  </div>
+                ) : (
+                  <FaceCapture
+                    mode="enroll"
+                    onCapture={onFaceCaptured}
+                    buttonText="Capture Face & Create Account"
+                  />
+                )}
+
+                <div style={{ marginTop: '16px', textAlign: 'center' }}>
+                  <button
+                    type="button"
+                    onClick={onSkipFaceCapture}
+                    disabled={loading}
+                    style={{
+                      padding: '6px 16px', border: 'none', background: 'transparent',
+                      color: '#64748b', fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline'
+                    }}
+                  >
+                    Skip for now (enroll later)
                   </button>
                 </div>
               </>

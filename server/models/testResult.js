@@ -71,6 +71,7 @@ const testResultSchema = new mongoose.Schema({
       timestamp: String
     }],
     recordingUrl: String,         // Cloudinary URL for the screen recording
+    webcamRecordingUrl: String,   // Cloudinary URL for the webcam video recording (Tier 2.5)
     recordingDurationSeconds: Number,
     snapshotCount: { type: Number, default: 0 },
     faceVerified: { type: Boolean, default: null },

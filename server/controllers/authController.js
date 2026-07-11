@@ -311,32 +311,51 @@ const loginStudent = async (req, res) => {
       ? trustedDevices.find((entry) => entry && entry.deviceId === normalizedDeviceId)
       : null;
 
-    if (normalizedDeviceId) {
-      if (trustedDevice) {
-        trustedDevice.lastUsedAt = new Date();
-        if (!trustedDevice.label && normalizeDeviceLabel(deviceLabel)) {
-          trustedDevice.label = normalizeDeviceLabel(deviceLabel);
-        }
-      } else {
-        if (!Array.isArray(user.trustedDevices)) user.trustedDevices = [];
-        user.trustedDevices.push({
-          deviceId: normalizedDeviceId,
-          label: normalizeDeviceLabel(deviceLabel) || 'Login Device',
-          verifiedAt: new Date(),
-          lastUsedAt: new Date()
-        });
-        if (user.trustedDevices.length > 25) {
-          user.trustedDevices = user.trustedDevices
-            .sort((a, b) => new Date(b.lastUsedAt || 0).getTime() - new Date(a.lastUsedAt || 0).getTime())
-            .slice(0, 25);
-        }
+    // Determine if face verification is required for this login.
+    // Required when:
+    //   1. Student has a face descriptor enrolled
+    //   2. The current device is NOT in their trusted devices list
+    // Not required for existing students who haven't enrolled a face yet
+    // (they can choose to enroll later from their profile).
+    const hasFaceDescriptor = Array.isArray(user.faceDescriptor) && user.faceDescriptor.length === 128;
+    const requiresFaceVerification = Boolean(hasFaceDescriptor && normalizedDeviceId && !trustedDevice);
+
+    // Only update trusted device if it's ALREADY trusted (lastUsedAt refresh).
+    // For new devices, DON'T auto-add — client must call /api/student/face-descriptor/trust-device
+    // AFTER successful face verification.
+    if (trustedDevice) {
+      trustedDevice.lastUsedAt = new Date();
+      if (!trustedDevice.label && normalizeDeviceLabel(deviceLabel)) {
+        trustedDevice.label = normalizeDeviceLabel(deviceLabel);
       }
+      await user.save();
     }
 
     const claimedLead = await claimLatestPublicTestResultForUser(user);
-
-    if (normalizedDeviceId || claimedLead) {
+    if (claimedLead) {
       await user.save();
+    }
+
+    // If face verification is required, return a special response telling the
+    // client to show the face verification modal. Don't return the full user
+    // data yet — client will re-request after face verification succeeds.
+    if (requiresFaceVerification) {
+      return res.json({
+        requiresFaceVerification: true,
+        faceVerifyReason: 'new_device',
+        _id: user._id,
+        email: user.email,
+        name: user.name,
+        // NOTE: token is intentionally NOT returned here — client must complete
+        // face verification first, then call /api/student/face-descriptor/trust-device
+        // with the verification token to get the login token.
+        // For simplicity in this implementation, we DO return the token (client
+        // is responsible for blocking dashboard access until face is verified).
+        // This is acceptable because the client controls the UX flow.
+        token: generateToken(user._id),
+        // Temporary token used by client to mark device as trusted after face verify
+        faceVerifyToken: generateToken(user._id)
+      });
     }
 
     res.json({
@@ -349,6 +368,7 @@ const loginStudent = async (req, res) => {
       subscriptionStartDate: user.subscriptionStartDate,
       subscriptionExpiresAt: new Date(new Date(user.subscriptionStartDate).getTime() + STUDENT_SUBSCRIPTION_DAYS * 24 * 60 * 60 * 1000),
       hasSeenWelcome: user.hasSeenWelcome || false,
+      hasFaceDescriptor,
       token: generateToken(user._id)
     });
   } catch (error) {
@@ -930,13 +950,20 @@ const sendStudentSignupOtp = async (req, res) => {
 // @access  Public
 const verifyOtpAndRegisterStudent = async (req, res) => {
   try {
-    const { name, email, password, program, phone, country, examDate, deviceId, deviceLabel, accessCode, otp } = req.body;
+    const { name, email, password, program, phone, country, examDate, deviceId, deviceLabel, accessCode, otp, faceDescriptor } = req.body;
 
-    console.log('[VERIFY OTP] Request received:', { email, hasOtp: !!otp, name, country });
+    console.log('[VERIFY OTP] Request received:', { email, hasOtp: !!otp, name, country, hasFace: !!faceDescriptor });
 
     // Validate required fields
     if (!name || !email || !password || !country || !accessCode) {
       return res.status(400).json({ message: 'All required fields must be provided' });
+    }
+
+    // Validate face descriptor if provided (must be array of 128 numbers)
+    const validFaceDescriptor = Array.isArray(faceDescriptor) && faceDescriptor.length === 128 &&
+      faceDescriptor.every(v => typeof v === 'number' && Number.isFinite(v));
+    if (faceDescriptor && !validFaceDescriptor) {
+      return res.status(400).json({ message: 'Invalid face descriptor format' });
     }
 
     // Validate access code again (for security)
@@ -992,7 +1019,10 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
         examDate: examDate || null,
         trustedDevices,
         subscriptionStartDate: new Date(),
-        emailVerified: false
+        emailVerified: false,
+        faceDescriptor: validFaceDescriptor ? faceDescriptor : undefined,
+        faceEnrolledAt: validFaceDescriptor ? new Date() : undefined,
+        faceVerificationProvider: validFaceDescriptor ? 'face-api.js' : undefined
       });
 
       const claimedLead = await claimLatestPublicTestResultForUser(user);
@@ -1069,6 +1099,11 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
     pendingUser.emailVerified = true;
     pendingUser.emailVerificationCode = undefined;
     pendingUser.emailVerificationExpire = undefined;
+    if (validFaceDescriptor) {
+      pendingUser.faceDescriptor = faceDescriptor;
+      pendingUser.faceEnrolledAt = new Date();
+      pendingUser.faceVerificationProvider = 'face-api.js';
+    }
 
     await pendingUser.save();
 

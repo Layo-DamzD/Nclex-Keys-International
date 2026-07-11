@@ -79,8 +79,10 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
   // Refs for things that shouldn't trigger re-renders
   const webcamStreamRef = useRef(null);
   const screenStreamRef = useRef(null);
-  const mediaRecorderRef = useRef(null);
-  const recordedChunksRef = useRef([]);
+  const mediaRecorderRef = useRef(null);          // screen recorder
+  const webcamRecorderRef = useRef(null);          // webcam video recorder (Tier 2.5)
+  const webcamChunksRef = useRef([]);              // webcam video chunks
+  const recordedChunksRef = useRef([]);            // screen video chunks
   const snapshotTimerRef = useRef(null);
   const recordingTimerRef = useRef(null);
   const canvasRef = useRef(null);
@@ -275,10 +277,31 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
       });
       setPermissionsGranted(p => ({ ...p, webcam: true }));
 
-      // Start snapshot timer
+      // Start snapshot timer (still useful for periodic stills — quick admin review)
       snapshotTimerRef.current = setInterval(() => {
         captureSnapshot('periodic').catch(() => {});
       }, SNAPSHOT_INTERVAL_MS);
+
+      // ── Tier 2.5: Start webcam VIDEO recording (Option B) ──
+      // Records the webcam stream as a video/webm file for the entire test.
+      // Uploaded separately to Cloudinary on test end as 'webcamRecordingUrl'.
+      // This gives admins full video footage of the student's face, not just
+      // 30s snapshots. Storage cost: ~500MB per 5h test at 640x480 @ 5fps.
+      try {
+        webcamChunksRef.current = [];
+        const webcamRecorder = new MediaRecorder(stream, {
+          mimeType: 'video/webm;codecs=vp8',
+          videoBitsPerSecond: 200000  // 200kbps — low quality, small file
+        });
+        webcamRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) webcamChunksRef.current.push(e.data);
+        };
+        webcamRecorder.start(5000);  // collect data every 5s
+        webcamRecorderRef.current = webcamRecorder;
+      } catch (recErr) {
+        console.warn('[proctoring] webcam video recording failed (snapshots still active):', recErr?.message);
+      }
+
       return true;
     } catch (err) {
       console.error('[proctoring] webcam start failed:', err);
@@ -518,11 +541,15 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
       clearInterval(recordingTimerRef.current);
       recordingTimerRef.current = null;
     }
-    // Stop webcam
-    if (webcamStreamRef.current) {
-      webcamStreamRef.current.getTracks().forEach(t => t.stop());
-      webcamStreamRef.current = null;
+
+    // ── Stop webcam video recorder (Tier 2.5) ──
+    if (webcamRecorderRef.current && webcamRecorderRef.current.state !== 'inactive') {
+      await new Promise(resolve => {
+        webcamRecorderRef.current.onstop = () => resolve();
+        webcamRecorderRef.current.stop();
+      });
     }
+
     // Stop screen recording + upload
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       await new Promise(resolve => {
@@ -536,11 +563,10 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
     }
     setIsRecording(false);
 
-    // Upload the recording
+    // Upload the screen recording
     if (recordedChunksRef.current.length > 0) {
       try {
         const blob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
-        // Convert to base64 (chunked if needed) — for now do a single POST
         const reader = new FileReader();
         const dataUrl = await new Promise(resolve => {
           reader.onloadend = () => resolve(reader.result);
@@ -550,6 +576,7 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
         await axios.post('/api/student/proctoring/recording', {
           testId: testIdRef.current,
           recording: dataUrl,
+          recordingType: 'screen',   // identifies this as the screen recording
           durationSeconds: recordingDuration,
           violations,
           snapshotCount,
@@ -560,8 +587,40 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
           maxContentLength: Infinity
         });
       } catch (err) {
-        console.warn('[proctoring] recording upload failed:', err?.message);
+        console.warn('[proctoring] screen recording upload failed:', err?.message);
       }
+    }
+
+    // ── Upload the webcam video recording (Tier 2.5) ──
+    if (webcamChunksRef.current.length > 0) {
+      try {
+        const blob = new Blob(webcamChunksRef.current, { type: 'video/webm' });
+        const reader = new FileReader();
+        const dataUrl = await new Promise(resolve => {
+          reader.onloadend = () => resolve(reader.result);
+          reader.readAsDataURL(blob);
+        });
+        const token = localStorage.getItem('token');
+        await axios.post('/api/student/proctoring/recording', {
+          testId: testIdRef.current,
+          recording: dataUrl,
+          recordingType: 'webcam',   // identifies this as the webcam recording
+          durationSeconds: recordingDuration,
+          timestamp: new Date().toISOString()
+        }, {
+          headers: { Authorization: `Bearer ${token}` },
+          maxBodyLength: Infinity,
+          maxContentLength: Infinity
+        });
+      } catch (err) {
+        console.warn('[proctoring] webcam recording upload failed:', err?.message);
+      }
+    }
+
+    // Stop webcam stream
+    if (webcamStreamRef.current) {
+      webcamStreamRef.current.getTracks().forEach(t => t.stop());
+      webcamStreamRef.current = null;
     }
 
     // Exit fullscreen

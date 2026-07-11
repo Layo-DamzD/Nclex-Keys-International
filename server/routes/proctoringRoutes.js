@@ -189,6 +189,7 @@ const uploadRecording = async (req, res) => {
     const {
       testId,
       recording,
+      recordingType = 'screen',  // 'screen' or 'webcam'
       durationSeconds = 0,
       violations = [],
       snapshotCount = 0,
@@ -205,13 +206,13 @@ const uploadRecording = async (req, res) => {
 
     let cloudinaryUrl = null;
     if (isCloudinaryConfigured) {
-      console.log(`[proctoring/recording] uploading ${(recording.length / 1024 / 1024).toFixed(1)}MB for user ${userId}...`);
+      console.log(`[proctoring/recording] uploading ${(recording.length / 1024 / 1024).toFixed(1)}MB ${recordingType} for user ${userId}...`);
       cloudinaryUrl = await uploadVideoDataUrl(
         recording,
-        `proctoring/recordings/${userId}/${testId || 'unknown'}`
+        `proctoring/recordings/${userId}/${testId || 'unknown'}_${recordingType}`
       );
       if (!cloudinaryUrl) {
-        console.warn('[proctoring/recording] Cloudinary upload returned null URL');
+        console.warn(`[proctoring/recording] Cloudinary upload returned null URL for ${recordingType}`);
       }
     } else {
       console.warn('[proctoring/recording] Cloudinary not configured — recording discarded');
@@ -224,12 +225,21 @@ const uploadRecording = async (req, res) => {
 
     if (testResult) {
       if (!testResult.proctoring) {
-        testResult.proctoring = { snapshots: [], violations: [], recordingUrl: null };
+        testResult.proctoring = { snapshots: [], violations: [], recordingUrl: null, webcamRecordingUrl: null };
       }
-      testResult.proctoring.recordingUrl = cloudinaryUrl;
+      // Store in the correct field based on recording type
+      if (recordingType === 'webcam') {
+        testResult.proctoring.webcamRecordingUrl = cloudinaryUrl;
+      } else {
+        testResult.proctoring.recordingUrl = cloudinaryUrl;  // screen recording
+      }
       testResult.proctoring.recordingDurationSeconds = durationSeconds;
-      testResult.proctoring.violations = Array.isArray(violations) ? violations : [];
-      testResult.proctoring.snapshotCount = snapshotCount;
+      // Only update violations/snapshotCount from the screen recording upload
+      // (the webcam upload is just video, no metadata)
+      if (recordingType === 'screen') {
+        testResult.proctoring.violations = Array.isArray(violations) ? violations : [];
+        testResult.proctoring.snapshotCount = snapshotCount;
+      }
       testResult.proctoring.completedAt = timestamp || new Date().toISOString();
       await testResult.save();
     }
@@ -237,6 +247,7 @@ const uploadRecording = async (req, res) => {
     res.json({
       success: true,
       url: cloudinaryUrl,
+      recordingType,
       stored: Boolean(testResult),
       cloudinaryEnabled: isCloudinaryConfigured
     });

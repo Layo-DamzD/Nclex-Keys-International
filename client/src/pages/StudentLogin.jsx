@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useUser } from '../context/UserContext';
 import SEO from '../components/SEO';
+import NewDeviceFaceVerify from '../components/NewDeviceFaceVerify';
 
 const DEVICE_STORAGE_KEY = 'nclexkeys:student-device-id';
 
@@ -39,6 +40,7 @@ const StudentLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [lampOn, setLampOn] = useState(false);
   const [introDismissed, setIntroDismissed] = useState(false);
+  const [faceVerifyData, setFaceVerifyData] = useState(null); // response data when face verify required
   const navigate = useNavigate();
   const { refreshUser } = useUser();
   const deviceId = useMemo(() => getOrCreateDeviceId(), []);
@@ -76,6 +78,16 @@ const StudentLogin = () => {
         deviceId,
         deviceLabel
       });
+
+      // ── NEW: Handle face verification requirement ──
+      // If server returns requiresFaceVerification, don't log in yet —
+      // show the NewDeviceFaceVerify modal instead.
+      if (response.data?.requiresFaceVerification) {
+        setFaceVerifyData(response.data);
+        setLoading(false);
+        return;
+      }
+
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('user', JSON.stringify(response.data));
       await refreshUser();
@@ -87,9 +99,32 @@ const StudentLogin = () => {
     }
   };
 
+  // Called when face verification succeeds — user data is now trusted
+  const handleFaceVerifyComplete = async (userData) => {
+    setFaceVerifyData(null);
+    await refreshUser();
+    navigate('/dashboard');
+  };
+
+  // Called when user cancels face verification — back to login form
+  const handleFaceVerifyCancel = () => {
+    setFaceVerifyData(null);
+    setLoginError('');
+  };
+
   return (
     <div className={`lamp-login-page ${lampOn ? 'lamp-on' : 'lamp-off'} ${introDismissed ? 'intro-dismissed' : ''}`}>
       <SEO title="Student Login" description="Log in to your NCLEX KEYS International student account to access practice tests, study materials, and AI-powered study tools." canonicalPath="/login" />
+
+      {/* ── NEW DEVICE FACE VERIFICATION MODAL ── */}
+      {faceVerifyData && (
+        <NewDeviceFaceVerify
+          loginResponse={faceVerifyData}
+          onComplete={handleFaceVerifyComplete}
+          onCancel={handleFaceVerifyCancel}
+        />
+      )}
+
       <div className="lamp-login-bg-noise" aria-hidden="true" />
       <div className="lamp-login-vignette" aria-hidden="true" />
 
