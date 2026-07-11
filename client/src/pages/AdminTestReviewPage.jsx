@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useNavigate, useParams } from 'react-router-dom';
 import TestReviewExamView from '../components/TestReviewExamView';
+import ProctoringReviewPanel from '../components/admin/ProctoringReviewPanel';
 
 const AdminTestReviewPage = () => {
   const { resultId } = useParams();
@@ -9,6 +10,7 @@ const AdminTestReviewPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [testResult, setTestResult] = useState(null);
+  const [showProctoringPanel, setShowProctoringPanel] = useState(false);
 
   useEffect(() => {
     const fetchReview = async () => {
@@ -50,14 +52,54 @@ const AdminTestReviewPage = () => {
     );
   }
 
+  // Detect if this test was proctored
+  const hasProctoring = testResult?.proctoring &&
+    (testResult.proctoring.snapshots?.length > 0 ||
+     testResult.proctoring.violations?.length > 0 ||
+     testResult.proctoring.recordingUrl ||
+     testResult.proctoring.faceVerified !== null ||
+     testResult.proctoring.autoSubmitted === true);
+
   return (
-    <TestReviewExamView
-      testResult={testResult}
-      onBack={() => navigate('/admin/dashboard')}
-      backLabel="Back to Admin Dashboard"
-      titlePrefix="Student Test Review"
-      runtimeMode={true} 
-    />
+    <div>
+      {/* Proctoring toggle button — only shown if proctoring data exists */}
+      {hasProctoring && (
+        <div style={{ padding: '12px 16px', background: '#1e293b' }}>
+          <button
+            type="button"
+            onClick={() => setShowProctoringPanel(!showProctoringPanel)}
+            style={{
+              padding: '8px 16px', borderRadius: '8px', border: 'none',
+              background: showProctoringPanel ? '#4338ca' : '#fff',
+              color: showProctoringPanel ? '#fff' : '#1e293b',
+              fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer'
+            }}
+          >
+            <i className="fas fa-shield-alt" style={{ marginRight: '6px' }} />
+            {showProctoringPanel ? 'Hide' : 'View'} Proctoring Data
+            {testResult.proctoring?.autoSubmitted && (
+              <span style={{ marginLeft: '8px', color: showProctoringPanel ? '#fbbf24' : '#dc2626' }}>
+                ⚠ Auto-submitted
+              </span>
+            )}
+          </button>
+        </div>
+      )}
+
+      {showProctoringPanel && hasProctoring && (
+        <div style={{ padding: '16px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+          <ProctoringReviewPanel testResult={testResult} />
+        </div>
+      )}
+
+      <TestReviewExamView
+        testResult={testResult}
+        onBack={() => navigate('/admin/dashboard')}
+        backLabel="Back to Admin Dashboard"
+        titlePrefix="Student Test Review"
+        runtimeMode={true}
+      />
+    </div>
   );
 };
 

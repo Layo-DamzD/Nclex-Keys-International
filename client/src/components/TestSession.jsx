@@ -546,14 +546,19 @@ const TestSession = () => {
 
 
 
-  // Timer effect
+  // Timer effect — INFORMATIONAL ONLY for practice mode.
+  // The timer counts down from (totalQuestions * 85 seconds) but does NOT
+  // auto-submit when it reaches 0. It just stops at 0 so students can see
+  // "you went over by X" for performance feedback. Students can submit
+  // manually at any time.
+  // (CAT/Assessment modes use CatSession.jsx which has its own 5-hour session timer.)
   useEffect(() => {
     if (settings.timed && timeLeft !== null && timeLeft > 0 && !submitted && !isPaused) {
       const timer = setInterval(() => {
         setTimeLeft(prev => {
           if (prev <= 1) {
+            // Stop at 0 — do NOT auto-submit. Timer is informational only.
             clearInterval(timer);
-            handleSubmit();
             return 0;
           }
           return prev - 1;

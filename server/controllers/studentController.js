@@ -1784,9 +1784,12 @@ const startCATSession = async (req, res) => {
     await TestResult.deleteMany({ student: studentId, status: 'in_progress' });
     
     // ── Pure NCLEX hardcoded defaults (no configurable settings) ──
+    // minItems is set DYNAMICALLY below based on actual pool size — a smaller
+    // pool just means the engine can stop earlier. We never reject a test
+    // because the pool is "too small" as long as there are at least 15 questions.
     const engineConfig = {
       passingStandard: 0.0,
-      minItems: 85,
+      minItems: 85,           // overridden below based on pool size
       maxItems: 150,
       confidenceThreshold: 0.95,
       initialAdjustment: 0.3,
@@ -1895,10 +1898,13 @@ const startCATSession = async (req, res) => {
         questionPool = [...allQuestions].sort(() => Math.random() - 0.5);
       }
 
-      // Ensure we have enough questions
-      if (questionPool.length < 85) {
+      // Soft minimum — start the test with whatever pool size we have.
+      // Old behavior rejected tests with <85 questions, which blocked new
+      // students with small QBanks. Now: 15-question hard minimum, anything
+      // above that runs with a dynamically scaled minItems.
+      if (questionPool.length < 15) {
         return res.status(400).json({
-          message: 'Insufficient questions for assessment. Need at least 85.'
+          message: `Insufficient questions for assessment. Need at least 15, got ${questionPool.length}.`
         });
       }
     } else {
@@ -1929,12 +1935,19 @@ const startCATSession = async (req, res) => {
 
       questionPool = allQuestions;
 
-      if (questionPool.length < 85) {
+      // Soft minimum for CAT (same rationale as assessment above)
+      if (questionPool.length < 15) {
         return res.status(400).json({
-          message: 'Insufficient calibrated questions for CAT. Need at least 85.'
+          message: `Insufficient calibrated questions for CAT. Need at least 15, got ${questionPool.length}.`
         });
       }
     }
+
+    // ── Dynamically scale minItems/maxItems to fit the pool ──
+    // If pool < 85, lower minItems so the engine can still stop early.
+    // If pool < 150, lower maxItems so the engine doesn't request unavailable questions.
+    engineConfig.minItems = Math.min(85, Math.max(15, Math.floor(questionPool.length * 0.6)));
+    engineConfig.maxItems = Math.min(150, questionPool.length);
 
     const engine = new CATEngine(engineConfig);
 

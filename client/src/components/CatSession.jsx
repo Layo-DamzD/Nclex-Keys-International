@@ -290,9 +290,14 @@ const CatSession = () => {
   // showRationale is unused in CAT — rationale shown only in review after exam
   const [isCorrect, setIsCorrect] = useState(null);
 
-  // Timer: 85 seconds per question (resets on each new question)
-  const [timeLeft, setTimeLeft] = useState(restoredState?.timeLeft || 85);
+  // Timer: 5-hour TOTAL session limit for CAT/Assessment (no per-question limit).
+  // Per-question time is tracked separately via questionStartTimeRef for analytics.
+  // When the 5-hour session total elapses, the test is force-submitted.
+  const SESSION_TIME_LIMIT_SECONDS = 5 * 60 * 60; // 5 hours
+  const [timeLeft, setTimeLeft] = useState(restoredState?.timeLeft || SESSION_TIME_LIMIT_SECONDS);
   const questionStartTimeRef = useRef(Date.now());
+  // Per-question time tracking (for analytics display)
+  const [questionTimeSpent, setQuestionTimeSpent] = useState(restoredState?.questionTimeSpent || {});
 
   // Answer state for all question types
   const [answer, setAnswer] = useState(restoredState?.answer ?? null);
@@ -344,7 +349,9 @@ const CatSession = () => {
         setSe(response.data.se);
         if (response.data.confidence) setConfidence(response.data.confidence);
         setStatus('continue');
-        setTimeLeft(85); // reset timer for the new question
+        // Timer is a 5-hour SESSION total — no per-question reset.
+        // Just reset the per-question start time tracker for analytics.
+        questionStartTimeRef.current = Date.now();
         // Clear any stale localStorage
         localStorage.removeItem('nclex-cat-session-state');
       } else {
@@ -428,19 +435,28 @@ const CatSession = () => {
     };
   }, []);
 
-  // Timer effect
+  // Timer effect — 5-hour TOTAL session countdown (not per-question).
+  // Per-question time is tracked via questionStartTimeRef + questionTimeSpent state
+  // and shown in the UI for performance feedback. Auto-submit only when the
+  // 5-hour total elapses.
   useEffect(() => {
     if (status === 'completed' || loading || isPaused) return;
     if (timeLeft <= 0) {
-      // Auto-submit with no answer when time runs out
+      // Session total elapsed — force-submit the current answer (or empty) and end the test
       submitAnswerWithCurrent();
       return;
     }
     const timer = setInterval(() => {
       setTimeLeft(prev => prev - 1);
+      // Update per-question time spent every second (for live UI feedback)
+      const qId = currentQuestion?._id || `q${questionNumber}`;
+      setQuestionTimeSpent(prev => ({
+        ...prev,
+        [qId]: Math.floor((Date.now() - questionStartTimeRef.current) / 1000)
+      }));
     }, 1000);
     return () => clearInterval(timer);
-  }, [timeLeft, status, loading, isPaused]);
+  }, [timeLeft, status, loading, isPaused, currentQuestion, questionNumber]);
 
   // --- Pause/Resume: Save CAT state to localStorage when paused ---
   useEffect(() => {
@@ -449,6 +465,7 @@ const CatSession = () => {
         currentQuestion, theta, se, questionNumber, confidence,
         testType, status,
         timeLeft,
+        questionTimeSpent,
         answer, selectedOptions, fillBlankAnswer,
         dragSourceItems, dragAnswerItems,
         matrixAnswers, clozeAnswers,
@@ -519,8 +536,9 @@ const CatSession = () => {
     setCaseDragSourceItems({});
     setCaseDragAnswerItems({});
     setActiveCaseTabByQuestion({});
-    // Reset timer to 85 seconds for each new question
-    setTimeLeft(85);
+    // Timer is a 5-hour SESSION total — no per-question reset.
+    // Just reset the per-question start time tracker for analytics.
+    questionStartTimeRef.current = Date.now();
     setIsPaused(false);
     setError('');
     setIsCorrect(null);
@@ -2030,7 +2048,7 @@ const CatSession = () => {
           gap: '12px',
         }}>
           <span style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
-            Question {questionNumber}{testType === 'assessment' ? '' : '/85 (min)'}
+            Question {questionNumber}{testType === 'assessment' ? '' : ' (CAT adaptive)'}
           </span>
           <div style={{ flex: 1, height: '6px', background: 'rgba(255,255,255,0.2)', borderRadius: '3px', overflow: 'hidden' }}>
             <div style={{ width: `${progressPercent}%`, height: '100%', background: '#34d399', borderRadius: '3px', transition: 'width 0.3s ease' }}></div>
