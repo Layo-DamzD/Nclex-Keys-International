@@ -1,11 +1,13 @@
 /**
  * useFaceDetection — face-api.js wrapper for browser-based face detection.
  *
- * IMPORTANT: face-api.js is loaded DYNAMICALLY (not at module level) to avoid
- * a Vite build TDZ crash ("Cannot access 'M' before initialization"). The
- * library is only loaded when loadModels() is called — i.e., only when a
- * student actually starts a proctored test or face verification. The home
- * page and other pages never load face-api.js.
+ * IMPORTANT: face-api.js is loaded from CDN via a <script> tag, NOT via npm
+ * import. This completely isolates it from Vite's build system and avoids
+ * the "Cannot access 'X' before initialization" TDZ crash that occurred when
+ * face-api.js was bundled into the main chunk.
+ *
+ * The CDN script is loaded ON DEMAND (only when loadModels() is called).
+ * The home page and other pages never load the script.
  *
  * Replaces Luxand (paid) with face-api.js (free, runs entirely in browser).
  */
@@ -13,16 +15,40 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 
 const MODEL_URL = '/models';
+const CDN_URL = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js';
 const DISTANCE_THRESHOLD = 0.5;
 const DETECTION_INTERVAL_MS = 500;
 
-// Cache the dynamically-imported face-api module so we only load it once
-let faceapiModule = null;
+// Cache: once the script is loaded, we reuse it
+let scriptLoadPromise = null;
 
-async function getFaceApi() {
-  if (faceapiModule) return faceapiModule;
-  faceapiModule = await import('face-api.js');
-  return faceapiModule;
+function loadFaceApiScript() {
+  if (window.faceapi) return Promise.resolve(window.faceapi);
+  if (scriptLoadPromise) return scriptLoadPromise;
+
+  scriptLoadPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${CDN_URL}"]`);
+    if (existing) {
+      if (window.faceapi) return resolve(window.faceapi);
+      existing.addEventListener('load', () => resolve(window.faceapi));
+      existing.addEventListener('error', () => reject(new Error('Failed to load face-api.js from CDN')));
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = CDN_URL;
+    script.async = true;
+    script.onload = () => {
+      if (window.faceapi) {
+        resolve(window.faceapi);
+      } else {
+        reject(new Error('face-api.js loaded but window.faceapi not set'));
+      }
+    };
+    script.onerror = () => reject(new Error('Failed to load face-api.js from CDN'));
+    document.head.appendChild(script);
+  });
+
+  return scriptLoadPromise;
 }
 
 export default function useFaceDetection() {
@@ -36,7 +62,7 @@ export default function useFaceDetection() {
     setLoadingModels(true);
     setError('');
     try {
-      const faceapi = await getFaceApi();
+      const faceapi = await loadFaceApiScript();
       await Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
         faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
@@ -58,7 +84,8 @@ export default function useFaceDetection() {
     if (!modelsLoadedRef.current) return [];
     if (!videoElement || videoElement.readyState < 2) return [];
     try {
-      const faceapi = await getFaceApi();
+      const faceapi = window.faceapi;
+      if (!faceapi) return [];
       const detections = await faceapi
         .detectAllFaces(videoElement, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 }))
         .withFaceLandmarks()
@@ -73,7 +100,8 @@ export default function useFaceDetection() {
     if (!modelsLoadedRef.current) return null;
     if (!videoElement || videoElement.readyState < 2) return null;
     try {
-      const faceapi = await getFaceApi();
+      const faceapi = window.faceapi;
+      if (!faceapi) return null;
       const detection = await faceapi
         .detectSingleFace(videoElement, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
         .withFaceLandmarks()
@@ -92,7 +120,6 @@ export default function useFaceDetection() {
   const compareDescriptors = useCallback((desc1, desc2, threshold = DISTANCE_THRESHOLD) => {
     if (!desc1 || !desc2) return { match: false, distance: 1.0 };
     if (desc1.length !== desc2.length) return { match: false, distance: 1.0 };
-    // Euclidean distance
     let sum = 0;
     for (let i = 0; i < desc1.length; i++) {
       const diff = desc1[i] - desc2[i];
@@ -118,7 +145,6 @@ export default function useFaceDetection() {
     canvasElement.width = videoWidth;
     canvasElement.height = videoHeight;
     ctx.clearRect(0, 0, canvasElement.width, canvasElement.height);
-
     for (const det of detections) {
       const box = det.detection.box;
       const score = det.detection.score;
@@ -149,7 +175,6 @@ export default function useFaceDetection() {
         callbacks.onFacePresent?.();
       }
     }, DETECTION_INTERVAL_MS);
-
     return () => {
       stopped = true;
       clearInterval(intervalId);
