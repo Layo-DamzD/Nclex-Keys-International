@@ -332,15 +332,11 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
       mediaRecorderRef.current = recorder;
       setIsRecording(true);
       setPermissionsGranted(p => ({ ...p, screen: true }));
-
-      // Track recording duration
-      const startedAt = Date.now();
-      recordingTimerRef.current = setInterval(() => {
-        setRecordingDuration(Math.floor((Date.now() - startedAt) / 1000));
-      }, 1000);
       return true;
     } catch (err) {
       console.error('[proctoring] screen recording start failed:', err);
+      // Don't return false — the test can still proceed without screen recording.
+      // The session timer (started in startProctoring) will still tick.
       return false;
     }
   }, [addViolation]);
@@ -521,6 +517,15 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
     startBrowserLockdown();
     // Start continuous face presence monitoring (no-face + multiple-faces detection)
     startFaceMonitoring();
+
+    // ── Start session timer (always runs, even if screen recording fails) ──
+    // This drives the REC counter in the violation banner.
+    const sessionStartedAt = Date.now();
+    recordingTimerRef.current = setInterval(() => {
+      setRecordingDuration(Math.floor((Date.now() - sessionStartedAt) / 1000));
+    }, 1000);
+    setIsRecording(true);
+
     setActive(true);
     setShowStartModal(false);
   }, [active, requestFullscreen, startWebcam, startScreenRecording, verifyFace, startBrowserLockdown, startFaceMonitoring]);

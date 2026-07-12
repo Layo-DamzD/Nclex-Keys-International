@@ -293,4 +293,76 @@ router.post('/verify-face', protect, verifyFace);
 router.post('/recording', protect, uploadRecording);
 router.post('/violation', protect, reportViolation);
 
+// ── Admin endpoints for deleting proctoring data ──
+// These are mounted at /api/admin/proctoring/...
+const { superAdminOnly } = require('../middleware/authMiddleware');
+
+// DELETE /:resultId/snapshots — delete all snapshots from a test result
+router.delete('/admin/:resultId/snapshots', protect, superAdminOnly, async (req, res) => {
+  try {
+    const testResult = await TestResult.findById(req.params.resultId);
+    if (!testResult) return res.status(404).json({ message: 'Test result not found' });
+    if (testResult.proctoring?.snapshots) {
+      testResult.proctoring.snapshots = [];
+      await testResult.save();
+    }
+    res.json({ success: true, message: 'Snapshots deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err?.message || 'Server error' });
+  }
+});
+
+// DELETE /:resultId/recording — delete screen recording from a test result
+router.delete('/admin/:resultId/recording', protect, superAdminOnly, async (req, res) => {
+  try {
+    const testResult = await TestResult.findById(req.params.resultId);
+    if (!testResult) return res.status(404).json({ message: 'Test result not found' });
+    if (testResult.proctoring) {
+      testResult.proctoring.recordingUrl = null;
+      await testResult.save();
+    }
+    res.json({ success: true, message: 'Screen recording deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err?.message || 'Server error' });
+  }
+});
+
+// DELETE /:resultId/webcam-recording — delete webcam recording from a test result
+router.delete('/admin/:resultId/webcam-recording', protect, superAdminOnly, async (req, res) => {
+  try {
+    const testResult = await TestResult.findById(req.params.resultId);
+    if (!testResult) return res.status(404).json({ message: 'Test result not found' });
+    if (testResult.proctoring) {
+      testResult.proctoring.webcamRecordingUrl = null;
+      await testResult.save();
+    }
+    res.json({ success: true, message: 'Webcam recording deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err?.message || 'Server error' });
+  }
+});
+
+// DELETE /:resultId/all — delete ALL proctoring data from a test result
+router.delete('/admin/:resultId/all', protect, superAdminOnly, async (req, res) => {
+  try {
+    const testResult = await TestResult.findById(req.params.resultId);
+    if (!testResult) return res.status(404).json({ message: 'Test result not found' });
+    testResult.proctoring = {
+      snapshots: [],
+      violations: testResult.proctoring?.violations || [], // keep violations log
+      recordingUrl: null,
+      webcamRecordingUrl: null,
+      recordingDurationSeconds: testResult.proctoring?.recordingDurationSeconds,
+      snapshotCount: 0,
+      faceVerified: testResult.proctoring?.faceVerified,
+      faceScore: testResult.proctoring?.faceScore,
+      completedAt: testResult.proctoring?.completedAt
+    };
+    await testResult.save();
+    res.json({ success: true, message: 'All proctoring media deleted (violations log retained)' });
+  } catch (err) {
+    res.status(500).json({ message: err?.message || 'Server error' });
+  }
+});
+
 module.exports = router;

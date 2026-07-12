@@ -333,13 +333,18 @@ const TestSession = () => {
   // ── Proctoring hook (only activates when settings.proctored is true) ──
   // Handles all 4 tiers: browser lockdown, webcam snapshots, face verification,
   // and screen recording. Auto-submits on 3rd violation.
+  // Uses a ref for handleSubmit to avoid stale closure issues.
+  const handleSubmitRef = useRef(null);
   const proctor = useProctoring({
     enabled: Boolean(settings?.proctored) && !submitted,
     testId: settings?.testId || serverTestId,
     onAutoSubmit: (reason) => {
-      // Fire the existing submit handler with the auto-submit reason
       console.warn('[proctoring] AUTO-SUBMIT triggered:', reason);
-      handleSubmit({ autoSubmitted: true, autoSubmitReason: reason });
+      if (handleSubmitRef.current) {
+        handleSubmitRef.current({ autoSubmitted: true, autoSubmitReason: reason });
+      } else {
+        console.error('[proctoring] handleSubmitRef not set — cannot auto-submit');
+      }
     }
   });
 
@@ -1571,6 +1576,9 @@ const TestSession = () => {
     setIsPaused((prev) => !prev);
   }
 
+  // Update the ref so the proctoring hook's onAutoSubmit callback can call
+  // the latest version of handleSubmit (avoids stale closure).
+  handleSubmitRef.current = handleSubmit;
 
   // ── Proctoring start modal — must render BEFORE the test UI loads ──
   // Blocks the test from starting until user consents + permissions granted + face verified

@@ -13,10 +13,14 @@
  */
 
 import React, { useState, useMemo } from 'react';
+import axios from 'axios';
 
-export default function ProctoringReviewPanel({ testResult }) {
+export default function ProctoringReviewPanel({ testResult, onUpdate }) {
   const [selectedSnapshot, setSelectedSnapshot] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState('');
+  const [deleteMsg, setDeleteMsg] = useState('');
   const proctoring = testResult?.proctoring;
+  const resultId = testResult?._id;
 
   if (!proctoring || (typeof proctoring === 'object' && Object.keys(proctoring).length === 0)) {
     return (
@@ -42,8 +46,65 @@ export default function ProctoringReviewPanel({ testResult }) {
   const snapshotCount = proctoring.snapshotCount || snapshots.length;
   const completedAt = proctoring.completedAt;
 
+  // Delete handler — calls server to remove proctoring media
+  const handleDelete = async (type) => {
+    const confirmMap = {
+      snapshots: 'Delete ALL snapshots? This cannot be undone.',
+      recording: 'Delete the screen recording? This cannot be undone.',
+      webcam: 'Delete the webcam recording? This cannot be undone.',
+      all: 'Delete ALL proctoring media (snapshots + recordings)? Violations log will be kept. This cannot be undone.'
+    };
+    if (!window.confirm(confirmMap[type] || 'Delete?')) return;
+    setDeleteLoading(type);
+    setDeleteMsg('');
+    try {
+      const token = sessionStorage.getItem('adminToken');
+      const url = type === 'all'
+        ? `/api/student/proctoring/admin/${resultId}/all`
+        : type === 'webcam'
+        ? `/api/student/proctoring/admin/${resultId}/webcam-recording`
+        : `/api/student/proctoring/admin/${resultId}/${type}`;
+      await axios.delete(url, { headers: { Authorization: `Bearer ${token}` } });
+      setDeleteMsg(`✓ ${type === 'all' ? 'All media' : type === 'recording' ? 'Screen recording' : type === 'webcam' ? 'Webcam recording' : 'Snapshots'} deleted`);
+      // Notify parent to refresh the test result
+      if (onUpdate) onUpdate();
+    } catch (err) {
+      setDeleteMsg(`✗ Delete failed: ${err?.response?.data?.message || err.message}`);
+    } finally {
+      setDeleteLoading('');
+    }
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {/* ── Delete message ── */}
+      {deleteMsg && (
+        <div style={{
+          padding: '8px 12px', borderRadius: '8px',
+          background: deleteMsg.startsWith('✓') ? '#dcfce7' : '#fee2e2',
+          color: deleteMsg.startsWith('✓') ? '#166534' : '#991b1b',
+          fontSize: '0.82rem', fontWeight: 600
+        }}>
+          {deleteMsg}
+        </div>
+      )}
+
+      {/* ── Delete buttons (superadmin only — parent gates this) ── */}
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        {snapshots.length > 0 && (
+          <DeleteButton label="Delete Snapshots" icon="camera" loading={deleteLoading === 'snapshots'} onClick={() => handleDelete('snapshots')} />
+        )}
+        {recordingUrl && (
+          <DeleteButton label="Delete Screen Recording" icon="desktop" loading={deleteLoading === 'recording'} onClick={() => handleDelete('recording')} />
+        )}
+        {proctoring.webcamRecordingUrl && (
+          <DeleteButton label="Delete Webcam Recording" icon="video" loading={deleteLoading === 'webcam'} onClick={() => handleDelete('webcam')} />
+        )}
+        {(snapshots.length > 0 || recordingUrl || proctoring.webcamRecordingUrl) && (
+          <DeleteButton label="Delete All Media" icon="trash" loading={deleteLoading === 'all'} onClick={() => handleDelete('all')} danger />
+        )}
+      </div>
+
       {/* ── Summary card ── */}
       <div style={{
         background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
@@ -363,4 +424,22 @@ function formatDuration(seconds) {
   const s = seconds % 60;
   if (h > 0) return `${h}h ${m}m ${s}s`;
   return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function DeleteButton({ label, icon, onClick, loading, danger }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={loading}
+      style={{
+        display: 'flex', alignItems: 'center', gap: '6px',
+        padding: '6px 12px', borderRadius: '6px', border: 'none',
+        background: loading ? '#cbd5e1' : danger ? '#dc2626' : '#475569',
+        color: '#fff', fontWeight: 700, fontSize: '0.78rem', cursor: loading ? 'not-allowed' : 'pointer'
+      }}
+    >
+      <i className={`fas fa-${loading ? 'spinner fa-spin' : icon}`} />
+      {loading ? 'Deleting…' : label}
+    </button>
+  );
 }

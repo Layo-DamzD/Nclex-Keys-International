@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
@@ -19,30 +19,30 @@ const AdminTestReviewPage = () => {
   // (snapshots, screen recording, violation log).
   const isSuperAdmin = user?.role === 'superadmin';
 
-  useEffect(() => {
-    const fetchReview = async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const token = sessionStorage.getItem('adminToken');
-        const response = await axios.get(`/api/admin/test-results/${resultId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        setTestResult(response.data);
-      } catch (err) {
-        setError(err?.response?.data?.message || 'Failed to load test review');
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchReview = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const token = sessionStorage.getItem('adminToken');
+      const response = await axios.get(`/api/admin/test-results/${resultId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setTestResult(response.data);
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to load test review');
+    } finally {
+      setLoading(false);
+    }
+  }, [resultId]);
 
+  useEffect(() => {
     if (resultId) {
       fetchReview();
     } else {
       setError('Missing test result ID');
       setLoading(false);
     }
-  }, [resultId]);
+  }, [resultId, fetchReview]);
 
   if (loading) {
     return <div className="p-4">Loading test review...</div>;
@@ -113,7 +113,7 @@ const AdminTestReviewPage = () => {
 
       {showProctoringPanel && hasProctoring && (
         <div style={{ padding: '16px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-          <ProctoringReviewPanel testResult={testResult} />
+          <ProctoringReviewPanel testResult={testResult} onUpdate={fetchReview} />
         </div>
       )}
 

@@ -373,13 +373,20 @@ const CatSession = () => {
   // Both CAT and Assessment use the same proctoring system. The hook activates
   // when the test is proctored (admin sets this flag when creating the test).
   // On 3rd violation, calls onAutoSubmit which forces the current answer.
+  // We use a ref for submitAnswerWithCurrent to avoid stale closure issues
+  // (submitAnswerWithCurrent is defined later in the component).
+  const submitAnswerRef = useRef(null);
   const proctor = useProctoring({
     enabled: status !== 'completed' && !loading,  // active during the test
     testId: `cat-${testType}`,
     onAutoSubmit: (reason) => {
       console.warn('[proctoring] AUTO-SUBMIT triggered:', reason);
-      // Force-submit the current answer (empty if needed) to end the test
-      submitAnswerWithCurrent();
+      // Force-submit the current answer via ref (avoids stale closure)
+      if (submitAnswerRef.current) {
+        submitAnswerRef.current();
+      } else {
+        console.error('[proctoring] submitAnswerRef not set — cannot auto-submit');
+      }
     }
   });
 
@@ -616,7 +623,6 @@ const CatSession = () => {
 
     try {
       const token = localStorage.getItem('token');
-
       if (currentQuestion.type === 'case-study') {
         // Submit ALL sub-question answers for the case study at once
         const subQuestionAnswers = currentQuestion.questions.map(subQ => ({
@@ -775,6 +781,10 @@ const CatSession = () => {
       return normalizedUser !== '' && normalizedUser === normalizedCorrect;
     }
   };
+
+  // Update the ref so the proctoring hook's onAutoSubmit callback can call
+  // the latest version of submitAnswerWithCurrent (avoids stale closure).
+  submitAnswerRef.current = submitAnswerWithCurrent;
 
   const handleCatResponse = (response, subQ = null) => {
     const question = subQ || currentQuestion;
