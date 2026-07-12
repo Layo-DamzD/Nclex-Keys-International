@@ -18,6 +18,7 @@ import PublicKnowledgeTest from './pages/PublicKnowledgeTest';
 import ProtectedRoute from './components/ProtectedRoute';
 import TestSession from './components/TestSession';
 import CatSession from './components/CatSession';
+import ErrorBoundary from './components/ErrorBoundary';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminRoute from './components/AdminRoute';
 import AdminSecret from './pages/AdminSecret';
@@ -218,14 +219,18 @@ const router = createBrowserRouter([
         </ProtectedRoute>
       )},
       { path: '/test-session', element: (
-        <ProtectedRoute>
-          <TestSession />
-        </ProtectedRoute>
+        <ErrorBoundary>
+          <ProtectedRoute>
+            <TestSession />
+          </ProtectedRoute>
+        </ErrorBoundary>
       )},
       { path: '/cat-session', element: (
-        <ProtectedRoute>
-          <CatSession />
-        </ProtectedRoute>
+        <ErrorBoundary>
+          <ProtectedRoute>
+            <CatSession />
+          </ProtectedRoute>
+        </ErrorBoundary>
       )},
       { path: '/test-review/:resultId', element: (
         <ProtectedRoute>
