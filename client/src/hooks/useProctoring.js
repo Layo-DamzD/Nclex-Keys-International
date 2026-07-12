@@ -557,18 +557,32 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
     }
 
     // ── Stop webcam video recorder (Tier 2.5) ──
+    // Robust against unmount: if the stream was already stopped by cleanup,
+    // the recorder may already be 'inactive' or transitioning. We use a
+    // 5s timeout fallback so finalize() never hangs when running as a
+    // detached background promise after navigation.
     if (webcamRecorderRef.current && webcamRecorderRef.current.state !== 'inactive') {
       await new Promise(resolve => {
-        webcamRecorderRef.current.onstop = () => resolve();
-        webcamRecorderRef.current.stop();
+        let done = false;
+        const finish = () => { if (!done) { done = true; resolve(); } };
+        const rec = webcamRecorderRef.current;
+        if (!rec || rec.state === 'inactive') { finish(); return; }
+        rec.onstop = finish;
+        try { rec.stop(); } catch { finish(); }
+        setTimeout(finish, 5000); // never hang forever
       });
     }
 
     // Stop screen recording + upload
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       await new Promise(resolve => {
-        mediaRecorderRef.current.onstop = () => resolve();
-        mediaRecorderRef.current.stop();
+        let done = false;
+        const finish = () => { if (!done) { done = true; resolve(); } };
+        const rec = mediaRecorderRef.current;
+        if (!rec || rec.state === 'inactive') { finish(); return; }
+        rec.onstop = finish;
+        try { rec.stop(); } catch { finish(); }
+        setTimeout(finish, 5000); // never hang forever
       });
     }
     if (screenStreamRef.current) {

@@ -1522,26 +1522,25 @@ const TestSession = () => {
     const earnedTotal = allResults.reduce((sum, row) => sum + Number(row?.earnedMarks ?? (row?.isCorrect === true ? 1 : 0)), 0);
     const possibleTotal = allResults.reduce((sum, row) => sum + Number(row?.totalMarks ?? 1), 0) || 1;
 
-    // ── Finalize proctoring (upload recording + final snapshot) BEFORE submit ──
-    // This ensures the recording URL is attached to the in_progress TestResult
-    // before the submit-test endpoint marks it completed.
-    let proctoringPayload = null;
-    if (proctor.active) {
-      try {
-        await proctor.finalize();
-        proctoringPayload = {
-          violations: proctor.violations,
-          snapshotCount: proctor.snapshotCount,
-          recordingDurationSeconds: proctor.recordingDuration,
-          faceVerified: proctor.faceVerified,
-          faceScore: proctor.faceVerified === true ? 1 : 0,  // score not exposed by hook for privacy
-          autoSubmitted: options?.autoSubmitted === true,
-          autoSubmitReason: options?.autoSubmitReason || null
-        };
-      } catch (err) {
-        console.warn('[proctoring] finalize failed (non-blocking):', err?.message);
-      }
-    }
+    // ── Build proctoring payload synchronously (violations, snapshotCount, etc.) ──
+    // This is just React state — no need to wait for recording uploads.
+    // The actual video recordings are uploaded to a SEPARATE endpoint
+    // (/api/student/proctoring/recording) by proctor.finalize(), and they
+    // can upload in the BACKGROUND after we navigate to the review page.
+    //
+    // Previously we did `await proctor.finalize()` here, which uploaded
+    // 50-250MB of video BEFORE submitting the test and navigating. That
+    // made the review page take 30s-5min to load. Now we submit first,
+    // navigate immediately, and let recordings upload in the background.
+    const proctoringPayload = proctor.active ? {
+      violations: proctor.violations,
+      snapshotCount: proctor.snapshotCount,
+      recordingDurationSeconds: proctor.recordingDuration,
+      faceVerified: proctor.faceVerified,
+      faceScore: proctor.faceVerified === true ? 1 : 0,
+      autoSubmitted: options?.autoSubmitted === true,
+      autoSubmitReason: options?.autoSubmitReason || null
+    } : null;
 
     try {
       const token = localStorage.getItem('token');
@@ -1565,14 +1564,36 @@ const TestSession = () => {
       if (createdResultId) {
         setSubmittedResultId(createdResultId);
         setSubmitReviewError('');
-        // Navigate directly to test summary without any loading screen
+        // Navigate directly to test summary — do NOT wait for recording uploads
         navigate(`/test-review/${createdResultId}`);
+
+        // ── Fire recording uploads in the BACKGROUND (non-blocking) ──
+        // proctor.finalize() stops the recorders, collects the video chunks,
+        // and uploads them to /api/student/proctoring/recording. This can
+        // take 30s-5min for long tests. We don't await it — the user is
+        // already on the review page. The detached promise completes on its
+        // own; even after TestSession unmounts, the axios requests are
+        // in-flight and will finish. The proctoring hook's cleanup stops
+        // the streams but doesn't clear the chunk refs, so uploads still work.
+        if (proctor.active) {
+          proctor.finalize().catch(err => {
+            console.warn('[proctoring] background finalize failed (non-blocking):', err?.message);
+          });
+        }
       } else {
         setSubmitReviewError('Could not open summary automatically. Please use Previous Tests from dashboard.');
+        // Still try to upload recordings in the background
+        if (proctor.active) {
+          proctor.finalize().catch(() => {});
+        }
       }
     } catch (error) {
       console.error('Submit failed:', error);
       setSubmitReviewError('Submit saved locally but server review id was not created.');
+      // Still try to upload recordings in the background
+      if (proctor.active) {
+        proctor.finalize().catch(() => {});
+      }
     } finally {
     }
   };
