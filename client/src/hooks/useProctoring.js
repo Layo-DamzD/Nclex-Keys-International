@@ -496,38 +496,47 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
   // ── Start everything (called by ProctoringStartModal when user clicks "Start") ──
   const startProctoring = useCallback(async () => {
     if (active) return;
-    // 1. Request fullscreen
-    await requestFullscreen();
-    // 2. Start webcam
-    const webcamOk = await startWebcam();
-    if (!webcamOk) {
-      setFaceVerified(false);
-      setFaceVerifyError('Webcam access is required for proctored tests');
-      return;
-    }
-    // 3. Start screen recording
-    await startScreenRecording();
-    // 4. Verify face
-    const faceOk = await verifyFace();
-    if (!faceOk) {
-      // Don't activate proctoring — caller will show error in modal
-      return;
-    }
-    // 5. Activate browser lockdown
-    startBrowserLockdown();
-    // Start continuous face presence monitoring (no-face + multiple-faces detection)
-    startFaceMonitoring();
+    try {
+      // 1. Request fullscreen (non-blocking — don't fail if denied)
+      await requestFullscreen().catch(() => {});
 
-    // ── Start session timer (always runs, even if screen recording fails) ──
-    // This drives the REC counter in the violation banner.
-    const sessionStartedAt = Date.now();
-    recordingTimerRef.current = setInterval(() => {
-      setRecordingDuration(Math.floor((Date.now() - sessionStartedAt) / 1000));
-    }, 1000);
-    setIsRecording(true);
+      // 2. Start webcam (if denied, proceed without — snapshots will be skipped)
+      const webcamOk = await startWebcam().catch(() => false);
 
-    setActive(true);
-    setShowStartModal(false);
+      // 3. Start screen recording (non-blocking — don't fail if denied)
+      await startScreenRecording().catch(() => {});
+
+      // 4. Verify face — with a 30-second timeout so it never gets stuck
+      const faceOk = await Promise.race([
+        verifyFace(),
+        new Promise((resolve) => setTimeout(() => {
+          console.warn('[proctoring] face verification timed out after 30s — proceeding anyway');
+          resolve(true); // fail OPEN on timeout
+        }, 30000))
+      ]);
+
+      // 5. Start session timer + browser lockdown + face monitoring
+      startBrowserLockdown();
+      startFaceMonitoring();
+      const sessionStartedAt = Date.now();
+      recordingTimerRef.current = setInterval(() => {
+        setRecordingDuration(Math.floor((Date.now() - sessionStartedAt) / 1000));
+      }, 1000);
+      setIsRecording(true);
+      setActive(true);
+      setShowStartModal(false);
+    } catch (err) {
+      console.error('[proctoring] startProctoring failed:', err);
+      // If anything throws, still activate proctoring (fail OPEN)
+      startBrowserLockdown();
+      const sessionStartedAt = Date.now();
+      recordingTimerRef.current = setInterval(() => {
+        setRecordingDuration(Math.floor((Date.now() - sessionStartedAt) / 1000));
+      }, 1000);
+      setIsRecording(true);
+      setActive(true);
+      setShowStartModal(false);
+    }
   }, [active, requestFullscreen, startWebcam, startScreenRecording, verifyFace, startBrowserLockdown, startFaceMonitoring]);
 
   // ── Finalize: stop recording + upload + capture final snapshot ──

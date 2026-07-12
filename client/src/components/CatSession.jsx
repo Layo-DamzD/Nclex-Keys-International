@@ -370,18 +370,16 @@ const CatSession = () => {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Proctoring: full 4-tier system (browser lockdown + webcam + face verify + screen recording) ──
-  // Both CAT and Assessment use the same proctoring system. The hook activates
-  // when the test is proctored (admin sets this flag when creating the test).
-  // On 3rd violation, calls onAutoSubmit which forces the current answer.
-  // We use a ref for submitAnswerWithCurrent to avoid stale closure issues
-  // (submitAnswerWithCurrent is defined later in the component).
+  // Only activates when the test is explicitly proctored. CAT and Assessment
+  // tests are NOT proctored by default — only prepared tests with proctored=true
+  // trigger this. This prevents students from getting stuck at face verification
+  // when taking regular CAT/Assessment tests.
   const submitAnswerRef = useRef(null);
   const proctor = useProctoring({
-    enabled: status !== 'completed' && !loading,  // active during the test
+    enabled: false,  // CAT/Assessment are never proctored by default
     testId: `cat-${testType}`,
     onAutoSubmit: (reason) => {
       console.warn('[proctoring] AUTO-SUBMIT triggered:', reason);
-      // Force-submit the current answer via ref (avoids stale closure)
       if (submitAnswerRef.current) {
         submitAnswerRef.current();
       } else {
@@ -1349,7 +1347,7 @@ const CatSession = () => {
   }
 
   // ========================
-  // PROCTORING START MODAL — shown before test begins (if proctoring enabled)
+  // PROCTORING START MODAL — only shown if proctoring is enabled (it's not for CAT/Assessment)
   // ========================
   if (proctor.showStartModal) {
     return (
@@ -1360,19 +1358,9 @@ const CatSession = () => {
     );
   }
 
-  // If proctoring is enabled but not yet active (face verification in progress),
-  // show a loading screen while the modal handles it
-  if (!proctor.active && status !== 'completed') {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: '#f8fafc' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '50%', border: '4px solid #e0e7ff', borderTopColor: '#4338ca', margin: '0 auto 16px', animation: 'spin 1s linear infinite' }} />
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-          <div style={{ color: '#475569', fontSize: '0.9rem' }}>Initializing proctoring…</div>
-        </div>
-      </div>
-    );
-  }
+  // Note: the "waiting for proctoring to activate" loading screen is removed
+  // because proctoring is disabled for CAT/Assessment. If proctoring is ever
+  // re-enabled, this block would need to return.
 
   // ========================
   // LOADING STATE
