@@ -373,9 +373,13 @@ const CatSession = () => {
   // Proctoring IS active for CAT and Assessment tests. The hook has a 30-second
   // timeout on face verification — if it doesn't complete in 30s, the test
   // proceeds anyway (fail OPEN) so students never get stuck.
+  // 🛑 PROCTORING GLOBALLY DISABLED — keep all code intact, just force
+  // enabled=false so the hook never activates for CAT/Assessment either.
+  // Flip PROCTORING_ENABLED in useProctoring.js back to `true` to restore.
+  const PROCTORING_ENABLED = false;
   const submitAnswerRef = useRef(null);
   const proctor = useProctoring({
-    enabled: status !== 'completed' && !loading,  // active during CAT/Assessment
+    enabled: PROCTORING_ENABLED && status !== 'completed' && !loading,  // active during CAT/Assessment
     testId: `cat-${testType}`,
     onAutoSubmit: (reason) => {
       console.warn('[proctoring] AUTO-SUBMIT triggered:', reason);

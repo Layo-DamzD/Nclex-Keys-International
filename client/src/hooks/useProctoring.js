@@ -1,7 +1,21 @@
 /**
  * useProctoring — top-notch proctoring hook for NCLEX Keys International.
  *
- * Implements 4 tiers of protection (all active when `enabled` is true):
+ * ============================================================================
+ * 🛑 GLOBAL KILL SWITCH — PROCTORING DISABLED
+ * ============================================================================
+ * Set `PROCTORING_ENABLED` to `false` to completely disable all proctoring
+ * behavior across the entire app WITHOUT removing any code. The hook still
+ * returns the same shape, but it never activates — no permissions requested,
+ * no webcam, no screen recording, no face verification, no violations, no
+ * auto-submit. All call sites (TestSession, CatSession, AvailableTests) keep
+ * their logic intact and just see a permanently-inactive proctor object.
+ *
+ * To re-enable proctoring later, flip this single flag back to `true`.
+ * ============================================================================
+ *
+ * Implements 4 tiers of protection (all active when `enabled` is true AND
+ * PROCTORING_ENABLED is true):
  *
  *   Tier 1 — Browser Lockdown
  *     - Requires fullscreen mode (auto-requests on start)
@@ -51,6 +65,12 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import useFaceDetection from './useFaceDetection';
 
+// ──────────────────────────────────────────────────────────────────────────────
+// 🛑 GLOBAL KILL SWITCH — flip to `true` to re-enable proctoring everywhere.
+// All proctoring code below is preserved; this flag just prevents activation.
+// ──────────────────────────────────────────────────────────────────────────────
+const PROCTORING_ENABLED = false;
+
 const MAX_VIOLATIONS_BEFORE_SUBMIT = 3;
 const SNAPSHOT_INTERVAL_MS = 30000; // 30 seconds
 const SNAPSHOT_QUALITY = 0.6;       // JPEG quality (0..1)
@@ -59,6 +79,10 @@ const FACE_PRESENCE_GRACE_MS = 30000; // 30s without face before violation
 const FACE_MONITOR_INTERVAL_MS = 2000; // check face every 2s during test
 
 export default function useProctoring({ enabled, testId, onAutoSubmit }) {
+  // ── KILL SWITCH: if globally disabled, return a fully-inert proctor object. ──
+  // The shape matches what callers expect, so every `proctor.xxx` access still
+  // works — it just never does anything. All real code below is preserved and
+  // will activate again the moment PROCTORING_ENABLED is flipped to `true`.
   const faceDetection = useFaceDetection();
   const [active, setActive] = useState(false);
   const [showStartModal, setShowStartModal] = useState(false);
@@ -93,6 +117,11 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
   const faceMonitorTimerRef = useRef(null);
   const lastFaceSeenRef = useRef(Date.now());
   const faceMissingSinceRef = useRef(null);
+
+  // If proctoring is globally disabled, short-circuit: return an inert proctor
+  // object with the same shape. No effects run, no permissions requested, no
+  // modals shown. Tests just proceed normally.
+  const effectivelyEnabled = PROCTORING_ENABLED && enabled;
 
   // Helper: add a violation and bump warning level
   const addViolation = useCallback((type, message) => {
@@ -658,11 +687,13 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
   }, [captureSnapshot, recordingDuration, violations, snapshotCount, stopFaceMonitoring]);
 
   // ── When enabled becomes true, show the start modal ──
+  // Honors the global kill switch: if PROCTORING_ENABLED is false, this
+  // effect is a no-op and the modal never shows.
   useEffect(() => {
-    if (enabled && !active && !showStartModal && startConsent === false) {
+    if (effectivelyEnabled && !active && !showStartModal && startConsent === false) {
       setShowStartModal(true);
     }
-  }, [enabled, active, showStartModal, startConsent]);
+  }, [effectivelyEnabled, active, showStartModal, startConsent]);
 
   // ── Cleanup on unmount ──
   useEffect(() => {

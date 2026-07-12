@@ -2,6 +2,14 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
+// ──────────────────────────────────────────────────────────────────────────────
+// 🛑 PROCTORING KILL SWITCH — mirrors the one in useProctoring.js.
+// When `false`, the "Proctored Test" warning modal is bypassed and proctored
+// tests start exactly like non-proctored tests (no camera/screen warnings).
+// Flip back to `true` together with the flag in useProctoring.js to restore.
+// ──────────────────────────────────────────────────────────────────────────────
+const PROCTORING_ENABLED = false;
+
 const AvailableTests = () => {
   const [tests, setTests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -71,7 +79,10 @@ const AvailableTests = () => {
         testName: test.title,
         testId: test._id,
         fromPreparedTest: true,
-        proctored: Boolean(test.proctored),
+        // 🛑 Proctoring globally disabled — pass false so TestSession's
+        // useProctoring hook also sees enabled=false. The hook's own kill
+        // switch is the primary guard, but this keeps the data flow honest.
+        proctored: PROCTORING_ENABLED && Boolean(test.proctored),
       };
 
       navigate('/test-session', { state: { questions, settings } });
@@ -113,7 +124,8 @@ const AvailableTests = () => {
               <h4>{test.title}</h4>
               <div className="d-flex gap-2">
                 <span className="badge bg-primary">{test.category}</span>
-                {test.proctored && <span className="badge bg-warning text-dark">Proctored</span>}
+                {/* 🛑 Hide "Proctored" badge when proctoring is globally disabled. */}
+                {PROCTORING_ENABLED && test.proctored && <span className="badge bg-warning text-dark">Proctored</span>}
               </div>
             </div>
             <p className="text-muted">{test.description}</p>
@@ -129,7 +141,9 @@ const AvailableTests = () => {
               <button
                 className="start-test-btn"
                 onClick={() => {
-                  if (test.proctored) {
+                  // 🛑 Proctoring disabled globally — skip warning modal,
+                  // start proctored tests the same way as non-proctored.
+                  if (PROCTORING_ENABLED && test.proctored) {
                     setProctorWarningTest(test);
                     return;
                   }
@@ -143,7 +157,9 @@ const AvailableTests = () => {
               <button
                 className="start-test-btn"
                 onClick={() => {
-                  if (test.proctored) {
+                  // 🛑 Proctoring disabled globally — skip warning modal,
+                  // start proctored tests the same way as non-proctored.
+                  if (PROCTORING_ENABLED && test.proctored) {
                     setProctorWarningTest(test);
                     return;
                   }
@@ -158,7 +174,9 @@ const AvailableTests = () => {
       )}
 
 
-      {proctorWarningTest && (
+      {/* 🛑 Proctoring disabled globally — modal never renders when
+          PROCTORING_ENABLED is false. Preserved for re-enablement. */}
+      {PROCTORING_ENABLED && proctorWarningTest && (
         <div className="student-notification-popup-overlay" role="dialog" aria-modal="true" aria-label="Proctored test warning">
           <div className="student-notification-popup-backdrop" onClick={() => setProctorWarningTest(null)} />
           <div className="student-notification-popup-card">
