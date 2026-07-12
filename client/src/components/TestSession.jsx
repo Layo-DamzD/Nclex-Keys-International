@@ -334,6 +334,15 @@ const TestSession = () => {
   // Handles all 4 tiers: browser lockdown, webcam snapshots, face verification,
   // and screen recording. Auto-submits on 3rd violation.
   // Uses a ref for handleSubmit to avoid stale closure issues.
+  //
+  // IMPORTANT: `submitted` MUST be declared before useProctoring() because the
+  // `enabled` expression below reads `!submitted`. With `const` destructuring
+  // from useState, referencing `submitted` before its declaration line throws
+  // "Cannot access 'X' before initialization" (Temporal Dead Zone). On
+  // non-proctored tests `Boolean(settings?.proctored)` is false so the `&&`
+  // short-circuits and the bug stays hidden — but on proctored tests the
+  // `&& !submitted` MUST evaluate and crashes the whole route.
+  const [submitted, setSubmitted] = useState(false);
   const handleSubmitRef = useRef(null);
   const proctor = useProctoring({
     enabled: Boolean(settings?.proctored) && !submitted,
@@ -360,7 +369,7 @@ const TestSession = () => {
   // Per-question time tracking
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
   const [questionTimeSpent, setQuestionTimeSpent] = useState(restoredState?.questionTimeSpent || {});
-  const [submitted, setSubmitted] = useState(false);
+  // NOTE: `submitted` is declared above (before useProctoring) to avoid a TDZ crash.
   const [results, setResults] = useState([]);
   const [submittedResultId, setSubmittedResultId] = useState('');
   const [submitReviewError, setSubmitReviewError] = useState('');
