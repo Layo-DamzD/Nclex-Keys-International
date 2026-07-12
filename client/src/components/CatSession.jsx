@@ -370,13 +370,12 @@ const CatSession = () => {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Proctoring: full 4-tier system (browser lockdown + webcam + face verify + screen recording) ──
-  // Only activates when the test is explicitly proctored. CAT and Assessment
-  // tests are NOT proctored by default — only prepared tests with proctored=true
-  // trigger this. This prevents students from getting stuck at face verification
-  // when taking regular CAT/Assessment tests.
+  // Proctoring IS active for CAT and Assessment tests. The hook has a 30-second
+  // timeout on face verification — if it doesn't complete in 30s, the test
+  // proceeds anyway (fail OPEN) so students never get stuck.
   const submitAnswerRef = useRef(null);
   const proctor = useProctoring({
-    enabled: false,  // CAT/Assessment are never proctored by default
+    enabled: status !== 'completed' && !loading,  // active during CAT/Assessment
     testId: `cat-${testType}`,
     onAutoSubmit: (reason) => {
       console.warn('[proctoring] AUTO-SUBMIT triggered:', reason);

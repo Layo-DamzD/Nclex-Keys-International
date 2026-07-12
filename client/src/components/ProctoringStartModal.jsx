@@ -37,13 +37,23 @@ export default function ProctoringStartModal({ proctor, onCancel }) {
     setErrorMsg('');
   };
 
-  // If face verification failed, show error state
+  // If face verification failed, DON'T immediately show error — let startProctoring()
+  // handle it with its 30s timeout + fail-open logic. Only show error if
+  // startProctoring has finished (proctor.active is still false AND showStartModal
+  // is still true after a long delay).
   React.useEffect(() => {
     if (proctor.faceVerified === false && step === 'verifying') {
-      setStep('error');
-      setErrorMsg(proctor.faceVerifyError || 'Face verification failed');
+      // Wait 35 seconds (30s face verify timeout + 5s buffer) before showing error.
+      // startProctoring should have activated by then if it's going to.
+      const timer = setTimeout(() => {
+        if (!proctor.active && proctor.showStartModal) {
+          setStep('error');
+          setErrorMsg(proctor.faceVerifyError || 'Face verification failed. Please try again or contact support.');
+        }
+      }, 35000);
+      return () => clearTimeout(timer);
     }
-  }, [proctor.faceVerified, proctor.faceVerifyError, step]);
+  }, [proctor.faceVerified, proctor.faceVerifyError, proctor.active, proctor.showStartModal, step]);
 
   return (
     <div style={{
