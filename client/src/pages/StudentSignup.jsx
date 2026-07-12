@@ -519,7 +519,7 @@ const StudentSignup = () => {
                   </button>
                 </form>
               </>
-            ) : (
+            ) : step === 2 ? (
               // Step 2: OTP Verification
               <>
                 {otpError && (
