@@ -6,27 +6,43 @@
  *   User reported: "on a new device it takes time to load all the images
  *   why can't it just load immediately the user enters the website landing
  *   page". The original code only preloaded testimonial images. This util
- *   preloads EVERYTHING — hero image, brainiac tutor photos, passer photos,
- *   program card images (if any), footer logo, etc.
+ *   preloads EVERYTHING — hero image, passer photos, program card images
+ *   (if any), footer logo, etc.
  *
  * How it works:
- *   1. Walk the home + brainiac configs and collect every image URL it can
- *      find.
+ *   1. Walk the home config and collect every image URL it can find.
  *   2. Resolve each URL through `resolveMediaCandidates` (handles
  *      /api/uploads/ paths, relative/absolute URLs, etc.).
- *   3. For each unique URL, create a `new Image()` and set its `.src`. The
- *      browser caches it. When the same URL is later used in an <img> tag,
- *      the browser serves it from cache instantly.
- *   4. Returns a Set of all URLs it tried to preload (useful for debugging).
+ *   3. PERSIST the URL list to localStorage. On the NEXT visit, we read
+ *      this list BEFORE the API round-trip returns and start preloading
+ *      immediately. This is the key fix for slow image loads on repeat
+ *      visits: even before the React app knows what to render, we're
+ *      already pulling last visit's images into the browser cache.
+ *   4. For each unique URL, create a `new Image()` and set its `.src`
+ *      with `fetchPriority='high'` for the first 3 images (above-the-
+ *      fold candidates) and `'low'` for the rest. The browser caches
+ *      it. When the same URL is later used in an <img> tag, the browser
+ *      serves it from cache instantly.
+ *   5. Returns a Set of all URLs it tried to preload (useful for debugging).
  *
  * Calling pattern:
- *   preloadLandingImages({ homeConfig, brainiacConfig });
+ *   preloadLandingImages({ homeConfig });
  *   // Fire-and-forget — never await this. The point is to start the
  *   // downloads as early as possible without blocking the UI.
+ *
+ * Repeat-visit fast path:
+ *   preloadLandingImages();  // no args — reads localStorage cache only
+ *   // Call this on app mount (in main.jsx / App.jsx) BEFORE the landing
+ *   // page even mounts, so images start downloading while React boots.
  */
 
 import { resolveMediaCandidates } from './imageUpload';
 
+const CACHE_KEY = 'nki:landing-image-urls:v1';
+const CACHE_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 7; // 7 days — refresh when admin changes content
+const HIGH_PRIORITY_LIMIT = 3;
+
+// ── URL collectors ──────────────────────────────────────────────────────
 const collectFromHomeConfig = (config) => {
   const urls = [];
   if (!config || typeof config !== 'object') return urls;
@@ -76,18 +92,6 @@ const collectFromHomeConfig = (config) => {
   return urls;
 };
 
-const collectFromBrainiacConfig = (config) => {
-  const urls = [];
-  if (!config || typeof config !== 'object') return urls;
-
-  const tutors = Array.isArray(config.tutors) ? config.tutors : [];
-  tutors.forEach((tutor) => {
-    if (tutor?.imageUrl) urls.push(tutor.imageUrl);
-  });
-
-  return urls;
-};
-
 // Walk through the structured config and try to find ANY string that looks
 // like an image URL. This is a defensive sweep — catches images stored in
 // unusual places (e.g. admin added a custom field).
@@ -96,8 +100,6 @@ const collectFromDeepScan = (obj, depth = 0) => {
   if (depth > 6) return urls; // cap recursion depth
   if (!obj || typeof obj !== 'object') return urls;
 
-  // Look for any string property whose value looks like an image URL or
-  // contains a path with an image extension.
   const looksLikeImageUrl = (val) => {
     if (typeof val !== 'string') return false;
     if (!val) return false;
@@ -123,20 +125,85 @@ const collectFromDeepScan = (obj, depth = 0) => {
   return urls;
 };
 
+const collectFromBrainiacConfig = (config) => {
+  const urls = [];
+  if (!config || typeof config !== 'object') return urls;
+
+  const tutors = Array.isArray(config.tutors) ? config.tutors : [];
+  tutors.forEach((tutor) => {
+    if (tutor?.imageUrl) urls.push(tutor.imageUrl);
+  });
+
+  return urls;
+};
+
+// ── localStorage URL cache ──────────────────────────────────────────────
+const readCachedUrls = () => {
+  try {
+    const raw = window.localStorage.getItem(CACHE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return [];
+    const { urls, ts } = parsed;
+    if (!Array.isArray(urls) || !Number.isFinite(ts)) return [];
+    if (Date.now() - ts > CACHE_MAX_AGE_MS) return []; // stale — let it refresh
+    return urls.filter((u) => typeof u === 'string' && u.length > 0);
+  } catch {
+    return [];
+  }
+};
+
+const writeCachedUrls = (urls) => {
+  try {
+    const payload = JSON.stringify({ urls, ts: Date.now() });
+    window.localStorage.setItem(CACHE_KEY, payload);
+  } catch {
+    // localStorage might be full or disabled — silently ignore
+  }
+};
+
+// ── Preload primitive ───────────────────────────────────────────────────
+const preloadUrl = (url, priority) => {
+  try {
+    const img = new window.Image();
+    // fetchPriority is the modern signal; older browsers ignore it.
+    // decoding='async' tells the browser to decode off the main thread.
+    if ('fetchPriority' in img) {
+      try { img.fetchPriority = priority; } catch { /* ignore */ }
+    }
+    img.decoding = 'async';
+    img.src = url;
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+// ── Main entry point ────────────────────────────────────────────────────
 const preloadLandingImages = ({ homeConfig, brainiacConfig } = {}) => {
-  const allUrls = [
-    ...collectFromHomeConfig(homeConfig),
-    ...collectFromBrainiacConfig(brainiacConfig),
-    // Defensive sweep — catches anything the explicit collectors missed
-    ...collectFromDeepScan(homeConfig),
-    ...collectFromDeepScan(brainiacConfig),
+  // 1. Collect URLs from the live config (if provided)
+  const liveUrls = [
+    ...(homeConfig ? [...collectFromHomeConfig(homeConfig), ...collectFromDeepScan(homeConfig)] : []),
+    ...(brainiacConfig ? [...collectFromBrainiacConfig(brainiacConfig), ...collectFromDeepScan(brainiacConfig)] : []),
   ];
 
-  // Deduplicate
-  const uniqueRawUrls = [...new Set(allUrls)];
+  // 2. Read previously cached URLs from localStorage. On a repeat visit,
+  //    this lets us start preloading BEFORE the API returns the config.
+  const cachedUrls = readCachedUrls();
 
-  // For each raw URL, resolve to all possible candidate URLs and preload
-  // every candidate. Cheap insurance against the wrong URL being picked.
+  // 3. Merge + dedupe. Live URLs win (so if admin changed an image, we
+  //    preload the new one immediately). Cached URLs are still preloaded
+  //    too — they're cheap and might still be valid.
+  const uniqueRawUrls = [...new Set([...liveUrls, ...cachedUrls])];
+
+  // 4. Persist the fresh URL list for next visit (only if we have new data)
+  if (liveUrls.length > 0) {
+    writeCachedUrls(liveUrls);
+  }
+
+  // 5. Resolve each raw URL through the candidate resolver (handles
+  //    /api/uploads/ paths, relative/absolute URLs, etc.) and preload
+  //    every candidate. Cheap insurance against the wrong URL being picked.
   const resolvedUrls = new Set();
   uniqueRawUrls.forEach((raw) => {
     resolveMediaCandidates(raw).forEach((resolved) => {
@@ -144,26 +211,28 @@ const preloadLandingImages = ({ homeConfig, brainiacConfig } = {}) => {
     });
   });
 
-  // Fire preloads. Use `crossOrigin` only for non-data URLs that aren't
-  // same-origin — actually keep it simple: just set .src and let the
-  // browser figure out caching.
+  // 6. Fire preloads. First N are HIGH priority (likely above-the-fold),
+  //    rest are LOW priority so they don't compete with critical rendering.
   let preloadedCount = 0;
+  let highCount = 0;
   resolvedUrls.forEach((url) => {
-    try {
-      const img = new window.Image();
-      img.src = url;
+    const priority = highCount < HIGH_PRIORITY_LIMIT ? 'high' : 'low';
+    if (preloadUrl(url, priority)) {
       preloadedCount++;
-    } catch {
-      // Silently ignore — preloading is best-effort
+      highCount++;
     }
   });
 
   if (preloadedCount > 0) {
-    console.log(`[preloadLandingImages] Preloaded ${preloadedCount} landing image(s) immediately.`);
+    console.log(
+      `[preloadLandingImages] Preloaded ${preloadedCount} image(s) ` +
+      `(${Math.min(highCount, HIGH_PRIORITY_LIMIT)} high-priority, ` +
+      `${Math.max(0, preloadedCount - HIGH_PRIORITY_LIMIT)} low-priority).`
+    );
   }
 
   return resolvedUrls;
 };
 
 export default preloadLandingImages;
-export { collectFromHomeConfig, collectFromBrainiacConfig, collectFromDeepScan };
+export { collectFromHomeConfig, collectFromBrainiacConfig, collectFromDeepScan, CACHE_KEY };

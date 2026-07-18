@@ -99,6 +99,14 @@ const Hero = ({ content = {} }) => {
                 <img
                   src={data.imageUrl}
                   alt="NCLEX Success"
+                  // Above-the-fold image — tell the browser to fetch it
+                  // IMMEDIATELY and at HIGH priority so it paints with the
+                  // first render, not after. Combined with the 1-year
+                  // Cache-Control on /api/uploads, repeat visits load
+                  // this image in 0ms from the browser cache.
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
                   style={{
                     width: '100%',
                     height: 'auto',

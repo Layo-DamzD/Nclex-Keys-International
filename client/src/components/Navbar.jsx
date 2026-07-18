@@ -22,11 +22,8 @@ const Navbar = () => {
           <span className="navbar-toggler-icon"></span>
         </button>
 
-        {/* Mobile action bar - always visible below navbar on small screens (3-column grid) */}
+        {/* Mobile action bar - always visible below navbar on small screens (2-column grid) */}
         <div className="nki-mobile-action-bar d-lg-none">
-          <Link className="btn nki-mobile-action-btn nki-mobile-action-brainiac" to="/brainiac">
-            <i className="fas fa-brain me-1"></i>Brainiac
-          </Link>
           <Link className="btn nki-mobile-action-btn nki-mobile-action-test" to="/test-your-knowledge">
             <i className="fas fa-clipboard-check me-1"></i>Public Test
           </Link>
@@ -38,7 +35,6 @@ const Navbar = () => {
         {/* Desktop navbar - collapsible, only on lg+ */}
         <div className="collapse navbar-collapse d-lg-flex" id="navbarNav">
           <ul className="navbar-nav ms-auto align-items-center nki-navbar-actions">
-            {/* Brainiac button - purple outline, on right edge */}
             <li className="nav-item">
               <PwaInstallButton
                 variant="navbar"
@@ -46,11 +42,6 @@ const Navbar = () => {
                 label="Install App"
                 compactLabel="Install"
               />
-            </li>
-            <li className="nav-item">
-              <Link className="btn btn-outline-primary me-2 nki-navbar-brainiac-btn" to="/brainiac" style={{ borderColor: '#6f42c1', color: '#6f42c1' }}>
-                <i className="fas fa-brain me-1"></i>Meet our Brainiac
-              </Link>
             </li>
             <li className="nav-item">
               <Link className="btn btn-outline-success me-2 nki-navbar-knowledge-btn" to="/test-your-knowledge">

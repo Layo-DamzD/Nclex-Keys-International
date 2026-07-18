@@ -37,7 +37,24 @@ app.use(express.json({ limit: '500mb' }));
 app.use(express.urlencoded({ extended: true, limit: '500mb' }));
 app.use(express.json({ limit: '200mb' }));
 app.use(express.urlencoded({ extended: true, limit: '200mb' }));
-app.use('/api/uploads', express.static(path.join(__dirname, 'uploads')));
+// Serve uploaded files (admin-uploaded landing images, etc.) with strong
+// browser caching. Uploads are immutable — a given filename never changes
+// content — so we tell browsers to cache for a year. This is the single
+// biggest fix for "images take time to load on a new device": after the
+// first visit, every subsequent visit (and every image on the page) is
+// served from the browser cache in 0ms.
+// The admin upload flow already appends `?v=<timestamp>` (see withCacheBust)
+// when an image is replaced, which busts the cache automatically.
+app.use(
+  '/api/uploads',
+  express.static(path.join(__dirname, 'uploads'), {
+    maxAge: '1y',
+    immutable: true,
+    setHeaders: (res) => {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    },
+  })
+);
 const logger = require('./middleware/Logger');
 app.use(logger);
 

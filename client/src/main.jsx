@@ -11,6 +11,7 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 import './index.css';
 import { registerAppServiceWorker } from './services/appServiceWorker';
 import { initPwaInstallTracking } from './services/pwaInstall';
+import preloadLandingImages from './utils/preloadLandingImages';
 
 // Set axios defaults - use relative paths for API calls
 // The Vercel rewrites will proxy these to the backend
@@ -26,6 +27,23 @@ AOS.init({
   duration: 1000,
   once: true,
 });
+
+// ── EARLY IMAGE PRELOAD ──────────────────────────────────────────────────
+// Fire preload IMMEDIATELY, before React mounts. On a repeat visit, this
+// reads the cached URL list from localStorage and starts pulling every
+// landing-page image into the browser cache. By the time the API returns
+// the config and React paints the <img> tags, the images are already in
+// cache and render in 0ms.
+//
+// On a first-ever visit there's no cache yet, so this is a no-op and the
+// Home.jsx effect (which fires after the API returns) handles preloading.
+// From the second visit onward, this is the difference between "images
+// pop in after 1-2 seconds" and "images are already there".
+try {
+  preloadLandingImages();
+} catch {
+  // Defensive — preloading is best-effort, never block app boot
+}
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
