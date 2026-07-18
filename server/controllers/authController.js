@@ -11,8 +11,131 @@ const {
   sendAdminAccessCodeEmail,
   sendStudentWelcomeEmail,
   sendStudentOtpEmail,
+  sendAccountLockedEmail,
   isEmailConfigured
 } = require('../services/emailService');
+
+// ── Login attempt tracking & account lockout constants ──
+// After this many consecutive failed password attempts, the account is locked.
+const MAX_FAILED_LOGIN_ATTEMPTS = 3;
+// How long the account stays locked (in milliseconds).
+const LOGIN_LOCK_DURATION_MS = 15 * 60 * 1000; // 15 minutes
+// Window in which failed attempts are counted together (in ms).
+// If the last failed attempt was older than this, we reset the counter
+// before applying the new failure (prevents lock from accumulating over days).
+const FAILED_ATTEMPTS_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+// Helper: extract a trimmed user-agent + IP for the security email.
+const getRequestIp = (req) => {
+  const raw = (req.headers['x-forwarded-for']
+    || req.headers['x-real-ip']
+    || req.connection?.remoteAddress
+    || req.socket?.remoteAddress
+    || req.ip
+    || '').toString();
+  // x-forwarded-for can be "client, proxy1, proxy2" — take the first
+  return raw.split(',')[0].trim() || 'Unknown';
+};
+const getRequestUserAgent = (req) => {
+  const ua = req.headers['user-agent'] || '';
+  // Truncate to keep storage reasonable + readable in the email
+  return ua.slice(0, 200) || 'Unknown';
+};
+
+// Helper: check if an account is currently locked. Returns the lock metadata
+// or null if not locked. Also auto-expires stale locks (clears lockUntil if
+// the lock has expired but hasn't been cleared yet).
+const checkAccountLocked = (user) => {
+  if (!user || !user.lockUntil) return null;
+  const lockUntilDate = new Date(user.lockUntil);
+  if (isNaN(lockUntilDate.getTime())) return null;
+  if (lockUntilDate.getTime() <= Date.now()) {
+    // Lock has expired — caller should clear it before checking password.
+    return { expired: true, lockUntil: lockUntilDate };
+  }
+  const msLeft = lockUntilDate.getTime() - Date.now();
+  const minutesLeft = Math.max(1, Math.ceil(msLeft / 60000));
+  return {
+    expired: false,
+    lockUntil: lockUntilDate,
+    minutesLeft,
+    msLeft
+  };
+};
+
+// Helper: record a failed login attempt on the user, lock if threshold reached,
+// and fire the locked email when the lock is applied. Returns the updated
+// state so the caller can craft the right response.
+const recordFailedLoginAttempt = async (user, req, role = 'student') => {
+  const now = new Date();
+  const ip = getRequestIp(req);
+  const userAgent = getRequestUserAgent(req);
+
+  // Reset counter if the previous failure was outside the counting window
+  // OR if the account was previously locked and that lock has now expired.
+  const lastFailed = user.lastFailedLoginAt ? new Date(user.lastFailedLoginAt) : null;
+  const lockExpired = user.lockUntil && new Date(user.lockUntil).getTime() <= Date.now();
+
+  if (lockExpired) {
+    user.lockUntil = null;
+    user.failedLoginAttempts = 0;
+  } else if (lastFailed && (now.getTime() - lastFailed.getTime()) > FAILED_ATTEMPTS_WINDOW_MS) {
+    user.failedLoginAttempts = 0;
+  }
+
+  user.failedLoginAttempts = (Number(user.failedLoginAttempts) || 0) + 1;
+  user.lastFailedLoginAt = now;
+  user.lastFailedLoginIp = ip;
+  user.lastFailedLoginUserAgent = userAgent;
+
+  let lockedNow = false;
+  let lockUntilDate = null;
+
+  if (user.failedLoginAttempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
+    lockUntilDate = new Date(now.getTime() + LOGIN_LOCK_DURATION_MS);
+    user.lockUntil = lockUntilDate;
+    lockedNow = true;
+  }
+
+  await user.save();
+
+  // Fire the security email in the background (don't block the response).
+  // Only sent the FIRST time the lock is applied (not on subsequent attempts
+  // while already locked — those just return the locked response).
+  if (lockedNow) {
+    sendAccountLockedEmail({
+      to: user.email,
+      name: user.name,
+      unlockAt: lockUntilDate,
+      failedAttempts: user.failedLoginAttempts,
+      ip,
+      userAgent,
+      role
+    }).catch(err => {
+      console.warn(`[auth] account-locked email failed for ${user.email}:`, err?.message || err);
+    });
+  }
+
+  return {
+    failedAttempts: user.failedLoginAttempts,
+    lockedNow,
+    lockUntil: lockUntilDate,
+    attemptsRemaining: Math.max(0, MAX_FAILED_LOGIN_ATTEMPTS - user.failedLoginAttempts)
+  };
+};
+
+// Helper: reset failed login state after a successful login.
+const resetFailedLoginState = async (user, req) => {
+  const ip = getRequestIp(req);
+  user.failedLoginAttempts = 0;
+  user.lockUntil = null;
+  user.lastFailedLoginAt = null;
+  user.lastFailedLoginIp = null;
+  user.lastFailedLoginUserAgent = null;
+  user.lastSuccessfulLoginAt = new Date();
+  user.lastSuccessfulLoginIp = ip;
+  await user.save();
+};
 
 const generateToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '30d' });
 const generateOtp = () => Math.floor(100000 + Math.random() * 900000).toString();

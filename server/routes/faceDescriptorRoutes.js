@@ -18,12 +18,40 @@
 const express = require('express');
 const { protect, adminOnly, superAdminOnly } = require('../middleware/authMiddleware');
 const User = require('../models/user');
+const { sendNewDeviceFaceVerifyFailedEmail } = require('../services/emailService');
 
 function validateDescriptor(arr) {
   if (!Array.isArray(arr)) return false;
   if (arr.length !== 128) return false;
   return arr.every(v => typeof v === 'number' && Number.isFinite(v));
 }
+
+// ── Helpers for the lockout-notification endpoint ──
+// In-memory rate limiter: at most 1 lockout email per user per 5 minutes.
+// We deliberately keep this in-memory (not in MongoDB) because:
+//   1. It only needs to survive across requests within the same server process.
+//   2. Even if a second email slips through on a multi-instance deploy, that is
+//      acceptable — the goal is just to avoid spamming the student on every page
+//      refresh while the lockout modal is showing.
+const LOCKOUT_NOTIFY_COOLDOWN_MS = 5 * 60 * 1000;
+const lastLockoutNotifyByUser = new Map(); // userId -> timestamp(ms)
+
+const getRequestIp = (req) => {
+  const raw = (req.headers['x-forwarded-for']
+    || req.headers['x-real-ip']
+    || req.connection?.remoteAddress
+    || req.socket?.remoteAddress
+    || req.ip
+    || '').toString();
+  // x-forwarded-for can be "client, proxy1, proxy2" — take the first
+  return raw.split(',')[0].trim() || 'Unknown';
+};
+
+const getRequestUserAgent = (req) => {
+  const ua = req.headers['user-agent'] || '';
+  // Truncate to keep storage reasonable + readable in the email
+  return ua.slice(0, 200) || 'Unknown';
+};
 
 // ── Student router (mounted at /api/student/face-descriptor) ──
 const studentRouter = express.Router();
@@ -76,6 +104,83 @@ studentRouter.post('/trust-device', protect, async (req, res) => {
     await user.save();
     res.json({ success: true, message: 'Device trusted' });
   } catch (err) {
+    res.status(500).json({ message: err?.message || 'Server error' });
+  }
+});
+
+// POST /notify-face-verify-lockout — called by the client when a student
+// fails new-device face verification 3 times (i.e. when the lockout modal
+// is shown). Fires a security notification email to the student so they
+// know someone tried to log in to their account from a new device and
+// that the attempt was blocked.
+//
+// Auth: requires the temporary `faceVerifyToken` (or `token`) returned by
+// /api/auth/student/login when face verification is required. The token
+// identifies the student whose account the attempt was made against.
+//
+// Body: { deviceLabel } (optional — extra context for the email)
+//
+// Rate-limited to 1 email per user per 5 minutes (in-memory) to avoid
+// spamming the student on every page refresh while the modal is showing.
+studentRouter.post('/notify-face-verify-lockout', protect, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select('name email');
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    // Rate-limit: at most 1 lockout email per user per 5 minutes
+    const now = Date.now();
+    const lastSent = lastLockoutNotifyByUser.get(String(user._id)) || 0;
+    if (now - lastSent < LOCKOUT_NOTIFY_COOLDOWN_MS) {
+      // Cooldown active — return success silently so the client doesn't
+      // think the call failed. We just don't send a duplicate email.
+      return res.json({
+        success: true,
+        notified: false,
+        reason: 'cooldown_active',
+        retryAfterMs: LOCKOUT_NOTIFY_COOLDOWN_MS - (now - lastSent)
+      });
+    }
+
+    const ip = getRequestIp(req);
+    const userAgent = getRequestUserAgent(req);
+    const attemptedAt = new Date();
+
+    // Mark the timestamp BEFORE sending so concurrent calls don't both
+    // slip through. If the email send fails we'll clear it so a retry
+    // can fire a real email.
+    lastLockoutNotifyByUser.set(String(user._id), now);
+
+    const result = await sendNewDeviceFaceVerifyFailedEmail({
+      to: user.email,
+      name: user.name,
+      ip,
+      userAgent,
+      attemptedAt
+    });
+
+    if (!result?.sent) {
+      // Send failed — clear the cooldown so the next attempt can actually
+      // try again instead of being silently dropped.
+      lastLockoutNotifyByUser.delete(String(user._id));
+      console.warn(
+        `[face-descriptor] lockout email failed for ${user.email}:`,
+        result?.reason || result?.error || 'unknown'
+      );
+      return res.status(500).json({
+        success: false,
+        notified: false,
+        reason: result?.reason || 'send_failed'
+      });
+    }
+
+    return res.json({
+      success: true,
+      notified: true,
+      attemptedAt
+    });
+  } catch (err) {
+    // Clear cooldown on unexpected error too
+    if (req.user?.id) lastLockoutNotifyByUser.delete(String(req.user.id));
     res.status(500).json({ message: err?.message || 'Server error' });
   }
 });

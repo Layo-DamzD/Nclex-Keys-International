@@ -87,7 +87,21 @@ const userSchema = new mongoose.Schema({
   // Email verification for self-signup
   emailVerified: { type: Boolean, default: false },
   emailVerificationCode: { type: String },
-  emailVerificationExpire: { type: Date }
+  emailVerificationExpire: { type: Date },
+  // ── Login attempt tracking & account lockout ──
+  // After MAX_FAILED_LOGIN_ATTEMPTS (3) consecutive failed password attempts,
+  // the account is locked for LOCK_DURATION_MINUTES (15) minutes. The student
+  // is emailed automatically when the lock is applied. Used by both student
+  // and admin login flows. Successful login resets failedLoginAttempts to 0.
+  failedLoginAttempts: { type: Number, default: 0 },
+  lockUntil: { type: Date, default: null },
+  lastFailedLoginAt: { type: Date, default: null },
+  lastFailedLoginIp: { type: String, default: null },
+  lastFailedLoginUserAgent: { type: String, default: null },
+  // Tracks the most recent successful login (for "last seen" in admin views
+  // and for the suspicious-activity email we send when a lock fires).
+  lastSuccessfulLoginAt: { type: Date, default: null },
+  lastSuccessfulLoginIp: { type: String, default: null }
 });
 
 userSchema.pre('save', async function () {

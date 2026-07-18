@@ -908,6 +908,267 @@ const sendStudyMaterialUpdateEmail = async ({
   }
 };
 
+// ── Account locked email — sent automatically when a student's account is
+// locked after too many failed login attempts. Notifies the rightful owner
+// that someone (possibly them, possibly not) has been trying to log in.
+// Includes the IP and device info we have, plus the unlock time and a link
+// to reset password in case it wasn't them.
+const sendAccountLockedEmail = async ({
+  to,
+  name,
+  unlockAt,
+  failedAttempts,
+  ip,
+  userAgent,
+  role = 'student',
+  resetUrl
+}) => {
+  if (!isEmailConfigured()) {
+    return { sent: false, reason: 'not_configured' };
+  }
+
+  const transporter = createTransporter();
+  if (!transporter) {
+    return { sent: false, reason: 'transporter_unavailable' };
+  }
+
+  const displayName = name || 'there';
+  const clientBaseUrl = getClientBaseUrl();
+  const safeResetUrl = resetUrl || `${clientBaseUrl}/${role === 'admin' ? 'admin' : ''}/forgot-password`;
+
+  // Format unlock time for display (e.g. "3:45 PM on Jul 12, 2026")
+  let unlockDisplay = 'soon';
+  let minutesLeft = 15;
+  try {
+    const d = unlockAt ? new Date(unlockAt) : null;
+    if (d && !isNaN(d.getTime())) {
+      unlockDisplay = d.toLocaleString(undefined, {
+        hour: 'numeric', minute: '2-digit',
+        month: 'short', day: 'numeric', year: 'numeric'
+      });
+      minutesLeft = Math.max(1, Math.ceil((d.getTime() - Date.now()) / 60000));
+    }
+  } catch {}
+
+  const roleLabel = role === 'admin' ? 'admin' : 'student';
+  const subject = `Security Alert — Your NCLEX KEYS ${role === 'admin' ? 'Admin ' : ''}Account Was Temporarily Locked`;
+
+  const text = [
+    `Hello ${displayName},`,
+    '',
+    `We detected ${failedAttempts} failed login attempts on your NCLEX KEYS International ${roleLabel} account.`,
+    '',
+    'For your protection, we have temporarily locked the account.',
+    '',
+    `The account will automatically unlock at: ${unlockDisplay} (in about ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'}).`,
+    'After it unlocks, you can try logging in again with your correct password.',
+    '',
+    'Was this you?',
+    '  • If yes — simply wait for the lock to expire, then log in with the correct password.',
+    '  • If you forgot your password — use the "Forgot Password" link on the login page to reset it.',
+    '  • If this was NOT you — someone else may be trying to access your account. We strongly recommend resetting your password now:',
+    `    ${safeResetUrl}`,
+    '',
+    'Details of the most recent failed attempt:',
+    `  • IP address: ${ip || 'Unknown'}`,
+    `  • Device / browser: ${userAgent || 'Unknown'}`,
+    `  • Time: ${new Date().toLocaleString()}`,
+    '',
+    'A few tips to keep your account safe:',
+    '  • Use a strong, unique password you don\'t reuse on other sites.',
+    '  • Never share your password or access code with anyone.',
+    '  • NCLEX KEYS staff will never ask for your password.',
+    '',
+    'If you continue to have trouble, please contact support.',
+    '',
+    'Best regards,',
+    'The NCLEX KEYS International Security Team'
+  ].join('\n');
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
+      <h2 style="margin:0 0 12px;color:#b91c1c;">NCLEX KEYS International</h2>
+      <h3 style="margin:0 0 16px;color:#b91c1c;font-size:1.1rem;">Security Alert: Account Temporarily Locked</h3>
+      <p>Hello ${displayName},</p>
+      <p>We detected <strong>${failedAttempts} failed login attempts</strong> on your NCLEX KEYS International ${roleLabel} account. For your protection, we have temporarily locked it.</p>
+      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:14px 16px;margin:16px 0;">
+        <p style="margin:0 0 6px;"><strong>🔒 Account locked</strong></p>
+        <p style="margin:0;color:#374151;">The account will automatically unlock at <strong>${unlockDisplay}</strong> (in about ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'}).</p>
+        <p style="margin:6px 0 0;color:#374151;">After it unlocks, you can try logging in again with your correct password.</p>
+      </div>
+      <h4 style="margin:18px 0 8px;color:#111827;">Was this you?</h4>
+      <ul style="margin:0 0 12px;padding-left:20px;color:#374151;">
+        <li><strong>If yes</strong> — simply wait for the lock to expire, then log in with the correct password.</li>
+        <li><strong>If you forgot your password</strong> — use the "Forgot Password" link on the login page.</li>
+        <li><strong>If this was NOT you</strong> — someone may be trying to access your account. Reset your password now:</li>
+      </ul>
+      <p style="text-align:center;margin:18px 0;">
+        <a href="${safeResetUrl}" style="display:inline-block;background:#dc2626;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;">Reset My Password</a>
+      </p>
+      <h4 style="margin:18px 0 8px;color:#111827;">Details of the most recent failed attempt:</h4>
+      <table style="width:100%;border-collapse:collapse;font-size:0.92rem;color:#374151;margin-bottom:16px;">
+        <tr><td style="padding:4px 0;width:160px;color:#6b7280;">IP address:</td><td style="padding:4px 0;">${ip || 'Unknown'}</td></tr>
+        <tr><td style="padding:4px 0;color:#6b7280;">Device / browser:</td><td style="padding:4px 0;">${userAgent || 'Unknown'}</td></tr>
+        <tr><td style="padding:4px 0;color:#6b7280;">Time:</td><td style="padding:4px 0;">${new Date().toLocaleString()}</td></tr>
+      </table>
+      <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px;margin-top:16px;">
+        <p style="margin:0 0 6px;font-weight:600;color:#111827;">Tips to keep your account safe:</p>
+        <ul style="margin:0;padding-left:20px;color:#374151;">
+          <li>Use a strong, unique password you don't reuse on other sites.</li>
+          <li>Never share your password or access code with anyone.</li>
+          <li>NCLEX KEYS staff will never ask for your password.</li>
+        </ul>
+      </div>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Security Team</p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: getMailFrom(),
+      to,
+      subject,
+      text,
+      html
+    });
+    return { sent: true };
+  } catch (error) {
+    return {
+      sent: false,
+      reason: 'send_failed',
+      error: error?.message || 'Unknown email error'
+    };
+  }
+};
+
+// ── New-device face verification lockout email ──
+// Fired when a student fails face verification 3 times while logging in
+// from a new (untrusted) device. The new device was NOT granted access —
+// this email tells the student someone tried to log in, that the attempt
+// was blocked, and what to do next.
+//
+// NOTE: This is independent of the password-failure lockout email above.
+// It only triggers on the new-device face verification flow (see
+// NewDeviceFaceVerify.jsx on the client + /api/student/face-descriptor/notify-face-verify-lockout
+// on the server). Even though proctoring is currently disabled globally,
+// new-device face verification can still kick in for any student who has
+// a face descriptor enrolled, so this notification should always be wired up.
+const sendNewDeviceFaceVerifyFailedEmail = async ({
+  to,
+  name,
+  ip,
+  userAgent,
+  attemptedAt,
+  resetUrl
+}) => {
+  if (!isEmailConfigured()) {
+    return { sent: false, reason: 'not_configured' };
+  }
+
+  const transporter = createTransporter();
+  if (!transporter) {
+    return { sent: false, reason: 'transporter_unavailable' };
+  }
+
+  const displayName = name || 'there';
+  const clientBaseUrl = getClientBaseUrl();
+  const safeResetUrl = resetUrl || `${clientBaseUrl}/forgot-password`;
+  const when = attemptedAt ? new Date(attemptedAt) : new Date();
+  const whenDisplay = when.toLocaleString(undefined, {
+    hour: 'numeric', minute: '2-digit',
+    month: 'short', day: 'numeric', year: 'numeric'
+  });
+
+  const subject = 'NCLEX KEYS International - New device login attempt blocked';
+
+  const text = [
+    `Hello ${displayName},`,
+    '',
+    'Someone tried to log in to your NCLEX KEYS International student account from a NEW device and failed our face-verification check 3 times.',
+    '',
+    'Good news: the login was BLOCKED. The new device was NOT given access to your account, and your account is still safe.',
+    '',
+    'You can try logging in again from this device in 15 minutes.',
+    '',
+    'Was this you?',
+    '  • If yes — wait 15 minutes, then try again. Make sure you are in a well-lit room, face the camera directly, and remove glasses, hats, or face coverings. You can also log in from a device you have used before — that device is already trusted and will not require face verification.',
+    '  • If you forgot your password — use the "Forgot Password" link on the login page to reset it:',
+    `    ${safeResetUrl}`,
+    '  • If this was NOT you — someone may have your password. We strongly recommend resetting your password right now:',
+    `    ${safeResetUrl}`,
+    '',
+    'Details of the attempt:',
+    `  • IP address: ${ip || 'Unknown'}`,
+    `  • Device / browser: ${userAgent || 'Unknown'}`,
+    `  • Time: ${whenDisplay}`,
+    '',
+    'A few tips to keep your account safe:',
+    '  • Use a strong, unique password you don\'t reuse on other sites.',
+    '  • Never share your password or access code with anyone.',
+    '  • NCLEX KEYS staff will never ask for your password.',
+    '',
+    'If you continue to have trouble, please contact support.',
+    '',
+    'Best regards,',
+    'The NCLEX KEYS International Security Team'
+  ].join('\n');
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
+      <h2 style="margin:0 0 12px;color:#b91c1c;">NCLEX KEYS International</h2>
+      <h3 style="margin:0 0 16px;color:#b91c1c;font-size:1.1rem;">Security Alert: New device login attempt blocked</h3>
+      <p>Hello ${displayName},</p>
+      <p>Someone tried to log in to your NCLEX KEYS International student account from a <strong>new device</strong> and failed our face-verification check <strong>3 times</strong>.</p>
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:14px 16px;margin:16px 0;">
+        <p style="margin:0 0 6px;"><strong>✓ Login blocked</strong></p>
+        <p style="margin:0;color:#374151;">The new device was <strong>NOT</strong> given access to your account. Your account is still safe.</p>
+        <p style="margin:6px 0 0;color:#374151;">You can try logging in again from this device in <strong>15 minutes</strong>.</p>
+      </div>
+      <h4 style="margin:18px 0 8px;color:#111827;">Was this you?</h4>
+      <ul style="margin:0 0 12px;padding-left:20px;color:#374151;">
+        <li><strong>If yes</strong> — wait 15 minutes, then try again. Make sure you are in a well-lit room, face the camera directly, and remove glasses, hats, or face coverings. You can also log in from a device you have used before — that device is already trusted and will not require face verification.</li>
+        <li><strong>If you forgot your password</strong> — use the "Forgot Password" link on the login page.</li>
+        <li><strong>If this was NOT you</strong> — someone may have your password. Reset your password now:</li>
+      </ul>
+      <p style="text-align:center;margin:18px 0;">
+        <a href="${safeResetUrl}" style="display:inline-block;background:#dc2626;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;">Reset My Password</a>
+      </p>
+      <h4 style="margin:18px 0 8px;color:#111827;">Details of the attempt:</h4>
+      <table style="width:100%;border-collapse:collapse;font-size:0.92rem;color:#374151;margin-bottom:16px;">
+        <tr><td style="padding:4px 0;width:160px;color:#6b7280;">IP address:</td><td style="padding:4px 0;">${ip || 'Unknown'}</td></tr>
+        <tr><td style="padding:4px 0;color:#6b7280;">Device / browser:</td><td style="padding:4px 0;">${userAgent || 'Unknown'}</td></tr>
+        <tr><td style="padding:4px 0;color:#6b7280;">Time:</td><td style="padding:4px 0;">${whenDisplay}</td></tr>
+      </table>
+      <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px;margin-top:16px;">
+        <p style="margin:0 0 6px;font-weight:600;color:#111827;">Tips to keep your account safe:</p>
+        <ul style="margin:0;padding-left:20px;color:#374151;">
+          <li>Use a strong, unique password you don't reuse on other sites.</li>
+          <li>Never share your password or access code with anyone.</li>
+          <li>NCLEX KEYS staff will never ask for your password.</li>
+        </ul>
+      </div>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Security Team</p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: getMailFrom(),
+      to,
+      subject,
+      text,
+      html
+    });
+    return { sent: true };
+  } catch (error) {
+    return {
+      sent: false,
+      reason: 'send_failed',
+      error: error?.message || 'Unknown email error'
+    };
+  }
+};
+
 module.exports = {
   isEmailConfigured,
   sendPasswordResetEmail,
@@ -922,4 +1183,6 @@ module.exports = {
   sendTestAssignmentEmail,
   sendChatEscalationEmail,
   sendStudyMaterialUpdateEmail,
+  sendAccountLockedEmail,
+  sendNewDeviceFaceVerifyFailedEmail,
 };

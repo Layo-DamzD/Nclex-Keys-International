@@ -13,7 +13,7 @@
  *      (does NOT actually block — student can close modal and try again later)
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import FaceCapture from './FaceCapture';
@@ -29,6 +29,42 @@ export default function NewDeviceFaceVerify({ loginResponse, onComplete, onCance
   const [attempts, setAttempts] = useState(0);
   const [phase, setPhase] = useState('capture'); // 'capture' | 'verifying' | 'failed' | 'locked'
   const [errorMsg, setErrorMsg] = useState('');
+
+  // ── Lockout email notification ──
+  // When the student hits 3 failed face-verification attempts on a new
+  // device, fire a single POST to /api/student/face-descriptor/notify-face-verify-lockout
+  // so the backend can email them a security alert ("someone tried to log
+  // in to your account from a new device — login blocked").
+  //
+  // We use a ref guard to make sure this only fires ONCE per modal session,
+  // even if React re-renders the locked phase multiple times. The backend
+  // also has its own 5-minute per-user rate limit as a backstop.
+  const lockoutNotifyFiredRef = useRef(false);
+  useEffect(() => {
+    if (phase !== 'locked') return;
+    if (lockoutNotifyFiredRef.current) return;
+    if (!loginResponse?.token) return;
+
+    lockoutNotifyFiredRef.current = true;
+    const deviceLabel = (navigator.userAgent || '').substring(0, 50);
+
+    // Fire-and-forget — we do NOT await this. The UI has already moved on
+    // to the "locked" screen and the email send can take a few seconds.
+    // Errors are logged but never shown to the user (the email is a
+    // silent security notification, not a user action).
+    axios.post('/api/student/face-descriptor/notify-face-verify-lockout', {
+      deviceLabel
+    }, {
+      headers: { Authorization: `Bearer ${loginResponse.token}` }
+    }).then((resp) => {
+      // Successfully requested — backend may or may not have sent the email
+      // (cooldown could be active). Either way, no UI action needed.
+      console.log('[NewDeviceFaceVerify] lockout notification sent:', resp?.data?.notified ? 'email sent' : 'cooldown active');
+    }).catch((err) => {
+      // Network/4xx/5xx — log only, don't bother the user.
+      console.warn('[NewDeviceFaceVerify] lockout notification failed:', err?.response?.status, err?.message);
+    });
+  }, [phase, loginResponse]);
 
   // Get or create a stable deviceId for this browser
   const getDeviceId = useCallback(() => {
