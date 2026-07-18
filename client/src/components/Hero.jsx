@@ -84,18 +84,19 @@ const Hero = ({ content = {} }) => {
           </div>
 
           {/* Media Column - Right, flush to edge.
-              No video — image only. If no image is set, show a soft
-              gradient panel with an icon so the layout still looks intentional. */}
+              No video — image only. If no image is set, render nothing
+              (per user spec: remove the "Your NCLEX success story starts
+              here" placeholder card that used to live here). */}
           <div className="col-lg-6 nki-hero-media-col" data-aos="fade-left" style={{ paddingRight: 0 }}>
-            <div className="hero-image nki-hero-media-shell" style={{
-              borderRadius: '20px 0 0 20px',
-              overflow: 'hidden',
-              boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
-              width: '70%',
-              marginLeft: 'auto',
-              maxWidth: '100%'
-            }}>
-              {hasImage ? (
+            {hasImage && (
+              <div className="hero-image nki-hero-media-shell" style={{
+                borderRadius: '20px 0 0 20px',
+                overflow: 'hidden',
+                boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
+                width: '70%',
+                marginLeft: 'auto',
+                maxWidth: '100%'
+              }}>
                 <img
                   src={data.imageUrl}
                   alt="NCLEX Success"
@@ -114,26 +115,8 @@ const Hero = ({ content = {} }) => {
                     objectFit: 'cover'
                   }}
                 />
-              ) : (
-                <div style={{
-                  width: '100%',
-                  minHeight: '380px',
-                  background: 'rgba(255,255,255,0.12)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'white',
-                  padding: '32px',
-                  textAlign: 'center'
-                }}>
-                  <i className="fas fa-user-nurse" style={{ fontSize: '4rem', opacity: 0.85, marginBottom: '16px' }}></i>
-                  <p style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, opacity: 0.95 }}>
-                    Your NCLEX success story starts here.
-                  </p>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -315,8 +315,13 @@ const PassersSlideshow = ({ content = {} }) => {
     <section
       id="passers"
       className="passers-slideshow-section"
+      // Dark gradient background to match the Brainiacs slideshow aesthetic
+      // (per user spec: "since brainiac background is black why not give
+      // success story too a background"). Indigo→navy so it harmonizes with
+      // the Brainiacs section above without being identical.
       style={{
-        background: 'linear-gradient(to bottom, #f0f4ff 0%, #ffffff 100%)',
+        background: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)',
+        color: 'white',
         padding: '70px 0 80px',
       }}
       onMouseEnter={() => setIsPaused(true)}
@@ -329,10 +334,10 @@ const PassersSlideshow = ({ content = {} }) => {
     >
       <div className="container">
         <div className="section-header text-center mb-5">
-          <h2 style={{ fontFamily: "'Roboto Slab', serif", color: '#1d3557', marginBottom: 8 }}>
+          <h2 style={{ fontFamily: "'Roboto Slab', serif", color: 'white', marginBottom: 8 }}>
             {heading}
           </h2>
-          <p style={{ color: '#457b9d', margin: 0 }}>{subheading}</p>
+          <p style={{ color: 'rgba(255,255,255,0.85)', margin: 0 }}>{subheading}</p>
         </div>
 
         <div

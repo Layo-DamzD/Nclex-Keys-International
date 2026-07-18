@@ -64,6 +64,7 @@ const BrainiacsSlideshow = ({ content = {} }) => {
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [loadedImages, setLoadedImages] = useState(new Set());
   const timerRef = useRef(null);
 
   const goTo = useCallback((index) => {
@@ -81,10 +82,39 @@ const BrainiacsSlideshow = ({ content = {} }) => {
     setCurrentIndex((prev) => (prev - 1 + total) % total);
   }, [total]);
 
-  // Auto-advance every SLIDE_INTERVAL_MS unless paused, hovered, or only 1 slide
+  // Preload every slide's image up-front so we can track which ones have
+  // finished downloading. The slideshow must NOT auto-advance onto a slide
+  // whose image hasn't loaded yet (per user spec).
+  useEffect(() => {
+    if (total === 0) return;
+    slides.forEach((slide, idx) => {
+      // Title slide has no image — treat as "loaded"
+      if (slide.isTitleSlide || !slide.imageUrl) {
+        setLoadedImages((prev) => prev.has(idx) ? prev : new Set([...prev, idx]));
+        return;
+      }
+      const resolved = resolveImageCandidates(slide.imageUrl)[0];
+      if (!resolved) {
+        setLoadedImages((prev) => prev.has(idx) ? prev : new Set([...prev, idx]));
+        return;
+      }
+      const img = new window.Image();
+      img.onload = () => setLoadedImages((prev) => prev.has(idx) ? prev : new Set([...prev, idx]));
+      img.onerror = () => setLoadedImages((prev) => prev.has(idx) ? prev : new Set([...prev, idx]));
+      img.src = resolved;
+    });
+  }, [slides, total]);
+
+  // Auto-advance every SLIDE_INTERVAL_MS unless:
+  //   - only 1 slide
+  //   - paused (hovered)
+  //   - current slide has an image that hasn't finished loading yet
+  // The last rule is per user spec: "if the image has not load slideshow
+  // must not move". We hold on the current slide until its image is ready.
   useEffect(() => {
     if (total <= 1) return;
     if (isPaused) return;
+    if (!loadedImages.has(currentIndex)) return;
 
     timerRef.current = setTimeout(() => {
       goNext();
@@ -93,7 +123,7 @@ const BrainiacsSlideshow = ({ content = {} }) => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [currentIndex, isPaused, total, goNext]);
+  }, [currentIndex, isPaused, total, loadedImages, goNext]);
 
   // Keyboard nav (left/right arrows) when slideshow is focused or hovered
   const handleKeyDown = useCallback((e) => {
@@ -239,24 +269,28 @@ const BrainiacsSlideshow = ({ content = {} }) => {
                     data-fallback-name={current.name || 'Tutor'}
                     data-fallback-index="0"
                     onError={handleImageFallback}
+                    // Per user spec: rectangular and smaller. Fixed aspect
+                    // ratio portrait card (140 x 180) — much smaller than the
+                    // old 200x200 circle / 280px rect.
                     style={{
-                      width: current.imageDisplayMode === 'circle' ? 200 : 280,
-                      height: current.imageDisplayMode === 'circle' ? 200 : 'auto',
+                      width: 140,
+                      height: 180,
                       maxWidth: '100%',
-                      borderRadius: current.imageDisplayMode === 'circle' ? '50%' : 16,
+                      borderRadius: 12,
                       objectFit: 'cover',
-                      boxShadow: '0 10px 30px rgba(0,0,0,0.4)',
-                      border: '4px solid rgba(255,255,255,0.2)',
+                      boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+                      border: '3px solid rgba(255,255,255,0.2)',
+                      display: 'block',
                     }}
                   />
                 ) : (
                   <div style={{
-                    width: 200, height: 200, borderRadius: '50%',
+                    width: 140, height: 180, borderRadius: 12,
                     background: 'rgba(255,255,255,0.12)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    border: '4px solid rgba(255,255,255,0.2)',
+                    border: '3px solid rgba(255,255,255,0.2)',
                   }}>
-                    <i className={`fas ${current.iconClass}`} style={{ fontSize: '4rem', color: 'white', opacity: 0.9 }}></i>
+                    <i className={`fas ${current.iconClass}`} style={{ fontSize: '3rem', color: 'white', opacity: 0.9 }}></i>
                   </div>
                 )}
               </div>
