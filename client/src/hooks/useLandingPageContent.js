@@ -13,7 +13,11 @@ const getDefaultFallbackConfig = (pageKey) => {
 
   return {
     mode: 'structured',
-    sectionOrder: ['hero', 'stats', 'program', 'testimonials'],
+    // Redesigned landing page section order (per user spec).
+    // 'brainiacs' is rendered as BrainiacsSlideshow (5s/slide, before story).
+    // 'testimonials' is rendered as PassersSlideshow (3s/6s/7s variable, under story).
+    // 'hero' is the story (no video space).
+    sectionOrder: ['brainiacs', 'hero', 'testimonials', 'stats', 'program'],
     sections: {
       hero: {
         badgeText: '97% First-Time Pass Rate',
@@ -23,7 +27,9 @@ const getDefaultFallbackConfig = (pageKey) => {
         description: 'NCLEX KEYS International provides comprehensive training for nursing graduates to pass the NCLEX-RN/PN exams with confidence.',
         features: ['Personalized Study Plans', '10,000+ Practice Questions', 'Live Virtual Classes'],
         ctaText: 'Get Started',
-        ctaUrl: '/signup'
+        ctaUrl: '/signup',
+        videoUrl: '', // intentionally empty — no video on landing page
+        imageUrl: ''
       },
       stats: {
         items: [

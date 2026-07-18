@@ -11,8 +11,12 @@ const DEFAULT_CONTENT = {
   features: ['Personalized Study Plans', '10,000+ Practice Questions', 'Live Virtual Classes'],
   ctaText: 'Get Started',
   ctaUrl: '/signup',
-  videoUrl: 'https://www.youtube.com/embed/aq7fhW5PccI',
-  imageUrl: '', // Optional image alongside or instead of video
+  // NOTE: videoUrl is intentionally NO LONGER USED on the landing page.
+  // The "story" section is now a pure text + optional image block.
+  // The field is kept here so existing admin-saved configs don't break,
+  // but it is never rendered. Search "no space for video" for context.
+  videoUrl: '',
+  imageUrl: '', // Optional image alongside the story text
   gradientStart: '#0d6efd',
   gradientEnd: '#6f42c1',
   titleHighlightColor: '#22c55e', // Green to match branding
@@ -20,31 +24,36 @@ const DEFAULT_CONTENT = {
 
 const Hero = ({ content = {} }) => {
   const data = { ...DEFAULT_CONTENT, ...content };
+  // Force videoUrl to empty — never render video on the landing page,
+  // even if an old admin-saved config still has one.
+  data.videoUrl = '';
   const features = Array.isArray(data.features) && data.features.length ? data.features : DEFAULT_CONTENT.features;
-  
-  // Determine what to show in the media section
+
+  // Determine what to show in the media section.
+  // After the redesign (no video), we only show an image — and only if
+  // the admin has set one. If no image is set, we show a tasteful gradient
+  // panel with the badge icon so the layout doesn't collapse.
   const hasImage = data.imageUrl && data.imageUrl.trim() !== '';
-  const hasVideo = data.videoUrl && data.videoUrl.trim() !== '';
 
   return (
-    <section id="home" className="hero-section" style={{ 
-      background: `linear-gradient(135deg, ${data.gradientStart} 0%, ${data.gradientEnd} 60%)`, 
-      color: 'white', 
-      padding: '80px 0', 
-      borderRadius: '0 0 50px 50px', 
-      marginTop: '80px' 
+    <section id="home" className="hero-section" style={{
+      background: `linear-gradient(135deg, ${data.gradientStart} 0%, ${data.gradientEnd} 60%)`,
+      color: 'white',
+      padding: '80px 0',
+      borderRadius: '0 0 50px 50px',
+      marginTop: '80px'
     }}>
       <div className="container-fluid px-0">
         <div className="row align-items-center g-0 nki-hero-row">
           {/* Text Column - Left with padding */}
           <div className="col-lg-6 nki-hero-copy-col" data-aos="fade-right" style={{ paddingLeft: '3rem', paddingRight: '2rem' }}>
-            <div className="success-badge mb-4" style={{ 
-              background: 'rgba(255,255,255,0.2)', 
-              border: '1px solid white', 
-              color: 'white', 
-              padding: '8px 18px', 
-              borderRadius: '30px', 
-              display: 'inline-block' 
+            <div className="success-badge mb-4" style={{
+              background: 'rgba(255,255,255,0.2)',
+              border: '1px solid white',
+              color: 'white',
+              padding: '8px 18px',
+              borderRadius: '30px',
+              display: 'inline-block'
             }}>
               <i className="fas fa-trophy me-2"></i>
               <span>{data.badgeText}</span>
@@ -74,91 +83,46 @@ const Hero = ({ content = {} }) => {
             </div>
           </div>
 
-          {/* Media Column - Right, flush to edge */}
+          {/* Media Column - Right, flush to edge.
+              No video — image only. If no image is set, show a soft
+              gradient panel with an icon so the layout still looks intentional. */}
           <div className="col-lg-6 nki-hero-media-col" data-aos="fade-left" style={{ paddingRight: 0 }}>
-            <div className="hero-image nki-hero-media-shell" style={{ 
+            <div className="hero-image nki-hero-media-shell" style={{
               borderRadius: '20px 0 0 20px',
-              overflow: 'hidden', 
+              overflow: 'hidden',
               boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
               width: '70%',
               marginLeft: 'auto',
-              maxWidth: '100%' 
+              maxWidth: '100%'
             }}>
-              {/* Show image if available */}
-              {hasImage && (
-                <img 
+              {hasImage ? (
+                <img
                   src={data.imageUrl}
                   alt="NCLEX Success"
-                  style={{ 
-                    width: '100%', 
+                  style={{
+                    width: '100%',
                     height: 'auto',
                     display: 'block',
                     objectFit: 'cover'
                   }}
                 />
-              )}
-              {/* Show video if available and no image, or show video below image if both exist */}
-              {hasVideo && !hasImage && (
-                <iframe 
-                  className="nki-hero-video-embed"
-                  width="100%" 
-                  height="380" 
-                  src={data.videoUrl} 
-                  title="NCLEX Success Story" 
-                  frameBorder="0" 
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                  allowFullScreen
-                ></iframe>
-              )}
-              {/* If both image and video exist, show image with play button overlay linking to video */}
-              {hasImage && hasVideo && (
-                <div style={{ position: 'relative' }}>
-                  <img 
-                    src={data.imageUrl}
-                    alt="NCLEX Success"
-                    style={{ 
-                      width: '100%', 
-                      height: 'auto',
-                      display: 'block',
-                      objectFit: 'cover'
-                    }}
-                  />
-                  <a 
-                    href={data.videoUrl.replace('/embed/', '/watch?v=')}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      position: 'absolute',
-                      top: '50%',
-                      left: '50%',
-                      transform: 'translate(-50%, -50%)',
-                      width: '80px',
-                      height: '80px',
-                      background: 'rgba(255,255,255,0.9)',
-                      borderRadius: '50%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      textDecoration: 'none',
-                      boxShadow: '0 4px 20px rgba(0,0,0,0.3)'
-                    }}
-                  >
-                    <i className="fas fa-play" style={{ color: '#6f42c1', fontSize: '2rem', marginLeft: '5px' }}></i>
-                  </a>
-                </div>
-              )}
-              {/* Fallback if no media */}
-              {!hasImage && !hasVideo && (
-                <div style={{ 
-                  width: '100%', 
-                  height: '380px', 
-                  background: 'rgba(255,255,255,0.1)',
+              ) : (
+                <div style={{
+                  width: '100%',
+                  minHeight: '380px',
+                  background: 'rgba(255,255,255,0.12)',
                   display: 'flex',
+                  flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: 'white'
+                  color: 'white',
+                  padding: '32px',
+                  textAlign: 'center'
                 }}>
-                  <i className="fas fa-image" style={{ fontSize: '4rem', opacity: 0.5 }}></i>
+                  <i className="fas fa-user-nurse" style={{ fontSize: '4rem', opacity: 0.85, marginBottom: '16px' }}></i>
+                  <p style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, opacity: 0.95 }}>
+                    Your NCLEX success story starts here.
+                  </p>
                 </div>
               )}
             </div>

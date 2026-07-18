@@ -19,7 +19,17 @@ const getDefaultConfig = (pageKey) => {
 
   return {
     mode: 'structured',
-    sectionOrder: ['hero', 'stats', 'program', 'testimonials'],
+    // Redesigned landing page section order (per user spec):
+    //   1. brainiacs   — slideshow BEFORE the story (5s/slide)
+    //   2. hero        — story ("Unlock Your NCLEX Success"), no video space
+    //   3. testimonials— "Meet Our Passers" slideshow (3s/6s/7s variable timing)
+    //   4. stats
+    //   5. program
+    // The 'brainiacs' and 'testimonials'(passers) sections are rendered as
+    // slideshows by BrainiacsSlideshow.jsx and PassersSlideshow.jsx on the
+    // client. The 'brainiacs' content comes from a separate fetch to
+    // /api/content/landing-page/brainiac (kept here only for ordering).
+    sectionOrder: ['brainiacs', 'hero', 'testimonials', 'stats', 'program'],
     sections: {
       hero: {
         badgeText: '97% First-Time Pass Rate',
@@ -36,7 +46,11 @@ const getDefaultConfig = (pageKey) => {
         ],
         ctaText: 'Get Started',
         ctaUrl: '/signup',
-        videoUrl: 'https://www.youtube.com/embed/aq7fhW5PccI',
+        // NOTE: videoUrl intentionally empty — "no space for video at all
+        // on the landing page" per user spec. The Hero component also
+        // forces this to empty at render time so old saved configs can't
+        // resurrect the video.
+        videoUrl: '',
         imageUrl: '',
         gradientStart: '#0d6efd',
         gradientEnd: '#6f42c1',

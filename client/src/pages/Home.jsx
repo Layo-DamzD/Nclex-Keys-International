@@ -4,116 +4,101 @@ import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
 import Stats from '../components/Stats';
 import Program from '../components/Program';
-import Testimonials from '../components/Testimonials';
 import Footer from '../components/Footer';
+import BrainiacsSlideshow from '../components/BrainiacsSlideshow';
+import PassersSlideshow from '../components/PassersSlideshow';
 import LandingLayoutRenderer from '../components/LandingLayoutRenderer';
 import useLandingPageContent from '../hooks/useLandingPageContent';
+import preloadLandingImages from '../utils/preloadLandingImages';
 
-const HOME_SECTION_FALLBACK_ORDER = ['hero', 'stats', 'program', 'testimonials'];
-const TESTIMONIAL_SECTION_ALIASES = ['testimonials', 'successStories', 'success', 'successStory'];
+// ─────────────────────────────────────────────────────────────────────────────
+// LANDING PAGE SECTION ORDER (redesigned per user spec)
+//
+//   1. BrainiacsSlideshow  ← NEW, before the story (5s/slide, manual nav)
+//   2. Hero (story)        ← video space removed
+//   3. PassersSlideshow    ← NEW, directly under story (3s/6s/7s variable, manual nav)
+//   4. Stats
+//   5. Program
+//
+// NOTE: The old Testimonials section (which lived at the bottom) has been
+// replaced by PassersSlideshow. PassersSlideshow uses the same data
+// (`sections.testimonials.items`) so admin keeps managing content via
+// LandingPageStudio — no admin-side changes needed.
+// ─────────────────────────────────────────────────────────────────────────────
+const HOME_SECTION_ORDER = ['brainiacs', 'hero', 'passers', 'stats', 'program'];
 
-// Fallback components for error state
+// Fallback content shown when the structured config fails to load entirely
 const FallbackContent = () => (
   <>
+    <BrainiacsSlideshow content={{ tutors: [] }} />
     <Hero />
+    <PassersSlideshow content={{ items: [] }} />
     <Stats />
     <Program />
-    <Testimonials />
   </>
 );
 
 const Home = () => {
-  const { config, hasSavedConfig, loading, error } = useLandingPageContent('home');
+  // Home page config (hero, stats, program, testimonials/passers)
+  const {
+    config: homeConfig,
+    hasSavedConfig: hasHomeConfig,
+    loading: homeLoading,
+    error: homeError,
+  } = useLandingPageContent('home');
+
+  // Brainiacs config (tutors array — managed separately at /brainiac page)
+  const {
+    config: brainiacConfig,
+    hasSavedConfig: hasBrainiacConfig,
+    loading: brainiacLoading,
+  } = useLandingPageContent('brainiac');
+
   const [renderError, setRenderError] = useState(null);
-  
-  // Check if config has structured mode - this should work regardless of hasSavedConfig
-  const isStructured = config?.mode === 'structured';
-  const incomingOrder = Array.isArray(config?.sectionOrder) ? config.sectionOrder : [];
-  
-  const normalizeSectionKey = (sectionKey) => (
-    TESTIMONIAL_SECTION_ALIASES.includes(sectionKey) ? 'testimonials' : sectionKey
-  );
 
-  // Build order - always include all sections, prioritizing incomingOrder
-  // IMPORTANT: testimonials must always be in the order!
-  const order = [
-    ...new Set(
-      [...incomingOrder.map(normalizeSectionKey), ...HOME_SECTION_FALLBACK_ORDER].filter((sectionKey) =>
-        HOME_SECTION_FALLBACK_ORDER.includes(sectionKey)
-      )
-    ),
-  ];
-  
-  // Ensure testimonials is ALWAYS in the order (in case it got filtered out)
-  if (!order.includes('testimonials')) {
-    order.push('testimonials');
-  }
-  
-  const sections = config?.sections || {};
+  const isStructured = homeConfig?.mode === 'structured';
+  const sections = homeConfig?.sections || {};
 
-  // Debug logging - AFTER all variables are defined
+  // ⭐ AGGRESSIVE IMAGE PRELOADING
+  // As soon as we have EITHER config (even partial), start preloading every
+  // image we can find. This runs on every config change so newly added
+  // images get pulled in too. The util is idempotent — calling it twice
+  // with the same URLs is harmless because the browser caches them.
+  useEffect(() => {
+    preloadLandingImages({
+      homeConfig: hasHomeConfig ? homeConfig : null,
+      brainiacConfig: hasBrainiacConfig ? brainiacConfig : null,
+    });
+  }, [homeConfig, brainiacConfig, hasHomeConfig, hasBrainiacConfig]);
+
+  // Also do an EARLY preload on mount with whatever we have (possibly null)
+  // so we don't wait for the API round-trip if the config is cached locally.
+  useEffect(() => {
+    preloadLandingImages({
+      homeConfig: hasHomeConfig ? homeConfig : null,
+      brainiacConfig: hasBrainiacConfig ? brainiacConfig : null,
+    });
+  }, []);
+
+  useEffect(() => {
+    AOS.refresh();
+  }, [isStructured, homeConfig, brainiacConfig]);
+
   useEffect(() => {
     console.log('[Home] ====== RENDER ======');
-    console.log('[Home] State:', { hasSavedConfig, loading, error, configMode: config?.mode, isStructured });
-    console.log('[Home] incomingOrder:', incomingOrder);
-    console.log('[Home] order (derived):', order);
-    console.log('[Home] sections keys:', Object.keys(sections));
-    
-    // Check program
+    console.log('[Home] State:', {
+      hasHomeConfig, homeLoading, homeError,
+      hasBrainiacConfig, brainiacLoading,
+      configMode: homeConfig?.mode, isStructured,
+    });
     if (sections?.program?.cards) {
       console.log('[Home] Program cards count:', sections.program.cards.length);
     }
-    
-    // Check testimonials in all possible locations
-    const possibleTestimonialKeys = ['testimonials', 'successStories', 'success', 'successStory'];
-    possibleTestimonialKeys.forEach(key => {
-      if (sections[key]?.items) {
-        console.log(`[Home] Found testimonials at sections.${key}.items: ${sections[key].items.length} items`);
-      }
-    });
-    
-    console.log('[Home] sections.testimonials:', sections.testimonials);
-  }, [config, hasSavedConfig, loading, error, isStructured, order, incomingOrder, sections]);
-
-  useEffect(() => {
-    AOS.refresh(); // Refresh AOS after dynamic content loads
-  }, [isStructured, config]);
-
-  // ⭐ PRELOAD SUCCESS STORIES IMMEDIATELY ON PAGE ENTRY
-  useEffect(() => {
-    const preloadTestimonialImages = async () => {
-      try {
-        const apiUrl = import.meta.env.VITE_API_BASE_URL || 'https://nclex-keys-international.onrender.com';
-        const response = await fetch(`${apiUrl}/api/landing-page/home`);
-        const configData = await response.json();
-        
-        const testimonialContent =
-          configData?.sections?.testimonials ||
-          configData?.sections?.successStories ||
-          configData?.sections?.success ||
-          configData?.sections?.successStory ||
-          { items: [] };
-        
-        const testimonials = testimonialContent?.items || [];
-        
-        if (testimonials.length > 0) {
-          console.log('[Home] 🚀 Preloading', testimonials.length, 'testimonial images immediately on page entry...');
-          testimonials.forEach((testimonial, index) => {
-            const imgUrl = testimonial.imageUrl || testimonial.avatar;
-            if (imgUrl) {
-              const img = new window.Image();
-              img.src = imgUrl;
-            }
-          });
-        }
-      } catch (err) {
-        console.warn('[Home] Could not preload testimonial images:', err);
-      }
-    };
-    
-    // Run immediately on mount
-    preloadTestimonialImages();
-  }, []); // Empty deps - runs once on mount
+    const testimonialContent =
+      sections.testimonials || sections.successStories || sections.success || sections.successStory || { items: [] };
+    console.log('[Home] Passers items count:', testimonialContent?.items?.length || 0);
+    console.log('[Home] Brainiac tutors count:', Array.isArray(brainiacConfig?.tutors) ? brainiacConfig.tutors.length : 0);
+  }, [homeConfig, brainiacConfig, hasHomeConfig, hasBrainiacConfig, homeLoading, brainiacLoading, homeError, isStructured, sections]);
 
   // Error boundary - if render fails, show fallback
   useEffect(() => {
@@ -125,35 +110,10 @@ const Home = () => {
     return () => window.removeEventListener('error', handleError);
   }, []);
 
-  const renderStructuredSection = (sectionKey) => {
-    console.log('[Home] Rendering section:', sectionKey);
-    
-    try {
-      if (sectionKey === 'hero') return <Hero content={sections.hero} key="hero" />;
-      if (sectionKey === 'stats') return <Stats content={sections.stats} key="stats" />;
-      if (sectionKey === 'program') return <Program content={sections.program} key="program" />;
-      if (sectionKey === 'testimonials') {
-        const testimonialContent =
-          sections.testimonials ||
-          sections.successStories ||
-          sections.success ||
-          sections.successStory ||
-          { items: [] };
-        console.log('[Home] Testimonial content being passed:', testimonialContent);
-        console.log('[Home] Testimonial items count:', testimonialContent?.items?.length || 0);
-        return <Testimonials content={testimonialContent} key="testimonials" />;
-      }
-    } catch (err) {
-      console.error(`[Home] Error rendering section ${sectionKey}:`, err);
-      return null;
-    }
-    return null;
-  };
+  const loading = homeLoading || brainiacLoading;
 
-  // Show loading state instead of fallback content to prevent flicker
-  // BUT with a maximum loading time of 3 seconds
+  // Max loading time fallback — show content after 3s even if API is slow
   const [maxLoadTimeReached, setMaxLoadTimeReached] = useState(false);
-  
   useEffect(() => {
     const timer = setTimeout(() => {
       if (loading) {
@@ -168,10 +128,10 @@ const Home = () => {
     return (
       <>
         <Navbar />
-        <div style={{ 
-          minHeight: '60vh', 
-          display: 'flex', 
-          alignItems: 'center', 
+        <div style={{
+          minHeight: '60vh',
+          display: 'flex',
+          alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'column',
           gap: '16px'
@@ -186,8 +146,8 @@ const Home = () => {
   }
 
   // Show error state if API failed - render fallback content
-  if (error || renderError) {
-    console.error('[Home] Error detected, showing fallback:', error || renderError);
+  if (homeError || renderError) {
+    console.error('[Home] Error detected, showing fallback:', homeError || renderError);
     return (
       <>
         <Navbar />
@@ -208,24 +168,65 @@ const Home = () => {
     );
   }
 
+  // Non-structured (canvas) mode — render via the legacy LandingLayoutRenderer
+  // Brainiacs + Passers slideshows only apply to the structured landing page.
+  if (!isStructured && homeConfig) {
+    return (
+      <>
+        <Navbar />
+        <Hero content={sections.hero} />
+        <div className="landing-public-page">
+          <div className="landing-public-scroll">
+            <LandingLayoutRenderer config={homeConfig} />
+          </div>
+        </div>
+        <Footer />
+      </>
+    );
+  }
+
+  if (!homeConfig) {
+    return (
+      <>
+        <Navbar />
+        <FallbackContent />
+        <Footer />
+      </>
+    );
+  }
+
+  // ── Structured mode: render sections in the new order ──
+  // Build the section components. Each section reads its content from the
+  // homeConfig.sections object (or brainiacConfig for brainiacs).
+  const testimonialContent =
+    sections.testimonials ||
+    sections.successStories ||
+    sections.success ||
+    sections.successStory ||
+    { items: [] };
+
+  const renderSection = (sectionKey) => {
+    switch (sectionKey) {
+      case 'brainiacs':
+        return <BrainiacsSlideshow content={brainiacConfig || { tutors: [] }} key="brainiacs" />;
+      case 'hero':
+        return <Hero content={sections.hero} key="hero" />;
+      case 'passers':
+        return <PassersSlideshow content={testimonialContent} key="passers" />;
+      case 'stats':
+        return <Stats content={sections.stats} key="stats" />;
+      case 'program':
+        return <Program content={sections.program} key="program" />;
+      default:
+        return null;
+    }
+  };
+
   return (
     <>
       <Navbar />
-      {isStructured ? (
-        <>{order.map(renderStructuredSection)}</>
-      ) : config ? (
-        <>
-          <Hero content={sections.hero} />
-          <div className="landing-public-page">
-            <div className="landing-public-scroll">
-              <LandingLayoutRenderer config={config} />
-            </div>
-          </div>
-        </>
-      ) : (
-        <FallbackContent />
-      )}
-      <Footer content={isStructured ? sections.footer : undefined} />
+      {HOME_SECTION_ORDER.map(renderSection)}
+      <Footer content={sections.footer} />
     </>
   );
 };
