@@ -321,3 +321,34 @@ Stage Summary:
     e. Paste into Render env var SMTP_PASS (and server/.env)
     f. Restart the Render service
 - After updating, OTP sending should work immediately — no code redeploy needed since this is purely an env var change.
+
+---
+Task ID: 11
+Agent: Main Agent
+Task: Fix OTP emails failing with "Connection timeout" on Render free tier (SMTP blocked).
+
+Work Log:
+- User reported OTP endpoint returning `{ sent: false, reason: 'send_failed', error: 'Connection timeout' }` exactly 2 minutes after each request — classic signature of nodemailer hitting the default 2-minute socketTimeout while trying to authenticate to a non-responsive SMTP server.
+- Root cause identified from user clarification: the service was DOWNGRADED from Render Starter to Render FREE. Render FREE blocks outbound SMTP on ports 587/465 (Starter does not). So the Gmail App Password was never the problem — the SMTP connection itself was being silently dropped at the network level.
+- User explicitly rejected upgrading back to Starter ("just because of otp I will now be wasting 7k per month omor"), so the fix had to work on FREE tier.
+- Solution: integrated Brevo (formerly Sendinblue) REST API. Brevo's API runs over HTTPS (port 443), which Render FREE does NOT block. Free tier = 300 emails/day = ~9,000/month — far more than NCLEX Keys will ever need for OTPs.
+- Implementation approach: "fake transporter" pattern. Added `sendViaBrevo()` (raw HTTPS POST to api.brevo.com/v3/smtp/email) and `createBrevoTransporter()` (returns an object with `.sendMail/.verify/.close` that routes to Brevo). Modified `createTransporter()` to return the Brevo fake transporter when `BREVO_API_KEY` is set. This means ZERO changes were needed to the 13 existing email functions in emailService.js — they all just call `transporter.sendMail()` as usual, and the routing happens transparently.
+- Also added explicit SMTP timeouts (15s connection / 10s greeting / 20s socket) so any future SMTP failures fail fast instead of hanging for 2 minutes.
+- Added `categorizeSmtpError()` that recognizes both SMTP error codes (EAUTH, ETIMEDOUT, ESOCKET, etc.) AND Brevo error codes (EBREVO_401/403 = auth_failed, EBREVO_400 = bad_request, EBREVO_429 = rate_limit, EBREVO_5xx = unreachable). All 13 catch blocks in emailService.js now return `{ sent, reason, hint, error }` so callers can surface a useful message to the user.
+- Updated `authController.sendStudentSignupOtp` so the 500 response now includes the hint (e.g. "Failed to send OTP. Brevo rejected the email (often an unverified sender). Verify the sender address in Brevo → Senders & IP.") instead of just "Failed to send OTP email. Please try again."
+- Also cleaned up hardcoded brainiacs from BrainiacSection.jsx + useLandingPageContent.js + landingPageController.js (DB is now single source of truth — leftover from Tasks 9 & 10 that hadn't been committed yet).
+- Wrote test script at `/home/z/my-project/scripts/test-brevo.js` so the user can verify their Brevo API key locally before deploying: `node /home/z/my-project/scripts/test-brevo.js <API_KEY>`.
+- Verified `node -c` on both modified server files — no syntax errors.
+- Committed as f9294b86 and pushed to origin/main. Render will auto-redeploy.
+
+Stage Summary:
+- 7 files modified, pushed as commit f9294b86.
+- OTP emails will work on Render FREE tier as soon as user completes the one-time Brevo setup:
+  1. Sign up free at https://www.brevo.com
+  2. Brevo → Settings → SMTP & API → Generate API key (v3)
+  3. Brevo → Settings → Senders & IP → Add sender: nclexkeysintl.academy@gmail.com → click verification email
+  4. Render dashboard → Environment → Add BREVO_API_KEY=<the-key>
+  5. Render → Manual Deploy → Restart service
+- After setup, ALL outgoing email (OTP, password reset, account lockout, new-device face-verify failed, etc.) goes through Brevo's HTTPS API. No SMTP used.
+- The user can keep the existing SMTP_* env vars as a fallback (they'll be ignored when BREVO_API_KEY is set).
+- Test script available at /home/z/my-project/scripts/test-brevo.js to validate the Brevo API key before deploying.
