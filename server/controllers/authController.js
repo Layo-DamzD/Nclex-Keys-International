@@ -1052,8 +1052,10 @@ const sendStudentSignupOtp = async (req, res) => {
       // Delete the pending user since email failed
       await User.deleteOne({ _id: pendingUser._id });
       return res.status(500).json({ 
-        message: 'Failed to send OTP email. Please try again.',
-        reason: emailResult.reason 
+        message: emailResult.hint
+          ? `Failed to send OTP. ${emailResult.hint}`
+          : 'Failed to send OTP email. Please try again.',
+        reason: emailResult.reason
       });
     }
 

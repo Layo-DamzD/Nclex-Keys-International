@@ -6,38 +6,9 @@ const DEFAULT_BRAINIAC = {
     title: 'Meet Our Brainiacs',
     subtitle: 'Meet the tutors guiding your NCLEX success.',
   },
-  tutors: [
-    {
-      id: 'default-brainiac-1',
-      name: 'Dr. Amara Okoye',
-      role: 'NCLEX-RN Lead Instructor',
-      bio: 'Board-certified RN with 12+ years coaching nursing graduates through the NCLEX. Specializes in test-taking strategy and pharmacology.',
-      iconClass: 'fa-user-graduate',
-      colorClass: 'text-primary',
-      imageUrl: '',
-      imageDisplayMode: 'full',
-    },
-    {
-      id: 'default-brainiac-2',
-      name: 'Nurse Daniel Adeyemi',
-      role: 'Clinical Skills Coach',
-      bio: 'ICU veteran and nurse educator. Walks students through prioritization, delegation, and clinical judgment scenarios with real-world case studies.',
-      iconClass: 'fa-user-nurse',
-      colorClass: 'text-success',
-      imageUrl: '',
-      imageDisplayMode: 'full',
-    },
-    {
-      id: 'default-brainiac-3',
-      name: 'Prof. Grace Mensah',
-      role: 'Curriculum Director',
-      bio: 'Nursing professor with a PhD in nursing education. Designs the NCLEX KEYS study plans and authors the 10,000+ practice question bank.',
-      iconClass: 'fa-chalkboard-user',
-      colorClass: 'text-info',
-      imageUrl: '',
-      imageDisplayMode: 'full',
-    },
-  ],
+  // No hardcoded dummy tutors — real tutors come from the saved DB config
+  // served by the API. While loading, the page shows a spinner instead.
+  tutors: [],
 };
 
 // Use shared utility for consistent image URL resolution

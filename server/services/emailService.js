@@ -6,7 +6,11 @@ try {
   nodemailer = null;
 }
 
+// HTTPS is always available in Node — used by the Brevo API path.
+const https = require('https');
+
 let cachedTransporter = null;
+let cachedBrevoTransporter = null;
 
 const normalizeBaseUrl = (value) => {
   const raw = (value || '').trim();
@@ -27,7 +31,132 @@ const getMailFrom = () => {
   return process.env.MAIL_FROM || process.env.SMTP_USER || null;
 };
 
+// Parse a "Name <email>" or "email" string into Brevo's { name, email } shape.
+const parseSender = (raw) => {
+  const s = String(raw || '').trim();
+  if (!s) return { name: '', email: '' };
+  const m = s.match(/^(.*?)\s*<([^>]+)>\s*$/);
+  if (m) return { name: m[1].trim(), email: m[2].trim() };
+  return { name: '', email: s };
+};
+
+// === BREVO API PATH =====================================================
+// Brevo (formerly Sendinblue) provides a REST API at https://api.brevo.com
+// that runs over HTTPS (port 443). This is NOT blocked by Render's free tier,
+// unlike SMTP (ports 587/465). Free plan: 300 emails/day = ~9,000/month,
+// which is far more than NCLEX Keys will ever need for OTPs.
+//
+// Setup (one-time):
+//   1. Sign up at https://www.brevo.com (free)
+//   2. Go to Settings → SMTP & API → Generate API key (v3)
+//   3. Add the sender email (nclexkeysintl.academy@gmail.com) under
+//      Settings → Senders & IP → Add a Sender. Brevo sends a confirmation
+//      email; click the link to verify.
+//   4. Set BREVO_API_KEY on Render (and locally in server/.env if testing)
+//   5. Restart the service — done.
+//
+// When BREVO_API_KEY is set, ALL outgoing email goes through Brevo's API,
+// ignoring the SMTP_* config entirely. This is intentional — SMTP on
+// Render free is unreliable.
+const sendViaBrevo = ({ from, to, subject, text, html }) => {
+  return new Promise((resolve, reject) => {
+    const apiKey = process.env.BREVO_API_KEY;
+    const senderRaw = from || getMailFrom() || process.env.SMTP_USER;
+    if (!apiKey) {
+      const err = new Error('Brevo API key not configured');
+      err.code = 'EBREVO_NOKEY';
+      return reject(err);
+    }
+    if (!senderRaw) {
+      const err = new Error('No sender address configured (set MAIL_FROM)');
+      err.code = 'EBREVO_NOSENDER';
+      return reject(err);
+    }
+
+    const sender = parseSender(senderRaw);
+    const payload = JSON.stringify({
+      sender,
+      to: [{ email: to }],
+      subject,
+      htmlContent: html || text,
+      textContent: text
+    });
+
+    const options = {
+      hostname: 'api.brevo.com',
+      path: '/v3/smtp/email',
+      method: 'POST',
+      headers: {
+        'api-key': apiKey,
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload),
+        'accept': 'application/json'
+      }
+    };
+
+    const req = https.request(options, (res) => {
+      let body = '';
+      res.on('data', (chunk) => { body += chunk; });
+      res.on('end', () => {
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          try {
+            resolve({ messageId: JSON.parse(body).messageId, response: body });
+          } catch {
+            resolve({ response: body });
+          }
+        } else {
+          const err = new Error(
+            `Brevo API error ${res.statusCode}: ${body.slice(0, 500)}`
+          );
+          err.code = `EBREVO_${res.statusCode}`;
+          err.statusCode = res.statusCode;
+          err.responseBody = body;
+          reject(err);
+        }
+      });
+    });
+
+    req.on('error', (e) => {
+      e.code = e.code || 'EBREVO_NETWORK';
+      reject(e);
+    });
+
+    // 15-second hard timeout so a hung Brevo call never blocks the request.
+    req.setTimeout(15000, () => {
+      req.destroy(new Error('Brevo API timeout (15s)'));
+    });
+
+    req.write(payload);
+    req.end();
+  });
+};
+
+// Returns a "fake transporter" whose .sendMail() routes to Brevo's API.
+// This lets every existing email function in this file work without any
+// modification — they just call transporter.sendMail() as usual.
+const createBrevoTransporter = () => {
+  if (cachedBrevoTransporter) return cachedBrevoTransporter;
+  cachedBrevoTransporter = {
+    sendMail: async (opts) => {
+      const result = await sendViaBrevo({
+        from: opts.from,
+        to: opts.to,
+        subject: opts.subject,
+        text: opts.text,
+        html: opts.html
+      });
+      return { messageId: result.messageId || `brevo-${Date.now()}`, response: result.response || 'ok' };
+    },
+    verify: async () => true,
+    close: () => {}
+  };
+  return cachedBrevoTransporter;
+};
+
 const isEmailConfigured = () => {
+  // Brevo API path — preferred on Render free tier (HTTPS, not SMTP)
+  if (process.env.BREVO_API_KEY) return true;
+
   if (!nodemailer) return false;
 
   const hasService = Boolean(process.env.SMTP_SERVICE);
@@ -38,7 +167,26 @@ const isEmailConfigured = () => {
   return hasFrom && hasAuth && (hasService || hasHost);
 };
 
+// Explicit timeouts so SMTP failures are fast (≤15s) instead of silently
+// hanging for 2 minutes on platforms that block outbound SMTP (e.g. Render
+// free/shared tier). All values in milliseconds.
+const SMTP_CONNECTION_TIMEOUT_MS = Number(process.env.SMTP_CONNECTION_TIMEOUT_MS || 15000);
+const SMTP_GREETING_TIMEOUT_MS = Number(process.env.SMTP_GREETING_TIMEOUT_MS || 10000);
+const SMTP_SOCKET_TIMEOUT_MS = Number(process.env.SMTP_SOCKET_TIMEOUT_MS || 20000);
+
+const parseSecureFlag = (fallback) => {
+  if (typeof process.env.SMTP_SECURE !== 'string') return fallback;
+  const v = process.env.SMTP_SECURE.trim().toLowerCase();
+  if (v === '' ) return fallback;
+  return v === 'true' || v === '1' || v === 'yes';
+};
+
 const createTransporter = () => {
+  // Brevo API path — preferred when BREVO_API_KEY is set (works on Render free tier)
+  if (process.env.BREVO_API_KEY) {
+    return createBrevoTransporter();
+  }
+
   if (!nodemailer || !isEmailConfigured()) return null;
 
   if (cachedTransporter) {
@@ -50,28 +198,77 @@ const createTransporter = () => {
     pass: String(process.env.SMTP_PASS || '').replace(/\s+/g, '')
   };
 
-  if (process.env.SMTP_SERVICE) {
+  const timeouts = {
+    connectionTimeout: SMTP_CONNECTION_TIMEOUT_MS,
+    greetingTimeout: SMTP_GREETING_TIMEOUT_MS,
+    socketTimeout: SMTP_SOCKET_TIMEOUT_MS
+  };
+
+  // If SMTP_PORT (or SMTP_SECURE) is explicitly set, prefer the explicit
+  // host/port path even when SMTP_SERVICE is set. This lets us force port
+  // 465/SSL on platforms where the default 587/STARTTLS is blocked.
+  const hasExplicitPort = typeof process.env.SMTP_PORT === 'string' && process.env.SMTP_PORT.trim() !== '';
+  const hasExplicitHost = typeof process.env.SMTP_HOST === 'string' && process.env.SMTP_HOST.trim() !== '';
+  const hasExplicitSecure = typeof process.env.SMTP_SECURE === 'string' && process.env.SMTP_SECURE.trim() !== '';
+
+  if (process.env.SMTP_SERVICE && !hasExplicitPort && !hasExplicitHost) {
     cachedTransporter = nodemailer.createTransport({
       service: process.env.SMTP_SERVICE,
-      auth
+      auth,
+      ...timeouts
     });
     return cachedTransporter;
   }
 
+  // Explicit host/port path (also used when overriding a service preset).
+  const host = process.env.SMTP_HOST || (process.env.SMTP_SERVICE === 'gmail' ? 'smtp.gmail.com' : 'localhost');
   const port = Number(process.env.SMTP_PORT || 587);
-  const secure =
-    typeof process.env.SMTP_SECURE === 'string'
-      ? process.env.SMTP_SECURE.toLowerCase() === 'true'
-      : port === 465;
+  const secure = parseSecureFlag(port === 465);
 
   cachedTransporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
+    host,
     port,
     secure,
-    auth
+    auth,
+    ...timeouts
   });
 
   return cachedTransporter;
+};
+
+// Categorize SMTP / Brevo errors so callers can surface a useful reason to
+// the user instead of a generic "send_failed". This is critical on platforms
+// like Render where outbound SMTP may be blocked — the user needs to know
+// it's a network issue, not a credentials issue.
+const categorizeSmtpError = (error) => {
+  const code = String(error?.code || '').toUpperCase();
+  const msg = String(error?.message || '').toLowerCase();
+
+  // Brevo API errors (codes like EBREVO_400, EBREVO_401, EBREVO_403, etc.)
+  if (code === 'EBREVO_401' || code === 'EBREVO_403') {
+    return { reason: 'auth_failed', hint: 'Brevo API key is invalid or revoked. Generate a new one in Brevo → Settings → SMTP & API.' };
+  }
+  if (code === 'EBREVO_400') {
+    return { reason: 'brevo_bad_request', hint: 'Brevo rejected the email (often an unverified sender). Verify the sender address in Brevo → Senders & IP.' };
+  }
+  if (code === 'EBREVO_429') {
+    return { reason: 'brevo_rate_limit', hint: 'Brevo daily free-tier limit (300/day) hit. Wait 24h or upgrade Brevo plan.' };
+  }
+  if (code === 'EBREVO_5' || /^EBREVO_5\d\d$/.test(code) || code === 'EBREVO_NETWORK' || /brevo.*timeout/i.test(msg)) {
+    return { reason: 'brevo_unreachable', hint: 'Could not reach Brevo API over HTTPS. Check Render outbound network / Brevo status.' };
+  }
+
+  // SMTP errors
+  if (code === 'EAUTH') {
+    return { reason: 'auth_failed', hint: 'Invalid SMTP credentials. Generate a fresh Gmail App Password.' };
+  }
+  if (code === 'ETIMEDOUT' || code === 'ESOCKET' || code === 'ECONNECTION' || code === 'ENOTFOUND' || /timeout|connection|econnrefused|econnreset/i.test(msg)) {
+    return { reason: 'smtp_timeout', hint: 'SMTP connection failed — outbound SMTP may be blocked on this host (Render free tier). Set BREVO_API_KEY to use the HTTPS API path.' };
+  }
+  if (code === 'ESTREAM' || /stream|tls|ssl/i.test(msg)) {
+    return { reason: 'smtp_tls_error', hint: 'TLS/SSL handshake failed — try toggling SMTP_SECURE or switching SMTP_PORT between 465 and 587.' };
+  }
+  return { reason: 'send_failed', hint: 'Email send failed for an unknown reason.' };
 };
 
 const buildResetUrl = (path) => {
@@ -136,9 +333,11 @@ const sendPasswordResetEmail = async ({
     });
     return { sent: true, resetUrl };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error',
       resetUrl
     };
@@ -197,9 +396,11 @@ const sendPasswordResetOtpEmail = async ({
     });
     return { sent: true };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error'
     };
   }
@@ -263,9 +464,11 @@ const sendAdminSignupVerificationEmail = async ({
     });
     return { sent: true };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error'
     };
   }
@@ -322,9 +525,11 @@ const sendAdminAccessCodeEmail = async ({
     });
     return { sent: true };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error'
     };
   }
@@ -380,9 +585,11 @@ const sendExamSupportUsageEmail = async ({
     });
     return { sent: true };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error'
     };
   }
@@ -437,9 +644,11 @@ const sendPublicTestLeadEmail = async ({
     });
     return { sent: true };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error'
     };
   }
@@ -507,9 +716,11 @@ const sendStudentWelcomeEmail = async ({
     });
     return { sent: true };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error'
     };
   }
@@ -572,9 +783,11 @@ const sendStudentOtpEmail = async ({
     });
     return { sent: true };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error'
     };
   }
@@ -698,9 +911,11 @@ const sendTestAssignmentEmail = async ({
     });
     return { sent: true };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error'
     };
   }
@@ -806,9 +1021,11 @@ const sendChatEscalationEmail = async ({
     });
     return { sent: true };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error'
     };
   }
@@ -900,9 +1117,11 @@ const sendStudyMaterialUpdateEmail = async ({
     });
     return { sent: true };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error'
     };
   }
@@ -1033,9 +1252,11 @@ const sendAccountLockedEmail = async ({
     });
     return { sent: true };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error'
     };
   }
@@ -1161,9 +1382,11 @@ const sendNewDeviceFaceVerifyFailedEmail = async ({
     });
     return { sent: true };
   } catch (error) {
+    const _cat = categorizeSmtpError(error);
     return {
       sent: false,
-      reason: 'send_failed',
+      reason: _cat.reason,
+      hint: _cat.hint,
       error: error?.message || 'Unknown email error'
     };
   }

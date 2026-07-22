@@ -7,6 +7,9 @@ const cloneStructured = (value) => JSON.parse(JSON.stringify(value));
 
 const getDefaultConfig = (pageKey) => {
   if (pageKey === 'brainiac') {
+    // No hardcoded brainiacs — the saved DB config (managed via admin
+    // LandingPageStudio) is the single source of truth. If there is no saved
+    // config yet, the slideshow shows only the title slide.
     return {
       mode: 'structured',
       header: {
