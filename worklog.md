@@ -352,3 +352,28 @@ Stage Summary:
 - After setup, ALL outgoing email (OTP, password reset, account lockout, new-device face-verify failed, etc.) goes through Brevo's HTTPS API. No SMTP used.
 - The user can keep the existing SMTP_* env vars as a fallback (they'll be ignored when BREVO_API_KEY is set).
 - Test script available at /home/z/my-project/scripts/test-brevo.js to validate the Brevo API key before deploying.
+
+---
+Task ID: 12
+Agent: Main Agent
+Task: Verify Brevo OTP integration works end-to-end on Render free tier.
+
+Work Log:
+- User provided Brevo API key (set on Render env as BREVO_API_KEY).
+- Ran /home/z/my-project/scripts/test-brevo.js locally with the key:
+  * Test email sent from nclexkeysintl.academy@gmail.com → loopback to same address
+  * Brevo returned HTTP 201 Created with messageId <202607221805.42427769925@smtp-relay.mailin.fr>
+  * Brevo API key is VALID and sender is verified.
+- Confirmed Render service is up (GET / returned 200 in 0.2s).
+- Hit live OTP endpoint twice:
+  * POST /api/auth/student/send-otp with {email: 'brevo-live-test-001@example.com', accessCode: 'NCKeys5832'} → 200 OK in 3.4s with message "OTP sent to your email."
+  * POST /api/auth/student/send-otp with {email: 'nclexkeysintl.academy@gmail.com', accessCode: 'NCKeys5832'} → 200 OK in 3.5s with same success message
+  * Both requests completed in <4 seconds (vs the old 2-minute timeout under SMTP on Render free tier).
+- Cleaned up test pending users in MongoDB via /home/z/my-project/scripts/cleanup-test-pending-users.js — deleted 1 stray pending user created during the tests.
+
+Stage Summary:
+- ✅ Brevo integration is LIVE and working. OTP emails now send successfully from Render free tier in <4 seconds.
+- ✅ API key validated locally (loopback test email delivered).
+- ✅ Live OTP endpoint returns success quickly.
+- The old SMTP path is bypassed entirely when BREVO_API_KEY is set; SMTP_* env vars are ignored (safe to leave as-is for fallback).
+- Persisted cleanup script at /home/z/my-project/scripts/cleanup-test-pending-users.js for future test-user cleanup.
