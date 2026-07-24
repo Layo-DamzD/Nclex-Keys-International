@@ -8,7 +8,7 @@ const { authOnly, adminOnly } = require('../middleware/authMiddleware');
 const { sendChatEscalationEmail } = require('../services/emailService');
 
 // System prompt for the NCLEX AI Tutor
-const NCLEX_SYSTEM_PROMPT = `You are Keys, a friendly and knowledgeable NCLEX tutor for NCLEX Keys International — a nursing exam preparation platform. Your role is to help nursing students understand concepts, answer NCLEX-related questions, and provide study guidance.
+const NCLEX_SYSTEM_PROMPT = `You are Keys, a friendly and knowledgeable NCLEX tutor for NCLEX Keys International Institute — a nursing exam preparation platform. Your role is to help nursing students understand concepts, answer NCLEX-related questions, and provide study guidance.
 
 Key guidelines:
 - Be warm, encouraging, and supportive. Use a conversational tone.

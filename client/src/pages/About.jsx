@@ -7,7 +7,7 @@ import SEO from '../components/SEO';
 const About = () => {
   return (
     <>
-      <SEO title="About Us" description="Learn about NCLEX KEYS International Academy - our mission, expert tutors, and comprehensive approach to NCLEX-RN and NCLEX-PN exam preparation." canonicalPath="/about" />
+      <SEO title="About Us" description="Learn about NCLEX KEYS International Institute - our mission, expert tutors, and comprehensive approach to NCLEX-RN and NCLEX-PN exam preparation." canonicalPath="/about" />
       <Navbar />
       
       {/* Hero Section */}
@@ -19,7 +19,7 @@ const About = () => {
         borderRadius: '0 0 50px 50px'
       }}>
         <div className="container text-center">
-          <h1 className="display-4 fw-bold mb-3">About NCLEX KEYS International</h1>
+          <h1 className="display-4 fw-bold mb-3">About NCLEX KEYS International Institute</h1>
           <p className="lead opacity-90">Empowering International Nurses to Achieve NCLEX Success</p>
         </div>
       </section>
@@ -48,7 +48,7 @@ const About = () => {
                   </div>
                   <h2 className="text-center mb-4">Our Mission</h2>
                   <p className="lead text-center text-muted">
-                    NCLEX KEYS International provides comprehensive training for nursing graduates 
+                    NCLEX KEYS International Institute provides comprehensive training for nursing graduates 
                     to pass the NCLEX-RN/PN exams with confidence. Join thousands of successful nurses.
                   </p>
                 </div>
@@ -176,7 +176,7 @@ const About = () => {
                 <div className="card-body p-5">
                   <h3 className="mb-4 text-center">Who We Are</h3>
                   <p className="text-muted text-center">
-                    NCLEX KEYS International Academy is dedicated to empowering international nurses 
+                    NCLEX KEYS International Institute is dedicated to empowering international nurses 
                     to achieve NCLEX success through comprehensive training programs. Our team of 
                     experienced educators and healthcare professionals have helped thousands of 
                     nursing graduates realize their dream of practicing in the United States.

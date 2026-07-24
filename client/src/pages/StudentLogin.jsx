@@ -114,7 +114,7 @@ const StudentLogin = () => {
 
   return (
     <div className={`lamp-login-page ${lampOn ? 'lamp-on' : 'lamp-off'} ${introDismissed ? 'intro-dismissed' : ''}`}>
-      <SEO title="Student Login" description="Log in to your NCLEX KEYS International student account to access practice tests, study materials, and AI-powered study tools." canonicalPath="/login" />
+      <SEO title="Student Login" description="Log in to your NCLEX KEYS International Institute student account to access practice tests, study materials, and AI-powered study tools." canonicalPath="/login" />
 
       {/* ── NEW DEVICE FACE VERIFICATION MODAL ── */}
       {faceVerifyData && (

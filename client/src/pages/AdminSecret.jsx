@@ -37,7 +37,7 @@ const AdminSecret = () => {
         </div>
 
         <div className="secret-footer">
-          © 2026 NCLEX KEYS International • <Link to="/">Return to Public Site</Link>
+          © 2026 NCLEX KEYS International Institute • <Link to="/">Return to Public Site</Link>
         </div>
       </div>
     </div>

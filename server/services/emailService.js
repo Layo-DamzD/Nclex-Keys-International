@@ -293,7 +293,7 @@ const sendPasswordResetEmail = async ({
 
   const resetUrl = buildResetUrl(resetPath);
   const displayName = name || 'there';
-  const subject = `NCLEX KEYS International - ${accountLabel} password reset`;
+  const subject = `NCLEX KEYS International Institute - ${accountLabel} password reset`;
   const text = [
     `Hello ${displayName},`,
     '',
@@ -303,12 +303,12 @@ const sendPasswordResetEmail = async ({
     '',
     'If you did not request this, please ignore this email.',
     '',
-    'NCLEX KEYS International'
+    'NCLEX KEYS International Institute'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
       <p>Hello ${displayName},</p>
       <p>We received a request to reset your <strong>${accountLabel}</strong> password.</p>
       <p>This link expires in <strong>5 minutes</strong>.</p>
@@ -319,7 +319,7 @@ const sendPasswordResetEmail = async ({
       </p>
       <p style="word-break:break-all;color:#4b5563;">If the button does not work, copy and paste this link:<br>${resetUrl}</p>
       <p>If you did not request this, you can ignore this email.</p>
-      <p style="margin-top:24px;">NCLEX KEYS International</p>
+      <p style="margin-top:24px;">NCLEX KEYS International Institute</p>
     </div>
   `;
 
@@ -360,7 +360,7 @@ const sendPasswordResetOtpEmail = async ({
   }
 
   const displayName = name || 'there';
-  const subject = `NCLEX KEYS International - ${accountLabel} reset OTP`;
+  const subject = `NCLEX KEYS International Institute - ${accountLabel} reset OTP`;
   const text = [
     `Hello ${displayName},`,
     '',
@@ -369,12 +369,12 @@ const sendPasswordResetOtpEmail = async ({
     '',
     'If you did not request this, please ignore this email.',
     '',
-    'NCLEX KEYS International'
+    'NCLEX KEYS International Institute'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
       <p>Hello ${displayName},</p>
       <p>Use this OTP to reset your <strong>${accountLabel}</strong> password:</p>
       <div style="display:inline-block;font-size:28px;letter-spacing:6px;font-weight:700;background:#eef2ff;color:#1d4ed8;padding:12px 16px;border-radius:8px;">
@@ -382,7 +382,7 @@ const sendPasswordResetOtpEmail = async ({
       </div>
       <p style="margin-top:16px;">This OTP expires in <strong>10 minutes</strong>.</p>
       <p>If you did not request this, you can ignore this email.</p>
-      <p style="margin-top:24px;">NCLEX KEYS International</p>
+      <p style="margin-top:24px;">NCLEX KEYS International Institute</p>
     </div>
   `;
 
@@ -422,7 +422,7 @@ const sendAdminSignupVerificationEmail = async ({
   }
 
   const displayName = name || 'there';
-  const subject = 'NCLEX KEYS International - Admin signup verification';
+  const subject = 'NCLEX KEYS International Institute - Admin signup verification';
   const text = [
     `Hello ${displayName},`,
     '',
@@ -435,12 +435,12 @@ const sendAdminSignupVerificationEmail = async ({
     '',
     'Verification code expires in 10 minutes.',
     '',
-    'NCLEX KEYS International'
+    'NCLEX KEYS International Institute'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
       <p>Hello ${displayName},</p>
       <p>Use this verification code to complete your admin signup:</p>
       <div style="display:inline-block;font-size:28px;letter-spacing:6px;font-weight:700;background:#eef2ff;color:#1d4ed8;padding:12px 16px;border-radius:8px;">
@@ -450,7 +450,7 @@ const sendAdminSignupVerificationEmail = async ({
         ${accessCode ? `Your permanent access code: <strong>${accessCode}</strong>` : 'Your account does not require an access code.'}
       </p>
       <p>Verification code expires in <strong>10 minutes</strong>.</p>
-      <p style="margin-top:24px;">NCLEX KEYS International</p>
+      <p style="margin-top:24px;">NCLEX KEYS International Institute</p>
     </div>
   `;
 
@@ -489,7 +489,7 @@ const sendAdminAccessCodeEmail = async ({
   }
 
   const displayName = name || 'there';
-  const subject = 'NCLEX KEYS International - Your admin access code';
+  const subject = 'NCLEX KEYS International Institute - Your admin access code';
   const text = [
     `Hello ${displayName},`,
     '',
@@ -498,12 +498,12 @@ const sendAdminAccessCodeEmail = async ({
     '',
     'Keep this code private. You will need it during admin login after approval.',
     '',
-    'NCLEX KEYS International'
+    'NCLEX KEYS International Institute'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
       <p>Hello ${displayName},</p>
       <p>Your admin account was created successfully.</p>
       <p>Your permanent admin access code is:</p>
@@ -511,7 +511,7 @@ const sendAdminAccessCodeEmail = async ({
         ${accessCode || 'N/A'}
       </div>
       <p style="margin-top:16px;">Keep this code private. You will need it during admin login after approval.</p>
-      <p style="margin-top:24px;">NCLEX KEYS International</p>
+      <p style="margin-top:24px;">NCLEX KEYS International Institute</p>
     </div>
   `;
 
@@ -552,7 +552,7 @@ const sendExamSupportUsageEmail = async ({
     return { sent: false, reason: 'transporter_unavailable' };
   }
 
-  const subject = `NCLEX KEYS International - Exam Support Alert (${studentName || 'Student'})`;
+  const subject = `NCLEX KEYS International Institute - Exam Support Alert (${studentName || 'Student'})`;
   const text = [
     'A student has started using exam support.',
     '',
@@ -564,7 +564,7 @@ const sendExamSupportUsageEmail = async ({
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:640px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
       <p style="margin:0 0 12px;">A student has started using exam support.</p>
       <table cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
         <tr><td style="font-weight:700;width:160px;">Student</td><td>${studentName || 'Unknown'}</td></tr>
@@ -611,7 +611,7 @@ const sendPublicTestLeadEmail = async ({
     return { sent: false, reason: 'transporter_unavailable' };
   }
 
-  const subject = `NCLEX KEYS International - Public Test Lead (${name || 'Unknown'})`;
+  const subject = `NCLEX KEYS International Institute - Public Test Lead (${name || 'Unknown'})`;
   const text = [
     'New public test submission received.',
     '',
@@ -623,7 +623,7 @@ const sendPublicTestLeadEmail = async ({
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:640px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
       <p style="margin:0 0 12px;">New public test submission received.</p>
       <table cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
         <tr><td style="font-weight:700;width:160px;">Name</td><td>${name || 'Unknown'}</td></tr>
@@ -670,11 +670,11 @@ const sendStudentWelcomeEmail = async ({
   }
 
   const displayName = name || 'there';
-  const subject = 'Welcome to NCLEX KEYS International - Your Journey Starts Here!';
+  const subject = 'Welcome to NCLEX KEYS International Institute - Your Journey Starts Here!';
   const text = [
     `Hello ${displayName},`,
     '',
-    'Welcome to NCLEX KEYS International! We are thrilled to have you on board.',
+    'Welcome to NCLEX KEYS International Institute! We are thrilled to have you on board.',
     '',
     'Your NCLEX journey starts here. We are committed to supporting your success every step of the way.',
     '',
@@ -686,12 +686,12 @@ const sendStudentWelcomeEmail = async ({
     'If you have any questions, our support team is here to help.',
     '',
     'Best regards,',
-    'The NCLEX KEYS International Team'
+    'The NCLEX KEYS International Institute Team'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">Welcome to NCLEX KEYS International! 🎉</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">Welcome to NCLEX KEYS International Institute! 🎉</h2>
       <p>Hello ${displayName},</p>
       <p>We are thrilled to have you on board. Your NCLEX journey starts here!</p>
       <p>We are committed to supporting your success every step of the way.</p>
@@ -702,7 +702,7 @@ const sendStudentWelcomeEmail = async ({
         <li style="margin:8px 0;">Explore our study materials and resources</li>
       </ol>
       <p style="margin-top:20px;">If you have any questions, our support team is here to help.</p>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Team</p>
     </div>
   `;
 
@@ -742,11 +742,11 @@ const sendStudentOtpEmail = async ({
   }
 
   const displayName = name || 'there';
-  const subject = 'NCLEX KEYS International - Verify Your Email';
+  const subject = 'NCLEX KEYS International Institute - Verify Your Email';
   const text = [
     `Hello ${displayName},`,
     '',
-    'Thank you for signing up with NCLEX KEYS International!',
+    'Thank you for signing up with NCLEX KEYS International Institute!',
     '',
     `Your email verification code is: ${otp}`,
     '',
@@ -755,21 +755,21 @@ const sendStudentOtpEmail = async ({
     'If you did not create an account, please ignore this email.',
     '',
     'Best regards,',
-    'The NCLEX KEYS International Team'
+    'The NCLEX KEYS International Institute Team'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
       <p>Hello ${displayName},</p>
-      <p>Thank you for signing up with NCLEX KEYS International!</p>
+      <p>Thank you for signing up with NCLEX KEYS International Institute!</p>
       <p>Please verify your email address using the code below:</p>
       <div style="display:inline-block;font-size:28px;letter-spacing:6px;font-weight:700;background:#eef2ff;color:#1d4ed8;padding:12px 16px;border-radius:8px;margin:16px 0;">
         ${otp}
       </div>
       <p style="margin-top:16px;">This code expires in <strong>10 minutes</strong>.</p>
       <p style="color:#6b7280;">If you did not create an account, please ignore this email.</p>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Team</p>
     </div>
   `;
 
@@ -812,7 +812,7 @@ const sendTestAssignmentEmail = async ({
   }
 
   const displayName = studentName || 'there';
-  const subject = `NCLEX KEYS International - New Test Assigned: ${testTitle}`;
+  const subject = `NCLEX KEYS International Institute - New Test Assigned: ${testTitle}`;
   const proctoringTextBlock = proctored ? [
     '',
     '⚠️  PROCTORED EXAM — IMPORTANT RULES:',
@@ -844,7 +844,7 @@ const sendTestAssignmentEmail = async ({
     '',
     'Good luck!',
     '',
-    'NCLEX KEYS International'
+    'NCLEX KEYS International Institute'
   ].join('\n');
 
   const baseUrl = getClientBaseUrl();
@@ -875,7 +875,7 @@ const sendTestAssignmentEmail = async ({
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
       <p>Hello ${displayName},</p>
       <p><strong>${adminName}</strong> has assigned a new test to you:</p>
       <table cellpadding="10" cellspacing="0" style="width:100%;border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin:16px 0;">
@@ -897,7 +897,7 @@ const sendTestAssignmentEmail = async ({
       </p>
       <p style="color:#6b7280;">If the button does not work, go to: ${baseUrl}/login</p>
       <p style="margin-top:20px;">Good luck with your test!</p>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Team</p>
     </div>
   `;
 
@@ -957,7 +957,7 @@ const sendChatEscalationEmail = async ({
     'Please log in to the admin dashboard to view the full conversation and respond.',
     adminChatUrl,
     '',
-    'NCLEX KEYS International'
+    'NCLEX KEYS International Institute'
   ].filter(Boolean).join('\n');
 
   const html = `
@@ -1005,7 +1005,7 @@ const sendChatEscalationEmail = async ({
         Go to <strong>Live Chat Support</strong> in the admin sidebar to view and respond to this conversation.
       </p>
       <p style="margin-top:24px;padding-top:16px;border-top:1px solid #e5e7eb;color:#94a3b8;font-size:0.8rem;">
-        NCLEX KEYS International &mdash; Automated Escalation Alert
+        NCLEX KEYS International Institute &mdash; Automated Escalation Alert
       </p>
     </div>
   `;
@@ -1051,14 +1051,14 @@ const sendStudyMaterialUpdateEmail = async ({
 
   const displayName = name || 'there';
   const actionText = action === 'added' ? 'New Study Material Available' : 'Study Material Updated';
-  const subject = `NCLEX KEYS International - ${actionText}: ${materialTitle}`;
+  const subject = `NCLEX KEYS International Institute - ${actionText}: ${materialTitle}`;
   const baseUrl = getClientBaseUrl();
   const loginUrl = `${baseUrl}/login`;
 
   const text = [
     `Hello ${displayName},`,
     '',
-    `Great news! A study material has been ${action} on NCLEX KEYS International.`,
+    `Great news! A study material has been ${action} on NCLEX KEYS International Institute.`,
     '',
     `Title: ${materialTitle}`,
     `Category: ${materialCategory}`,
@@ -1070,7 +1070,7 @@ const sendStudyMaterialUpdateEmail = async ({
     'Keep up the great work!',
     '',
     'Best regards,',
-    'The NCLEX KEYS International Team'
+    'The NCLEX KEYS International Institute Team'
   ].filter(Boolean).join('\n');
 
   const html = `
@@ -1079,7 +1079,7 @@ const sendStudyMaterialUpdateEmail = async ({
         <h2 style="margin:0;color:#ffffff;font-size:18px;">${action === 'added' ? '&#x1F4DA; New Study Material Available!' : '&#x1F504; Study Material Updated!'}</h2>
       </div>
       <p>Hello ${displayName},</p>
-      <p>Great news! A study material has been <strong>${action}</strong> on NCLEX KEYS International.</p>
+      <p>Great news! A study material has been <strong>${action}</strong> on NCLEX KEYS International Institute.</p>
       <table cellpadding="10" cellspacing="0" style="width:100%;border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin:16px 0;">
         <tr>
           <td style="font-weight:700;width:140px;border-bottom:1px solid #e5e7eb;color:#475569;">Title</td>
@@ -1102,7 +1102,7 @@ const sendStudyMaterialUpdateEmail = async ({
       <p style="color:#6b7280;">If the button does not work, go to: ${loginUrl}</p>
       <p style="margin-top:20px;color:#374151;">Keep up the great work with your NCLEX preparation!</p>
       <p style="margin-top:24px;padding-top:16px;border-top:1px solid #e5e7eb;color:#94a3b8;font-size:0.8rem;">
-        Best regards,<br>The NCLEX KEYS International Team
+        Best regards,<br>The NCLEX KEYS International Institute Team
       </p>
     </div>
   `;
@@ -1175,7 +1175,7 @@ const sendAccountLockedEmail = async ({
   const text = [
     `Hello ${displayName},`,
     '',
-    `We detected ${failedAttempts} failed login attempts on your NCLEX KEYS International ${roleLabel} account.`,
+    `We detected ${failedAttempts} failed login attempts on your NCLEX KEYS International Institute ${roleLabel} account.`,
     '',
     'For your protection, we have temporarily locked the account.',
     '',
@@ -1201,15 +1201,15 @@ const sendAccountLockedEmail = async ({
     'If you continue to have trouble, please contact support.',
     '',
     'Best regards,',
-    'The NCLEX KEYS International Security Team'
+    'The NCLEX KEYS International Institute Security Team'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#b91c1c;">NCLEX KEYS International</h2>
+      <h2 style="margin:0 0 12px;color:#b91c1c;">NCLEX KEYS International Institute</h2>
       <h3 style="margin:0 0 16px;color:#b91c1c;font-size:1.1rem;">Security Alert: Account Temporarily Locked</h3>
       <p>Hello ${displayName},</p>
-      <p>We detected <strong>${failedAttempts} failed login attempts</strong> on your NCLEX KEYS International ${roleLabel} account. For your protection, we have temporarily locked it.</p>
+      <p>We detected <strong>${failedAttempts} failed login attempts</strong> on your NCLEX KEYS International Institute ${roleLabel} account. For your protection, we have temporarily locked it.</p>
       <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:14px 16px;margin:16px 0;">
         <p style="margin:0 0 6px;"><strong>🔒 Account locked</strong></p>
         <p style="margin:0;color:#374151;">The account will automatically unlock at <strong>${unlockDisplay}</strong> (in about ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'}).</p>
@@ -1238,7 +1238,7 @@ const sendAccountLockedEmail = async ({
           <li>NCLEX KEYS staff will never ask for your password.</li>
         </ul>
       </div>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Security Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Security Team</p>
     </div>
   `;
 
@@ -1300,12 +1300,12 @@ const sendNewDeviceFaceVerifyFailedEmail = async ({
     month: 'short', day: 'numeric', year: 'numeric'
   });
 
-  const subject = 'NCLEX KEYS International - New device login attempt blocked';
+  const subject = 'NCLEX KEYS International Institute - New device login attempt blocked';
 
   const text = [
     `Hello ${displayName},`,
     '',
-    'Someone tried to log in to your NCLEX KEYS International student account from a NEW device and failed our face-verification check 3 times.',
+    'Someone tried to log in to your NCLEX KEYS International Institute student account from a NEW device and failed our face-verification check 3 times.',
     '',
     'Good news: the login was BLOCKED. The new device was NOT given access to your account, and your account is still safe.',
     '',
@@ -1331,15 +1331,15 @@ const sendNewDeviceFaceVerifyFailedEmail = async ({
     'If you continue to have trouble, please contact support.',
     '',
     'Best regards,',
-    'The NCLEX KEYS International Security Team'
+    'The NCLEX KEYS International Institute Security Team'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#b91c1c;">NCLEX KEYS International</h2>
+      <h2 style="margin:0 0 12px;color:#b91c1c;">NCLEX KEYS International Institute</h2>
       <h3 style="margin:0 0 16px;color:#b91c1c;font-size:1.1rem;">Security Alert: New device login attempt blocked</h3>
       <p>Hello ${displayName},</p>
-      <p>Someone tried to log in to your NCLEX KEYS International student account from a <strong>new device</strong> and failed our face-verification check <strong>3 times</strong>.</p>
+      <p>Someone tried to log in to your NCLEX KEYS International Institute student account from a <strong>new device</strong> and failed our face-verification check <strong>3 times</strong>.</p>
       <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:14px 16px;margin:16px 0;">
         <p style="margin:0 0 6px;"><strong>✓ Login blocked</strong></p>
         <p style="margin:0;color:#374151;">The new device was <strong>NOT</strong> given access to your account. Your account is still safe.</p>
@@ -1368,7 +1368,7 @@ const sendNewDeviceFaceVerifyFailedEmail = async ({
           <li>NCLEX KEYS staff will never ask for your password.</li>
         </ul>
       </div>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Security Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Security Team</p>
     </div>
   `;
 

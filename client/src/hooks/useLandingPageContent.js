@@ -27,7 +27,7 @@ const getDefaultFallbackConfig = (pageKey) => {
         titleBefore: 'Unlock Your ',
         titleHighlight: 'NCLEX Success',
         titleAfter: ' with Expert Coaching',
-        description: 'NCLEX KEYS International provides comprehensive training for nursing graduates to pass the NCLEX-RN/PN exams with confidence.',
+        description: 'NCLEX KEYS International Institute provides comprehensive training for nursing graduates to pass the NCLEX-RN/PN exams with confidence.',
         features: ['Personalized Study Plans', '10,000+ Practice Questions', 'Live Virtual Classes'],
         ctaText: 'Get Started',
         ctaUrl: '/signup',

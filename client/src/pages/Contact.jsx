@@ -13,7 +13,7 @@ const Contact = () => {
 
   return (
     <>
-      <SEO title="Contact Us" description="Get in touch with NCLEX KEYS International Academy. Reach us via email, phone, or WhatsApp for NCLEX exam preparation inquiries." canonicalPath="/contact" />
+      <SEO title="Contact Us" description="Get in touch with NCLEX KEYS International Institute. Reach us via email, phone, or WhatsApp for NCLEX exam preparation inquiries." canonicalPath="/contact" />
       <Navbar />
       
       {/* Hero Section */}

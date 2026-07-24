@@ -16,7 +16,7 @@ const DEFAULT_CONTENT = {
   },
   legal: {
     copyrightText:
-      '© 2026 NCLEX KEYS International. All rights reserved.',
+      '© 2026 NCLEX KEYS International Institute. All rights reserved.',
     privacyUrl: '/documents/privacy-policy.pdf',
     termsUrl: '/documents/terms-of-service.pdf',
   },

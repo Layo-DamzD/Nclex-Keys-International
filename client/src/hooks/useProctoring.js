@@ -1,5 +1,5 @@
 /**
- * useProctoring — top-notch proctoring hook for NCLEX Keys International.
+ * useProctoring — top-notch proctoring hook for NCLEX Keys International Institute.
  *
  * ============================================================================
  * 🛑 GLOBAL KILL SWITCH — PROCTORING DISABLED

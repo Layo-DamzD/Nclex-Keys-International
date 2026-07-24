@@ -41,7 +41,7 @@ const getDefaultConfig = (pageKey) => {
         titleHighlightColor: '#22c55e',
         titleAfter: ' with Expert Coaching',
         description:
-          'NCLEX KEYS International provides comprehensive training for nursing graduates to pass the NCLEX-RN/PN exams with confidence. Join thousands of successful nurses.',
+          'NCLEX KEYS International Institute provides comprehensive training for nursing graduates to pass the NCLEX-RN/PN exams with confidence. Join thousands of successful nurses.',
         features: [
           'Personalized Study Plans',
           '10,000+ Practice Questions',
@@ -152,7 +152,7 @@ const getDefaultConfig = (pageKey) => {
           phone: '07037367480',
         },
         legal: {
-          copyrightText: '© 2026 NCLEX KEYS International. All rights reserved.',
+          copyrightText: '© 2026 NCLEX KEYS International Institute. All rights reserved.',
           privacyUrl: '/documents/privacy-policy.pdf',
           termsUrl: '/documents/terms-of-service.pdf',
         },

@@ -341,7 +341,7 @@ const StudentSignup = () => {
 
   return (
     <div className="signup-clean-page">
-      <SEO title="Sign Up - Join NCLEX KEYS" description="Create your NCLEX KEYS International student account. Get access to comprehensive NCLEX-RN and NCLEX-PN exam preparation resources." canonicalPath="/signup" />
+      <SEO title="Sign Up - Join NCLEX KEYS" description="Create your NCLEX KEYS International Institute student account. Get access to comprehensive NCLEX-RN and NCLEX-PN exam preparation resources." canonicalPath="/signup" />
       <div className="signup-clean-card-shell">
         <div className="signup-clean-card">
           <div className="signup-clean-header">

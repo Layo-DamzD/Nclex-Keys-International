@@ -4,3 +4,4 @@ dist
 tmp_live_bundle.js
 client/node_modules/
 client/dist/
+server/.env
