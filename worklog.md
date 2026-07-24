@@ -448,3 +448,44 @@ Stage Summary:
     Nclex Keys International Institute <noreply@nclexkeysintl.com>
   Then restart the Render service. After restart, all OTP/password-reset/security emails will go out from the branded domain.
 - Persisted script: /home/z/my-project/scripts/test-brevo-real-inbox.js for future sender verification.
+
+---
+Task ID: 15
+Agent: Main Agent
+Task: Rebrand "NCLEX KEYS International" → "NCLEX KEYS International Institute" across entire codebase.
+
+Work Log:
+- User requested global rename of brand name from "NCLEX KEYS International" to "NCLEX KEYS International Institute".
+- Identified 93 occurrences across 21 files via case-insensitive grep.
+- Wrote reusable script /home/z/my-project/scripts/rebrand-to-institute.sh using perl with negative lookahead to avoid double-appends ("International Institute Institute") and to handle the "Academy" variant correctly ("NCLEX KEYS International Academy" → "NCLEX KEYS International Institute", not "...Institute Academy").
+- Ran the script across 16 source files. Manually fixed 4 remaining files that used mixed case ("NCLEX Keys International" instead of "NCLEX KEYS International"):
+  * client/src/App.jsx (loading screen footer)
+  * client/src/hooks/useProctoring.js (code comment)
+  * client/src/components/TestCustomization.css (code comment)
+  * server/routes/chatRoutes.js (AI tutor system prompt)
+- Also manually updated:
+  * client/index.html (8 occurrences — title, meta tags, OG, Twitter, JSON-LD)
+  * client/src/components/SEO.jsx (5 occurrences — DEFAULT_TITLE, DEFAULT_DESCRIPTION, title suffix, og:site_name, comment)
+  * client/src/pages/About.jsx (4 occurrences — SEO desc, h1, mission, who-we-are)
+- CAREFULLY PRESERVED (did NOT change):
+  * URLs: nclexkeysintl.com, nclex-keys-international.onrender.com
+  * Identifiers: nclexkeysinternational (MongoDB), Nclex-Keys-International (GitHub repo name)
+  * Historical worklog.md references (for accuracy)
+- Untracked server/.env from git (was accidentally committed in an earlier task; .gitignore now properly excludes it). The file still exists locally for dev.
+- Verified:
+  * No double-appends ("International Institute Institute" or "International Institute Academy") — 0 matches
+  * URLs all intact
+  * vite build succeeded in 4.49s
+  * node -c passed on all 4 modified server files
+- Committed as dbbaa592 and pushed to origin/main. Vercel will auto-redeploy client; Render will auto-redeploy server.
+
+Stage Summary:
+- Brand name updated everywhere in code: "NCLEX KEYS International Institute".
+- Live site title will show "NCLEX KEYS International Institute - Pass Your NCLEX Exam with Confidence".
+- Email subject lines and templates show "NCLEX KEYS International Institute".
+- AI tutor system prompt identifies as "NCLEX Keys International Institute".
+- Admin LandingPageStudio defaults updated, but any previously-saved DB config may still have the old name — user should re-save via admin editor to propagate the new name to saved landing-page content.
+- ⚠️ ACTION NEEDED FROM USER: Update MAIL_FROM on Render dashboard to:
+    Nclex Keys International Institute <noreply@nclexkeysintl.com>
+  (Render env var still has the old value; restarting Render will pick up the new brand name in emails.)
+- Persisted reusable script at /home/z/my-project/scripts/rebrand-to-institute.sh for future brand name changes.
