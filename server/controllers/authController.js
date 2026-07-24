@@ -440,8 +440,17 @@ const loginStudent = async (req, res) => {
     //   2. The current device is NOT in their trusted devices list
     // Not required for existing students who haven't enrolled a face yet
     // (they can choose to enroll later from their profile).
+    //
+    // KILL SWITCH: Set DISABLE_FACE_VERIFICATION=true in env to completely
+    // disable new-device face verification at login. Students log straight
+    // in even if they have a face descriptor enrolled. This is independent
+    // of the proctoring kill switch (PROCTORING_ENABLED) — face verify at
+    // login is a separate security layer.
+    const FACE_VERIFY_LOGIN_DISABLED = String(process.env.DISABLE_FACE_VERIFICATION || '').toLowerCase() === 'true';
+
     const hasFaceDescriptor = Array.isArray(user.faceDescriptor) && user.faceDescriptor.length === 128;
-    const requiresFaceVerification = Boolean(hasFaceDescriptor && normalizedDeviceId && !trustedDevice);
+    const requiresFaceVerification = !FACE_VERIFY_LOGIN_DISABLED
+      && Boolean(hasFaceDescriptor && normalizedDeviceId && !trustedDevice);
 
     // Only update trusted device if it's ALREADY trusted (lastUsedAt refresh).
     // For new devices, DON'T auto-add — client must call /api/student/face-descriptor/trust-device

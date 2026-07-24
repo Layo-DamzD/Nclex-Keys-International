@@ -142,12 +142,18 @@ const initLoveRainBackground = () => {
 };
 
 const StudentSignup = () => {
+  // ── FACE VERIFICATION KILL SWITCH ──
+  // Set to `false` to completely skip the face capture step at signup.
+  // Students go directly from OTP verification → account creation.
+  // Flipping this back to `true` re-enables the face capture step.
+  const FACE_CAPTURE_ENABLED = false;
+
   const { register, handleSubmit, watch, formState: { errors }, getValues } = useForm();
   const [signupError, setSignupError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [step, setStep] = useState(1); // 1 = form, 2 = OTP verification, 3 = face capture
+  const [step, setStep] = useState(1); // 1 = form, 2 = OTP verification, 3 = face capture (skipped when FACE_CAPTURE_ENABLED=false)
   const [otp, setOtp] = useState('');
   const [otpError, setOtpError] = useState('');
   const [resendDisabled, setResendDisabled] = useState(false);
@@ -213,7 +219,8 @@ const StudentSignup = () => {
     }
   };
 
-  // Handle OTP verification — advances to face capture step (step 3)
+  // Handle OTP verification — advances to face capture step (step 3) if face
+  // capture is enabled, otherwise registers the user immediately.
   const onVerifyAndRegister = async () => {
     if (!otp || otp.length < 6) {
       setOtpError('Please enter a valid 6-digit OTP');
@@ -224,14 +231,14 @@ const StudentSignup = () => {
     setOtpError('');
 
     try {
-      // If email is not configured, server may have already created the user
-      // during send-otp (skipOtp path). In that case we register immediately
-      // with the OTP and skip face capture (existing behavior).
-      // For the OTP-required path, we advance to step 3 (face capture) first,
-      // then call registerUser with both OTP + faceDescriptor.
-      // We detect the skipOtp case by checking if the send-otp response had skipOtp=true.
-      // For simplicity, we always advance to step 3 — registerUser handles both paths.
       setPendingOtp(otp);
+      // If face capture is disabled, skip step 3 and register immediately
+      // with faceDescriptor=null. This is the current production behavior.
+      if (!FACE_CAPTURE_ENABLED) {
+        await registerUser(getValues(), otp, null);
+        return;
+      }
+      // Face capture enabled — advance to step 3 so user can capture face
       setStep(3);
     } catch (error) {
       setOtpError('Registration failed. Please try again.');
