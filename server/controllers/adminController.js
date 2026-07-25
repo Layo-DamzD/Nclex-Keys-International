@@ -1484,6 +1484,11 @@ const createAdminTest = async (req, res) => {
           .select('name email')
           .lean();
         const adminName = req.user?.name || 'Your Tutor';
+        // Pass the admin's full user doc (or lean object) so the email service
+        // can resolve the admin's branded senderEmail (BossB@ / CoachDimeji@).
+        const senderUser = req.user
+          ? { name: req.user.name, role: req.user.role, senderEmail: req.user.senderEmail }
+          : null;
         const emailPromises = students.map((student) =>
           sendTestAssignmentEmail({
             to: student.email,
@@ -1491,7 +1496,8 @@ const createAdminTest = async (req, res) => {
             testTitle: String(title).trim(),
             duration: Number(duration),
             proctored: Boolean(proctored),
-            adminName
+            adminName,
+            senderUser
           })
         );
         await Promise.allSettled(emailPromises);
@@ -2108,6 +2114,12 @@ const notifyStudentsMaterialUpdate = async ({ materialTitle, materialDescription
     const BATCH_DELAY_MS = 2000; // 2 seconds between batches
     let sentCount = 0;
     let failCount = 0;
+    // Pass the acting admin's identity so the email service can route the email
+    // through their branded sender (CoachDimeji@ / BossB@). Falls back to the
+    // global noreply@nclexkeysintl.com if the admin has no senderEmail set.
+    const senderUser = req.user
+      ? { name: req.user.name, role: req.user.role, senderEmail: req.user.senderEmail }
+      : null;
 
     for (let i = 0; i < activeStudents.length; i += BATCH_SIZE) {
       const batch = activeStudents.slice(i, i + BATCH_SIZE);
@@ -2119,7 +2131,8 @@ const notifyStudentsMaterialUpdate = async ({ materialTitle, materialDescription
             materialTitle,
             materialDescription: materialDescription || '',
             materialCategory: materialCategory || 'Study Guide',
-            action
+            action,
+            senderUser
           })
         )
       );

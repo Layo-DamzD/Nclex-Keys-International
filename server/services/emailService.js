@@ -31,6 +31,38 @@ const getMailFrom = () => {
   return process.env.MAIL_FROM || process.env.SMTP_USER || null;
 };
 
+// Resolve the sender address for an admin/superadmin action. Returns the admin's
+// branded senderEmail if set, otherwise falls back to the global MAIL_FROM.
+// `user` is a Mongoose doc or lean object: { senderEmail, name, role }.
+// Brand rules:
+//   - superadmin → "Boss<FirstName>" <senderEmail>  (e.g. "BossB" <BossB@nclexkeysintl.com>)
+//   - admin      → "Coach<FirstName>" <senderEmail> (e.g. "CoachDimeji" <CoachDimeji@nclexkeysintl.com>)
+//   - fallback   → MAIL_FROM (already in "Name <email>" form)
+const getSenderForUser = (user) => {
+  if (user && user.senderEmail) {
+    const firstName = String(user.name || '').trim().split(/\s+/)[0] || '';
+    const prefix = user.role === 'superadmin' ? 'Boss' : 'Coach';
+    const displayName = firstName ? `${prefix}${firstName}` : prefix;
+    return `${displayName} <${user.senderEmail}>`;
+  }
+  return getMailFrom();
+};
+
+// Auto-generate a branded sender address from a person's name + role.
+// superadmin → Boss<FirstName>@nclexkeysintl.com
+// admin      → Coach<FirstName>@nclexkeysintl.com
+// Returns null if the name is empty or the domain isn't configured.
+const BRAND_DOMAIN = process.env.BRAND_DOMAIN || 'nclexkeysintl.com';
+const generateSenderEmailForAdmin = (name, role) => {
+  const firstName = String(name || '').trim().split(/\s+/)[0];
+  if (!firstName) return null;
+  // Sanitize: keep only letters (strips accents, punctuation, etc.)
+  const clean = firstName.replace(/[^A-Za-z]/g, '');
+  if (!clean) return null;
+  const prefix = role === 'superadmin' ? 'Boss' : 'Coach';
+  return `${prefix}${clean}@${BRAND_DOMAIN}`;
+};
+
 // Parse a "Name <email>" or "email" string into Brevo's { name, email } shape.
 const parseSender = (raw) => {
   const s = String(raw || '').trim();
@@ -800,7 +832,8 @@ const sendTestAssignmentEmail = async ({
   testTitle,
   duration,
   proctored = false,
-  adminName = 'Your Tutor'
+  adminName = 'Your Tutor',
+  senderUser = null
 }) => {
   if (!isEmailConfigured()) {
     return { sent: false, reason: 'not_configured' };
@@ -903,7 +936,7 @@ const sendTestAssignmentEmail = async ({
 
   try {
     await transporter.sendMail({
-      from: getMailFrom(),
+      from: getSenderForUser(senderUser),
       to,
       subject,
       text,
@@ -1039,6 +1072,7 @@ const sendStudyMaterialUpdateEmail = async ({
   materialDescription = '',
   materialCategory = 'Study Guide',
   action = 'added', // 'added' or 'updated'
+  senderUser = null,
 }) => {
   if (!isEmailConfigured()) {
     return { sent: false, reason: 'not_configured' };
@@ -1109,7 +1143,7 @@ const sendStudyMaterialUpdateEmail = async ({
 
   try {
     await transporter.sendMail({
-      from: getMailFrom(),
+      from: getSenderForUser(senderUser),
       to,
       subject,
       text,
@@ -1408,4 +1442,6 @@ module.exports = {
   sendStudyMaterialUpdateEmail,
   sendAccountLockedEmail,
   sendNewDeviceFaceVerifyFailedEmail,
+  getSenderForUser,
+  generateSenderEmailForAdmin,
 };

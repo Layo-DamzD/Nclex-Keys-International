@@ -101,7 +101,13 @@ const userSchema = new mongoose.Schema({
   // Tracks the most recent successful login (for "last seen" in admin views
   // and for the suspicious-activity email we send when a lock fires).
   lastSuccessfulLoginAt: { type: Date, default: null },
-  lastSuccessfulLoginIp: { type: String, default: null }
+  lastSuccessfulLoginIp: { type: String, default: null },
+  // Branded sender email for admins/superadmins (e.g. BossB@nclexkeysintl.com,
+  // CoachDimeji@nclexkeysintl.com). When an admin sends a message / assigns a test
+  // / notifies a student, the email goes out "from" this address. Falls back to
+  // the global MAIL_FROM if not set. Auto-assigned on admin self-signup based on
+  // the first name they enter. Set/edited by super admin via the admin panel.
+  senderEmail: { type: String, default: null }
 });
 
 userSchema.pre('save', async function () {

@@ -12,7 +12,8 @@ const {
   sendStudentWelcomeEmail,
   sendStudentOtpEmail,
   sendAccountLockedEmail,
-  isEmailConfigured
+  isEmailConfigured,
+  generateSenderEmailForAdmin
 } = require('../services/emailService');
 
 // ── Login attempt tracking & account lockout constants ──
@@ -563,6 +564,15 @@ const registerAdmin = async (req, res) => {
       accessCode = Math.floor(100000 + Math.random() * 900000).toString();
     }
 
+    // Auto-assign a branded sender address on admin self-signup so emails they
+    // send to students come "from" their own address, not the generic noreply.
+    //   superadmin → Boss<FirstName>@nclexkeysintl.com (e.g. BossBola@)
+    //   admin      → Coach<FirstName>@nclexkeysintl.com (e.g. CoachDimeji@)
+    // The super admin can edit this later via the admin panel. If the name is
+    // missing or generation fails, senderEmail stays null and the global
+    // MAIL_FROM (noreply@nclexkeysintl.com) is used as fallback.
+    const senderEmail = generateSenderEmailForAdmin(name, role);
+
     const user = await User.create({
       name,
       email,
@@ -570,6 +580,7 @@ const registerAdmin = async (req, res) => {
       role,
       approved,
       accessCode,
+      senderEmail,
       adminEmailVerified: true,
       adminVerificationCodeHash: undefined,
       adminVerificationExpire: undefined
