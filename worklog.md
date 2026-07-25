@@ -489,3 +489,35 @@ Stage Summary:
     Nclex Keys International Institute <noreply@nclexkeysintl.com>
   (Render env var still has the old value; restarting Render will pick up the new brand name in emails.)
 - Persisted reusable script at /home/z/my-project/scripts/rebrand-to-institute.sh for future brand name changes.
+
+
+---
+Task ID: 16
+Agent: main (super-z)
+Task: Set up per-tutor branded sender emails (BossB@nclexkeysintl.com for super admin, CoachX@nclexkeysintl.com for tutors). Promote Bola Oyerinde as a second super admin (alongside Layo). Reset Bola's password. Auto-assign sender email on admin self-signup so tutors get Coach<FirstName>@nclexkeysintl.com when they sign up.
+
+Work Log:
+- Inspected admin signup flow (authController.registerAdmin) + admin→student message paths (adminController.js sendTestAssignmentEmail, sendStudyMaterialUpdateEmail call sites)
+- Added `senderEmail` field to User schema (server/models/user.js) — nullable string, falls back to global MAIL_FROM when null
+- Added two helpers in emailService.js:
+  - `getSenderForUser(user)` → returns `"Boss<FirstName>" <BossB@nclexkeysintl.com>` if user.senderEmail set, else global MAIL_FROM
+  - `generateSenderEmailForAdmin(name, role)` → returns `Boss<FirstName>@nclexkeysintl.com` for superadmin, `Coach<FirstName>@nclexkeysintl.com` for admin. Sanitizes non-letters. Uses BRAND_DOMAIN env var (default nclexkeysintl.com).
+- Modified `sendTestAssignmentEmail` + `sendStudyMaterialUpdateEmail` to accept optional `senderUser` param and use `getSenderForUser(senderUser)` as the `from` address
+- Updated adminController.js to construct `senderUser = { name, role, senderEmail }` from `req.user` and pass it to both email functions
+- Updated authController.registerAdmin to auto-call `generateSenderEmailForAdmin(name, role)` and persist it as the new admin's `senderEmail` on creation
+- Wrote /home/z/my-project/scripts/promote-bola-superadmin.js — promotes Bola Oyerinde (ewaoluwabola@gmail.com) to super admin, resets her password to Layo2211, sets her senderEmail to BossB@nclexkeysintl.com. Idempotent.
+- Ran the script against production DB. Final admin roster:
+    - ewaoluwabola@gmail.com → superadmin, sender=BossB@nclexkeysintl.com (NEW)
+    - oluwalayomi2011@gmail.com → superadmin (unchanged)
+    - sosanyajulianahfolake@gmail.com → admin (unchanged)
+- Password sanity check for Bola passed.
+- All modified modules (user.js, emailService.js, authController.js, adminController.js) load cleanly via Node require smoke test.
+- Committed as 145dad1f and pushed to main → triggers Render backend auto-redeploy (frontend untouched — no client changes in this commit).
+
+Stage Summary:
+- Branded sender infrastructure is live. When any tutor signs up via the admin signup flow, they auto-get Coach<TheirFirstName>@nclexkeysintl.com as their senderEmail. When they assign tests or post study materials, the email goes out "from" their branded address, not noreply@.
+- Bola Oyerinde can now log in at /admin/login with email ewaoluwabola@gmail.com and password Layo2211 — full super admin privileges (can approve tutors, manage all students, etc.).
+- Brevo already has DKIM verified for the entire nclexkeysintl.com domain, so every Boss*@ and Coach*@ address is deliverable — no per-sender verification needed in Brevo.
+- ⚠️ Known limitation: existing admins (sosanyajulianahfolake@gmail.com, oluwalayomi2011@gmail.com) have senderEmail=null. Their emails will fall back to the global noreply@nclexkeysintl.com. To give them branded senders, either run a similar one-line DB update for each, or build a "Set sender email" UI in the admin panel (future enhancement).
+- ⚠️ Tutor roster saved at docs/TUTORS.md. Tutors must self-signup via the admin signup flow (with their real first name as entered) to get the auto-assigned Coach<Name>@ address. The super admin still needs to approve each tutor via access code.
+- Sophia noted as "will send her history later" — when she signs up, she'll auto-get CoachSophia@nclexkeysintl.com.
