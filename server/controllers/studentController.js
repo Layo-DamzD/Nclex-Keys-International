@@ -675,8 +675,20 @@ const generateTest = async (req, res) => {
 const getAvailableTests = async (req, res) => {
   try {
     const studentId = req.user.id;
+    // Filter out tests created BEFORE this student signed up — otherwise every
+    // test assigned to "all" (regardless of when it was created) shows up for
+    // every new student, which is unfair because the new student wasn't
+    // enrolled when the test was given. We use `subscriptionStartDate` if
+    // present, otherwise fall back to `createdAt`. Either way, the test's
+    // `createdAt` must be >= the student's start date to be visible.
+    const student = await User.findById(studentId).select('subscriptionStartDate createdAt').lean();
+    const studentStartDate = student
+      ? (student.subscriptionStartDate || student.createdAt || new Date(0))
+      : new Date(0);
+
     const tests = await Test.find({
       isActive: true,
+      createdAt: { $gte: studentStartDate },
       $or: [
         { assignmentType: 'all' },
         { assignmentType: 'individual', assignedStudents: studentId }
@@ -740,6 +752,15 @@ const getPreparedTest = async (req, res) => {
       return res.status(404).json({ message: 'Test not found' });
     }
     const studentId = String(req.user.id);
+    // Same date filter as getAvailableTests — if the test was created BEFORE
+    // this student signed up, deny access even if assignmentType === 'all'.
+    const student = await User.findById(req.user.id).select('subscriptionStartDate createdAt').lean();
+    const studentStartDate = student
+      ? (student.subscriptionStartDate || student.createdAt || new Date(0))
+      : new Date(0);
+    if (test.createdAt && new Date(test.createdAt) < new Date(studentStartDate)) {
+      return res.status(403).json({ message: 'This test was created before your account was created.' });
+    }
     const isAllowed =
       test.assignmentType === 'all' ||
       (test.assignmentType === 'individual' &&
@@ -1344,15 +1365,22 @@ const changePassword = async (req, res) => {
 const getAssignedTests = async (req, res) => {
   try {
     const studentId = req.user.id;
-    
+    // Same date filter as getAvailableTests: hide tests created before this
+    // student signed up so new students don't see old "all"-assigned tests.
+    const student = await User.findById(studentId).select('subscriptionStartDate createdAt').lean();
+    const studentStartDate = student
+      ? (student.subscriptionStartDate || student.createdAt || new Date(0))
+      : new Date(0);
+
     const tests = await Test.find({
       isActive: true,
+      createdAt: { $gte: studentStartDate },
       $or: [
         { assignmentType: 'all' },
         { assignmentType: 'individual', assignedStudents: studentId }
       ]
     }).select('title description category questions duration passingScore');
-    
+
     res.json(tests);
   } catch (error) {
     console.error(error);
