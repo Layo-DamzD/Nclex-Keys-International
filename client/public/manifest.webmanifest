@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "nclexkeysintl.com",
-  "short_name": "nclexkeysintl.com",
-  "description": "NCLEX KEYS International Institute student and admin portal",
+  "name": "NCLEX KEYS International Institute",
+  "short_name": "NCLEX KEYS",
+  "description": "NCLEX KEYS International Institute — comprehensive NCLEX-RN and NCLEX-PN exam preparation with expert tutors, practice tests, and AI-powered study tools.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
