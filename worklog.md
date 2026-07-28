@@ -572,3 +572,38 @@ Stage Summary:
     (b) Edit them via the admin panel → LandingPageStudio → Brainiac section (each tutor's name/role/bio/image can be edited inline).
 - Sophia's bio is intentionally empty (user said "will send her history later").
 - Persistent seed script saved at /home/z/my-project/scripts/seed-brainiacs.js — can be re-run anytime the user wants to reset the tutor list back to this baseline.
+
+
+---
+Task ID: 19
+Agent: main (super-z)
+Task: Add real tutor bios (provided by user) to the brainiacs slideshow. Remove Sophia from display list. Address SEO issue where Google/Gemini still shows old name (NCLEX KEYS International) instead of new name (NCLEX KEYS International Institute).
+
+Work Log:
+- Updated /home/z/my-project/scripts/seed-brainiacs.js with 9 real tutor bios verbatim from user's message. Rahmat kept at end with placeholder bio (user didn't send her bio yet — noted in response to user). Sophia removed per explicit request.
+- New display order matches user's bios message exactly:
+    1. Bola Oyerinde           — Founder & CEO · NRN, USRN
+    2. Lawal Boluwatife Joseph — NCLEX Coach & Career Mentor · NGN RN, USRN
+    3. Florence Bala Dawet     — NCLEX & IELTS Tutor · RN, RCCN, USRN, BNSc.
+    4. Edafe Daniel            — IELTS Instructor
+    5. Abigail Adamaka Osayi   — NCLEX Tutor · USRN, BNSc, RN
+    6. Oladimeji Ajayi         — HR & Administration Manager · ND, BSc, MSc, NLA, AERM, PM, HRM
+    7. Favour Priscilla Ige    — NCLEX Coach · BSN, USRN, NGRN
+    8. Rita Okoro              — NCLEX Coach & Nurse Educator · USRN, RN, RM, BNSc.
+    9. Ukabara Lucy Nneoma     — NCLEX Coach · USRN, RN, RM
+   10. Rahmat                  — Tutor (placeholder bio)
+- For each tutor, combined job title + credentials into the `role` field using a middle-dot separator so both pieces of info are visible in the slideshow subtitle (e.g. "Founder & CEO · NRN, USRN"). Previously credentials were the only thing in role.
+- Ran the seed script against production MongoDB — confirmed 10 tutors saved in correct order with full bios (240-310 chars each).
+- Verified via live public API (GET /api/content/landing-page/brainiac): returns hasSavedConfig=true with 10 tutors in the exact user-specified order, all bios present.
+- Investigated SEO/Google indexing issue: confirmed the brand rename to "Institute" IS already in all relevant code locations — index.html (title, meta description, OG tags, Twitter tags, JSON-LD EducationalOrganization schema), robots.txt, sitemap.xml, all client pages (verified in earlier task 15). The reason Google/Gemini still shows the old name is simply that Google hasn't recrawled since the rename commit (dbbaa592 on 2026-07-24). This is normal — Google recrawls on its own schedule (days to weeks).
+- Bumped all sitemap.xml lastmod dates from 2026-06-09 → 2026-07-28 to signal freshness to Googlebot. This is the strongest on-site signal we can send without Search Console.
+- Tried pinging Google's /ping?sitemap= endpoint — it returned a deprecation notice. Google officially stopped supporting sitemap pings in 2023 (see https://developers.google.com/search/blog/2023/06/sitemaps-lastmod-ping). The only way to force a recrawl is via Google Search Console → URL Inspection → Request Indexing, which is a user action.
+- Committed as 09042581 and pushed to main → Vercel will redeploy with refreshed sitemap.
+
+Stage Summary:
+- All 10 tutors (Bola → Joseph → Florence → Daniel → Abigail → Dimeji → Favour → Rita → Lucy → Rahmat) now display on the live site with their real job titles, credentials, and full bios. The order matches the user's bios message exactly.
+- Sophia is no longer displayed (per user request — "Don't add sophia to the display list yet").
+- Rahmat remains at the end with a placeholder bio ("NCLEX KEYS International Institute tutor.") because the user didn't include her in the bios message. User should send Rahmat's bio in a follow-up and I'll update it.
+- SEO: brand rename is fully in code; Google just hasn't recrawled yet. Sitemap lastmod bumped to today to nudge Googlebot. ⚠️ USER ACTION REQUIRED for fastest reindex: log into Google Search Console (https://search.google.com/search-console) → add/verify nclexkeysintl.com (if not already done) → URL Inspection tool → enter https://nclexkeysintl.com/ → click "Request Indexing". Same for /about, /contact, /brainiac. Google typically reindexes within 24-48 hours after manual request.
+- About Gemini: Gemini (and other AI assistants like ChatGPT, Claude) build their knowledge from web crawls + their own training data cutoff. Even after Google reindexes, Gemini won't know about the rename until its next training refresh OR until it does a live web search for "NCLEX KEYS International" — at which point it will see the new name. There is no way to push updates directly to Gemini.
+- Persistent seed script saved at /home/z/my-project/scripts/seed-brainiacs.js — can be re-run anytime to reset the tutor list to this baseline (just edit the TUTORS array first if bios change).
