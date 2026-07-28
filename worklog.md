@@ -548,3 +548,27 @@ Stage Summary:
 - Stale brainiacs: 9-tutor saved DB config wiped. Frontend will show only the empty title slide. User can re-add tutors via admin LandingPageStudio when ready.
 - ⚠️ USER ACTION REQUIRED: After Vercel finishes redeploying (1-2 min), the user MUST do a hard refresh in their browser (Ctrl+Shift+R or Cmd+Shift+R) to force the service worker to update. After that, the signup flow will correctly skip face capture step 3, new students won't see old tests, and the brainiacs slideshow will show only the title slide.
 - Persistent scripts saved at /home/z/my-project/scripts/wipe-brainiac-db-config.js (re-runnable if stale brainiacs ever reappear).
+
+
+---
+Task ID: 18
+Agent: main (super-z)
+Task: Add the 11 tutors back to the brainiacs slideshow in the user's exact specified order. (Previous task 17 wiped the stale DB config; user now wants the tutors re-added but in their preferred order, not the old DB order.)
+
+Work Log:
+- Wrote /home/z/my-project/scripts/seed-brainiacs.js — idempotent upsert script that sets the brainiac LandingPageConfig with 11 tutors in the user's exact order.
+- Restored the 9 credentials from the previous DB state (visible in task 17 wipe output) for the tutors that had data:
+    Bola Oyerinde (NRN, USRN) | Oladimeji Ajayi (ND, BSc, MSc, NLA, AERM, PM, HRM) | Ukabara Lucy Nneoma (USRN, RN, RM) | Favour Priscilla Ige (BSN, USRN, NGRN) | Lawal Boluwatife Joseph (NGN RN, USRN, BNSc.) | Rita Okoro (USRN, RN, RM, BNSc.) | Florence Bala Dawet (RN, RCCN, USRN, BNSc.) | Abigail Adamaka Osayi (USRN, BNSc, RN) | Edafe Daniel
+- Added Rahmat and Sophia as new entries with role "Tutor" and empty/generic bio (user said Sophia will send her history later; Rahmat was new in the user's list with no prior data).
+- For Bola Oyerinde only: wrote a richer bio ("Founder & Lead Tutor at NCLEX KEYS International Institute. Passionate about guiding nurses to NCLEX success.") since she is the school owner.
+- Ran the script against production MongoDB — confirmed 11 tutors saved in the correct order.
+- Verified via live public API: GET https://nclex-keys-international.onrender.com/api/content/landing-page/brainiac?_t=<timestamp> now returns hasSavedConfig=true with 11 tutors in the exact order the user specified.
+
+Stage Summary:
+- All 11 tutors now visible on the brainiacs slideshow on the live site in the user's exact specified order: Bola → Dimeji → Lucy → Favour → Joseph → Rahmat → Rita → Flocerence → Abigail → Daniel → Sophia.
+- The frontend cache (nki-app-sw-v5, bumped in task 17) will pick this up on next page load — no rebuild needed since this is a DB-only change.
+- ⚠️ All tutors currently have generic placeholder bios ("NCLEX KEYS International Institute tutor.") and no photos. The user should either:
+    (a) Send me the real bios + photo URLs and I'll update them, OR
+    (b) Edit them via the admin panel → LandingPageStudio → Brainiac section (each tutor's name/role/bio/image can be edited inline).
+- Sophia's bio is intentionally empty (user said "will send her history later").
+- Persistent seed script saved at /home/z/my-project/scripts/seed-brainiacs.js — can be re-run anytime the user wants to reset the tutor list back to this baseline.
