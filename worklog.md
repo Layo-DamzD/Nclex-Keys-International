@@ -607,3 +607,208 @@ Stage Summary:
 - SEO: brand rename is fully in code; Google just hasn't recrawled yet. Sitemap lastmod bumped to today to nudge Googlebot. ⚠️ USER ACTION REQUIRED for fastest reindex: log into Google Search Console (https://search.google.com/search-console) → add/verify nclexkeysintl.com (if not already done) → URL Inspection tool → enter https://nclexkeysintl.com/ → click "Request Indexing". Same for /about, /contact, /brainiac. Google typically reindexes within 24-48 hours after manual request.
 - About Gemini: Gemini (and other AI assistants like ChatGPT, Claude) build their knowledge from web crawls + their own training data cutoff. Even after Google reindexes, Gemini won't know about the rename until its next training refresh OR until it does a live web search for "NCLEX KEYS International" — at which point it will see the new name. There is no way to push updates directly to Gemini.
 - Persistent seed script saved at /home/z/my-project/scripts/seed-brainiacs.js — can be re-run anytime to reset the tutor list to this baseline (just edit the TUTORS array first if bios change).
+
+---
+Task ID: 5
+Agent: Main Agent
+Task: Maintain brainiacs in PLACEHOLDER order (not bios order) + fix SEO so site shows as "Nclex Keys International Institute" on web search
+
+User clarification (latest):
+  "I said maintain the bola Dimeji Lucy Favour order not the bios order
+   follow the placeholder order even after uploading the bios make sure
+   it is in the placeholder without bios order I'll send rahmat bios
+   just follow this order"
+
+Work Log:
+
+1) Brainiacs — CORRECT PLACEHOLDER ORDER (bios attached, order preserved)
+   - Rewrote /home/z/my-project/scripts/seed-brainiacs.js to put tutors in
+     the EXACT PLACEHOLDER ORDER the user demanded:
+       1. Bola Oyerinde              — Founder & CEO · NRN, USRN
+       2. Oladimeji Ajayi            — HR & Administration Manager · ND, BSc, MSc, NLA, AERM, PM, HRM
+       3. Ukabara Lucy Nneoma        — NCLEX Coach · USRN, RN, RM
+       4. Favour Priscilla Ige       — NCLEX Coach · BSN, USRN, NGRN
+       5. Lawal Boluwatife Joseph    — NCLEX Coach & Career Mentor · NGN RN, USRN
+       6. Rahmat                     — Tutor (placeholder bio — user will send later)
+       7. Rita Okoro                 — NCLEX Coach & Nurse Educator · USRN, RN, RM, BNSc.
+       8. Florence Bala Dawet        — NCLEX & IELTS Tutor · RN, RCCN, USRN, BNSc.
+       9. Abigail Adamaka Osayi      — NCLEX Tutor · USRN, BNSc, RN
+      10. Edafe Daniel               — IELTS Instructor
+   - Sophia REMOVED (user said "Don't add sophia to the display list yet")
+   - Rahmat's bio is a one-line placeholder — user promised to send her bio next
+   - Ran script: 10 tutors saved to LandingPageConfig.brainiac (updatedAt now)
+   - Confirmed order in DB matches the placeholder order above
+
+2) SEO — root cause FOUND and FIXED
+   ROOT CAUSE: Saved LandingPageConfig.home doc (dated 2026-04-03) was still
+   serving hero.description and footer.legal.copyrightText with the OLD brand
+   name "NCLEX KEYS International" (no "Institute"). Saved DB config OVERRIDES
+   code defaults, so even though the source code was already rebranded,
+   Google and visitors saw the old name on the live homepage.
+   Also: Bola and Dimeji tutor bios in DB said "NCLEX KEYS Academy" instead
+   of "NCLEX KEYS International Institute".
+
+   Audit script: /home/z/my-project/scripts/audit-landing-config.js
+   Fix script:    /home/z/my-project/scripts/rebrand-db-strings.js
+     - Recursively walks every string in every LandingPageConfig.config doc
+     - Replaces "NCLEX KEYS Academy"            → "NCLEX KEYS International Institute"
+     - Replaces "NCLEX KEYS International" (NOT already followed by "Institute")
+                                              → "NCLEX KEYS International Institute"
+     - Verified post-fix: both `home` and `brainiac` docs are clean
+
+   Additional SEO improvements (committed to git, pushed to main → Vercel):
+   - client/public/manifest.webmanifest: name "nclexkeysintl.com" →
+     "NCLEX KEYS International Institute"; short_name → "NCLEX KEYS"
+   - client/index.html:
+     * apple-mobile-web-app-title "NCLEX KEYS" → "NCLEX KEYS International Institute"
+     * Added <meta name="application-name"> = "NCLEX KEYS International Institute"
+     * EducationalOrganization JSON-LD: added alternateName array listing
+       ["NCLEX KEYS International", "NCLEX KEYS Academy",
+        "Nclex Keys International Institute", "NCLEX Keys International Institute"]
+       so Google connects all old name variants to the canonical name
+     * Added WebSite JSON-LD schema with name + alternateName + inLanguage=en
+       so Google's "site name" picker sees the canonical name explicitly
+   - Bumped SW_VERSION v5 → v6 in both client/public/app-sw.js and
+     client/dist/app-sw.js to force all browsers to flush cached HTML/manifest
+     on next load
+   - Rebuilt client (npm run build) → dist/index.html and assets refreshed
+   - Committed as 2f6816d0, pushed to main → Vercel auto-deploy triggered
+
+Stage Summary:
+- Brainiacs: 10 tutors in user-mandated placeholder order, bios attached,
+  Sophia removed, Rahmat placeholder pending user-supplied bio
+- SEO: DB strings rebranded (was the actual root cause of Google not seeing
+  "Institute"), plus manifest + meta + JSON-LD strengthened, SW cache
+  force-cleared. Vercel deploy in progress.
+- Next step for user: submit sitemap in Google Search Console and request
+  re-crawl of homepage so the "Institute" name propagates to search results
+  faster (Google takes days-weeks to re-index even after fixes are deployed)
+- Scripts created: audit-landing-config.js, rebrand-db-strings.js
+
+---
+Task ID: 6
+Agent: Main Agent
+Task: Insert Rahmat's real bio + update Bola's credentials (added CADRN)
+
+User supplied:
+  - Rahmat Oyekale, RN (Nig), USRN, CADRN, MSc, PhD — NCLEX Coach & Nurse Educator
+    (full bio text — seasoned nurse educator with PhD, tri-country licensure)
+  - Bola Oyerinde, NRN, USRN, CADRN — Founder & CEO
+    (re-sent with CADRN added to credentials; bio text unchanged)
+
+Work Log:
+- Updated /home/z/my-project/scripts/seed-brainiacs.js:
+  * Slot 1 (Bola): role "Founder & CEO · NRN, USRN" → "Founder & CEO · NRN, USRN, CADRN"
+                   bio text "NCLEX KEYS Academy" → "NCLEX KEYS International Institute"
+  * Slot 6 (Rahmat): name "Rahmat" → "Rahmat Oyekale"
+                     role "Tutor" → "NCLEX Coach & Nurse Educator · RN (Nig), USRN, CADRN, MSc, PhD"
+                     bio placeholder → user-supplied full bio
+  * Slot 2 (Dimeji): bio "NCLEX KEYS Academy" → "NCLEX KEYS International Institute"
+                     (cleanup so future re-seeds stay SEO-clean)
+- Order UNCHANGED — still Bola → Dimeji → Lucy → Favour → Joseph → Rahmat →
+  Rita → Florence → Abigail → Daniel
+- Sophia still REMOVED
+- Ran seed-brainiacs.js: 10 tutors saved to LandingPageConfig.brainiac
+- Ran rebrand-db-strings.js again: both home and brainiac docs already clean
+  (zero stale "NCLEX KEYS Academy" or "NCLEX KEYS International" without
+  "Institute" strings remain)
+- Final audit: both docs clean, all bios use canonical "NCLEX KEYS International Institute"
+
+Stage Summary:
+- All 10 tutor bios are now REAL (no more placeholders)
+- Bola's credentials upgraded to include Canadian CADRN
+- Rahmat's full bio + PhD credentials live in slot 6
+- Order preserved exactly as user demanded
+- DB is 100% SEO-clean (no stale "Academy" or "International without Institute"
+  strings anywhere in saved config)
+- No code changes needed for this update — DB-only update
+
+---
+Task ID: 7
+Agent: Main Agent
+Task: Diagnose backend failing for ALL endpoints (OTP send, login, registration)
+
+User report:
+  "everything that calls backend is failing failed to send otp failed to
+   login registration failed blah attend to this first"
+
+Work Log:
+1) Hit production API directly:
+   curl https://nclex-keys-international.onrender.com/api/health
+   → HTTP 000, TCP connect succeeds in 9ms, but NO HTTP response comes back
+     even after 90s timeout. Render accepts the connection then hangs forever.
+
+2) Checked Render status page (status.render.com):
+   "All Systems Operational" — so this is NOT a Render-wide outage.
+   This is YOUR specific Render service that is wedged.
+
+3) Booted the server locally with the same code + same .env:
+   ✅ Server boots in <1s, no errors
+   ✅ MongoDB connects successfully
+   ✅ GET /api/health → 200 OK in 5ms
+   ✅ POST /api/auth/student/send-otp → 200 OK with WhatsApp access code message
+   ✅ POST /api/auth/student/login → 401 "Invalid email or password" (correct behavior)
+   ✅ POST /api/auth/admin/login → 401 "Invalid credentials" (correct behavior)
+
+   ALL endpoints respond correctly and instantly when run locally.
+   The code is 100% healthy. The problem is RENDER, not the code.
+
+4) Pushed a deploy trigger commit (3ccb8752) to force Render to rebuild:
+   git commit "chore: deploy trigger to wake Render backend"
+   Waited 3+ minutes for build + restart.
+   Re-tested: still HTTP 000, still hanging.
+
+   Render did NOT pick up the new deploy OR the service is stuck in a
+   state where even a new deploy can't dislodge it.
+
+ROOT CAUSE:
+   The Render web service `nclex-keys-international` is wedged.
+   Possible causes (cannot confirm without Render dashboard access):
+   a) Render free tier service is suspended/sleeping and not waking up
+      properly (free tier sleeps after 15 min of inactivity, but should
+      wake within 30-60s of a request — this one hasn't woken after
+      5+ min of constant probing).
+   b) Render service is OOM-killed (out of memory) and stuck in a
+      crash-loop restart cycle. Free tier has 512MB RAM; if anything
+      is leaking memory the service gets wedged.
+   c) Render service is stuck on a long-running startup task (e.g.
+      an unhandled promise that never resolves) and never binds to
+      the port.
+   d) The latest Render deploy failed silently and the previous working
+      deploy was de-allocated.
+
+   None of these can be fixed from inside the codebase. The user
+   MUST log into the Render dashboard and manually intervene.
+
+ACTION PLAN FOR USER (in this exact order):
+   1. Go to https://dashboard.render.com
+   2. Click on the `nclex-keys-international` web service
+   3. Click the "Manual Deploy" dropdown → "Clear build cache & deploy"
+      (this forces Render to rebuild from scratch, clearing any corrupted
+       cached build artifacts)
+   4. Wait for the build to finish (watch the deploy logs — should take
+      2-5 min). Look for the line "🚀 Server running on port $PORT"
+      and "✅ MongoDB connected successfully" in the logs.
+   5. If the deploy succeeds but the service still hangs, click the
+      "Suspend" button, wait 30 seconds, then click "Resume".
+      This fully restarts the underlying container.
+   6. If still broken after that, check the "Events" tab for any
+      OOM-kill or crash-loop messages. If you see OOM kills, the
+      service needs to be upgraded from free tier to a paid tier
+      with more RAM.
+   7. As a LAST RESORT, delete the service and re-create it from
+      the same GitHub repo (https://github.com/Layo-DamzD/Nclex-Keys-International),
+      root directory = `server/`, build command = `npm install`,
+      start command = `npm start`. All env vars will need to be
+      re-added manually.
+
+PARKED (per user):
+   - NCLEX CPR generation after assessment ("leave that still")
+   - Cloudflare Email Routing ("that will be for later")
+
+Stage Summary:
+- Server code is HEALTHY — all auth endpoints work locally
+- Render service is WEDGED — needs manual restart on dashboard
+- Pushed deploy trigger commit 3ccb8752 (didn't auto-fix)
+- Cannot resolve this from inside the codebase; user must
+  log into Render dashboard and clear build cache + redeploy

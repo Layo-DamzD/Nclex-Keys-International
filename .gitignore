@@ -1,7 +1,19 @@
+# Dependencies
 node_modules
-.env
-dist
-tmp_live_bundle.js
 client/node_modules/
+server/node_modules/
+
+# Build output
+dist
 client/dist/
+
+# Environment files
+.env
 server/.env
+client/.env
+client/.env.local
+
+# Misc
+tmp_live_bundle.js
+*.log
+.DS_Store
