@@ -19,6 +19,7 @@ const ManageQuestions = ({ onSectionChange }) => {
   const [filters, setFilters] = useState({
     clientNeed: '',
     type: '',
+    programType: 'ALL', // 'ALL' | 'NCLEX-RN' | 'NCLEX-PN'
     uncategorized: searchParams.get('uncategorized') === 'true'
   });
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, perPage: '25' });
@@ -75,6 +76,7 @@ const ManageQuestions = ({ onSectionChange }) => {
         ...(filters.uncategorized && { uncategorized: 'true' }),
         ...(!filters.uncategorized && filters.clientNeed && { clientNeed: filters.clientNeed }),
         ...(!filters.uncategorized && filters.type && { type: filters.type }),
+        ...(filters.programType && filters.programType !== 'ALL' && { programType: filters.programType }),
         excludeReviewed: 'true',
         ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
       });
@@ -792,6 +794,72 @@ const ManageQuestions = ({ onSectionChange }) => {
       </div>
 
         <div className="manage-questions-filter-row" style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
+          {/* ─── PROGRAM TYPE FILTER (RN/PN) — big bold buttons ─── */}
+          <div style={{ display: 'flex', gap: '0', alignItems: 'stretch', borderRadius: '10px', overflow: 'hidden', border: '2px solid #1d4ed8', boxShadow: '0 2px 8px rgba(29,78,216,0.15)' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setFilters((prev) => ({ ...prev, programType: 'ALL' }));
+                setPagination((prev) => ({ ...prev, page: 1 }));
+              }}
+              style={{
+                padding: '10px 18px',
+                fontWeight: 800,
+                fontSize: '0.95rem',
+                letterSpacing: '0.5px',
+                border: 'none',
+                cursor: 'pointer',
+                background: filters.programType === 'ALL' ? '#1d4ed8' : '#fff',
+                color: filters.programType === 'ALL' ? '#fff' : '#1d4ed8',
+                transition: 'all 0.15s',
+              }}
+            >
+              ALL
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFilters((prev) => ({ ...prev, programType: 'NCLEX-RN' }));
+                setPagination((prev) => ({ ...prev, page: 1 }));
+              }}
+              style={{
+                padding: '10px 22px',
+                fontWeight: 800,
+                fontSize: '1rem',
+                letterSpacing: '0.5px',
+                border: 'none',
+                borderLeft: '2px solid #1d4ed8',
+                cursor: 'pointer',
+                background: filters.programType === 'NCLEX-RN' ? '#16a34a' : '#fff',
+                color: filters.programType === 'NCLEX-RN' ? '#fff' : '#16a34a',
+                transition: 'all 0.15s',
+              }}
+            >
+              RN
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFilters((prev) => ({ ...prev, programType: 'NCLEX-PN' }));
+                setPagination((prev) => ({ ...prev, page: 1 }));
+              }}
+              style={{
+                padding: '10px 22px',
+                fontWeight: 800,
+                fontSize: '1rem',
+                letterSpacing: '0.5px',
+                border: 'none',
+                borderLeft: '2px solid #1d4ed8',
+                cursor: 'pointer',
+                background: filters.programType === 'NCLEX-PN' ? '#9333ea' : '#fff',
+                color: filters.programType === 'NCLEX-PN' ? '#fff' : '#9333ea',
+                transition: 'all 0.15s',
+              }}
+            >
+              PN
+            </button>
+          </div>
+
           <div style={{ position: 'relative', width: 'min(280px, 100%)' }}>
             <i className="fas fa-search" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: '0.85rem' }} />
             <input
@@ -1135,6 +1203,22 @@ const ManageQuestions = ({ onSectionChange }) => {
                 <td>
                   <span className={`badge ${getTypeBadge(q.type)}`}>
                     {getTypeLabel(q.type)}
+                  </span>
+                  {/* RN/PN badge — bold, color-coded, impossible to miss */}
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      marginLeft: '6px',
+                      padding: '2px 8px',
+                      borderRadius: '6px',
+                      fontSize: '0.7rem',
+                      fontWeight: 800,
+                      letterSpacing: '0.5px',
+                      background: q.programType === 'NCLEX-PN' ? '#9333ea' : '#16a34a',
+                      color: '#fff',
+                    }}
+                  >
+                    {q.programType === 'NCLEX-PN' ? 'PN' : 'RN'}
                   </span>
                 </td>
                 <td className="mq-category-cell">{q.clientNeed || q.category}</td>

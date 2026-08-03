@@ -23,6 +23,10 @@ const UploadQuestion = () => {
   const editingQuestion = location.state?.question;
 
   const [type, setType] = useState('multiple-choice');
+  // programType — bold toggle under the type selector. Defaults to NCLEX-RN
+  // because all legacy questions are RN. The toggle is BIG and color-coded
+  // so even a quick glance shows which program is selected.
+  const [programType, setProgramType] = useState('NCLEX-RN');
   const [clientNeed, setClientNeed] = useState('');
   const [category, setCategory] = useState('');
   const [isNextGen, setIsNextGen] = useState(false);
@@ -80,6 +84,7 @@ const UploadQuestion = () => {
     if (!editingQuestion) return;
 
     setType(editingQuestion.type || 'multiple-choice');
+    setProgramType(editingQuestion.programType || 'NCLEX-RN');
     setClientNeed(editingQuestion.clientNeed || '');
     setCategory(editingQuestion.category || '');
     setIsNextGen(editingQuestion.isNextGen || false);
@@ -144,12 +149,12 @@ const UploadQuestion = () => {
   const rationaleRef = useRef(null);
 
   const getCurrentFormData = useCallback(() => ({
-    type, clientNeed, category, isNextGen,
+    type, programType, clientNeed, category, isNextGen,
     questionText, questionImageUrl, options, optionImages, correctAnswer,
     rationale, rationaleImageUrl, difficulty, highlightSelectableWords,
     highlightCorrectWords, dragDropItems, matrixColumns, matrixRows,
     hotspotImageUrl, hotspotTargets, clozeTemplate, clozeBlanks,
-  }), [type, clientNeed, category, isNextGen,
+  }), [type, programType, clientNeed, category, isNextGen,
     questionText, questionImageUrl, options, optionImages, correctAnswer,
     rationale, rationaleImageUrl, difficulty, highlightSelectableWords,
     highlightCorrectWords, dragDropItems, matrixColumns, matrixRows,
@@ -214,6 +219,7 @@ const UploadQuestion = () => {
     if (!recoveredDraft) return;
     const d = recoveredDraft;
     setType(d.type || 'multiple-choice');
+    setProgramType(d.programType || 'NCLEX-RN');
     setClientNeed(d.clientNeed || '');
     setCategory(d.category || '');
     setIsNextGen(d.isNextGen || false);
@@ -594,6 +600,7 @@ const UploadQuestion = () => {
 
     const questionData = {
       type,
+      programType,
       clientNeed,
       category,
       isNextGen,
@@ -800,6 +807,7 @@ const UploadQuestion = () => {
 
     const questionData = {
       type,
+      programType,
       clientNeed,
       category,
       isNextGen,
@@ -1028,6 +1036,95 @@ const UploadQuestion = () => {
               </button>
             ))}
           </div>
+        </div>
+
+        {/* ─── PROGRAM TYPE (RN/PN) — BOLD TOGGLE ─── */}
+        {/* Per user spec: "make them bold enough even a blind man can see it" */}
+        {/* Placed DIRECTLY under the question type selector so it can't be missed */}
+        <div className="form-group" style={{
+          marginTop: '12px',
+          padding: '16px',
+          background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
+          borderRadius: '10px',
+          border: '3px solid #1d4ed8',
+          boxShadow: '0 4px 12px rgba(29,78,216,0.15)'
+        }}>
+          <label className="form-label" style={{
+            color: '#1e3a8a',
+            fontWeight: 800,
+            fontSize: '1.05rem',
+            letterSpacing: '0.5px',
+            display: 'block',
+            marginBottom: '10px'
+          }}>
+            <i className="fas fa-user-graduate me-2"></i>
+            PROGRAM TYPE — Select RN or PN (REQUIRED)
+          </label>
+          <p style={{ color: '#92400e', fontSize: '0.85rem', marginBottom: '12px', fontWeight: 600 }}>
+            ⚠️ This determines which students see the question. RN questions only show for RN students, PN questions only for PN students. Choose carefully.
+          </p>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setProgramType('NCLEX-RN')}
+              style={{
+                flex: '1 1 200px',
+                padding: '18px 24px',
+                fontWeight: 900,
+                fontSize: '1.5rem',
+                letterSpacing: '1px',
+                border: programType === 'NCLEX-RN' ? '4px solid #15803d' : '4px solid #d1d5db',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                background: programType === 'NCLEX-RN' ? '#16a34a' : '#fff',
+                color: programType === 'NCLEX-RN' ? '#fff' : '#15803d',
+                transition: 'all 0.15s',
+                boxShadow: programType === 'NCLEX-RN' ? '0 6px 20px rgba(22,163,74,0.4)' : 'none',
+                transform: programType === 'NCLEX-RN' ? 'scale(1.02)' : 'scale(1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '10px'
+              }}
+            >
+              <i className="fas fa-user-nurse"></i>
+              NCLEX-RN
+            </button>
+            <button
+              type="button"
+              onClick={() => setProgramType('NCLEX-PN')}
+              style={{
+                flex: '1 1 200px',
+                padding: '18px 24px',
+                fontWeight: 900,
+                fontSize: '1.5rem',
+                letterSpacing: '1px',
+                border: programType === 'NCLEX-PN' ? '4px solid #6b21a8' : '4px solid #d1d5db',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                background: programType === 'NCLEX-PN' ? '#9333ea' : '#fff',
+                color: programType === 'NCLEX-PN' ? '#fff' : '#6b21a8',
+                transition: 'all 0.15s',
+                boxShadow: programType === 'NCLEX-PN' ? '0 6px 20px rgba(147,51,234,0.4)' : 'none',
+                transform: programType === 'NCLEX-PN' ? 'scale(1.02)' : 'scale(1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '10px'
+              }}
+            >
+              <i className="fas fa-user-nurse"></i>
+              NCLEX-PN
+            </button>
+          </div>
+          <p style={{
+            marginTop: '10px',
+            fontSize: '0.85rem',
+            color: programType === 'NCLEX-PN' ? '#6b21a8' : '#15803d',
+            fontWeight: 700
+          }}>
+            Currently selected: <strong>{programType}</strong> — this question will only be visible to {programType === 'NCLEX-PN' ? 'PN' : 'RN'} students.
+          </p>
         </div>
 
         {/* NCLEX Client Needs Classification */}
@@ -2298,15 +2395,16 @@ const UploadQuestion = () => {
         <p className="bulk-import-help">
           Upload a CSV file to import multiple questions at once.
           <br />
-          <strong>CSV format recommended:</strong> First row headers: type, clientneed, questiontext, options, correctanswer, rationale, difficulty, isnextgen
+          <strong>CSV format recommended:</strong> First row headers: type, <strong style={{ color: '#1d4ed8' }}>programtype</strong>, clientneed, questiontext, options, correctanswer, rationale, difficulty, isnextgen
           <br />- no row limit per import
           <br />- type: multiple-choice | sata | fill-blank | highlight | drag-drop | matrix | hotspot | cloze-dropdown
+          <br /><strong style={{ color: '#1d4ed8' }}>programtype</strong>: NCLEX-RN or NCLEX-PN (case-insensitive, also accepts RN or PN). If missing, defaults to NCLEX-RN.
           <br />- clientneed: NCLEX Client Need category (e.g., "Management of Care", "Safety and Infection Control", etc.)
           <br />- options: semicolon-separated (e.g., A) Option1;B) Option2)
           <br />- correctAnswer: letters (e.g., A) or comma-separated for SATA
           <br />- hotspot: use hotspotImageUrl and hotspotTargets (JSON or id|label|x|y|radius;...)
           <br />- cloze-dropdown: use clozeTemplate and clozeBlanks (JSON or key|opt1/opt2|correct;;...)
-          <br /><strong>Tip:</strong> Export existing questions first to get a properly formatted CSV template with all column headers.
+          <br /><strong>Tip:</strong> Export existing questions first to get a properly formatted CSV template with all column headers (now includes the programtype column).
         </p>
 
         <div className="form-group">

@@ -156,14 +156,15 @@ const escapeCsvField = (value) => {
 const exportQuestions = async (req, res) => {
   try {
     const questions = await Question.find().lean();
-    
+
     // Define CSV headers - MUST match import expected headers (lowercase)
     // type, clientneed, questiontext are required for import
-    const headers = ['type', 'category', 'clientneed', 'questiontext', 'options', 'correctanswer', 'rationale', 'difficulty', 'isnextgen'];
+    const headers = ['type', 'programtype', 'category', 'clientneed', 'questiontext', 'options', 'correctanswer', 'rationale', 'difficulty', 'isnextgen'];
 
     // Convert questions to CSV rows with proper escaping
     const rows = questions.map(q => [
       escapeCsvField(q.type || ''),
+      escapeCsvField(q.programType || 'NCLEX-RN'),
       escapeCsvField(q.category || ''),
       escapeCsvField(q.clientNeed || ''),
       escapeCsvField(q.questionText || ''),
@@ -195,7 +196,7 @@ const exportQuestions = async (req, res) => {
 // @access  Private (admin only)
 const getQuestions = async (req, res) => {
   try {
-    const { type, difficulty, clientNeed, uncategorized, isDraft, search, excludeReviewed } = req.query;
+    const { type, difficulty, clientNeed, uncategorized, isDraft, search, excludeReviewed, programType } = req.query;
     const rawPage = Number(req.query.page || 1);
     const rawLimit = String(req.query.limit || '10').trim().toLowerCase();
     const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
@@ -206,6 +207,11 @@ const getQuestions = async (req, res) => {
     if (type) filter.type = type;
     if (difficulty) filter.difficulty = String(difficulty).toLowerCase();
     if (clientNeed) filter.clientNeed = clientNeed;
+    // Filter by program type (RN/PN). If 'all' or not specified, return both.
+    if (programType && String(programType).toUpperCase() !== 'ALL') {
+      const pt = String(programType).toUpperCase() === 'PN' ? 'NCLEX-PN' : 'NCLEX-RN';
+      filter.programType = pt;
+    }
     if (isDraft !== undefined && isDraft !== '') {
       filter.isDraft = isDraft === 'true';
     }
@@ -230,9 +236,14 @@ const getQuestions = async (req, res) => {
     // Handle uncategorized filter: return questions without a valid clientNeed
     // (missing clientNeed or clientNeed not one of the 15 canonical values)
     if (uncategorized === 'true') {
+      const uncategorizedFilter = {};
+      if (programType && String(programType).toUpperCase() !== 'ALL') {
+        const pt = String(programType).toUpperCase() === 'PN' ? 'NCLEX-PN' : 'NCLEX-RN';
+        uncategorizedFilter.programType = pt;
+      }
       const allQuestions = await Question.find(
-        {},
-        '_id clientNeed questionText type difficulty timesUsed correctAttempts incorrectAttempts caseStudyId isDraft reviewed'
+        uncategorizedFilter,
+        '_id clientNeed questionText type difficulty timesUsed correctAttempts incorrectAttempts caseStudyId isDraft reviewed programType'
       ).sort({ createdAt: -1 }).lean().maxTimeMS(30000);
 
       const filtered = allQuestions.filter(q => !q.clientNeed || !isValidClientNeed(q.clientNeed));
@@ -251,7 +262,7 @@ const getQuestions = async (req, res) => {
     const total = await Question.countDocuments(filter).maxTimeMS(15000);
     let query = Question.find(filter)
       .sort({ createdAt: -1 })
-      .select('questionText type clientNeed difficulty timesUsed correctAttempts incorrectAttempts caseStudyId isDraft reviewed')
+      .select('questionText type clientNeed difficulty timesUsed correctAttempts incorrectAttempts caseStudyId isDraft reviewed programType')
       .maxTimeMS(30000);
 
     if (!includeAll) {
@@ -360,6 +371,7 @@ const createQuestion = async (req, res) => {
 
     const payload = {
       type,
+      programType: req.body?.programType || 'NCLEX-RN', // default RN for safety
       clientNeed: req.body?.clientNeed,
       category: req.body?.category,
       isNextGen: req.body?.isNextGen,
@@ -726,8 +738,18 @@ const bulkImportQuestions = async (req, res) => {
         continue;
       }
 
+      // ── PROGRAM TYPE (RN/PN) ──
+      // Accept "programtype", "program type", or "program" CSV column.
+      // Values: "NCLEX-RN", "NCLEX-PN", "RN", "PN" (case-insensitive).
+      // Defaults to NCLEX-RN if missing or invalid.
+      const rawProgramType = String(row.programtype || row.program || '').trim().toUpperCase();
+      const programType = rawProgramType === 'PN' || rawProgramType === 'NCLEX-PN'
+        ? 'NCLEX-PN'
+        : 'NCLEX-RN';
+
       const question = {
         type: questionType,
+        programType,
         clientNeed: rawClientNeed,
         category: rawCategory || '',
         questionText: rawQuestionText,
@@ -1030,8 +1052,11 @@ const bulkImportQuestions = async (req, res) => {
     // Upsert valid questions so existing records are updated (not duplicated)
     if (questions.length > 0) {
       for (const question of questions) {
+        // Include programType in the key so RN and PN versions of the same
+        // question text are treated as separate records (not duplicates).
         const keyFilter = {
           type: String(question.type || '').trim(),
+          programType: question.programType || 'NCLEX-RN',
           clientNeed: String(question.clientNeed || '').trim(),
           questionText: String(question.questionText || '').trim()
         };
@@ -1364,7 +1389,8 @@ const createAdminTest = async (req, res) => {
       maxAttempts = 0,
       assignmentType = 'individual',
       assignedStudents = [],
-      proctored = false
+      proctored = false,
+      programType = 'NCLEX-RN'
     } = req.body;
     let studentsForAssignment = [];
 
@@ -1382,6 +1408,22 @@ const createAdminTest = async (req, res) => {
 
     if (!['all', 'individual'].includes(assignmentType)) {
       return res.status(400).json({ message: 'Invalid assignment type' });
+    }
+
+    // Validate programType (RN/PN)
+    const normalizedProgramType = String(programType || '').toUpperCase() === 'PN' || String(programType).toUpperCase() === 'NCLEX-PN'
+      ? 'NCLEX-PN'
+      : 'NCLEX-RN';
+
+    // Verify all selected questions match the chosen programType
+    const mismatchedQuestionCount = await Question.countDocuments({
+      _id: { $in: questions },
+      programType: { $ne: normalizedProgramType }
+    });
+    if (mismatchedQuestionCount > 0) {
+      return res.status(400).json({
+        message: `${mismatchedQuestionCount} selected question(s) belong to a different program (${normalizedProgramType === 'NCLEX-RN' ? 'NCLEX-PN' : 'NCLEX-RN'}). All questions in a test must match the test's program type.`
+      });
     }
 
     if (assignmentType === 'all' && req.user.role !== 'superadmin') {
@@ -1431,6 +1473,7 @@ const createAdminTest = async (req, res) => {
       title: String(title).trim(),
       description,
       category,
+      programType: normalizedProgramType,
       questions,
       duration: Number(duration),
       passingScore: Number(passingScore),

@@ -480,7 +480,12 @@ const generateTest = async (req, res) => {
       });
     }
 
-    let query = {};
+    // Load the student's program so we filter the question pool by RN/PN.
+    // PN students should never see RN questions and vice versa.
+    const studentDoc = await User.findById(req.user.id).select('program').lean();
+    const studentProgram = studentDoc?.program || 'NCLEX-RN';
+
+    let query = { programType: studentProgram };
 
     // ── Resolve selected subject categories (13 NCLEX subject areas) ──
     // New: `categories` is an array of strings (each one of the 13 subject categories).
@@ -566,8 +571,9 @@ const generateTest = async (req, res) => {
 
     // For case study mode: fetch ALL case-study type questions regardless of clientNeed
     // Admin creates case studies under various clientNeeds, so we must not filter
+    // Still keep the programType filter so PN students only see PN case studies.
     if (req.body.testType === 'caseStudy') {
-      query = { type: 'case-study' };
+      query = { type: 'case-study', programType: studentProgram };
     }
 
     // Filter by question type (Traditional vs Next Gen via isNextGen flag)
@@ -681,19 +687,22 @@ const getAvailableTests = async (req, res) => {
     // enrolled when the test was given. We use `subscriptionStartDate` if
     // present, otherwise fall back to `createdAt`. Either way, the test's
     // `createdAt` must be >= the student's start date to be visible.
-    const student = await User.findById(studentId).select('subscriptionStartDate createdAt').lean();
+    // Also filter by programType — PN students only see PN tests, RN only RN.
+    const student = await User.findById(studentId).select('subscriptionStartDate createdAt program').lean();
     const studentStartDate = student
       ? (student.subscriptionStartDate || student.createdAt || new Date(0))
       : new Date(0);
+    const studentProgram = student?.program || 'NCLEX-RN';
 
     const tests = await Test.find({
       isActive: true,
+      programType: studentProgram,
       createdAt: { $gte: studentStartDate },
       $or: [
         { assignmentType: 'all' },
         { assignmentType: 'individual', assignedStudents: studentId }
       ]
-    }).select('title description category questions duration passingScore assignmentType proctored maxAttempts createdAt');
+    }).select('title description category programType questions duration passingScore assignmentType proctored maxAttempts createdAt');
     
     // Count attempts per test for this student
     const TestResult = require('../models/testResult');
@@ -754,12 +763,20 @@ const getPreparedTest = async (req, res) => {
     const studentId = String(req.user.id);
     // Same date filter as getAvailableTests — if the test was created BEFORE
     // this student signed up, deny access even if assignmentType === 'all'.
-    const student = await User.findById(req.user.id).select('subscriptionStartDate createdAt').lean();
+    const student = await User.findById(req.user.id).select('subscriptionStartDate createdAt program').lean();
     const studentStartDate = student
       ? (student.subscriptionStartDate || student.createdAt || new Date(0))
       : new Date(0);
     if (test.createdAt && new Date(test.createdAt) < new Date(studentStartDate)) {
       return res.status(403).json({ message: 'This test was created before your account was created.' });
+    }
+    // Enforce programType — PN students can't access RN tests and vice versa
+    const studentProgram = student?.program || 'NCLEX-RN';
+    const testProgram = test.programType || 'NCLEX-RN';
+    if (testProgram !== studentProgram) {
+      return res.status(403).json({
+        message: `This test is for ${testProgram} students only. Your program is ${studentProgram}.`
+      });
     }
     const isAllowed =
       test.assignmentType === 'all' ||
@@ -809,16 +826,25 @@ const formatTimeAgo = (date) => {
  * Shared helper: count questions by type (subjects vs client needs).
  * Used by both getDashboardStats and getQuestionStatusCounts so numbers
  * are ALWAYS consistent across the app.
+ *
+ * @param {string} [programType] — 'NCLEX-RN' or 'NCLEX-PN'. If provided,
+ *   only count questions for that program. If omitted, count all (legacy).
  */
-const countQuestionBank = async () => {
+const countQuestionBank = async (programType) => {
+  const query = { isDraft: { $ne: true } };
+  if (programType) {
+    query.programType = programType;
+  }
   const allQuestions = await Question.find(
-    { isDraft: { $ne: true } },
-    '_id clientNeed type'
+    query,
+    '_id clientNeed type programType'
   ).lean();
 
   const clientNeedIds = new Set();
 
   // Count case studies from the CaseStudy collection directly
+  // (CaseStudy model doesn't have programType yet — count all active ones.
+  //  If/when CaseStudy gets programType, add the filter here too.)
   const caseStudyCount = await CaseStudy.countDocuments({ isActive: true });
 
   for (const q of allQuestions) {
@@ -848,11 +874,13 @@ const countQuestionBank = async () => {
 const getDashboardStats = async (req, res) => {
   try {
     const studentId = req.user.id;
-    const user = await User.findById(studentId).select('seenQuestions');
+    const user = await User.findById(studentId).select('seenQuestions program');
+    const studentProgram = user?.program || 'NCLEX-RN'; // safe default
     const testResults = await TestResult.find({ student: studentId, status: 'completed' }).select('percentage');
 
     // Use the SAME counting as getQuestionStatusCounts (excludes drafts)
-    const bankCounts = await countQuestionBank();
+    // Filter by student's program so PN students see PN counts, RN see RN counts.
+    const bankCounts = await countQuestionBank(studentProgram);
     const totalQuestionBank = bankCounts.total;
 
     const totalTests = testResults.length;
@@ -1367,19 +1395,22 @@ const getAssignedTests = async (req, res) => {
     const studentId = req.user.id;
     // Same date filter as getAvailableTests: hide tests created before this
     // student signed up so new students don't see old "all"-assigned tests.
-    const student = await User.findById(studentId).select('subscriptionStartDate createdAt').lean();
+    // Also filter by programType so PN students only see PN tests.
+    const student = await User.findById(studentId).select('subscriptionStartDate createdAt program').lean();
     const studentStartDate = student
       ? (student.subscriptionStartDate || student.createdAt || new Date(0))
       : new Date(0);
+    const studentProgram = student?.program || 'NCLEX-RN';
 
     const tests = await Test.find({
       isActive: true,
+      programType: studentProgram,
       createdAt: { $gte: studentStartDate },
       $or: [
         { assignmentType: 'all' },
         { assignmentType: 'individual', assignedStudents: studentId }
       ]
-    }).select('title description category questions duration passingScore');
+    }).select('title description category programType questions duration passingScore');
 
     res.json(tests);
   } catch (error) {
@@ -1810,6 +1841,10 @@ const startCATSession = async (req, res) => {
 
     // Clean up any orphaned in_progress TestResults
     await TestResult.deleteMany({ student: studentId, status: 'in_progress' });
+
+    // Load student's program so CAT pool is filtered by RN/PN
+    const studentUser = await User.findById(studentId).select('program').lean();
+    const studentProgram = studentUser?.program || 'NCLEX-RN';
     
     // ── Pure NCLEX hardcoded defaults (no configurable settings) ──
     // minItems is set DYNAMICALLY below based on actual pool size — a smaller
@@ -1840,15 +1875,17 @@ const startCATSession = async (req, res) => {
     let questionPool = [];
 
     if (testType === 'assessment') {
-      // Fetch all active calibrated questions
+      // Fetch all active calibrated questions for the student's program
       const allQuestions = await Question.find({
+        programType: studentProgram,
         irtDiscrimination: { $exists: true },
         irtDifficulty: { $exists: true },
         isDraft: { $ne: true }
       }).lean();
 
-      // Fetch case studies (assign IRT params)
+      // Fetch case studies (assign IRT params) for the student's program
       const caseStudies = await Question.find({
+        programType: studentProgram,
         type: 'case-study',
         isDraft: { $ne: true }
       }).lean();
@@ -1957,6 +1994,7 @@ const startCATSession = async (req, res) => {
       // ── CAT mode: purely HARD questions ──
       // User spec: "cat is purely hard questions"
       const allQuestions = await Question.find({
+        programType: studentProgram,
         irtDiscrimination: { $exists: true },
         irtDifficulty: { $exists: true },
         isDraft: { $ne: true },
@@ -1964,6 +2002,7 @@ const startCATSession = async (req, res) => {
       }).lean();
 
       const caseStudies = await Question.find({
+        programType: studentProgram,
         type: 'case-study',
         isDraft: { $ne: true },
         difficulty: 'hard'   // hard case studies only
@@ -1988,6 +2027,7 @@ const startCATSession = async (req, res) => {
       // resort so CAT can still run (better than blocking the student)
       if (questionPool.length < 15) {
         const mediumFallback = await Question.find({
+          programType: studentProgram,
           irtDiscrimination: { $exists: true },
           irtDifficulty: { $exists: true },
           isDraft: { $ne: true },
@@ -2737,8 +2777,9 @@ const getPerformanceDataDetailed = async (req, res) => {
       .sort({ date: 1 })
       .select('date percentage answers score totalQuestions');
 
-    const user = await User.findById(studentId).select('seenQuestions');
+    const user = await User.findById(studentId).select('seenQuestions program');
     const seenSet = new Set((user?.seenQuestions || []).map(id => String(id)));
+    const studentProgram = user?.program || 'NCLEX-RN';
 
     // Score trend (last 10 tests)
     const trend = testResults.slice(-10).map(t => ({
@@ -2778,9 +2819,10 @@ const getPerformanceDataDetailed = async (req, res) => {
     })).sort((a, b) => a.accuracy - b.accuracy);
 
     // ── Bank-level statistics per clientNeed (single-field model) ──
+    // Filter by student's program so PN students see PN counts only.
     const allQuestions = await Question.find(
-      { isDraft: { $ne: true } },
-      '_id clientNeed type'
+      { isDraft: { $ne: true }, programType: studentProgram },
+      '_id clientNeed type programType'
     ).lean();
 
     // Per-client-need: { total, used }
@@ -2833,12 +2875,17 @@ const getClientNeedsCounts = async (req, res) => {
     // of the 15 canonical NCLEX categories. This mirrors how generateTest
     // queries (it matches clientNeed via $in), ensuring the displayed counts
     // match the questions actually available.
+    // Filter by student's program so PN students see PN counts only.
+    const studentDoc = await User.findById(req.user.id).select('program').lean();
+    const studentProgram = studentDoc?.program || 'NCLEX-RN';
+
     const questions = await Question.find(
       {
         isDraft: { $ne: true },
+        programType: studentProgram,
         clientNeed: { $in: NCLEX_CLIENT_NEEDS_CATEGORIES }
       },
-      'clientNeed category isNextGen type'
+      'clientNeed category isNextGen type programType'
     ).lean();
 
     // Build counts keyed by canonical clientNeed name (already a canonical
@@ -2947,9 +2994,11 @@ const getQuestionStatusCounts = async (req, res) => {
     }
 
     // Get all questions with fields needed to determine which "tab" they belong to
+    // FILTER by student's program so PN students only see PN questions, RN see RN.
+    const studentProgram = user?.program || 'NCLEX-RN';
     const allQuestions = await Question.find(
-      { isDraft: { $ne: true } },
-      '_id clientNeed category isNextGen type caseStudyType questions'
+      { isDraft: { $ne: true }, programType: studentProgram },
+      '_id clientNeed category isNextGen type caseStudyType questions programType'
     ).lean();
 
     // Get status sets from user document

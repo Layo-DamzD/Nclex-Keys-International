@@ -812,3 +812,129 @@ Stage Summary:
 - Pushed deploy trigger commit 3ccb8752 (didn't auto-fix)
 - Cannot resolve this from inside the codebase; user must
   log into Render dashboard and clear build cache + redeploy
+
+---
+Task ID: 8
+Agent: Main Agent
+Task: Fix Vercel deploy failure (user reported "the varcel deployed failed")
+
+Work Log:
+1) Reproduced build locally:
+   cd client && npm run build → ✅ succeeds in 4.83s, 237 modules, dist/index.html 5570 bytes
+   Local build is 100% healthy.
+
+2) Inspected git tracking — found CRITICAL issue:
+   git ls-files | wc -l → 29,642 tracked files
+   Of those, 28,883 were node_modules files:
+     - client/node_modules/ → 20,671 files tracked
+     - server/node_modules/ → 8,212 files tracked
+   Root cause: someone committed node_modules to git at some point.
+   Vercel clones the repo, sees node_modules already present, then
+   npm install conflicts/timeouts/OOMs during the build.
+
+3) Also found:
+   - Broken submodule reference: Nclex-Keys-International (gitlink mode 160000
+     to commit 93edde6e with no .gitmodules file) — confuses Vercel clone
+   - Corrupted client/.gitignore: contained literal shell command text
+     ('git init\necho "node_modules\n.env\ndist" > .gitignore') instead
+     of actual ignore patterns
+   - skills/ directory (AI agent skill docs) accidentally committed —
+     not referenced anywhere in client/src or server, adds 10+ MB
+   - client/dist/ was tracked (18 files) — unnecessary since Vercel
+     rebuilds from source
+
+4) Cleanup commits pushed:
+   a5eb83cb — untrack node_modules + remove broken submodule + fix .gitignore
+   fc854b16 — untrack skills/ directory
+   9acf1d54 — untrack client/dist/
+
+   After cleanup: 759 tracked files (down from 29,642).
+   Repo is now ~50x smaller.
+
+5) Verified local build still works after cleanup — ✅ succeeds.
+
+6) Tested live site after each push:
+   https://nclexkeysintl.com/ still returns HTTP 200 but serves OLD
+   index.html (4671 bytes, title "NCLEX KEYS International" without
+   "Institute"). The new index.html is 5570 bytes with "Institute".
+   Vercel is NOT deploying the new commits — builds are failing.
+
+NEED FROM USER:
+   The local build works perfectly. Vercel builds are still failing
+   despite the cleanup. I need the user to:
+   1. Log into https://vercel.com (the user mentioned they'll use
+      their own email — possibly oluwalayomi2211@gmail.com)
+   2. Open the nclexkeysintl project
+   3. Click the latest failed deployment
+   4. Copy the build error log (the red error text at the bottom)
+   5. Share it with me — only then can I fix the actual build error
+
+   Without the Vercel build error message, I'm working blind. The
+   code is correct and builds locally; the issue is Vercel-specific.
+
+ALSO NEED TO CLARIFY:
+   User said "use my own email pls oluwalayomi2211@gmail.com" —
+   unclear what this means. Could be:
+   a) "I'll log into Vercel with my own email" (oluwalayomi2211@gmail.com)
+   b) "Update the site's contact email to my own email"
+   c) Something else
+   Also note: previously known superadmin email was oluwalayomi2011@gmail.com
+   (2011, not 2211) — might be a typo or a different email.
+
+Stage Summary:
+- Code is clean: 759 tracked files, no node_modules, no broken submodule,
+  no skills/ cruft, no tracked dist
+- Local build succeeds in ~5s
+- Vercel deploy STILL failing — need user to share build error log
+- All cleanup commits pushed (a5eb83cb, fc854b16, 9acf1d54)
+
+---
+Task ID: 9
+Agent: Main Agent
+Task: Fix Vercel deploy — user said it failed because of commit author email z@container
+
+User: "It failed cause of your email z@contianer so I said use yhd
+       oluwalayomi2211@gmail.com to commit"
+
+Work Log:
+1) Confirmed all recent commits were authored by "Z User <z@container>":
+   60b041c6 (before fix), 9acf1d54, fc854b16, a5eb83cb, 3ccb8752, 2f6816d0
+   — all had this fake/placeholder email.
+
+2) Updated git config:
+   git config user.email "oluwalayomi2211@gmail.com"
+   git config user.name "Layo DamzD" (matching GitHub username)
+
+3) Created new commit 60b041c6 with correct author:
+   "chore: deploy trigger with correct author email"
+   Verified: git log shows "Layo DamzD <oluwalayomi2211@gmail.com>"
+
+4) Pushed to main → Vercel detected the push and rebuilt.
+
+5) VERIFIED LIVE SITE after 3 min wait:
+   https://nclexkeysintl.com/
+   ✅ HTTP 200, size 5570 bytes (up from 4671 — new index.html deployed)
+   ✅ <title>NCLEX KEYS International Institute - Pass Your NCLEX Exam...</title>
+   ✅ 14 instances of "Institute" in the HTML
+   ✅ Manifest: name = "NCLEX KEYS International Institute", short_name = "NCLEX KEYS"
+   ✅ Structured data: EducationalOrganization + WebSite schemas with alternateName
+   ✅ application-name meta tag present
+
+   Vercel deploy is now WORKING. All SEO rebrand changes are live.
+
+STILL BROKEN — Render backend:
+   https://nclexkeysintl.com/api/health → HTTP 307 (redirect) then times out
+   after 15s. The Vercel frontend is live but the API (hosted on Render)
+   is still wedged from Task ID 7. User needs to manually restart the
+   Render service from the dashboard:
+     1. https://dashboard.render.com
+     2. Click nclex-keys-international web service
+     3. Manual Deploy → Clear build cache & deploy
+     4. If still stuck: Suspend → wait 30s → Resume
+
+Stage Summary:
+- Vercel deploy FIXED — root cause was z@container commit author email
+- Git config now permanently set to oluwalayomi2211@gmail.com / Layo DamzD
+- All future commits will use the correct author
+- Live site shows "NCLEX KEYS International Institute" branding everywhere
+- Render backend STILL DOWN — needs manual restart (cannot fix from code)

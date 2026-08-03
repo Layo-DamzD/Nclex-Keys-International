@@ -16,6 +16,9 @@ const CreateTest = () => {
   const [selectedQuestions, setSelectedQuestions] = useState([]);
   const [questions, setQuestions] = useState([]);
   const [filters, setFilters] = useState({ clientNeed: '', type: '', difficulty: '' });
+  // programType drives both the test's programType AND filters the question picker.
+  // Bold default = NCLEX-RN (matches the legacy question bank).
+  const [programType, setProgramType] = useState('NCLEX-RN');
 
   const [testData, setTestData] = useState({
     title: '',
@@ -36,10 +39,10 @@ const CreateTest = () => {
     }
   }, [testData.assignmentType]);
 
-  // Fetch questions based on filters
+  // Fetch questions based on filters + programType
   useEffect(() => {
     fetchQuestions();
-  }, [filters]);
+  }, [filters, programType]);
 
   const fetchStudents = async () => {
     setStudentsLoading(true);
@@ -64,6 +67,7 @@ const CreateTest = () => {
       const adminToken = sessionStorage.getItem('adminToken');
       const params = new URLSearchParams({
         limit: '100',
+        programType, // filter questions by selected program (RN/PN)
         ...(filters.clientNeed && { clientNeed: filters.clientNeed }),
         ...(filters.type && { type: filters.type }),
         ...(filters.difficulty && { difficulty: filters.difficulty }),
@@ -121,6 +125,7 @@ const CreateTest = () => {
       const token = sessionStorage.getItem('adminToken');
       await axios.post('/api/admin/tests', {
         ...testData,
+        programType,
         questions: selectedQuestions,
       }, {
         headers: { Authorization: `Bearer ${token}` }
@@ -141,6 +146,93 @@ const CreateTest = () => {
       {error && <div className="alert alert-danger">{error}</div>}
 
       <form onSubmit={handleSubmit} className="form-card">
+        {/* ─── PROGRAM TYPE (RN/PN) — BOLD TOGGLE, at top of form ─── */}
+        <div className="form-group" style={{
+          padding: '16px',
+          background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
+          borderRadius: '10px',
+          border: '3px solid #1d4ed8',
+          boxShadow: '0 4px 12px rgba(29,78,216,0.15)',
+          marginBottom: '20px'
+        }}>
+          <label className="form-label" style={{
+            color: '#1e3a8a',
+            fontWeight: 800,
+            fontSize: '1.05rem',
+            letterSpacing: '0.5px',
+            display: 'block',
+            marginBottom: '10px'
+          }}>
+            <i className="fas fa-user-graduate me-2"></i>
+            TEST PROGRAM TYPE — Select RN or PN (REQUIRED)
+          </label>
+          <p style={{ color: '#92400e', fontSize: '0.85rem', marginBottom: '12px', fontWeight: 600 }}>
+            ⚠️ This test will only be visible to students in the selected program. The question picker below is filtered to match.
+          </p>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => { setProgramType('NCLEX-RN'); setSelectedQuestions([]); }}
+              style={{
+                flex: '1 1 200px',
+                padding: '18px 24px',
+                fontWeight: 900,
+                fontSize: '1.5rem',
+                letterSpacing: '1px',
+                border: programType === 'NCLEX-RN' ? '4px solid #15803d' : '4px solid #d1d5db',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                background: programType === 'NCLEX-RN' ? '#16a34a' : '#fff',
+                color: programType === 'NCLEX-RN' ? '#fff' : '#15803d',
+                transition: 'all 0.15s',
+                boxShadow: programType === 'NCLEX-RN' ? '0 6px 20px rgba(22,163,74,0.4)' : 'none',
+                transform: programType === 'NCLEX-RN' ? 'scale(1.02)' : 'scale(1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '10px'
+              }}
+            >
+              <i className="fas fa-user-nurse"></i>
+              NCLEX-RN
+            </button>
+            <button
+              type="button"
+              onClick={() => { setProgramType('NCLEX-PN'); setSelectedQuestions([]); }}
+              style={{
+                flex: '1 1 200px',
+                padding: '18px 24px',
+                fontWeight: 900,
+                fontSize: '1.5rem',
+                letterSpacing: '1px',
+                border: programType === 'NCLEX-PN' ? '4px solid #6b21a8' : '4px solid #d1d5db',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                background: programType === 'NCLEX-PN' ? '#9333ea' : '#fff',
+                color: programType === 'NCLEX-PN' ? '#fff' : '#6b21a8',
+                transition: 'all 0.15s',
+                boxShadow: programType === 'NCLEX-PN' ? '0 6px 20px rgba(147,51,234,0.4)' : 'none',
+                transform: programType === 'NCLEX-PN' ? 'scale(1.02)' : 'scale(1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '10px'
+              }}
+            >
+              <i className="fas fa-user-nurse"></i>
+              NCLEX-PN
+            </button>
+          </div>
+          <p style={{
+            marginTop: '10px',
+            fontSize: '0.85rem',
+            color: programType === 'NCLEX-PN' ? '#6b21a8' : '#15803d',
+            fontWeight: 700
+          }}>
+            Currently selected: <strong>{programType}</strong> — test will only be visible to {programType === 'NCLEX-PN' ? 'PN' : 'RN'} students, and the question picker only shows {programType === 'NCLEX-PN' ? 'PN' : 'RN'} questions.
+          </p>
+        </div>
+
         {/* Test Details */}
         <div className="form-group">
           <label className="form-label">Test Title</label>

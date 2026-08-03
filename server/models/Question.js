@@ -151,6 +151,17 @@ const questionSchema = new mongoose.Schema({
     required: true
   },
 
+  // Program type — RN or PN. Questions are strictly partitioned so PN
+  // students only see PN questions and RN students only see RN questions.
+  // Defaults to NCLEX-RN because all legacy questions (pre-PN-split) are RN.
+  programType: {
+    type: String,
+    enum: ['NCLEX-RN', 'NCLEX-PN'],
+    default: 'NCLEX-RN',
+    required: true,
+    index: true
+  },
+
   // Subject category — 13 NCLEX subject areas (no subcategory).
   // Used for the "Subjects" tab on student dashboard / Create Test.
   category: {

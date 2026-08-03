@@ -1,7 +1,7 @@
 /* global importScripts */
 /* Unified service worker: installable PWA caching + Firebase background messaging */
 
-const SW_VERSION = 'nki-app-sw-v6';
+const SW_VERSION = 'nki-app-sw-v7';
 const APP_SHELL_CACHE = `${SW_VERSION}-shell`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const LOCALHOST_HOSTNAMES = new Set(['localhost', '127.0.0.1']);
