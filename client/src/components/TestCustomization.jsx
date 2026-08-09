@@ -8,25 +8,6 @@ import './TestCustomization.css';
 const CLIENT_NEEDS_CATEGORIES = NCLEX_CLIENT_NEEDS_CATEGORIES;
 
 const TestCustomization = () => {
-  // ─── Normalize key for client-needs lookups ───
-  const normalizeKey = (value) => {
-    const base = String(value || '')
-      .trim()
-      .toLowerCase()
-      .replace(/['']/g, '')
-      .replace(/\band\b/g, '&')
-      .replace(/\s*\/\s*/g, '/')
-      .replace(/\s*&\s*/g, '&')
-      .replace(/[(),.-]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    return base
-      .replace(/[/&]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  };
-
   // ─── Wizard step ───
   const [step, setStep] = useState(1);
 
@@ -114,14 +95,16 @@ const TestCustomization = () => {
     setTutorMode(checked);
   };
 
+  // Look up counts by the canonical clientNeed name (NOT normalized).
+  // The server's /api/student/client-needs-counts endpoint returns counts keyed
+  // by the exact canonical name (e.g. "Management of Care"), so normalizing
+  // the key to lowercase breaks the lookup and always returns 0.
   const getClientNeedCount = (clientNeed) => {
-    const key = normalizeKey(clientNeed);
-    return clientNeedsCounts?.[key] || 0;
+    return clientNeedsCounts?.[clientNeed] || 0;
   };
 
   const getClientNeedNgnCount = (clientNeed) => {
-    const key = normalizeKey(clientNeed);
-    return clientNeedsNgnCounts?.[key] || 0;
+    return clientNeedsNgnCounts?.[clientNeed] || 0;
   };
 
   const handleClientNeedToggle = (clientNeed) => {
@@ -297,8 +280,13 @@ const TestCustomization = () => {
   }, [questionCount, questionRangeMax, questionRangeMin, testType]);
 
   // ─── Computed stats ───
-  const activeStatusCounts = clientNeedStatusCounts || statusCounts;
-  const activeNgnStatusCounts = clientNeedNgnStatusCounts;
+  // Use the SPLIT (clientNeeds = normal-only, clientNeedsNgn = NGN-only) when both
+  // are available. Otherwise fall back to statusCounts which is ALL questions
+  // (normal + NGN) — and in that case do NOT add clientNeedsNgn on top, otherwise
+  // NGN questions get double-counted (NORMAL + NGN + NGN).
+  const useSplitCounts = clientNeedStatusCounts && clientNeedNgnStatusCounts;
+  const activeStatusCounts = useSplitCounts ? clientNeedStatusCounts : (statusCounts || {});
+  const activeNgnStatusCounts = useSplitCounts ? clientNeedNgnStatusCounts : null;
 
   // Total question bank respecting examMode (showNormalCount/showNgnCount defined above)
   const totalNgnBank = activeNgnStatusCounts?.total || 0;

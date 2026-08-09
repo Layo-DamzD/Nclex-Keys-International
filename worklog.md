@@ -938,3 +938,463 @@ Stage Summary:
 - All future commits will use the correct author
 - Live site shows "NCLEX KEYS International Institute" branding everywhere
 - Render backend STILL DOWN — needs manual restart (cannot fix from code)
+
+---
+Task ID: 10
+Agent: Main Agent
+Task: Split question bank by RN/PN — PN students see 0 questions because all 1,070 existing questions are RN-only. Add RN/PN program type to questions, tests, and student-side filtering. Admin upload form needs BOLD toggle buttons (not dropdown) under the question type selector.
+
+User spec for the toggle:
+  "dont make it a drop-down make it like a horizontal button to switch
+   between rn and pn upload not the dropdown if it is the dropdown then
+   people might skip it so add the button under the question type selector
+   so it will be 2button RN and PN make them bold enough even a blind
+   man can see it"
+
+Work Log:
+
+1) SCHEMA CHANGES
+   - Question.js: added programType field (enum NCLEX-RN/NCLEX-PN, default
+     NCLEX-RN, required, indexed)
+   - Test.js: added programType field (same constraints)
+   - Both have index for fast filtering
+
+2) BACKFILL SCRIPT — /home/z/my-project/scripts/backfill-program-type.js
+   - Backfilled 1,070 Questions → programType=NCLEX-RN
+   - Backfilled 13 Tests → programType=NCLEX-RN
+   - Backfilled 7 legacy Students → program=NCLEX-RN (they had no program set)
+   - All backfills safe — defaults to RN since all current content is RN
+
+3) ADMIN CONTROLLER (adminController.js)
+   - createQuestion: accepts programType from body (defaults NCLEX-RN)
+   - getQuestions: accepts ?programType=NCLEX-RN|NCLEX-PN|ALL filter
+   - bulkImportQuestions: accepts 'programtype' CSV column (RN/PN/NCLEX-RN/
+     NCLEX-PN, case-insensitive, defaults NCLEX-RN)
+   - exportQuestions: now includes programtype column in CSV export
+   - Upsert key includes programType so RN+PN versions of same question
+     text are treated as separate records (not duplicates)
+   - createAdminTest: accepts programType, verifies all selected questions
+     match the test's programType (prevents RN questions in PN tests)
+
+4) STUDENT CONTROLLER (studentController.js) — filter ALL fetches by program
+   - countQuestionBank(programType): now takes optional program filter
+   - getDashboardStats: loads student.program, passes to countQuestionBank
+   - getAvailableTests: filter by programType + date (existing date filter)
+   - getAssignedTests: same
+   - getPreparedTest: 403 if test.programType !== student.program
+   - generateTest (Create Test flow): pool filtered by studentProgram
+     (also handles caseStudy mode — keeps programType filter)
+   - startCATSession: loads studentProgram, all CAT pool queries filtered
+     (assessment mode + CAT mode + medium fallback all filtered)
+   - getQuestionStatusCounts: allQuestions filtered by studentProgram
+   - getClientNeedsCounts: same
+   - getPerformanceDataDetailed: same
+
+5) ADMIN UI — THE BOLD RN/PN TOGGLE (per user spec)
+   - UploadQuestion.jsx:
+     * Added programType state, defaults to NCLEX-RN
+     * Added BIG BOLD toggle DIRECTLY UNDER the question type selector
+     * Toggle style: yellow gradient background, 3px blue border, 1.05rem
+       label "PROGRAM TYPE — Select RN or PN (REQUIRED)", warning text
+       "⚠️ This determines which students see the question", two big
+       buttons side-by-side:
+         - NCLEX-RN button: 1.5rem font, 900 weight, green when active
+           (#16a34a), 4px green border when active, scale(1.02), shadow
+         - NCLEX-PN button: same but purple (#9333ea) when active
+       Active button shows "Currently selected: NCLEX-RN — this question
+       will only be visible to RN students."
+     * handleSubmit + handleSaveDraft both include programType in payload
+     * getCurrentFormData includes programType (so draft auto-save picks it up)
+     * Edit mode + draft recovery both load programType from existing data
+     * Bulk import help text updated to document the new programtype column
+
+   - CreateTest.jsx:
+     * Same bold toggle at top of form (before test title)
+     * Question picker auto-filtered by selected programType (fetchQuestions
+       passes programType to /api/admin/questions)
+     * Switching program clears selectedQuestions (so you don't accidentally
+       submit RN questions in a PN test)
+     * handleSubmit passes programType in POST /api/admin/tests payload
+
+   - ManageQuestions.jsx:
+     * Added programType filter state (default 'ALL')
+     * Bold RN/PN/ALL filter buttons at start of filter row (blue border,
+       active state fills with color: ALL=blue, RN=green, PN=purple)
+     * Each question row now shows color-coded RN/PN badge next to type badge
+       (green for RN, purple for PN, 800 weight, impossible to miss)
+
+6) SERVICE WORKER bumped v6 → v7 to force clients to refresh cached admin UI
+
+7) BUILD + DEPLOY
+   - Local build succeeded (4.23s, 237 modules)
+   - Committed as 2103467f, pushed to main
+   - Vercel deploy confirmed live:
+     * Site returns HTTP 200 with new JS bundle hash (CX1ayqsP.js)
+     * SW_VERSION = v7 confirmed at /app-sw.js
+     * Title still shows "NCLEX KEYS International Institute" (SEO rebrand preserved)
+
+HOW THE UPLOAD WORKS NOW:
+
+  Single Question Upload (admin → Upload Question page):
+    1. Pick question type (multiple-choice, sata, etc.) — top of form
+    2. Pick PROGRAM TYPE — BIG BOLD BUTTONS directly under type selector
+       (yellow highlighted box, blue border, can't miss it)
+       - Tap NCLEX-RN (green) or NCLEX-PN (purple)
+    3. Fill in client need, category, question text, options, answer, rationale
+    4. Save → question is tagged with selected programType
+    5. Only students in that program will see this question
+
+  Bulk CSV Upload (admin → Upload Question page → scroll to bottom):
+    1. CSV now has a 'programtype' column (between type and clientneed)
+    2. Each row: programtype = NCLEX-RN or NCLEX-PN (or just RN/PN)
+    3. If column is missing entirely, all rows default to NCLEX-RN
+    4. Upload → each question tagged per its row's programtype
+
+  Test Creation (admin → Create Test):
+    1. Pick PROGRAM TYPE at top of form (same bold toggle)
+    2. Question picker only shows questions of that program
+    3. Test is tagged with that programType
+    4. Only students in that program see the test
+
+STUDENT EXPERIENCE:
+  - PN students: only see PN questions + PN tests + PN dashboard counts
+  - RN students: only see RN questions + RN tests + RN dashboard counts
+  - PN student trying to access RN test via direct URL: 403 error
+  - New PN students: will see 0 questions until admin uploads PN content
+    (this is CORRECT behavior — better to show 0 than to show RN content
+     that isn't relevant to their exam)
+
+Stage Summary:
+- Schema: Question + Test have programType field (required, indexed)
+- DB: 1,070 questions + 13 tests + 7 students backfilled to NCLEX-RN
+- Server: every student-facing query filters by student.program
+- Admin UI: BOLD RN/PN toggle under type selector (per user spec),
+  color-coded badges on question list, RN/PN/ALL filter buttons
+- CSV: programtype column accepted (defaults RN if missing)
+- Service worker bumped v7 to force UI refresh
+- Live on Vercel: confirmed via SW_VERSION + new JS bundle hash
+
+---
+Task ID: 11
+Agent: Main Agent
+Task: Upload NGN Bowtie case study — Acute Cardiogenic Pulmonary Edema (RN content). User said "all the questions I'll be sending to you are rn not pn" and "upload it very well it is case study everything".
+
+Work Log:
+1) Inspected existing bowtie case studies in DB to confirm exact data
+   shape — correctAnswer is an object with keys: condition, actionLeft,
+   actionRight, parameterLeft, parameterRight (string values, NOT
+   letters/indices).
+
+2) Built upload script: /home/z/my-project/scripts/upload-bowtie-pulmonary-edema.js
+   - Inserts CaseStudy (type=bowtie) + linked Question (type=case-study,
+     caseStudyType=bowtie, programType=NCLEX-RN) in one transaction-style
+     sequence. Mirrors caseStudyController.buildLinkedQuestionPayload but
+     adds explicit programType=NCLEX-RN.
+   - Idempotent: aborts if a CaseStudy with the same title already exists
+     (prevents accidental duplicate uploads on re-run).
+
+3) Mapping decisions (from user-provided NCLEX KEYS document):
+   - User-supplied category: "Cardiovascular System / Acute Heart Failure /
+     Pulmonary Edema" → mapped to schema enum 'Critical Care' (closest of
+     the 13 subject categories — life-threatening acute event).
+   - User-supplied clientNeed: "Physiological Integrity" (broad NCLEX
+     domain) → mapped to schema enum 'Physiological Adaptation' (the
+     subcategory under Physiological Integrity that covers Medical
+     Emergencies such as acute pulmonary edema).
+   - Difficulty: 'hard' (acute emergency, multiple system involvement).
+   - isNextGen: true on the linked Question.
+
+4) Bowtie payload:
+   - bowtieCondition (4): Pulmonary embolism, Acute cardiogenic pulmonary
+     edema [CORRECT], Right-sided heart failure, COPD exacerbation.
+   - bowtieActions (6): High Fowler's position [CORRECT], IV furosemide
+     [CORRECT], Encourage oral fluids, Place flat in bed, Oxygen therapy,
+     Restrict all movement 48h.
+   - bowtieParameters (6): Oxygen saturation [CORRECT], Presence of
+     crackles, Daily bowel movements, Urine output [CORRECT], Serum
+     bilirubin, Pupillary response.
+   - correctAnswer: { condition, actionLeft, actionRight, parameterLeft,
+     parameterRight } — all 5 fields populated with the literal option
+     strings (matching the existing bowtie format).
+   - Full NCLEX KEYS rationale (Major Concept, Correct Condition,
+     Incorrect Conditions, Correct/Incorrect Actions, Correct/Incorrect
+     Parameters, NCLEX Keys Reasoning) attached as rationale text.
+   - Patient scenario (with vitals + assessment findings) stored both as
+     CaseStudy.scenario AND as a "Nurse's Note" section so the bowtie
+     question's visibleSectionIds references it correctly.
+
+5) Executed script against production MongoDB:
+   - CaseStudy saved: 6a770605e8c4e4794d4428bc
+   - Linked Question saved: 6a770605e8c4e4794d4428c0
+   - linkedQuestionId back-reference stored on CaseStudy.
+
+6) Verification script /home/z/my-project/scripts/verify-bowtie-upload.js
+   confirms:
+   - RN student sees this question? ✅ YES
+   - PN student sees this question? ✅ NO (correct — RN/PN split from
+     Task ID 10 is properly enforced)
+   - All bowtie fields intact (4 conditions, 6 actions, 6 parameters,
+     5-field correctAnswer object).
+   - Question bank totals after upload: RN = 1103, PN = 36.
+
+Stage Summary:
+- New NGN Bowtie case study live in DB for RN students only.
+- Title: "NGN Bowtie — Acute Cardiogenic Pulmonary Edema"
+- Category: Critical Care | Client Need: Physiological Adaptation
+- CaseStudy ID: 6a770605e8c4e4794d4428bc
+- Question ID:  6a770605e8c4e4794d4428c0
+- Both scripts persisted in /home/z/my-project/scripts/ for re-use /
+  audit. The upload script is idempotent — re-running it will safely
+  abort with a "already exists" message rather than duplicate.
+- PN student dashboard issue: user mentioned "the pn student dashboard
+  is saying [something] I will screenshot later" — deferring that fix
+  until user provides the screenshot. RN dashboard is unaffected by
+  this upload (RN counts simply went from 1102 → 1103).
+
+---
+Task ID: 12
+Agent: Main Agent
+Task: User requested rationale reformatting for the existing Pulmonary Edema Bowtie (Task ID 11) + upload of 3 additional NGN Bowtie case studies (Air Embolism / VT-Cardiogenic Shock / SSRI Suicide Risk). All RN. User spec: "Use your daft sense and space out the rationale nah" — wanted sections (Major Concept → Correct Condition → Incorrect Options → Correct Options → NCLEX KEYS Reasoning) with BOLD headings and clear spacing. Also confirmed "the initial presentation is what you put in nurses note too nah" — scenario stays in the Nurse's Note section (already done in Task 11).
+
+Work Log:
+
+1) INSPECTED RationaleContent.jsx to confirm what formatting the renderer
+   supports. Found:
+   - `**bold text**` on its own line → renders as bold heading (h2 style)
+   - `**bold**` inline → bold span
+   - `---` on its own line → horizontal rule separator
+   - Bullets (`- item`) and numbered lists (`1. item`) supported
+   - Tables supported
+   - `{{image_url}}` for inline images (existing feature from Task 3)
+
+2) Designed rationale structure that satisfies user's "space out + bold"
+   spec while preserving full pedagogical content:
+   ```
+   **MAJOR CONCEPT**
+   (intro paragraph)
+
+   ---
+   **CORRECT CONDITION**
+   - **B. <text>**
+     <why correct>
+
+   ---
+   **INCORRECT CONDITIONS**
+   - **A. <text>** — <why incorrect>
+   - **C. <text>** — <why incorrect>
+   - **D. <text>** — <why incorrect>
+
+   ---
+   **CORRECT NURSING ACTIONS**
+   - **A. <text>**
+     <why correct>
+   - **B. <text>**
+     <why correct>
+
+   ---
+   **INCORRECT NURSING ACTIONS**
+   - **<letter>. <text>** — <why incorrect>
+
+   ---
+   **CORRECT MONITORING PARAMETERS**
+   - **<letter>. <text>**
+     <why correct>
+
+   ---
+   **INCORRECT MONITORING PARAMETERS**
+   - **<letter>. <text>** — <why incorrect>
+
+   ---
+   **NCLEX KEYS REASONING**
+   (final reasoning with numbered takeaways)
+   ```
+
+3) Built shared helper buildRationale(opts) that produces the above
+   structure from a structured input object. Reusable for all 4 bowties
+   and any future uploads.
+
+4) Built single batch script: /home/z/my-project/scripts/upload-bowties-batch.js
+   - Bowtie #1 (Pulmonary Edema): PATCH mode — finds existing CaseStudy
+     + linked Question from Task ID 11, updates the rationale with the
+     new structured format. Leaves bowtieCondition/Actions/Parameters
+     and correctAnswer intact.
+   - Bowties #2, #3, #4: NEW mode — inserts CaseStudy + linked Question
+     with programType=NCLEX-RN, caseStudyType=bowtie, isNextGen=true.
+
+5) Mapping decisions:
+   - Air Embolism: category=Critical Care, clientNeed=Physiological
+     Adaptation (acute hemodialysis emergency)
+   - VT with Cardiogenic Shock: category=Critical Care, clientNeed=
+     Physiological Adaptation (periarrest arrhythmia)
+   - SSRI Suicide Risk: category=Mental Health, clientNeed=Psychosocial
+     Integrity (psychiatric safety assessment)
+
+6) Executed script against production MongoDB. All 4 bowties verified:
+   - All have **MAJOR CONCEPT** heading ✅
+   - All have **CORRECT CONDITION** heading ✅
+   - All have **NCLEX KEYS REASONING** heading ✅
+   - All have 7 --- separators (between each section) ✅
+   - Rationale lengths: 6441 / 6352 / 6926 / 7150 chars (substantial)
+   - correctAnswer object intact on all 4 (5 fields each)
+   - 4 conditions, 6 actions, 6 parameters on each
+
+7) RN vs PN visibility verified:
+   - All 4 bowties visible to RN students ✅
+   - All 4 bowties blocked from PN students ✅
+   - Question bank totals: RN = 1106 (was 1103), PN = 36 (unchanged)
+
+Stage Summary:
+- 4 NGN Bowtie case studies now live in DB for RN students:
+  1. NGN Bowtie — Acute Cardiogenic Pulmonary Edema (PATCHED, was Task 11)
+     CaseStudy._id: 6a770605e8c4e4794d4428bc
+     Question._id:  6a770605e8c4e4794d4428c0
+  2. NGN Bowtie — Venous Air Embolism During Hemodialysis (NEW)
+     CaseStudy._id: 6a7708c27908abbc9ecccbf6
+     Question._id:  6a7708c27908abbc9ecccbfa
+  3. NGN Bowtie — Ventricular Tachycardia with Cardiogenic Shock Post-MI (NEW)
+     CaseStudy._id: 6a7708c37908abbc9eccccbff
+     Question._id:  6a7708c37908abbc9ecccc03
+  4. NGN Bowtie — Escalating Suicide Risk During Early SSRI Therapy (NEW)
+     CaseStudy._id: 6a7708c47908abbc9ecccc08
+     Question._id:  6a7708c57908abbc9ecccc0c
+- Rationale format: structured with bold headings + horizontal rules
+  between sections, per user spec. RationaleContent.jsx renders
+  `**Heading**` on its own line as a bold h2-style heading.
+- Reusable buildRationale() helper lives in the upload script — can
+  be extracted into a shared lib if more questions need this format.
+- PN dashboard screenshot still pending — user said "I will screenshot
+  later" in the previous message. Deferred until user provides it.
+
+---
+Task ID: 13
+Agent: Main Agent
+Task: Upload NGN 6-Layered Case Study — "The Client Who Just Needs Dialysis" (renal system / AKI / hyperkalemia / hemodialysis complications). User spec: "Not just bowtie oh each question type has different rationale structure so once you see anything that has heading bolden it" — meaning ALL rationales (any question type) should use the bold-heading format, not just bowties.
+
+Work Log:
+
+1) INSPECTED data shapes per question type:
+   - Checked CaseStudyBuilder.jsx save handlers (lines 470-557) and
+     TestSession.jsx grading functions (lines 1263-1320).
+   - Confirmed exact field requirements for each type:
+     * multiple-choice: options[], correctAnswer = single letter "A"|"B"...
+     * sata: options[], correctAnswer = array of letters ["A","C","D"]
+     * highlight: questionText, highlightSelectableWords (indices),
+       highlightCorrectWords (indices), correctAnswer = "word1|word2"
+       — BUT existing renderer (TestSession.jsx lines 2067-2140) only
+       supports SINGLE-word selection. Single answer stored per question.
+       isHighlightCorrect() returns true if user picked ANY correct
+       word. Unsuitable for "select 5 of 9".
+     * cloze-dropdown: clozeTemplate (with {{blankN}}), clozeBlanks[]
+       = [{key, options[], correctAnswer}]. correctAnswer MUST be an
+       OBJECT {blank1: '...', blank2: '...'} for isClozeDropdownCorrect
+       to work.
+     * drag-drop: options[] in CORRECT order (renderer shuffles them).
+       correctAnswer = "item1|item2|item3|item4" (pipe-joined correct
+       sequence). isDragDropCorrect() does strict string comparison.
+     * matrix: matrixColumns[], matrixRows[] = [{rowText, rowLabel,
+       correctColumns: [idx]}]. correctAnswer = array of arrays.
+       scoreMatrix() gives partial credit.
+     * bowtie: bowtieCondition/Actions/Parameters[], correctAnswer =
+       {condition, actionLeft, actionRight, parameterLeft,
+       parameterRight} object.
+
+2) LAYER 2 DESIGN DECISION — converted "Highlight 5 findings" → SATA:
+   - The user-supplied document specified a Highlight question asking
+     the candidate to highlight 5 of 9 findings.
+   - The existing highlight renderer only supports single-word
+     selection (one stored answer per question).
+   - SATA is functionally equivalent ("Select all that apply") and
+     works correctly with the existing renderer + grading logic
+     (evaluateSataAnswer at line 1322 gives partial credit, totalMarks
+     = number of correct options).
+   - The 9 findings became the 9 SATA options; the 5 correct findings
+     became correctAnswer = ['A','C','D','G','H'].
+   - Documented this decision in the upload script's header comment
+     so it's auditable.
+
+3) BUILT upload script: /home/z/my-project/scripts/upload-case-study-dialysis-6layer.js
+   - Single CaseStudy (type='6-question') with 6 questions of 6
+     different types.
+   - Each question's rationale uses the bold-heading format:
+       **MAJOR CONCEPT** → intro paragraph
+       ---
+       **CORRECT ANSWER** / **CORRECT SELECTIONS** / **CORRECT ORDER** /
+         **IMPROVEMENT** / etc. (type-specific)
+       ---
+       **INCORRECT OPTIONS** / **INCORRECT SELECTIONS** / etc.
+       ---
+       **CLOSEST DISTRACTOR**
+       ---
+       **NCLEX KEYS REASONING** → final reasoning
+   - RationaleContent.jsx renders `**bold**` on its own line as a
+     bold h2-style heading, and `---` as a horizontal rule.
+   - Linked Question created with programType=NCLEX-RN,
+     caseStudyType='layered' (mapped from '6-question' per
+     CASE_STUDY_TYPE_MAP in caseStudyController.js), isNextGen=true.
+   - Idempotent: aborts if a CaseStudy with the same title already
+     exists.
+
+4) Question-by-question payload:
+   - Layer 1 (MC, prioritization): 4 options, correctAnswer='C'
+     (76yo CKD with weakness + bradycardia + "strange chest")
+   - Layer 2 (SATA, recognize cues): 9 findings, correctAnswer=
+     ['A','C','D','G','H'] (HR 48, can't lift legs, crackles, oliguria,
+     ibuprofen use)
+   - Layer 3 (Cloze-dropdown, analyze cues): 3 blanks, each with 4
+     options. correctAnswer object maps each blank to the full option
+     string ("A. Acute kidney injury with severe hyperkalemia", etc.)
+   - Layer 4 (Drag-drop, take action): 4 interventions in correct
+     order: monitoring → calcium gluconate → insulin+dextrose →
+     dialysis. correctAnswer = pipe-joined string.
+   - Layer 5 (Matrix, evaluate outcomes): 3 columns
+     (Improvement/Requires Continued Monitoring/Immediate
+     Deterioration), 6 finding rows. correctAnswer = [[0],[0],[1],
+     [1],[2],[2]].
+   - Layer 6 (Bowtie, respond to complication): 4 conditions, 6
+     actions, 6 parameters. correctAnswer = {condition: 'Venous air
+     embolism', actionLeft: 'Stop the dialysis...', actionRight:
+     'Place on left side head lowered', parameterLeft: 'Oxygen
+     saturation', parameterRight: 'Hemodynamic status'}.
+
+5) EXECUTED script against production MongoDB. All 6 layers verified:
+   - All 6 questions have **MAJOR CONCEPT** heading ✅
+   - All 6 questions have **NCLEX KEYS REASONING** heading ✅
+   - Number of --- separators per question: 4, 4, 4, 4, 5, 8
+     (bowtie has more because it has Correct/Incorrect for Condition,
+     Actions, AND Parameters — 3 separate sections)
+   - Rationale lengths: 4027 / 4039 / 4150 / 3461 / 3021 / 6265 chars
+   - correctAnswer shapes all match the grading function expectations:
+     * MC: single letter ✅
+     * SATA: array of letters ✅
+     * Cloze: object {blank1, blank2, blank3} ✅
+     * Drag-drop: pipe-joined string ✅
+     * Matrix: array of arrays ✅
+     * Bowtie: object with all 5 keys ✅
+
+6) RN vs PN visibility verified:
+   - RN student sees this case study? ✅ YES
+   - PN student sees this case study? ✅ NO (correct)
+   - Question bank totals: RN = 1107 (was 1106, +1 new case study),
+     PN = 36 (unchanged).
+
+Stage Summary:
+- New NGN 6-Layered Case Study live in DB for RN students:
+  Title: NGN 6-Layered Case Study — The Client Who "Just Needs Dialysis"
+  Category: Critical Care | Client Need: Physiological Adaptation
+  CaseStudy._id: 6a770b85e979ce7e9dc94827
+  Question._id:  6a770b85e979ce7e9dc94839
+  Type: 6-question (layered) | 6 sub-questions | 6 different types
+
+- All rationales use the bold-heading format (MAJOR CONCEPT → CORRECT
+  → INCORRECT → CLOSEST DISTRACTOR → NCLEX KEYS REASONING) with ---
+  horizontal rules between sections. RationaleContent.jsx renders
+  these as bold h2 headings.
+
+- Design decision documented in script: Layer 2 was converted from
+  Highlight (single-select limitation in existing renderer) to SATA
+  (functionally equivalent "select 5 of 9"). If user wants true
+  multi-select highlight, that requires a frontend enhancement to
+  TestSession.jsx + TestReviewExamView.jsx to support array answers
+  for highlight questions.
+
+- PN dashboard screenshot still pending from previous message.

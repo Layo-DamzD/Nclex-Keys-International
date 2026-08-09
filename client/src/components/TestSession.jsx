@@ -1817,7 +1817,7 @@ const TestSession = () => {
             {currentQ.scenario && (
               <div className="scenario-box p-3 mb-3 bg-light border rounded">
                 <h5>Scenario</h5>
-                <p>{currentQ.scenario}</p>
+                <RationaleContent text={currentQ.scenario} />
               </div>
             )}
 
@@ -1829,7 +1829,7 @@ const TestSession = () => {
                   return (
                     <div key={sectionId} className="section-box p-3 mb-3 bg-white border rounded">
                       <h6>{section._displayLabel || section.title}</h6>
-                      <p>{section._displayContent || section.content}</p>
+                      <RationaleContent text={section._displayContent || section.content} />
                     </div>
                   );
                 })}

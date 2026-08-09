@@ -686,7 +686,7 @@ const TestReviewExamView = ({
                 color: '#1e3a5f'
               }}>
                 <strong style={{ color: '#1d4ed8' }}>📋 Case Scenario:</strong><br />
-                {active.scenario}
+                <RationaleContent text={active.scenario} />
               </div>
             )}
 
