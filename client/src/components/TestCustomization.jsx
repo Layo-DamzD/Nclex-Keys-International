@@ -744,7 +744,11 @@ const TestCustomization = () => {
               {
                 key: 'all',
                 label: 'Total Available',
-                count: totalQuestionBank,
+                // IMPORTANT: count must be NORMAL-ONLY here. The rendering below
+                // computes `combined = count + ngnCount`, so if count already
+                // includes NGN (e.g. via totalQuestionBank = normal+NGN) the NGN
+                // portion gets added twice → counter shows ~2x the real NGN count.
+                count: showNormalCount ? normalBankTotal : 0,
                 ngnCount: showNgnCount ? totalNgnBank : 0,
                 color: '#4338ca', bg: '#eef2ff', desc: 'All questions in your QBank'
               }
