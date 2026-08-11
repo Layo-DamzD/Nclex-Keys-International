@@ -1426,6 +1426,229 @@ const sendNewDeviceFaceVerifyFailedEmail = async ({
   }
 };
 
+// === CPR (Clinical / Candidate Performance Report) ============================
+// Sent automatically after a student completes an Assessment or CAT session.
+// Mirrors the official NCLEX Candidate Performance Report: pass/fail, theta,
+// confidence, per-Client-Need breakdown, strengths/weaknesses, and study tips.
+//
+// `answers` is the saved TestResult.answers array — each entry has at least:
+//   { isCorrect, clientNeed, category, parentCaseStudyId, questionId }
+// `testResult` is the saved TestResult doc with: theta, se, percentage, passed,
+//   totalQuestions, score, totalPoints, earnedPoints, timeTaken, testType.
+const sendCPRReportEmail = async ({
+  to,
+  studentName = 'there',
+  testType = 'assessment', // 'assessment' | 'cat'
+  testResult,
+  answers = []
+}) => {
+  if (!isEmailConfigured()) {
+    return { sent: false, reason: 'not_configured' };
+  }
+  const transporter = createTransporter();
+  if (!transporter) {
+    return { sent: false, reason: 'transporter_unavailable' };
+  }
+
+  const displayName = studentName || 'there';
+  const isCat = String(testType).toLowerCase() === 'cat';
+  const testLabel = isCat ? 'CAT Adaptive Test' : 'Assessment';
+
+  // Pass/fail — for CAT, `passed` may be null (CAT has no binary pass/fail mid-run)
+  // In that case we derive from theta: theta >= -0.18 ≈ NCLEX pass threshold (95% CI)
+  const passed = testResult?.passed === true
+    || (testResult?.passed === null && typeof testResult?.theta === 'number' && testResult.theta >= -0.18);
+  const passLabel = passed ? 'PASSED' : 'NEEDS IMPROVEMENT';
+  const passColor = passed ? '#16a34a' : '#dc2626';
+  const passBg = passed ? '#dcfce7' : '#fee2e2';
+
+  // Theta / SE / confidence
+  const theta = Number(testResult?.theta ?? 0).toFixed(2);
+  const se = Number(testResult?.se ?? 0).toFixed(2);
+  const seNum = Number(testResult?.se ?? 1);
+  const confPct = isFinite(seNum) ? Math.max(0, Math.min(100, Math.round((1 - seNum) * 100))) : 0;
+  const confLabel = confPct >= 95 ? 'Very High'
+    : confPct >= 80 ? 'High'
+    : confPct >= 60 ? 'Moderate'
+    : confPct >= 40 ? 'Low' : 'Very Low';
+
+  // Per-Client-Need breakdown — bucket answers by clientNeed
+  // For case-study sub-questions, clientNeed is on the parent — already mirrored in answer.clientNeed
+  const byCn = {};
+  for (const a of answers) {
+    const cn = a.clientNeed || a.category || 'Uncategorized';
+    if (!byCn[cn]) byCn[cn] = { total: 0, correct: 0 };
+    byCn[cn].total += 1;
+    if (a.isCorrect === true) byCn[cn].correct += 1;
+  }
+  // Sort: weakest first (lowest %) so the student sees priorities at the top
+  const cnRows = Object.entries(byCn)
+    .map(([cn, v]) => ({
+      cn,
+      total: v.total,
+      correct: v.correct,
+      pct: v.total > 0 ? Math.round((v.correct / v.total) * 100) : 0
+    }))
+    .sort((a, b) => a.pct - b.pct);
+
+  const overallPct = testResult?.percentage ?? 0;
+  const totalQuestions = testResult?.totalQuestions ?? answers.length;
+  const correctCount = testResult?.score ?? answers.filter(a => a.isCorrect === true).length;
+  const incorrectCount = answers.filter(a => a.isCorrect === false).length;
+  const partialCount = answers.filter(a => a.isCorrect === 'partial').length;
+  const timeTakenMin = Math.round(Number(testResult?.timeTaken ?? 0));
+
+  // Strengths = top 2 categories by %, Weaknesses = bottom 2 by %
+  const sortedByPct = [...cnRows].sort((a, b) => b.pct - a.pct);
+  const strengths = sortedByPct.slice(0, 2).filter(r => r.pct >= 70);
+  const weaknesses = cnRows.slice(0, 2).filter(r => r.pct < 70);
+
+  // Subject + plain text
+  const subject = `Your NCLEX KEYS Performance Report — ${passLabel} (${testLabel})`;
+  const text = [
+    `Hello ${displayName},`,
+    '',
+    `Here is your Clinical Performance Report for the ${testLabel} you just completed.`,
+    '',
+    `RESULT: ${passLabel}`,
+    `Score: ${correctCount}/${totalQuestions} (${overallPct}%)`,
+    `Ability (theta): ${theta} ± ${se}`,
+    `Confidence: ${confLabel} (${confPct}%)`,
+    `Time taken: ${timeTakenMin} min`,
+    '',
+    'Performance by Client Need:',
+    ...cnRows.map(r => `  • ${r.cn}: ${r.correct}/${r.total} (${r.pct}%)`),
+    '',
+    strengths.length > 0 ? `Strengths: ${strengths.map(s => s.cn).join(', ')}` : '',
+    weaknesses.length > 0 ? `Focus areas: ${weaknesses.map(w => w.cn).join(', ')}` : '',
+    '',
+    'Log in to your dashboard to review detailed rationales for each question.',
+    '',
+    'NCLEX KEYS International Institute'
+  ].filter(Boolean).join('\n');
+
+  // HTML email
+  const cnTableRows = cnRows.map(r => {
+    const status = r.pct >= 70 ? '<span style="color:#16a34a;font-weight:600;">Strong</span>'
+      : r.pct >= 50 ? '<span style="color:#d97706;font-weight:600;">Average</span>'
+      : '<span style="color:#dc2626;font-weight:600;">Weak</span>';
+    const barColor = r.pct >= 70 ? '#16a34a' : r.pct >= 50 ? '#d97706' : '#dc2626';
+    return `
+      <tr>
+        <td style="padding:10px 12px;border-bottom:1px solid #e5e7eb;font-size:14px;">${r.cn}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e5e7eb;text-align:center;font-size:14px;">${r.correct}/${r.total}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e5e7eb;text-align:center;font-size:14px;">
+          <div style="background:#f1f5f9;border-radius:4px;height:8px;width:80px;margin:0 auto;overflow:hidden;">
+            <div style="background:${barColor};height:8px;width:${r.pct}%;"></div>
+          </div>
+          <div style="font-size:12px;color:#64748b;margin-top:2px;">${r.pct}%</div>
+        </td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e5e7eb;text-align:center;font-size:14px;">${status}</td>
+      </tr>`;
+  }).join('');
+
+  const baseUrl = getClientBaseUrl();
+  const html = `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:640px;margin:0 auto;padding:24px;">
+      <div style="background:linear-gradient(135deg,#1d4ed8,#7c3aed);padding:20px 24px;border-radius:12px 12px 0 0;margin:-24px -24px 20px;">
+        <h2 style="margin:0;color:#ffffff;font-size:20px;">NCLEX KEYS International Institute</h2>
+        <p style="margin:4px 0 0;color:#dbeafe;font-size:13px;">Clinical Performance Report (CPR)</p>
+      </div>
+
+      <p>Hello ${displayName},</p>
+      <p>Here is your Clinical Performance Report for the <strong>${testLabel}</strong> you just completed.</p>
+
+      <div style="background:${passBg};border:2px solid ${passColor};border-radius:12px;padding:20px;text-align:center;margin:20px 0;">
+        <div style="font-size:28px;font-weight:700;color:${passColor};letter-spacing:1px;">${passLabel}</div>
+        <div style="font-size:14px;color:#374151;margin-top:6px;">
+          ${correctCount} of ${totalQuestions} correct (${overallPct}%)
+          ${partialCount > 0 ? ` • ${partialCount} partial` : ''}
+          ${incorrectCount > 0 ? ` • ${incorrectCount} incorrect` : ''}
+        </div>
+      </div>
+
+      <table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:16px 0;">
+        <tr>
+          <td style="background:#f8fafc;padding:14px;border:1px solid #e5e7eb;border-radius:8px 0 0 8px;width:33%;">
+            <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">Ability (θ)</div>
+            <div style="font-size:22px;font-weight:700;color:#1d4ed8;margin-top:4px;">${theta}</div>
+            <div style="font-size:11px;color:#64748b;">± ${se} SE</div>
+          </td>
+          <td style="background:#f8fafc;padding:14px;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;width:34%;">
+            <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">Confidence</div>
+            <div style="font-size:22px;font-weight:700;color:#7c3aed;margin-top:4px;">${confPct}%</div>
+            <div style="font-size:11px;color:#64748b;">${confLabel}</div>
+          </td>
+          <td style="background:#f8fafc;padding:14px;border:1px solid #e5e7eb;border-radius:0 8px 8px 0;width:33%;">
+            <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">Time</div>
+            <div style="font-size:22px;font-weight:700;color:#0f766e;margin-top:4px;">${timeTakenMin}</div>
+            <div style="font-size:11px;color:#64748b;">minutes</div>
+          </td>
+        </tr>
+      </table>
+
+      <h3 style="margin:24px 0 10px;color:#1d4ed8;font-size:16px;">Performance by Client Need</h3>
+      <table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
+        <tr style="background:#f1f5f9;">
+          <th style="padding:10px 12px;text-align:left;font-size:12px;color:#475569;text-transform:uppercase;letter-spacing:0.5px;">Category</th>
+          <th style="padding:10px 12px;text-align:center;font-size:12px;color:#475569;text-transform:uppercase;letter-spacing:0.5px;">Score</th>
+          <th style="padding:10px 12px;text-align:center;font-size:12px;color:#475569;text-transform:uppercase;letter-spacing:0.5px;">Progress</th>
+          <th style="padding:10px 12px;text-align:center;font-size:12px;color:#475569;text-transform:uppercase;letter-spacing:0.5px;">Status</th>
+        </tr>
+        ${cnTableRows || '<tr><td colspan="4" style="padding:20px;text-align:center;color:#64748b;">No category data</td></tr>'}
+      </table>
+
+      ${(strengths.length > 0 || weaknesses.length > 0) ? `
+        <table cellpadding="0" cellspacing="0" style="width:100%;margin:20px 0;border-collapse:collapse;">
+          <tr>
+            ${strengths.length > 0 ? `
+              <td style="width:50%;padding:14px;background:#dcfce7;border:1px solid #16a34a;border-radius:8px 8px 0 0;vertical-align:top;">
+                <div style="font-size:12px;color:#16a34a;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">✓ Strengths</div>
+                <div style="font-size:14px;color:#14532d;margin-top:6px;">${strengths.map(s => s.cn).join(', ')}</div>
+              </td>
+            ` : '<td style="width:50%;"></td>'}
+            ${weaknesses.length > 0 ? `
+              <td style="width:50%;padding:14px;background:#fee2e2;border:1px solid #dc2626;border-radius:8px 8px 0 0;vertical-align:top;">
+                <div style="font-size:12px;color:#dc2626;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">⚠ Focus Areas</div>
+                <div style="font-size:14px;color:#7f1d1d;margin-top:6px;">${weaknesses.map(w => w.cn).join(', ')}</div>
+              </td>
+            ` : '<td style="width:50%;"></td>'}
+          </tr>
+        </table>
+      ` : ''}
+
+      <p style="margin:20px 0;">
+        <a href="${baseUrl}/student/dashboard" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;">
+          Review Detailed Rationales
+        </a>
+      </p>
+      <p style="color:#6b7280;font-size:13px;">If the button does not work, go to: ${baseUrl}/student/dashboard</p>
+
+      <p style="margin-top:20px;">Keep practicing — consistency is the key to NCLEX success!</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Team</p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: getMailFrom(),
+      to,
+      subject,
+      text,
+      html
+    });
+    return { sent: true };
+  } catch (error) {
+    const _cat = categorizeSmtpError(error);
+    return {
+      sent: false,
+      reason: _cat.reason,
+      hint: _cat.hint,
+      error: error?.message || 'Unknown email error'
+    };
+  }
+};
+
 module.exports = {
   isEmailConfigured,
   sendPasswordResetEmail,
@@ -1442,6 +1665,7 @@ module.exports = {
   sendStudyMaterialUpdateEmail,
   sendAccountLockedEmail,
   sendNewDeviceFaceVerifyFailedEmail,
+  sendCPRReportEmail,
   getSenderForUser,
   generateSenderEmailForAdmin,
 };

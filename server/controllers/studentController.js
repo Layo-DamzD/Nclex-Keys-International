@@ -9,7 +9,7 @@ const Question = require('../models/Question');
 const StudyMaterial = require('../models/StudyMaterial');
 const Feedback = require('../models/Feedback');
 const ExamSupportMessage = require('../models/ExamSupportMessage');
-const { sendExamSupportUsageEmail } = require('../services/emailService');
+const { sendExamSupportUsageEmail, sendCPRReportEmail } = require('../services/emailService');
 const { NCLEX_CLIENT_NEEDS_CATEGORIES, SUBJECT_CATEGORIES, isValidClientNeed, isValidCategory, normalizeClientNeed } = require('../constants/clientNeeds');
 
 const MAX_FCM_TOKENS_PER_STUDENT = 8;
@@ -2484,7 +2484,28 @@ const submitCATAnswer = async (req, res) => {
       
       // Clear session
       catSessions.delete(studentId);
-      
+
+      // ── Send Clinical Performance Report (CPR) email ──
+      // Fire-and-forget — don't block the API response on email delivery.
+      // Only sends if SMTP/Brevo is configured; failures are logged but non-blocking.
+      (async () => {
+        try {
+          const cprUser = await User.findById(studentId).select('email name firstName');
+          if (cprUser && cprUser.email) {
+            const cprResult = await sendCPRReportEmail({
+              to: cprUser.email,
+              studentName: cprUser.firstName || cprUser.name || 'there',
+              testType: session.testType,
+              testResult,
+              answers
+            });
+            console.log(`[CPR] Email send to ${cprUser.email}:`, cprResult.sent ? 'OK' : `FAILED (${cprResult.reason || cprResult.error})`);
+          }
+        } catch (cprErr) {
+          console.error('[CPR] Failed to send performance report email:', cprErr.message);
+        }
+      })();
+
       return res.json({
         status: 'completed',
         result: testResult
@@ -4100,6 +4121,28 @@ const exitCATSession = async (req, res) => {
       // Clean up CAT session
       catSessions.delete(studentId);
       await CatSession.deleteMany({ student: studentId });
+
+      // ── Send Clinical Performance Report (CPR) email for early-exit too ──
+      // Only send if the student actually answered at least 1 question.
+      if (answers.length > 0) {
+        (async () => {
+          try {
+            const cprUser = await User.findById(studentId).select('email name');
+            if (cprUser && cprUser.email) {
+              const cprResult = await sendCPRReportEmail({
+                to: cprUser.email,
+                studentName: cprUser.name || 'there',
+                testType: catSession.testType || 'cat',
+                testResult: inProgressResult,
+                answers
+              });
+              console.log(`[CPR exit] Email send to ${cprUser.email}:`, cprResult.sent ? 'OK' : `FAILED (${cprResult.reason || cprResult.error})`);
+            }
+          } catch (cprErr) {
+            console.error('[CPR exit] Failed to send performance report email:', cprErr.message);
+          }
+        })();
+      }
 
       res.json({
         testResultId: inProgressResult._id,
