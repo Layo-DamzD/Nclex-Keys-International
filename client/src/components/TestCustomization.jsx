@@ -921,6 +921,8 @@ const TestCustomization = () => {
         correct: entry.correct || 0,
         incorrect: entry.incorrect || 0,
         correctOnReattempt: entry.correctOnReattempt || 0,
+        marked: entry.marked || 0,
+        omitted: entry.omitted || 0,
         total: entry.total || 0
       };
     };
@@ -929,13 +931,15 @@ const TestCustomization = () => {
     const aggregateSelected = (list, allList, getFn, isNgn) => {
       const allSelected = list.length === 0 || list.length === allList.length;
       const effectiveList = allSelected ? allList : list;
-      const totals = { unused: 0, correct: 0, incorrect: 0, correctOnReattempt: 0, total: 0 };
+      const totals = { unused: 0, correct: 0, incorrect: 0, correctOnReattempt: 0, marked: 0, omitted: 0, total: 0 };
       for (const item of effectiveList) {
         const s = getFn(item, isNgn);
         totals.unused += s.unused;
         totals.correct += s.correct;
         totals.incorrect += s.incorrect;
         totals.correctOnReattempt += s.correctOnReattempt;
+        totals.marked += s.marked;
+        totals.omitted += s.omitted;
         totals.total += s.total;
       }
       return totals;
@@ -998,7 +1002,7 @@ const TestCustomization = () => {
                 {(showNormalCount ? normalAgg.total : 0) + (showNgnCount ? ngnAgg.total : 0)}
               </span>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
               <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #e0e7ff' }}>
                 <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#64748b' }}>
                   {(showNormalCount ? normalAgg.unused : 0) + (showNgnCount ? ngnAgg.unused : 0)}
@@ -1022,6 +1026,18 @@ const TestCustomization = () => {
                   {(showNormalCount ? normalAgg.correctOnReattempt : 0) + (showNgnCount ? ngnAgg.correctOnReattempt : 0)}
                 </div>
                 <div style={{ fontSize: '0.65rem', color: '#d97706', marginTop: '2px', lineHeight: '1.2' }}>Reattempt</div>
+              </div>
+              <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #fce7f3' }}>
+                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#db2777' }}>
+                  {(showNormalCount ? normalAgg.marked : 0) + (showNgnCount ? ngnAgg.marked : 0)}
+                </div>
+                <div style={{ fontSize: '0.65rem', color: '#db2777', marginTop: '2px', lineHeight: '1.2' }}>Marked</div>
+              </div>
+              <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #f3f4f6' }}>
+                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#6b7280' }}>
+                  {(showNormalCount ? normalAgg.omitted : 0) + (showNgnCount ? ngnAgg.omitted : 0)}
+                </div>
+                <div style={{ fontSize: '0.65rem', color: '#6b7280', marginTop: '2px', lineHeight: '1.2' }}>Omitted</div>
               </div>
             </div>
           </div>
@@ -1100,7 +1116,7 @@ const TestCustomization = () => {
               {(showNormalCount ? normalAgg.total : 0) + (showNgnCount ? ngnAgg.total : 0)}
             </span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
             <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #e0e7ff' }}>
               <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#64748b' }}>
                 {(showNormalCount ? normalAgg.unused : 0) + (showNgnCount ? ngnAgg.unused : 0)}
@@ -1123,7 +1139,19 @@ const TestCustomization = () => {
               <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#d97706' }}>
                 {(showNormalCount ? normalAgg.correctOnReattempt : 0) + (showNgnCount ? ngnAgg.correctOnReattempt : 0)}
               </div>
-              <div style={{ fontSize: '0.65rem', color: '#d97706', marginTop: '2px', lineHeight: '1.2' }}>Correct on Reattempt</div>
+              <div style={{ fontSize: '0.65rem', color: '#d97706', marginTop: '2px', lineHeight: '1.2' }}>Reattempt</div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #fce7f3' }}>
+              <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#db2777' }}>
+                {(showNormalCount ? normalAgg.marked : 0) + (showNgnCount ? ngnAgg.marked : 0)}
+              </div>
+              <div style={{ fontSize: '0.65rem', color: '#db2777', marginTop: '2px', lineHeight: '1.2' }}>Marked</div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '6px 4px', background: '#fff', borderRadius: '6px', border: '1px solid #f3f4f6' }}>
+              <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#6b7280' }}>
+                {(showNormalCount ? normalAgg.omitted : 0) + (showNgnCount ? ngnAgg.omitted : 0)}
+              </div>
+              <div style={{ fontSize: '0.65rem', color: '#6b7280', marginTop: '2px', lineHeight: '1.2' }}>Omitted</div>
             </div>
           </div>
         </div>

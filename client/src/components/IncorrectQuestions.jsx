@@ -116,13 +116,18 @@ const IncorrectQuestions = () => {
       return;
     }
 
+    // Cap at 150 (matches TestCustomization max) so students can retake all
+    // their incorrect questions in one go, not just 50.
+    const MAX_QUESTIONS = 150;
+    const questionsToTake = filteredQuestions.slice(0, MAX_QUESTIONS);
+
     navigate('/test-session', {
       state: {
-        questions: filteredQuestions.slice(0, 50), // Limit to 50 questions max
+        questions: questionsToTake,
         settings: {
           timed: false,
           tutorMode: true,
-          totalQuestions: Math.min(filteredQuestions.length, 50),
+          totalQuestions: questionsToTake.length,
           source: 'incorrect-questions',
           returnTo: '/dashboard?section=incorrect-questions'
         }
@@ -278,7 +283,7 @@ const IncorrectQuestions = () => {
           </div>
           <button className="iq-btn iq-btn-primary" onClick={handleRetakeAll}>
             <i className="fas fa-redo me-2"></i>
-            Retake All ({Math.min(filteredQuestions.length, 50)})
+            Retake All ({filteredQuestions.length})
           </button>
         </div>
       )}
