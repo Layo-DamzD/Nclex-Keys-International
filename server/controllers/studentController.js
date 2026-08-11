@@ -341,10 +341,23 @@ const submitTest = async (req, res) => {
         qid = parentId;
       }
       if (enriched.isCorrect === true || enriched.isCorrect === 'partial') {
-        // If answered correctly or partially, remove from incorrect questions if present
+        // If answered correctly or partially, remove from incorrect questions if present.
+        // ALSO track that this question was successfully re-attempted (for the
+        // "Correct on Reattempt" counter in Create Test). We only add to
+        // correctOnReattemptQuestions if it was previously in incorrectQuestions.
+        const wasIncorrect = user.incorrectQuestions.some(
+          item => item.questionId.toString() === String(qid)
+        );
         user.incorrectQuestions = user.incorrectQuestions.filter(
           item => item.questionId.toString() !== String(qid)
         );
+        if (wasIncorrect) {
+          // Initialize the array if missing (legacy users)
+          if (!user.correctOnReattemptQuestions) user.correctOnReattemptQuestions = [];
+          if (!user.correctOnReattemptQuestions.some(id => String(id) === String(qid))) {
+            user.correctOnReattemptQuestions.push(qid);
+          }
+        }
       } else {
         // Handle incorrect questions
         const existing = user.incorrectQuestions.find(
@@ -359,6 +372,13 @@ const submitTest = async (req, res) => {
             attemptCount: 1,
             lastAttempted: new Date()
           });
+        }
+        // If the student gets it wrong again, remove from correctOnReattemptQuestions
+        // (it's no longer "correct on reattempt" — it's currently incorrect)
+        if (user.correctOnReattemptQuestions && user.correctOnReattemptQuestions.length > 0) {
+          user.correctOnReattemptQuestions = user.correctOnReattemptQuestions.filter(
+            id => String(id) !== String(qid)
+          );
         }
       }
     }
@@ -1041,11 +1061,19 @@ const redoQuestion = async (req, res) => {
     const isCorrect = normalizedUser === normalizedCorrect && normalizedUser !== '';
     
     if (isCorrect) {
+      // Redo flow: question was previously incorrect (by definition). On correct
+      // re-attempt, remove from incorrectQuestions AND add to correctOnReattemptQuestions.
       await User.findByIdAndUpdate(studentId, {
-        $pull: { incorrectQuestions: { questionId } }
+        $pull: { incorrectQuestions: { questionId } },
+        $addToSet: { correctOnReattemptQuestions: questionId }
       });
       res.json({ message: 'Correct!' });
     } else {
+      // Wrong again: keep in incorrectQuestions (increment count), remove from
+      // correctOnReattemptQuestions if present (no longer "correct on reattempt").
+      await User.findByIdAndUpdate(studentId, {
+        $pull: { correctOnReattemptQuestions: questionId }
+      });
       await User.findOneAndUpdate(
         { _id: studentId, 'incorrectQuestions.questionId': questionId },
         { 
@@ -2386,6 +2414,68 @@ const submitCATAnswer = async (req, res) => {
       
       await testResult.save();
 
+      // ── Update student's seen/incorrect/reattempt tracking ──
+      // CAT questions weren't being added to seenQuestions/incorrectQuestions,
+      // which meant the Create Test counters ignored CAT activity. Fix that now
+      // by walking every administered question and applying the same logic as
+      // submitTest (lines ~343-383).
+      try {
+        const catUser = await User.findById(studentId)
+          .select('seenQuestions incorrectQuestions correctOnReattemptQuestions');
+        if (catUser) {
+          if (!catUser.seenQuestions) catUser.seenQuestions = [];
+          if (!catUser.incorrectQuestions) catUser.incorrectQuestions = [];
+          if (!catUser.correctOnReattemptQuestions) catUser.correctOnReattemptQuestions = [];
+
+          for (const ans of answers) {
+            // For case-study sub-questions, track the parent question ID instead
+            const trackId = ans.parentCaseStudyId || ans.questionId;
+            const trackIdStr = String(trackId);
+
+            // Add to seenQuestions if not already there
+            if (!catUser.seenQuestions.some(id => String(id) === trackIdStr)) {
+              catUser.seenQuestions.push(trackId);
+            }
+
+            if (ans.isCorrect === true || ans.isCorrect === 'partial') {
+              // Correct: if previously incorrect, mark as correctOnReattempt
+              const wasIncorrect = catUser.incorrectQuestions.some(
+                item => String(item.questionId) === trackIdStr
+              );
+              catUser.incorrectQuestions = catUser.incorrectQuestions.filter(
+                item => String(item.questionId) !== trackIdStr
+              );
+              if (wasIncorrect && !catUser.correctOnReattemptQuestions.some(id => String(id) === trackIdStr)) {
+                catUser.correctOnReattemptQuestions.push(trackId);
+              }
+            } else {
+              // Incorrect: add to incorrectQuestions (or increment attemptCount)
+              const existing = catUser.incorrectQuestions.find(
+                item => String(item.questionId) === trackIdStr
+              );
+              if (existing) {
+                existing.attemptCount += 1;
+                existing.lastAttempted = new Date();
+              } else {
+                catUser.incorrectQuestions.push({
+                  questionId: trackId,
+                  attemptCount: 1,
+                  lastAttempted: new Date()
+                });
+              }
+              // Remove from correctOnReattemptQuestions if present
+              catUser.correctOnReattemptQuestions = catUser.correctOnReattemptQuestions.filter(
+                id => String(id) !== trackIdStr
+              );
+            }
+          }
+          await catUser.save();
+        }
+      } catch (trackErr) {
+        console.error('[CAT] Failed to update seen/incorrect tracking:', trackErr.message);
+        // Non-blocking — test result was already saved successfully
+      }
+
       // Delete any in-progress records for this student (created at session start)
       await TestResult.deleteMany({ student: studentId, status: 'in_progress' });
 
@@ -3003,16 +3093,28 @@ const getQuestionStatusCounts = async (req, res) => {
 
     // Get status sets from user document
     const seenSet = new Set((user.seenQuestions || []).map(id => String(id)));
-    const incorrectSet = new Set((user.incorrectQuestions || []).map(id => String(id)));
+    // ⚠️ BUG FIX: incorrectQuestions is an array of OBJECTS { questionId, ... },
+    // NOT plain ObjectIds. The old code did `String(id)` on the whole object,
+    // which produced "[object Object]" for every entry → incorrectSet never
+    // matched any real question ID → incorrect counter was always 0.
+    // Fix: extract .questionId from each entry.
+    const incorrectSet = new Set((user.incorrectQuestions || []).map(item => {
+      if (item && typeof item === 'object' && item.questionId) return String(item.questionId);
+      return String(item); // legacy plain-ObjectId fallback
+    }));
+    // Build a set of questions that were previously wrong but are now correct on reattempt
+    const correctOnReattemptSet = new Set((user.correctOnReattemptQuestions || []).map(id => String(id)));
     const markedSet = new Set((user.markedQuestions || []).map(id => String(id)));
     const omittedSet = new Set((user.customTestOmittedQuestions || []).map(id => String(id)));
 
     // Helper: compute status counts for a given list of question IDs.
     // Five-bucket classification:
     //   unused                — never seen by this student
-    //   correct               — answered correctly on first attempt (in seenSet, NOT in incorrectSet)
-    //   incorrect             — answered incorrectly and never re-attempted correctly (in incorrectSet, NOT in seenSet)
-    //   correctOnReattempt    — was incorrect at some point, now answered correctly (in BOTH incorrectSet AND seenSet)
+    //   correct               — answered correctly on first attempt (in seenSet,
+    //                          NOT in incorrectSet, NOT in correctOnReattemptSet)
+    //   incorrect             — currently wrong, not yet re-attempted correctly (in incorrectSet)
+    //   correctOnReattempt    — was incorrect before, now answered correctly
+    //                          (in correctOnReattemptSet, NOT in incorrectSet)
     //   marked / omitted      — flagged by student (takes precedence)
     const computeCounts = (questionIds) => {
       const counts = { unused: 0, correct: 0, incorrect: 0, correctOnReattempt: 0, marked: 0, omitted: 0 };
@@ -3022,12 +3124,15 @@ const getQuestionStatusCounts = async (req, res) => {
           counts.marked++;
         } else if (omittedSet.has(qId)) {
           counts.omitted++;
-        } else if (incorrectSet.has(qId) && seenSet.has(qId)) {
-          // Was wrong, now correct → correct on reattempt
-          counts.correctOnReattempt++;
         } else if (incorrectSet.has(qId)) {
+          // Currently in incorrectSet = student got it wrong and hasn't
+          // re-attempted correctly yet (correct re-attempt REMOVES from incorrectSet)
           counts.incorrect++;
+        } else if (correctOnReattemptSet.has(qId)) {
+          // Was wrong before, now correct — but not currently in incorrectSet
+          counts.correctOnReattempt++;
         } else if (seenSet.has(qId)) {
+          // In seenSet only = answered correctly on first attempt
           counts.correct++;
         } else {
           counts.unused++;
@@ -3937,6 +4042,60 @@ const exitCATSession = async (req, res) => {
       inProgressResult.se = catSession.se;
 
       await inProgressResult.save();
+
+      // ── Update student's seen/incorrect/reattempt tracking ──
+      // Early-exit CAT sessions also need to update the Create Test counters,
+      // otherwise questions answered before exit vanish from analytics.
+      try {
+        const exitUser = await User.findById(studentId)
+          .select('seenQuestions incorrectQuestions correctOnReattemptQuestions');
+        if (exitUser) {
+          if (!exitUser.seenQuestions) exitUser.seenQuestions = [];
+          if (!exitUser.incorrectQuestions) exitUser.incorrectQuestions = [];
+          if (!exitUser.correctOnReattemptQuestions) exitUser.correctOnReattemptQuestions = [];
+
+          for (const ans of answers) {
+            const trackId = ans.questionId;
+            const trackIdStr = String(trackId);
+
+            if (!exitUser.seenQuestions.some(id => String(id) === trackIdStr)) {
+              exitUser.seenQuestions.push(trackId);
+            }
+
+            if (ans.isCorrect === true || ans.isCorrect === 'partial') {
+              const wasIncorrect = exitUser.incorrectQuestions.some(
+                item => String(item.questionId) === trackIdStr
+              );
+              exitUser.incorrectQuestions = exitUser.incorrectQuestions.filter(
+                item => String(item.questionId) !== trackIdStr
+              );
+              if (wasIncorrect && !exitUser.correctOnReattemptQuestions.some(id => String(id) === trackIdStr)) {
+                exitUser.correctOnReattemptQuestions.push(trackId);
+              }
+            } else {
+              const existing = exitUser.incorrectQuestions.find(
+                item => String(item.questionId) === trackIdStr
+              );
+              if (existing) {
+                existing.attemptCount += 1;
+                existing.lastAttempted = new Date();
+              } else {
+                exitUser.incorrectQuestions.push({
+                  questionId: trackId,
+                  attemptCount: 1,
+                  lastAttempted: new Date()
+                });
+              }
+              exitUser.correctOnReattemptQuestions = exitUser.correctOnReattemptQuestions.filter(
+                id => String(id) !== trackIdStr
+              );
+            }
+          }
+          await exitUser.save();
+        }
+      } catch (trackErr) {
+        console.error('[CAT exit] Failed to update seen/incorrect tracking:', trackErr.message);
+      }
 
       // Clean up CAT session
       catSessions.delete(studentId);

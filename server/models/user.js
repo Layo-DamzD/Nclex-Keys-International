@@ -61,11 +61,17 @@ const userSchema = new mongoose.Schema({
   managedStudents: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   lastReview: { type: Number, default: 0 }, // timestamp of last review
   // ✅ Add incorrectQuestions here (inside the schema)
-  incorrectQuestions: [{ 
+  incorrectQuestions: [{
     questionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Question' },
     lastAttempted: { type: Date, default: Date.now },
     attemptCount: { type: Number, default: 1 }
   }],
+  // Questions that were previously answered incorrectly but have since been
+  // answered correctly on a re-attempt. Tracked separately from incorrectQuestions
+  // (which only holds CURRENTLY-incorrect questions) so the Create Test counter
+  // can distinguish "Correct" (first-try) from "Correct on Reattempt".
+  // A question is removed from this list if the student gets it wrong again.
+  correctOnReattemptQuestions: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Question' }],
   // Latest matched landing-page public test result, revealed after signup/login email match.
   publicTestResult: {
     source: { type: String, default: 'landing-page-public-test' },
