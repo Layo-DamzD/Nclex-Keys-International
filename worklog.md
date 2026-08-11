@@ -1398,3 +1398,44 @@ Stage Summary:
   for highlight questions.
 
 - PN dashboard screenshot still pending from previous message.
+
+---
+Task ID: 21
+Agent: Main Agent
+Task: Push parked commits + fix Create Test counter bug entirely + implement CPR email feature
+
+Work Log:
+- Pushed 2 parked commits (bab63af8 case-study tab fix + 9cab9e95 'All' card doubling fix) using new GitHub PAT
+- Investigated counter bug deeply — found ROOT CAUSE on line 3006 of studentController.js:
+  * incorrectQuestions is an array of OBJECTS { questionId, attemptCount, lastAttempted }
+  * But the code did: new Set((...).map(id => String(id)))
+  * String() on the whole object produced '[object Object]' for every entry
+  * incorrectSet never matched any real question ID → incorrect counter ALWAYS 0
+  * All wrong questions fell through to 'correct' (because they were in seenSet)
+  * This is exactly what the user reported: "incorrect 0, correct 124" with 77 real wrong
+- Found SECONDARY bug in classification logic:
+  * Old code: "in BOTH incorrectSet AND seenSet" → correctOnReattempt
+  * But answering a question adds it to seenSet REGARDLESS of correctness
+  * So every wrong answer was in both sets → misclassified as correctOnReattempt
+- Fixed both bugs (commit b8d9515f):
+  1. Fixed incorrectSet to extract .questionId from each object
+  2. Added new user.correctOnReattemptQuestions schema field
+  3. submitTest: when correct AND was in incorrectQuestions, add to correctOnReattemptQuestions
+  4. redoQuestion: same logic (was previously incorrect by definition)
+  5. When wrong, remove from correctOnReattemptQuestions (no longer 'correct on reattempt')
+  6. New classification: incorrect = in incorrectSet; correctOnReattempt = in correctOnReattemptSet
+  7. CAT flow (submitCATAnswer stop + exitCATSession) now also updates seen/incorrect tracking
+     (previously CAT questions weren't tracked in Create Test counters at all)
+- Implemented CPR (Clinical Performance Report) email feature (commit 1822d8a6):
+  * New sendCPRReportEmail() in emailService.js
+  * HTML email with: Pass/Fail badge, theta/SE/confidence KPIs, per-Client-Need table with progress bars,
+    strengths/focus areas callouts, CTA to dashboard
+  * Auto-sent after CAT/Assessment completion (both normal stop AND early exit)
+  * Fire-and-forget — never blocks API response
+  * Failures logged but non-blocking
+
+Stage Summary:
+- All 4 commits now on remote: bab63af8, 9cab9e95, b8d9515f (counter root-cause fix), 1822d8a6 (CPR)
+- Create Test counter should now show: real incorrect count, real correct count, real correctOnReattempt count
+- CPR emails will fire automatically on next Assessment/CAT completion (Brevo must be configured)
+- User must redeploy on Render to pick up backend changes (Vercel auto-deploys frontend)
