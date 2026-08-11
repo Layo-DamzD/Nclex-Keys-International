@@ -1833,8 +1833,8 @@ const TestSession = () => {
                   style={{
                     padding: '6px 14px',
                     borderRadius: '6px',
-                    border: activeCaseTab === 'scenario' ? '1.5px solid #2563eb' : '1.5px solid transparent',
-                    background: activeCaseTab === 'scenario' ? '#fff' : 'transparent',
+                    border: activeCaseTab === 'scenario' ? '1.5px solid #2563eb' : '1.5px solid #cbd5e1',
+                    background: '#fff',
                     color: activeCaseTab === 'scenario' ? '#2563eb' : '#475569',
                     fontWeight: 700,
                     fontSize: '0.8rem',
@@ -1858,8 +1858,8 @@ const TestSession = () => {
                     style={{
                       padding: '6px 14px',
                       borderRadius: '6px',
-                      border: isActive ? '1.5px solid #2563eb' : '1.5px solid transparent',
-                      background: isActive ? '#fff' : 'transparent',
+                      border: isActive ? '1.5px solid #2563eb' : '1.5px solid #cbd5e1',
+                      background: '#fff',
                       color: isActive ? '#2563eb' : '#475569',
                       fontWeight: 700,
                       fontSize: '0.8rem',

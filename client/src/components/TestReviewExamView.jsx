@@ -327,6 +327,7 @@ const TestReviewExamView = ({
   const [activeSummaryTab, setActiveSummaryTab] = useState('results');
   const [answerFilter, setAnswerFilter] = useState('all');
   const [showExhibit, setShowExhibit] = useState(false);
+  const [activeCaseTabByQuestion, setActiveCaseTabByQuestion] = useState({});
   const [showNavigatorDropdown, setShowNavigatorDropdown] = useState(false);
   const [showFlagModal, setShowFlagModal] = useState(false);
   const [flagReason, setFlagReason] = useState('');
@@ -674,18 +675,147 @@ const TestReviewExamView = ({
 
         <div className="question-container exam-runtime-question-panel exam-review-runtime-split">
           <div className="exam-review-runtime-question-column">
-            {/* Case Study Scenario Banner */}
-            {active.scenario && (
+            {/* ── TABBED CASE STUDY UI (Review mode) ──
+                If the question belongs to a case study (has scenario or sections),
+                render a horizontal tab bar with Scenario + each section as a tab.
+                Only the active tab's content is shown — scenario is NO LONGER a
+                banner above the tabs, it IS a tab.
+                Active tab: white bg + blue border + blue text (matches live test). */}
+            {active.scenario && Array.isArray(active.sections) && active.sections.length > 0 && (() => {
+              const subQId = active.questionId || `q-${activeQuestionIndex}`;
+              const visibleSections = active.sections.map((section, index) => ({
+                ...section,
+                _displayContent: section.content,
+                _displayLabel: section.title || `Section ${index + 1}`,
+                _sectionId: section.sectionId || `section-${index + 1}`,
+              }));
+              const activeCaseTab = activeCaseTabByQuestion[subQId] || 'scenario';
+              const selectedSection = visibleSections.find(s => s._sectionId === activeCaseTab);
+              return (
+                <div style={{ marginBottom: '16px' }}>
+                  {/* Tab bar */}
+                  <div style={{
+                    display: 'flex', flexWrap: 'wrap', gap: '6px',
+                    padding: '6px',
+                    background: '#f1f5f9',
+                    borderRadius: '8px 8px 0 0',
+                    borderBottom: 'none',
+                    marginBottom: 0
+                  }}>
+                    {active.scenario && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveCaseTabByQuestion(prev => ({ ...prev, [subQId]: 'scenario' }))}
+                        style={{
+                          padding: '6px 14px',
+                          borderRadius: '6px',
+                          border: activeCaseTab === 'scenario' ? '1.5px solid #2563eb' : '1.5px solid #cbd5e1',
+                          background: activeCaseTab === 'scenario' ? '#fff' : '#fff',
+                          color: activeCaseTab === 'scenario' ? '#2563eb' : '#475569',
+                          fontWeight: 700,
+                          fontSize: '0.8rem',
+                          cursor: 'pointer',
+                          boxShadow: activeCaseTab === 'scenario' ? '0 1px 2px rgba(37,99,235,0.15)' : 'none'
+                        }}
+                      >
+                        <i className="fas fa-file-medical me-1" style={{ fontSize: '0.7rem' }}></i>
+                        Scenario
+                      </button>
+                    )}
+                    {visibleSections.map((section) => {
+                      const isActive = activeCaseTab === section._sectionId;
+                      return (
+                        <button
+                          key={section._sectionId}
+                          type="button"
+                          onClick={() => setActiveCaseTabByQuestion(prev => ({ ...prev, [subQId]: section._sectionId }))}
+                          style={{
+                            padding: '6px 14px',
+                            borderRadius: '6px',
+                            border: isActive ? '1.5px solid #2563eb' : '1.5px solid #cbd5e1',
+                            background: isActive ? '#fff' : '#fff',
+                            color: isActive ? '#2563eb' : '#475569',
+                            fontWeight: 700,
+                            fontSize: '0.8rem',
+                            cursor: 'pointer',
+                            boxShadow: isActive ? '0 1px 2px rgba(37,99,235,0.15)' : 'none',
+                            maxWidth: '180px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap'
+                          }}
+                          title={section._displayLabel}
+                        >
+                          {section._displayLabel}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {/* Active tab content */}
+                  <div style={{
+                    background: '#fff',
+                    border: '1px solid #e2e8f0',
+                    borderTop: 'none',
+                    borderRadius: '0 0 8px 8px',
+                    padding: '14px 16px',
+                    minHeight: '120px',
+                    maxHeight: '50vh',
+                    overflowY: 'auto'
+                  }}>
+                    {activeCaseTab === 'scenario' && active.scenario && (
+                      <div className="scenario-box">
+                        <h5 style={{
+                          fontSize: '0.85rem', fontWeight: 800, color: '#1e3a5f',
+                          textTransform: 'uppercase', letterSpacing: '0.04em',
+                          marginBottom: '8px'
+                        }}>
+                          <i className="fas fa-file-medical me-1" style={{ color: '#2563eb' }}></i>
+                          Scenario
+                        </h5>
+                        <RationaleContent text={active.scenario} />
+                      </div>
+                    )}
+                    {activeCaseTab !== 'scenario' && selectedSection && (
+                      <div className="section-box">
+                        <h6 style={{
+                          fontSize: '0.85rem', fontWeight: 800, color: '#1e3a5f',
+                          textTransform: 'uppercase', letterSpacing: '0.04em',
+                          marginBottom: '8px'
+                        }}>
+                          <i className="fas fa-clipboard-list me-1" style={{ color: '#2563eb' }}></i>
+                          {selectedSection._displayLabel}
+                        </h6>
+                        <RationaleContent text={selectedSection._displayContent || ''} />
+                      </div>
+                    )}
+                    {activeCaseTab !== 'scenario' && !selectedSection && (
+                      <div style={{ color: '#94a3b8', fontStyle: 'italic', fontSize: '0.85rem', textAlign: 'center', padding: '20px' }}>
+                        No additional information for this tab.
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+            {/* Case-study with scenario ONLY (no sections) — show scenario in a styled box (not a banner with emoji) */}
+            {active.scenario && (!Array.isArray(active.sections) || active.sections.length === 0) && (
               <div style={{
-                backgroundColor: '#eff6ff',
-                border: '1px solid #bfdbfe',
+                backgroundColor: '#fff',
+                border: '1px solid #e2e8f0',
                 borderRadius: '8px',
                 padding: '12px 16px',
                 marginBottom: '16px',
                 fontSize: '0.9em',
                 color: '#1e3a5f'
               }}>
-                <strong style={{ color: '#1d4ed8' }}>📋 Case Scenario:</strong><br />
+                <h5 style={{
+                  fontSize: '0.85rem', fontWeight: 800, color: '#1e3a5f',
+                  textTransform: 'uppercase', letterSpacing: '0.04em',
+                  marginBottom: '8px'
+                }}>
+                  <i className="fas fa-file-medical me-1" style={{ color: '#2563eb' }}></i>
+                  Scenario
+                </h5>
                 <RationaleContent text={active.scenario} />
               </div>
             )}

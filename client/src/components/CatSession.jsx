@@ -6,6 +6,7 @@ import ProctoringStartModal from './ProctoringStartModal';
 import ProctoringViolationBanner from './ProctoringViolationBanner';
 import { resolveMediaCandidates } from '../utils/imageUpload';
 import OptionContent from '../utils/OptionContent';
+import RationaleContent from '../utils/RationaleContent';
 
 const firstMediaUrl = (rawUrl) => resolveMediaCandidates(rawUrl)[0] || '';
 
@@ -2093,62 +2094,139 @@ const CatSession = () => {
             <div className="case-study-section-header">
               <span className="patient-info-label">Patient Info</span>
             </div>
-            {visibleSections.length > 0 && (
-              <div className="case-study-tabs d-flex flex-wrap gap-2 mb-3">
+
+            {/* ── TABBED CASE STUDY UI ──
+                Matches TestSession.jsx: blue-themed inline-styled tabs.
+                Scenario + each visible section is a tab.
+                Only the active tab's content is shown. */}
+            <div style={{
+              display: 'flex', flexWrap: 'wrap', gap: '6px',
+              padding: '6px',
+              background: '#f1f5f9',
+              borderRadius: '8px 8px 0 0',
+              borderBottom: 'none',
+              marginBottom: 0
+            }}>
+              {currentQuestion.scenario && (
                 <button
                   type="button"
-                  className={`btn btn-sm ${activeCaseTab === 'scenario' ? 'btn-primary' : 'btn-outline-primary'}`}
                   onClick={() => setActiveCaseTabByQuestion(prev => ({ ...prev, [subQId]: 'scenario' }))}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '6px',
+                    border: activeCaseTab === 'scenario' ? '1.5px solid #2563eb' : '1.5px solid #cbd5e1',
+                    background: '#fff',
+                    color: activeCaseTab === 'scenario' ? '#2563eb' : '#475569',
+                    fontWeight: 700,
+                    fontSize: '0.8rem',
+                    cursor: 'pointer',
+                    boxShadow: activeCaseTab === 'scenario' ? '0 1px 2px rgba(37,99,235,0.15)' : 'none'
+                  }}
                 >
+                  <i className="fas fa-file-medical me-1" style={{ fontSize: '0.7rem' }}></i>
                   Scenario
                 </button>
-                {visibleSections.map((section, index) => {
-                  const sectionId = section?.sectionId || `section-${index + 1}`;
-                  return (
-                    <button
-                      key={sectionId}
-                      type="button"
-                      className={`btn btn-sm ${activeCaseTab === sectionId ? 'btn-primary' : 'btn-outline-primary'}`}
-                      onClick={() => setActiveCaseTabByQuestion(prev => ({ ...prev, [subQId]: sectionId }))}
-                    >
-                      {section._displayLabel || section.title}
-                    </button>
-                  );
-                })}
-                {currentQuestion.exhibitUrl && (
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={() => setShowExhibit(true)}
-                    style={{ fontWeight: 700, color: '#7c3aed', borderColor: '#c4b5fd', background: '#f5f3ff' }}
-                  >
-                    <i className="fas fa-layer-group me-1"></i> View Exhibit
-                  </button>
-                )}
-              </div>
-            )}
-            {activeCaseTab === 'scenario' ? (
-              <div className="scenario-box p-3 mb-3 bg-light border rounded">
-                <h5>Scenario</h5>
-                <p>{currentQuestion.scenario}</p>
-              </div>
-            ) : (() => {
-              const selectedSection = visibleSections.find((section, index) => {
+              )}
+              {visibleSections.map((section, index) => {
                 const sectionId = section?.sectionId || `section-${index + 1}`;
-                return sectionId === activeCaseTab;
-              });
-              return selectedSection ? (
-                <div className="section-box p-3 mb-3 bg-white border rounded">
-                  <h6>{selectedSection._displayLabel || selectedSection.title}</h6>
-                  <p>{selectedSection._displayContent || selectedSection.content}</p>
+                const label = section._displayLabel || section.title || `Section ${index + 1}`;
+                const isActive = activeCaseTab === sectionId;
+                return (
+                  <button
+                    key={sectionId}
+                    type="button"
+                    onClick={() => setActiveCaseTabByQuestion(prev => ({ ...prev, [subQId]: sectionId }))}
+                    style={{
+                      padding: '6px 14px',
+                      borderRadius: '6px',
+                      border: isActive ? '1.5px solid #2563eb' : '1.5px solid #cbd5e1',
+                      background: '#fff',
+                      color: isActive ? '#2563eb' : '#475569',
+                      fontWeight: 700,
+                      fontSize: '0.8rem',
+                      cursor: 'pointer',
+                      boxShadow: isActive ? '0 1px 2px rgba(37,99,235,0.15)' : 'none',
+                      maxWidth: '180px',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap'
+                    }}
+                    title={label}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+              {currentQuestion.exhibitUrl && (
+                <button
+                  type="button"
+                  onClick={() => setShowExhibit(true)}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '6px',
+                    border: '1.5px solid #c4b5fd',
+                    background: '#f5f3ff',
+                    color: '#7c3aed',
+                    fontWeight: 700,
+                    fontSize: '0.8rem',
+                    cursor: 'pointer',
+                    marginLeft: 'auto'
+                  }}
+                >
+                  <i className="fas fa-layer-group me-1" style={{ fontSize: '0.7rem' }}></i>
+                  Exhibit
+                </button>
+              )}
+            </div>
+
+            {/* Active tab content — only ONE panel visible at a time */}
+            <div style={{
+              background: '#fff',
+              border: '1px solid #e2e8f0',
+              borderTop: 'none',
+              borderRadius: '0 0 8px 8px',
+              padding: '14px 16px',
+              minHeight: '180px',
+              maxHeight: '60vh',
+              overflowY: 'auto'
+            }}>
+              {activeCaseTab === 'scenario' && currentQuestion.scenario && (
+                <div className="scenario-box">
+                  <h5 style={{
+                    fontSize: '0.85rem', fontWeight: 800, color: '#1e3a5f',
+                    textTransform: 'uppercase', letterSpacing: '0.04em',
+                    marginBottom: '8px'
+                  }}>
+                    <i className="fas fa-file-medical me-1" style={{ color: '#2563eb' }}></i>
+                    Scenario
+                  </h5>
+                  <RationaleContent text={currentQuestion.scenario} />
                 </div>
-              ) : (
-                <div className="scenario-box p-3 mb-3 bg-light border rounded">
-                  <h5>Scenario</h5>
-                  <p>{currentQuestion.scenario}</p>
-                </div>
-              );
-            })()}
+              )}
+              {activeCaseTab !== 'scenario' && (() => {
+                const selectedSection = visibleSections.find((section, index) => {
+                  const sectionId = section?.sectionId || `section-${index + 1}`;
+                  return sectionId === activeCaseTab;
+                });
+                return selectedSection ? (
+                  <div className="section-box">
+                    <h6 style={{
+                      fontSize: '0.85rem', fontWeight: 800, color: '#1e3a5f',
+                      textTransform: 'uppercase', letterSpacing: '0.04em',
+                      marginBottom: '8px'
+                    }}>
+                      <i className="fas fa-clipboard-list me-1" style={{ color: '#2563eb' }}></i>
+                      {selectedSection._displayLabel || selectedSection.title}
+                    </h6>
+                    <RationaleContent text={selectedSection._displayContent || selectedSection.content || ''} />
+                  </div>
+                ) : (
+                  <div style={{ color: '#94a3b8', fontStyle: 'italic', fontSize: '0.85rem', textAlign: 'center', padding: '20px' }}>
+                    No additional information for this tab.
+                  </div>
+                );
+              })()}
+            </div>
           </div>
 
           {/* Right panel - current question */}
