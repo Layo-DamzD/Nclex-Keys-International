@@ -490,8 +490,24 @@ const TestCustomization = () => {
 
   const pillBreakdown = computePillBreakdown();
 
+  // ── 'All' pill counts ──
+  // Derive the 'All' card counts from the SAME source as the Question Status
+  // row (activeStatusCounts + activeNgnStatusCounts) so the two always match.
+  // Previously this used pillBreakdown.all (summed from perClientNeedByTypeStatus)
+  // which produced DOUBLED numbers (e.g. 244 correct vs 128 real, 2188 total vs
+  // 1172 real) because that backend aggregate double-counts some questions.
+  // 'unfolding' and 'standalone' pills still use pillBreakdown since those are
+  // type-specific (NGN case-study only) and not affected by the doubling.
+  const allPillCounts = {
+    unused: (showNormalCount ? (activeStatusCounts.unused || 0) : 0) + (showNgnCount ? (activeNgnStatusCounts?.unused || 0) : 0),
+    correct: (showNormalCount ? (activeStatusCounts.correct || 0) : 0) + (showNgnCount ? (activeNgnStatusCounts?.correct || 0) : 0),
+    incorrect: (showNormalCount ? (activeStatusCounts.incorrect || 0) : 0) + (showNgnCount ? (activeNgnStatusCounts?.incorrect || 0) : 0),
+    correctOnReattempt: (showNormalCount ? (activeStatusCounts.correctOnReattempt || 0) : 0) + (showNgnCount ? (activeNgnStatusCounts?.correctOnReattempt || 0) : 0),
+    total: (showNormalCount ? (activeStatusCounts.total || 0) : 0) + (showNgnCount ? (activeNgnStatusCounts?.total || 0) : 0),
+  };
+
   const questionTypePills = [
-    { key: 'all',         label: 'All',         counts: pillBreakdown.all },
+    { key: 'all',         label: 'All',         counts: allPillCounts },
     { key: 'unfolding',   label: 'Unfolding',   counts: pillBreakdown.unfolding },
     { key: 'standalone',  label: 'Standalone',  counts: pillBreakdown.standalone }
   ];
