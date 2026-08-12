@@ -2316,13 +2316,6 @@ const deleteStudyMaterial = async (req, res) => {
 // @desc    Upload a file (for study materials, success stories, etc.)
 // @route   POST /api/admin/content/upload
 // @access  Private (admin only)
-//
-// NOTE: This route NO LONGER stores images in MongoDB. All uploads go
-// straight to Cloudinary. MongoDB's Image collection was filling up
-// the database cluster, so we removed the base64-blob storage path.
-// If Cloudinary is unavailable, we fall back to local disk (last resort).
-// The legacy GET /api/images/:imageId endpoint still exists to serve
-// any remaining pre-migration images, but no new Image docs are created.
 const uploadFile = async (req, res) => {
   try {
     if (!req.file) {
@@ -2344,9 +2337,36 @@ const uploadFile = async (req, res) => {
     }
 
     const fileType = isPdf ? 'pdf' : 'image';
-    console.log(`📁 File type: ${fileType}`);
+    const category = req.body?.category || 'general';
+    console.log(`📁 File type: ${fileType}, Category: ${category}`);
 
-    // ─── Upload to Cloudinary (primary + only persistent storage) ───
+    // ─── Always save to MongoDB first (guaranteed persistent backup) ───
+    let mongoFileUrl = null;
+    let mongoImageId = null;
+    try {
+      const imageId = Image.generateImageId();
+      const base64Data = req.file.buffer.toString('base64');
+
+      const savedImage = await Image.create({
+        imageId,
+        filename: originalName,
+        mimeType: isPdf ? 'application/pdf' : (mimetype || `image/${extType}`),
+        data: base64Data,
+        size: req.file.size,
+        uploadedBy: req.user?._id || null,
+        category: isPdf ? (category || 'study-material') : category,
+        altText: req.body?.altText || '',
+      });
+
+      mongoFileUrl = `/api/images/${imageId}`;
+      mongoImageId = imageId;
+      console.log(`✅ ${fileType === 'pdf' ? 'PDF' : 'Image'} saved to MongoDB: ${mongoFileUrl} (${savedImage._id})`);
+    } catch (mongoError) {
+      console.error(`❌ MongoDB ${fileType} storage failed:`, mongoError.message);
+      console.error('   Stack:', mongoError.stack?.split('\n').slice(0, 3).join('\n'));
+    }
+
+    // ─── Also upload to Cloudinary (cloud CDN, faster delivery) ───
     if (cloudinaryConfigured) {
       try {
         const base = path.basename(originalName, ext).replace(/[^a-zA-Z0-9-_]/g, '_');
@@ -2371,20 +2391,33 @@ const uploadFile = async (req, res) => {
         console.log(`✅ File uploaded to Cloudinary: ${uploadResult.secure_url}`);
 
         return res.json({
-          fileUrl: uploadResult.secure_url,
+          fileUrl: mongoFileUrl,           // Use MongoDB URL as primary (per user request)
+          backupUrl: uploadResult.secure_url, // Cloudinary URL as backup
           fileName: originalName,
           fileType,
-          storage: 'cloudinary',
-          publicId: uploadResult.public_id,
+          storage: 'mongodb',
+          cloudinaryUrl: uploadResult.secure_url,
+          mongoImageId,
         });
       } catch (cloudinaryError) {
-        console.error('Cloudinary upload failed, falling back to local disk:', cloudinaryError.message);
-        // Fall through to local disk fallback
+        console.error('Cloudinary upload failed, using MongoDB URL only:', cloudinaryError.message);
+        // Fall through — we still have MongoDB
       }
     }
 
-    // ─── Last resort: local disk (Cloudinary not configured OR failed) ───
-    console.log('⚠️ Cloudinary unavailable, falling back to local disk...');
+    // ─── Cloudinary failed or not configured — use MongoDB URL ───
+    if (mongoFileUrl) {
+      return res.json({
+        fileUrl: mongoFileUrl,
+        fileName: originalName,
+        fileType,
+        storage: 'mongodb',
+        imageId: mongoImageId,
+      });
+    }
+
+    // ─── Last resort: local disk (both Cloudinary AND MongoDB failed) ───
+    console.log('⚠️ Both Cloudinary and MongoDB failed, falling back to local disk...');
     const uploadsDir = path.join(__dirname, '..', 'uploads');
     if (!fs.existsSync(uploadsDir)) {
       fs.mkdirSync(uploadsDir, { recursive: true });
@@ -2398,14 +2431,14 @@ const uploadFile = async (req, res) => {
 
     const localFileUrl = `/api/uploads/${fileName}`;
 
-    console.log(`⚠️ File saved to local disk (fallback): ${localFileUrl}`);
+    console.log(`⚠️ File saved to local disk (last resort): ${localFileUrl}`);
 
     res.json({
       fileUrl: localFileUrl,
       fileName: originalName,
       fileType,
       storage: 'local-fallback',
-      warning: 'Cloudinary storage unavailable. File saved to local disk.',
+      warning: 'Both Cloudinary and MongoDB storage failed. File saved to local disk as last resort.',
     });
   } catch (error) {
     console.error('Upload error:', error);
