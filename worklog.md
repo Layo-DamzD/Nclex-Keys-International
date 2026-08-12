@@ -1439,3 +1439,130 @@ Stage Summary:
 - Create Test counter should now show: real incorrect count, real correct count, real correctOnReattempt count
 - CPR emails will fire automatically on next Assessment/CAT completion (Brevo must be configured)
 - User must redeploy on Render to pick up backend changes (Vercel auto-deploys frontend)
+
+---
+Task ID: 22
+Agent: Main Agent
+Task: 4 fixes requested by user — (1) case study scenario as banner not tab, (2) timer restart on assessment pause/resume, (3) proctoring violation not firing on browser minimize, (4) fix image+video verification so proctoring can be enabled
+
+Work Log:
+
+1) CASE STUDY SCENARIO → BANNER (not a tab)
+   - TestSession.jsx and CatSession.jsx: removed the "Scenario" button from
+     the tab strip. Scenario is now rendered as a horizontal text banner
+     ABOVE the tabs (left-border accent, scrollable, always visible while
+     the student answers any sub-question of the case study).
+   - Default active tab changed from 'scenario' to the first visible
+     section (so the tab strip doesn't open on a phantom tab).
+   - The tab content panel no longer has a scenario branch — only section
+     content is shown in the tab panel.
+
+2) TIMER RESTART ON ASSESSMENT PAUSE/RESUME
+   Root cause: when the assessment was paused and the user refreshed the
+   browser (or the localStorage state went stale after 24h), the server's
+   /api/student/cat/resume endpoint did NOT return timeLeft. The client
+   fell back to the default 5-hour session limit (18000s = 299:59), so
+   the timer visually restarted.
+
+   Fix:
+   - Added 3 new fields to CatSession model:
+     remainingTimeSeconds (Number), lastTimerSavedAt (Date),
+     timerPaused (Boolean)
+   - New endpoint POST /api/student/cat/save-timer — persists
+     { timeLeft, paused } to DB + in-memory session.
+   - resumeCATSession now returns timeLeft + timerWasPaused. The
+     effective timeLeft is computed as:
+       * if timerPaused → use saved remainingTimeSeconds (no wall-clock
+         subtraction — the timer was paused)
+       * else → saved remainingTimeSeconds - (now - lastTimerSavedAt)
+         (so a browser crash during play still counts elapsed time)
+   - CatSession.jsx: client calls save-timer every 30s + immediately on
+     pause/resume + on beforeunload (via sendBeacon with ?token= query
+     param, which the existing protect middleware already supports).
+   - On resume from server, client sets timeLeft from response.data.timeLeft
+     instead of falling back to SESSION_TIME_LIMIT_SECONDS.
+
+3) PROCTORING VIOLATION ON BROWSER MINIMIZE
+   Root cause: visibilitychange fires reliably on tab switch but NOT on
+   browser minimize in all browsers (e.g. Chrome on macOS often skips it).
+   The window blur event DOES fire on minimize, but the old code added a
+   violation for every blur without debounce, so a single tab switch
+   fired 2 violations (blur + visibilitychange).
+
+   Fix (useProctoring.js):
+   - Combined 3 signals: visibilitychange (tab switch), window blur
+     (minimize + click-away), freeze detection (page hidden for 5s+).
+   - Added 1.5s debounce so a single tab switch fires at most 1 violation.
+   - Freeze detection: if document.hidden was true for >5s and is now
+     false, fire a window_blur violation ("Test window was inactive for Xs")
+     — catches system sleep, debugger pause, etc.
+
+4) IMAGE + VIDEO VERIFICATION FIXES
+   A) Face verification (image) — useProctoring.js verifyFace():
+      - Webcam video element was created with style.display='none'. In
+        Safari and some older Chromium versions, a display:none video
+        element silently refuses to decode pixels, which makes
+        face-api.js's detectSingleFace() always return null → face
+        verification always failed.
+        FIX: video element is now positioned off-screen (position:fixed,
+        top:-1px, left:-1px, width:1px, height:1px, opacity:0) instead
+        of display:none. Keeps the video "rendered" from the browser's
+        perspective while keeping it invisible.
+      - Added waitForVideoReady() helper that waits for readyState >= 2
+        AND videoWidth > 0 before letting face-api.js try to detect.
+      - Detection retry window increased from 10s (20 × 500ms) to 15s
+        (30 × 500ms) — the off-screen video can take longer to start
+        producing decodable frames on slower machines.
+      - Comparison threshold relaxed from 0.50 to 0.55. face-api.js docs
+        say 0.50 is the "strict" threshold but the tiny_face_detector
+        model (which is what we use — it's the smallest/fastest)
+        produces descriptors that drift by ~0.05 between captures due
+        to webcam lighting variance. 0.55 still rejects imposters
+        (typical imposter distance 0.7-1.0) while reducing false
+        rejections for the same student.
+      - NewDeviceFaceVerify.jsx: same threshold change (0.5 → 0.55) so
+        new-device login uses the same tolerance as test-start verify.
+
+   B) Video recording — useProctoring.js startWebcam + startScreenRecording:
+      - MediaRecorder was hardcoded to 'video/webm;codecs=vp8'. Safari
+        doesn't support webm at all → MediaRecorder constructor threw
+        → webcam recording silently disabled.
+        FIX: pickMime() helper tries VP9 → VP8 → H264 → webm → mp4 in
+        order, returns the first one the browser supports (via
+        MediaRecorder.isTypeSupported). Falls through to '' (let
+        browser pick) if none match.
+      - finalize() was creating the upload Blob with hard-coded
+        'video/webm'. If the recorder actually used video/mp4 (Safari),
+        the Blob was mislabeled and Cloudinary rejected it.
+        FIX: Blob uses mediaRecorderRef.current.mimeType (or
+        webcamRecorderRef.current.mimeType) so the Blob type matches
+        what was actually recorded.
+
+5) Verified:
+   - Server: node -c on studentController.js, studentRoutes.js,
+     CatSession.js — all OK.
+   - Client: npx vite build — 237 modules transformed, built in 4.92s,
+     no errors. Pre-existing eslint warnings remained (unused vars from
+     original code) but no new errors introduced by these changes.
+
+Stage Summary:
+- Commit 08ae3949 (local only — push failed because stored GitHub PAT
+  is no longer valid. User must push manually or provide a fresh PAT.)
+- 7 files modified:
+  * client/src/components/TestSession.jsx — scenario banner + tab strip
+  * client/src/components/CatSession.jsx — scenario banner + tab strip
+    + timer-save effects + resume-restore from server
+  * client/src/components/NewDeviceFaceVerify.jsx — threshold 0.5 → 0.55
+  * client/src/hooks/useProctoring.js — off-screen video, mimeType
+    fallback, freeze detection, debounce, retry window, threshold
+  * server/controllers/studentController.js — saveCATTimer endpoint +
+    timer restore in resumeCATSession
+  * server/models/CatSession.js — 3 new timer fields
+  * server/routes/studentRoutes.js — POST /cat/save-timer route
+- Proctoring is still GLOBALLY DISABLED (PROCTORING_ENABLED = false in
+  useProctoring.js). Once user verifies image+video verification works
+  in production, flip that single flag to true to enable everything.
+- User must redeploy on Render (server) and Vercel (client auto-deploys)
+  for changes to take effect.
+
+---
