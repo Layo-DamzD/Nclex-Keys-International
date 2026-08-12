@@ -66,7 +66,10 @@ export default function FaceCapture({
         if (!mounted) return;
         if (!modelsOk) {
           setStatus('error');
-          setErrorMessage('Failed to load face detection models. Please refresh the page.');
+          setErrorMessage(
+            'Could not load face detection models. Please check your internet connection and refresh the page. ' +
+            'If the problem persists, try a different browser or network.'
+          );
           return;
         }
 

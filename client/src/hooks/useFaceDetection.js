@@ -1,13 +1,20 @@
 /**
  * useFaceDetection — face-api.js wrapper for browser-based face detection.
  *
- * IMPORTANT: face-api.js is loaded from CDN via a <script> tag, NOT via npm
- * import. This completely isolates it from Vite's build system and avoids
- * the "Cannot access 'X' before initialization" TDZ crash that occurred when
+ * IMPORTANT: face-api.js is loaded via a <script> tag, NOT via npm import.
+ * This completely isolates it from Vite's build system and avoids the
+ * "Cannot access 'X' before initialization" TDZ crash that occurred when
  * face-api.js was bundled into the main chunk.
  *
- * The CDN script is loaded ON DEMAND (only when loadModels() is called).
- * The home page and other pages never load the script.
+ * LOAD ORDER (tries each in turn until one succeeds):
+ *   1. Local vendor copy: /vendor/face-api.min.js  (always works if site is up)
+ *   2. jsdelivr CDN:      https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js
+ *   3. unpkg CDN:          https://unpkg.com/face-api.js@0.22.2/dist/face-api.min.js
+ *   4. cdnjs CDN:          https://cdnjs.cloudflare.com/ajax/libs/face-api.js/0.22.2/face-api.min.js
+ *
+ * The multiple fallbacks exist because some Nigerian ISPs block jsdelivr.
+ * The local copy is primary — it eliminates the CDN dependency entirely
+ * for the vast majority of users.
  *
  * Replaces Luxand (paid) with face-api.js (free, runs entirely in browser).
  */
@@ -15,38 +22,65 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 
 const MODEL_URL = '/models';
-const CDN_URL = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js';
+const SCRIPT_SOURCES = [
+  '/vendor/face-api.min.js',                                                          // local vendor copy (primary)
+  'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js',             // jsdelivr
+  'https://unpkg.com/face-api.js@0.22.2/dist/face-api.min.js',                        // unpkg
+  'https://cdnjs.cloudflare.com/ajax/libs/face-api.js/0.22.2/face-api.min.js',        // cdnjs
+];
 const DISTANCE_THRESHOLD = 0.5;
 const DETECTION_INTERVAL_MS = 500;
 
 // Cache: once the script is loaded, we reuse it
 let scriptLoadPromise = null;
 
-function loadFaceApiScript() {
-  if (window.faceapi) return Promise.resolve(window.faceapi);
-  if (scriptLoadPromise) return scriptLoadPromise;
-
-  scriptLoadPromise = new Promise((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${CDN_URL}"]`);
+function loadScriptFromSource(src) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${src}"]`);
     if (existing) {
       if (window.faceapi) return resolve(window.faceapi);
-      existing.addEventListener('load', () => resolve(window.faceapi));
-      existing.addEventListener('error', () => reject(new Error('Failed to load face-api.js from CDN')));
+      existing.addEventListener('load', () => {
+        if (window.faceapi) resolve(window.faceapi);
+        else reject(new Error(`face-api.js loaded from ${src} but window.faceapi not set`));
+      });
+      existing.addEventListener('error', () => reject(new Error(`Failed to load from ${src}`)));
       return;
     }
     const script = document.createElement('script');
-    script.src = CDN_URL;
+    script.src = src;
     script.async = true;
     script.onload = () => {
       if (window.faceapi) {
         resolve(window.faceapi);
       } else {
-        reject(new Error('face-api.js loaded but window.faceapi not set'));
+        reject(new Error(`face-api.js loaded from ${src} but window.faceapi not set`));
       }
     };
-    script.onerror = () => reject(new Error('Failed to load face-api.js from CDN'));
+    script.onerror = () => reject(new Error(`Failed to load from ${src}`));
     document.head.appendChild(script);
   });
+}
+
+function loadFaceApiScript() {
+  if (window.faceapi) return Promise.resolve(window.faceapi);
+  if (scriptLoadPromise) return scriptLoadPromise;
+
+  scriptLoadPromise = (async () => {
+    let lastErr = null;
+    for (const src of SCRIPT_SOURCES) {
+      try {
+        const faceapi = await loadScriptFromSource(src);
+        console.log(`[face-api] loaded from ${src}`);
+        return faceapi;
+      } catch (err) {
+        console.warn(`[face-api] failed to load from ${src}:`, err.message);
+        lastErr = err;
+      }
+    }
+    throw new Error(
+      `Failed to load face-api.js from all sources (tried ${SCRIPT_SOURCES.length}). Last error: ${lastErr?.message || 'unknown'}`
+    );
+  })();
 
   return scriptLoadPromise;
 }

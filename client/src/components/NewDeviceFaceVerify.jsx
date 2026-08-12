@@ -89,7 +89,7 @@ export default function NewDeviceFaceVerify({ loginResponse, onComplete, onCance
       // 1. Load models (cached after first load)
       const modelsOk = await faceDetection.loadModels();
       if (!modelsOk) {
-        setErrorMsg('Face detection models failed to load. Please refresh and try again.');
+        setErrorMsg('Could not load face detection models. Please check your internet connection and refresh the page. If the problem persists, try a different browser or network.');
         setPhase('failed');
         return;
       }
