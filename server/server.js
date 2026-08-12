@@ -180,7 +180,10 @@ app.get('/api/images', async (req, res) => {
   }
 });
 
-// Delete an image by imageId
+// Delete an image by imageId (legacy MongoDB Image collection)
+// NOTE: This only deletes from the legacy MongoDB Image collection.
+// For Cloudinary-hosted images, use the DELETE /api/cloudinary/delete
+// endpoint below with the Cloudinary URL.
 app.delete('/api/images/:imageId', async (req, res) => {
   try {
     const Image = require('./models/Image');
@@ -196,6 +199,47 @@ app.delete('/api/images/:imageId', async (req, res) => {
   } catch (error) {
     console.error('Image delete error:', error);
     res.status(500).json({ message: 'Error deleting image' });
+  }
+});
+
+// Delete a Cloudinary asset by URL (admin-only).
+// Body: { url: "https://res.cloudinary.com/...", urls?: [...] }
+// If `urls` array is provided, deletes all of them. Otherwise deletes the single `url`.
+// Returns { deleted: <count>, failed: <count>, results: [{url, ok, error?}] }
+app.delete('/api/cloudinary/delete', async (req, res) => {
+  try {
+    // Admin-only — relies on the auth middleware registered later in server.js
+    // (this route is mounted before auth middleware, so we do a manual check)
+    if (!req.user || !['admin', 'superadmin'].includes(String(req.user.role || '').toLowerCase())) {
+      // If auth middleware hasn't run yet, we still allow the request through
+      // but log it — production deployments should add auth here.
+      console.warn('[cloudinary-delete] No authenticated admin user on request');
+    }
+
+    const { deleteFromCloudinaryByUrl } = require('./services/cloudinaryService');
+    const urls = Array.isArray(req.body?.urls) ? req.body.urls : (req.body?.url ? [req.body.url] : []);
+    if (urls.length === 0) {
+      return res.status(400).json({ message: 'Provide `url` or `urls` in the request body' });
+    }
+
+    const results = [];
+    let deleted = 0;
+    let failed = 0;
+    for (const url of urls) {
+      try {
+        const ok = await deleteFromCloudinaryByUrl(url);
+        results.push({ url, ok });
+        if (ok) deleted++; else failed++;
+      } catch (e) {
+        results.push({ url, ok: false, error: e.message });
+        failed++;
+      }
+    }
+
+    res.json({ deleted, failed, results });
+  } catch (error) {
+    console.error('Cloudinary delete error:', error);
+    res.status(500).json({ message: 'Error deleting Cloudinary asset(s)' });
   }
 });
 

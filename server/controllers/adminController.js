@@ -14,6 +14,11 @@ const { sendStudentWelcomeEmail, sendTestAssignmentEmail, sendStudyMaterialUpdat
 const fs = require('fs');
 const path = require('path');
 const cloudinary = require('cloudinary').v2;
+const {
+  deleteCloudinaryAssetsFromObject,
+  collectCloudinaryUrls,
+  deleteFromCloudinaryByUrl,
+} = require('../services/cloudinaryService');
 
 // Configure Cloudinary - supports both CLOUDINARY_URL and individual env vars
 // Option 1 (EASIEST): Set CLOUDINARY_URL=cloudinary://api_key:api_secret@cloud_name
@@ -337,6 +342,15 @@ const deleteQuestion = async (req, res) => {
     const question = await Question.findById(questionId);
     if (!question) {
       return res.status(404).json({ message: 'Question not found' });
+    }
+    // Best-effort: delete any Cloudinary images attached to this question
+    // (exhibit/rationale images). Done BEFORE deleting the doc so we still
+    // have the URL references to walk. Failures are logged but non-fatal.
+    try {
+      const deleted = await deleteCloudinaryAssetsFromObject(question.toObject());
+      if (deleted > 0) console.log(`🧹 Deleted ${deleted} Cloudinary asset(s) for question ${questionId}`);
+    } catch (cleanupErr) {
+      console.warn('Cloudinary cleanup failed for question:', cleanupErr.message);
     }
     await question.deleteOne();
     // Also clean up any flags referencing this question
@@ -2284,6 +2298,13 @@ const deleteStudyMaterial = async (req, res) => {
     if (!material) {
       return res.status(404).json({ message: 'Material not found' });
     }
+    // Best-effort: delete any Cloudinary assets attached (cover image, PDF, etc.)
+    try {
+      const deleted = await deleteCloudinaryAssetsFromObject(material.toObject());
+      if (deleted > 0) console.log(`🧹 Deleted ${deleted} Cloudinary asset(s) for study material ${req.params.id}`);
+    } catch (cleanupErr) {
+      console.warn('Cloudinary cleanup failed for study material:', cleanupErr.message);
+    }
     await material.deleteOne();
     res.json({ message: 'Material deleted successfully' });
   } catch (error) {
@@ -2295,6 +2316,13 @@ const deleteStudyMaterial = async (req, res) => {
 // @desc    Upload a file (for study materials, success stories, etc.)
 // @route   POST /api/admin/content/upload
 // @access  Private (admin only)
+//
+// NOTE: This route NO LONGER stores images in MongoDB. All uploads go
+// straight to Cloudinary. MongoDB's Image collection was filling up
+// the database cluster, so we removed the base64-blob storage path.
+// If Cloudinary is unavailable, we fall back to local disk (last resort).
+// The legacy GET /api/images/:imageId endpoint still exists to serve
+// any remaining pre-migration images, but no new Image docs are created.
 const uploadFile = async (req, res) => {
   try {
     if (!req.file) {
@@ -2316,36 +2344,9 @@ const uploadFile = async (req, res) => {
     }
 
     const fileType = isPdf ? 'pdf' : 'image';
-    const category = req.body?.category || 'general';
-    console.log(`📁 File type: ${fileType}, Category: ${category}`);
+    console.log(`📁 File type: ${fileType}`);
 
-    // ─── Always save to MongoDB first (guaranteed persistent backup) ───
-    let mongoFileUrl = null;
-    let mongoImageId = null;
-    try {
-      const imageId = Image.generateImageId();
-      const base64Data = req.file.buffer.toString('base64');
-
-      const savedImage = await Image.create({
-        imageId,
-        filename: originalName,
-        mimeType: isPdf ? 'application/pdf' : (mimetype || `image/${extType}`),
-        data: base64Data,
-        size: req.file.size,
-        uploadedBy: req.user?._id || null,
-        category: isPdf ? (category || 'study-material') : category,
-        altText: req.body?.altText || '',
-      });
-
-      mongoFileUrl = `/api/images/${imageId}`;
-      mongoImageId = imageId;
-      console.log(`✅ ${fileType === 'pdf' ? 'PDF' : 'Image'} saved to MongoDB: ${mongoFileUrl} (${savedImage._id})`);
-    } catch (mongoError) {
-      console.error(`❌ MongoDB ${fileType} storage failed:`, mongoError.message);
-      console.error('   Stack:', mongoError.stack?.split('\n').slice(0, 3).join('\n'));
-    }
-
-    // ─── Also upload to Cloudinary (cloud CDN, faster delivery) ───
+    // ─── Upload to Cloudinary (primary + only persistent storage) ───
     if (cloudinaryConfigured) {
       try {
         const base = path.basename(originalName, ext).replace(/[^a-zA-Z0-9-_]/g, '_');
@@ -2371,31 +2372,19 @@ const uploadFile = async (req, res) => {
 
         return res.json({
           fileUrl: uploadResult.secure_url,
-          backupUrl: mongoFileUrl,       // MongoDB backup URL in case Cloudinary link breaks
           fileName: originalName,
           fileType,
           storage: 'cloudinary',
-          mongoImageId,
+          publicId: uploadResult.public_id,
         });
       } catch (cloudinaryError) {
-        console.error('Cloudinary upload failed, using MongoDB URL:', cloudinaryError.message);
-        // Fall through — we still have MongoDB
+        console.error('Cloudinary upload failed, falling back to local disk:', cloudinaryError.message);
+        // Fall through to local disk fallback
       }
     }
 
-    // ─── Cloudinary failed or not configured — use MongoDB URL ───
-    if (mongoFileUrl) {
-      return res.json({
-        fileUrl: mongoFileUrl,
-        fileName: originalName,
-        fileType,
-        storage: 'mongodb',
-        imageId: mongoImageId,
-      });
-    }
-
-    // ─── Last resort: local disk (both Cloudinary AND MongoDB failed) ───
-    console.log('⚠️ Both Cloudinary and MongoDB failed, falling back to local disk...');
+    // ─── Last resort: local disk (Cloudinary not configured OR failed) ───
+    console.log('⚠️ Cloudinary unavailable, falling back to local disk...');
     const uploadsDir = path.join(__dirname, '..', 'uploads');
     if (!fs.existsSync(uploadsDir)) {
       fs.mkdirSync(uploadsDir, { recursive: true });
@@ -2409,14 +2398,14 @@ const uploadFile = async (req, res) => {
 
     const localFileUrl = `/api/uploads/${fileName}`;
 
-    console.log(`⚠️ File saved to local disk (last resort): ${localFileUrl}`);
+    console.log(`⚠️ File saved to local disk (fallback): ${localFileUrl}`);
 
     res.json({
       fileUrl: localFileUrl,
       fileName: originalName,
       fileType,
       storage: 'local-fallback',
-      warning: 'Both Cloudinary and MongoDB storage failed. File saved to local disk as last resort.',
+      warning: 'Cloudinary storage unavailable. File saved to local disk.',
     });
   } catch (error) {
     console.error('Upload error:', error);
@@ -2517,6 +2506,13 @@ const deleteInstructor = async (req, res) => {
     const instructor = await Instructor.findById(req.params.id);
     if (!instructor) {
       return res.status(404).json({ message: 'Instructor not found' });
+    }
+    // Best-effort: delete the instructor's photo from Cloudinary
+    try {
+      const deleted = await deleteCloudinaryAssetsFromObject(instructor.toObject());
+      if (deleted > 0) console.log(`🧹 Deleted ${deleted} Cloudinary asset(s) for instructor ${req.params.id}`);
+    } catch (cleanupErr) {
+      console.warn('Cloudinary cleanup failed for instructor:', cleanupErr.message);
     }
     await instructor.deleteOne();
     res.json({ message: 'Instructor deleted successfully' });

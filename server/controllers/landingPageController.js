@@ -1,6 +1,10 @@
 const LandingPageConfig = require('../models/LandingPageConfig');
 const PublicTestLead = require('../models/PublicTestLead');
 const { sendPublicTestLeadEmail } = require('../services/emailService');
+const {
+  collectCloudinaryUrls,
+  deleteFromCloudinaryByUrl,
+} = require('../services/cloudinaryService');
 
 const isValidPageKey = (pageKey) => ['home', 'brainiac'].includes(pageKey);
 const cloneStructured = (value) => JSON.parse(JSON.stringify(value));
@@ -238,6 +242,33 @@ const saveLandingPageConfig = async (req, res) => {
 
   try {
     const payload = sanitizeConfig(req.body, pageKey);
+
+    // ─── Cloudinary orphan cleanup ───────────────────────────────────
+    // Before overwriting, walk the OLD config to collect Cloudinary URLs,
+    // walk the NEW config to collect Cloudinary URLs, and delete any URL
+    // that exists in old but NOT in new (those images were removed by the
+    // admin and would otherwise be orphaned in Cloudinary forever).
+    // Best-effort: failures are logged but don't block the save.
+    try {
+      const oldDoc = await LandingPageConfig.findOne({ pageKey }).lean();
+      if (oldDoc?.config) {
+        const oldUrls = collectCloudinaryUrls(oldDoc.config);
+        const newUrls = collectCloudinaryUrls(payload.config);
+        const orphans = [...oldUrls].filter((u) => !newUrls.has(u));
+        if (orphans.length > 0) {
+          console.log(`🧹 LandingPageConfig[${pageKey}]: ${orphans.length} orphaned Cloudinary asset(s) to delete`);
+          let deletedCount = 0;
+          for (const url of orphans) {
+            const ok = await deleteFromCloudinaryByUrl(url);
+            if (ok) deletedCount++;
+          }
+          console.log(`🧹 Deleted ${deletedCount}/${orphans.length} orphaned Cloudinary asset(s)`);
+        }
+      }
+    } catch (cleanupErr) {
+      console.warn('LandingPageConfig Cloudinary cleanup failed (non-fatal):', cleanupErr.message);
+    }
+
     const doc = await LandingPageConfig.findOneAndUpdate(
       { pageKey },
       { config: payload.config, updatedBy: req.user._id },
