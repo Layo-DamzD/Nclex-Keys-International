@@ -1149,6 +1149,45 @@ const TestSession = () => {
     }
   };
   
+  // ── Tap-to-move handlers (mobile-friendly fallback for HTML5 drag-and-drop) ──
+  // HTML5 draggable doesn't fire on touch devices. These click handlers let
+  // mobile users tap an item in source → moves it to answer; tap an item in
+  // answer → moves it back to source. Up/down arrows handle reordering.
+  const handleItemClick = (index, source) => {
+    if (isPaused) return;
+    if (source === 'source') {
+      const item = dragSourceItems[index];
+      if (!item) return;
+      const newAnswerItems = [...dragAnswerItems, item];
+      setDragAnswerItems(newAnswerItems);
+      setDragSourceItems(prev => prev.filter((_, i) => i !== index));
+      handleAnswer(questions[currentIndex]._id, newAnswerItems.map(i => i.text).join('|'));
+    } else if (source === 'answer') {
+      const item = dragAnswerItems[index];
+      if (!item) return;
+      setDragSourceItems(prev => [...prev, item]);
+      const newAnswerItems = dragAnswerItems.filter((_, i) => i !== index);
+      setDragAnswerItems(newAnswerItems);
+      handleAnswer(questions[currentIndex]._id, newAnswerItems.map(i => i.text).join('|'));
+    }
+  };
+
+  const handleAnswerMoveUp = (index) => {
+    if (isPaused || index === 0) return;
+    const newItems = [...dragAnswerItems];
+    [newItems[index - 1], newItems[index]] = [newItems[index], newItems[index - 1]];
+    setDragAnswerItems(newItems);
+    handleAnswer(questions[currentIndex]._id, newItems.map(i => i.text).join('|'));
+  };
+
+  const handleAnswerMoveDown = (index) => {
+    if (isPaused || index === dragAnswerItems.length - 1) return;
+    const newItems = [...dragAnswerItems];
+    [newItems[index + 1], newItems[index]] = [newItems[index], newItems[index + 1]];
+    setDragAnswerItems(newItems);
+    handleAnswer(questions[currentIndex]._id, newItems.map(i => i.text).join('|'));
+  };
+
   // Legacy handlers for compatibility
   const handleDragStartLegacy = (e, index) => {
     if (isPaused) return;
@@ -1237,6 +1276,51 @@ const TestSession = () => {
     }
   };
   
+  // ── Case-study tap-to-move handlers (mobile-friendly) ──
+  // Same pattern as above but for case-study sub-questions.
+  const handleCaseItemClick = (key, index, source) => {
+    if (isPaused) return;
+    const sourceItems = caseDragSourceItems[key] || [];
+    const answerItems = caseDragAnswerItems[key] || [];
+    const subQ = questions[currentIndex].questions[caseIndex];
+    if (source === 'source') {
+      const item = sourceItems[index];
+      if (!item) return;
+      const newAnswerItems = [...answerItems, item];
+      setCaseDragAnswerItems(prev => ({ ...prev, [key]: newAnswerItems }));
+      setCaseDragSourceItems(prev => ({ ...prev, [key]: prev[key].filter((_, i) => i !== index) }));
+      handleCaseAnswer(subQ._id, newAnswerItems.map(i => i.text).join('|'));
+    } else if (source === 'answer') {
+      const item = answerItems[index];
+      if (!item) return;
+      setCaseDragSourceItems(prev => ({ ...prev, [key]: [...(prev[key] || []), item] }));
+      const newAnswerItems = answerItems.filter((_, i) => i !== index);
+      setCaseDragAnswerItems(prev => ({ ...prev, [key]: newAnswerItems }));
+      handleCaseAnswer(subQ._id, newAnswerItems.map(i => i.text).join('|'));
+    }
+  };
+
+  const handleCaseAnswerMoveUp = (key, index) => {
+    if (isPaused || index === 0) return;
+    const answerItems = caseDragAnswerItems[key] || [];
+    const newItems = [...answerItems];
+    [newItems[index - 1], newItems[index]] = [newItems[index], newItems[index - 1]];
+    setCaseDragAnswerItems(prev => ({ ...prev, [key]: newItems }));
+    const subQ = questions[currentIndex].questions[caseIndex];
+    handleCaseAnswer(subQ._id, newItems.map(i => i.text).join('|'));
+  };
+
+  const handleCaseAnswerMoveDown = (key, index) => {
+    if (isPaused) return;
+    const answerItems = caseDragAnswerItems[key] || [];
+    if (index >= answerItems.length - 1) return;
+    const newItems = [...answerItems];
+    [newItems[index + 1], newItems[index]] = [newItems[index], newItems[index + 1]];
+    setCaseDragAnswerItems(prev => ({ ...prev, [key]: newItems }));
+    const subQ = questions[currentIndex].questions[caseIndex];
+    handleCaseAnswer(subQ._id, newItems.map(i => i.text).join('|'));
+  };
+
   // Legacy case drag drop for compatibility
   const handleCaseDropLegacy = (key, e, dropIndex) => {
     if (isPaused) return;
@@ -2260,7 +2344,7 @@ const TestSession = () => {
                       onDragOver={handleCaseDragOver}
                       onDrop={(e) => handleCaseDropToSource(dragKey, e)}
                     >
-                      <p className="mb-2 text-muted" style={{ fontSize: '13px', fontWeight: 600 }}>Available Options</p>
+                      <p className="mb-2 text-muted" style={{ fontSize: '13px', fontWeight: 600 }}>Available Options <span style={{ fontWeight: 400, color: '#94a3b8' }}>(tap or drag →)</span></p>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', minHeight: '40px' }}>
                         {sourceItems.length === 0 ? (
                           <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>All items moved to answer box</span>
@@ -2271,14 +2355,18 @@ const TestSession = () => {
                               className="drag-item"
                               draggable
                               onDragStart={(e) => handleCaseDragStart(dragKey, e, index, 'source')}
+                              onClick={() => handleCaseItemClick(dragKey, index, 'source')}
                               style={{
                                 padding: '10px 16px',
                                 background: 'white',
                                 border: '1px solid #e2e8f0',
                                 borderRadius: '8px',
-                                cursor: 'grab',
+                                cursor: 'pointer',
                                 boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                                fontSize: '14px'
+                                fontSize: '14px',
+                                userSelect: 'none',
+                                WebkitUserSelect: 'none',
+                                touchAction: 'manipulation'
                               }}
                             >
                               {item.text}
@@ -2302,10 +2390,10 @@ const TestSession = () => {
                       onDragOver={handleCaseDragOver}
                       onDrop={(e) => handleCaseDropToAnswer(dragKey, e, answerItems.length)}
                     >
-                      <p className="mb-2" style={{ fontSize: '13px', fontWeight: 600, color: '#3b82f6' }}>Your Answer (arrange in order)</p>
+                      <p className="mb-2" style={{ fontSize: '13px', fontWeight: 600, color: '#3b82f6' }}>Your Answer (arrange in order) <span style={{ fontWeight: 400, color: '#94a3b8' }}>(tap to remove · use ↑↓ to reorder)</span></p>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minHeight: '40px' }}>
                         {answerItems.length === 0 ? (
-                          <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Drag items here to arrange your answer</span>
+                          <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Tap or drag items here to arrange your answer</span>
                         ) : (
                           answerItems.map((item, index) => (
                             <div
@@ -2315,17 +2403,21 @@ const TestSession = () => {
                               onDragStart={(e) => handleCaseDragStart(dragKey, e, index, 'answer')}
                               onDragOver={handleCaseDragOver}
                               onDrop={(e) => handleCaseDropToAnswer(dragKey, e, index)}
+                              onClick={() => handleCaseItemClick(dragKey, index, 'answer')}
                               style={{
                                 padding: '10px 16px',
                                 background: 'white',
                                 border: '1px solid #3b82f6',
                                 borderRadius: '8px',
-                                cursor: 'grab',
+                                cursor: 'pointer',
                                 boxShadow: '0 2px 6px rgba(59, 130, 246, 0.2)',
                                 fontSize: '14px',
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: '8px'
+                                gap: '8px',
+                                userSelect: 'none',
+                                WebkitUserSelect: 'none',
+                                touchAction: 'manipulation'
                               }}
                             >
                               <span style={{ 
@@ -2338,9 +2430,54 @@ const TestSession = () => {
                                 alignItems: 'center', 
                                 justifyContent: 'center',
                                 fontSize: '12px',
-                                fontWeight: 600
+                                fontWeight: 600,
+                                flexShrink: 0
                               }}>{index + 1}</span>
-                              {item.text}
+                              <span style={{ flex: 1 }}>{item.text}</span>
+                              <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', flexShrink: 0 }}>
+                                <button
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); handleCaseAnswerMoveUp(dragKey, index); }}
+                                  disabled={index === 0}
+                                  style={{
+                                    background: index === 0 ? '#f1f5f9' : '#3b82f6',
+                                    color: index === 0 ? '#cbd5e1' : 'white',
+                                    border: 'none',
+                                    borderRadius: '4px',
+                                    width: '22px',
+                                    height: '16px',
+                                    fontSize: '10px',
+                                    cursor: index === 0 ? 'not-allowed' : 'pointer',
+                                    padding: 0,
+                                    lineHeight: 1,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center'
+                                  }}
+                                  aria-label="Move up"
+                                >▲</button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); handleCaseAnswerMoveDown(dragKey, index); }}
+                                  disabled={index === answerItems.length - 1}
+                                  style={{
+                                    background: index === answerItems.length - 1 ? '#f1f5f9' : '#3b82f6',
+                                    color: index === answerItems.length - 1 ? '#cbd5e1' : 'white',
+                                    border: 'none',
+                                    borderRadius: '4px',
+                                    width: '22px',
+                                    height: '16px',
+                                    fontSize: '10px',
+                                    cursor: index === answerItems.length - 1 ? 'not-allowed' : 'pointer',
+                                    padding: 0,
+                                    lineHeight: 1,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center'
+                                  }}
+                                  aria-label="Move down"
+                                >▼</button>
+                              </span>
                             </div>
                           ))
                         )}
@@ -2819,7 +2956,7 @@ const TestSession = () => {
               onDragOver={handleDragOver}
               onDrop={handleDropToSource}
             >
-              <p className="mb-2 text-muted" style={{ fontSize: '13px', fontWeight: 600 }}>Available Options</p>
+              <p className="mb-2 text-muted" style={{ fontSize: '13px', fontWeight: 600 }}>Available Options <span style={{ fontWeight: 400, color: '#94a3b8' }}>(tap or drag →)</span></p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', minHeight: '40px' }}>
                 {dragSourceItems.length === 0 ? (
                   <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>All items moved to answer box</span>
@@ -2830,14 +2967,18 @@ const TestSession = () => {
                       className="drag-item"
                       draggable
                       onDragStart={(e) => handleDragStart(e, index, 'source')}
+                      onClick={() => handleItemClick(index, 'source')}
                       style={{
                         padding: '10px 16px',
                         background: 'white',
                         border: '1px solid #e2e8f0',
                         borderRadius: '8px',
-                        cursor: 'grab',
+                        cursor: 'pointer',
                         boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                        fontSize: '14px'
+                        fontSize: '14px',
+                        userSelect: 'none',
+                        WebkitUserSelect: 'none',
+                        touchAction: 'manipulation'
                       }}
                     >
                       {item.text}
@@ -2861,10 +3002,10 @@ const TestSession = () => {
               onDragOver={handleDragOver}
               onDrop={(e) => handleDropToAnswer(e, dragAnswerItems.length)}
             >
-              <p className="mb-2" style={{ fontSize: '13px', fontWeight: 600, color: '#3b82f6' }}>Your Answer (arrange in order)</p>
+              <p className="mb-2" style={{ fontSize: '13px', fontWeight: 600, color: '#3b82f6' }}>Your Answer (arrange in order) <span style={{ fontWeight: 400, color: '#94a3b8' }}>(tap to remove · use ↑↓ to reorder)</span></p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minHeight: '40px' }}>
                 {dragAnswerItems.length === 0 ? (
-                  <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Drag items here to arrange your answer</span>
+                  <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Tap or drag items here to arrange your answer</span>
                 ) : (
                   dragAnswerItems.map((item, index) => (
                     <div
@@ -2874,17 +3015,21 @@ const TestSession = () => {
                       onDragStart={(e) => handleDragStart(e, index, 'answer')}
                       onDragOver={handleDragOver}
                       onDrop={(e) => handleDropToAnswer(e, index)}
+                      onClick={() => handleItemClick(index, 'answer')}
                       style={{
                         padding: '10px 16px',
                         background: 'white',
                         border: '1px solid #3b82f6',
                         borderRadius: '8px',
-                        cursor: 'grab',
+                        cursor: 'pointer',
                         boxShadow: '0 2px 6px rgba(59, 130, 246, 0.2)',
                         fontSize: '14px',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '8px'
+                        gap: '8px',
+                        userSelect: 'none',
+                        WebkitUserSelect: 'none',
+                        touchAction: 'manipulation'
                       }}
                     >
                       <span style={{ 
@@ -2897,9 +3042,54 @@ const TestSession = () => {
                         alignItems: 'center', 
                         justifyContent: 'center',
                         fontSize: '12px',
-                        fontWeight: 600
+                        fontWeight: 600,
+                        flexShrink: 0
                       }}>{index + 1}</span>
-                      {item.text}
+                      <span style={{ flex: 1 }}>{item.text}</span>
+                      <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', flexShrink: 0 }}>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); handleAnswerMoveUp(index); }}
+                          disabled={index === 0}
+                          style={{
+                            background: index === 0 ? '#f1f5f9' : '#3b82f6',
+                            color: index === 0 ? '#cbd5e1' : 'white',
+                            border: 'none',
+                            borderRadius: '4px',
+                            width: '22px',
+                            height: '16px',
+                            fontSize: '10px',
+                            cursor: index === 0 ? 'not-allowed' : 'pointer',
+                            padding: 0,
+                            lineHeight: 1,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                          aria-label="Move up"
+                        >▲</button>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); handleAnswerMoveDown(index); }}
+                          disabled={index === dragAnswerItems.length - 1}
+                          style={{
+                            background: index === dragAnswerItems.length - 1 ? '#f1f5f9' : '#3b82f6',
+                            color: index === dragAnswerItems.length - 1 ? '#cbd5e1' : 'white',
+                            border: 'none',
+                            borderRadius: '4px',
+                            width: '22px',
+                            height: '16px',
+                            fontSize: '10px',
+                            cursor: index === dragAnswerItems.length - 1 ? 'not-allowed' : 'pointer',
+                            padding: 0,
+                            lineHeight: 1,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                          aria-label="Move down"
+                        >▼</button>
+                      </span>
                     </div>
                   ))
                 )}
