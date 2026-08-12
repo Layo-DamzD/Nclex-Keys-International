@@ -19,6 +19,7 @@ const express = require('express');
 const { protect, adminOnly, superAdminOnly } = require('../middleware/authMiddleware');
 const User = require('../models/user');
 const { sendNewDeviceFaceVerifyFailedEmail } = require('../services/emailService');
+const { logFaceEvent } = require('../services/faceEventLogger');
 
 function validateDescriptor(arr) {
   if (!Array.isArray(arr)) return false;
@@ -103,6 +104,20 @@ studentRouter.post('/trust-device', protect, async (req, res) => {
     }
     await user.save();
     res.json({ success: true, message: 'Device trusted' });
+
+    // ── Face event logcat: verify success ──
+    // Fire-and-forget; logging must never block the response.
+    logFaceEvent({
+      req,
+      userId: String(user._id),
+      eventType: 'face_verify_success',
+      details: {
+        email: user.email,
+        deviceId,
+        deviceLabel: deviceLabel || null,
+        trustedDeviceCount: user.trustedDevices.length
+      }
+    });
   } catch (err) {
     res.status(500).json({ message: err?.message || 'Server error' });
   }
@@ -150,6 +165,21 @@ studentRouter.post('/notify-face-verify-lockout', protect, async (req, res) => {
     // can fire a real email.
     lastLockoutNotifyByUser.set(String(user._id), now);
 
+    // ── Face event logcat: lockout email sent (emitted even if send fails — see below) ──
+    // We log the lockout ATTEMPT here, before sending. If the send fails we
+    // additionally log an error variant via logFaceEvent (level='error').
+    logFaceEvent({
+      req,
+      userId: String(user._id),
+      eventType: 'face_lockout_email_sent',
+      details: {
+        email: user.email,
+        ip,
+        userAgent
+      },
+      level: 'error'
+    });
+
     const result = await sendNewDeviceFaceVerifyFailedEmail({
       to: user.email,
       name: user.name,
@@ -181,6 +211,37 @@ studentRouter.post('/notify-face-verify-lockout', protect, async (req, res) => {
   } catch (err) {
     // Clear cooldown on unexpected error too
     if (req.user?.id) lastLockoutNotifyByUser.delete(String(req.user.id));
+    res.status(500).json({ message: err?.message || 'Server error' });
+  }
+});
+
+// POST /log-verify-failure — called by NewDeviceFaceVerify.jsx after each
+// failed face match. Lets us see failed attempts in the admin logcat panel.
+// (Server doesn't see the comparison result directly — it's done client-side
+// via face-api.js — so the client must report it.)
+//
+// Body: { attemptNumber, distance, deviceId, deviceLabel }
+studentRouter.post('/log-verify-failure', protect, async (req, res) => {
+  try {
+    const { attemptNumber, distance, deviceId, deviceLabel } = req.body || {};
+    const user = await User.findById(req.user.id).select('name email');
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    await logFaceEvent({
+      req,
+      userId: String(user._id),
+      eventType: 'face_verify_failed',
+      details: {
+        email: user.email,
+        attemptNumber: Number(attemptNumber) || 0,
+        distance: Number.isFinite(Number(distance)) ? Number(distance) : null,
+        deviceId: deviceId || null,
+        deviceLabel: deviceLabel || null
+      },
+      level: 'warning'
+    });
+    res.json({ success: true });
+  } catch (err) {
     res.status(500).json({ message: err?.message || 'Server error' });
   }
 });

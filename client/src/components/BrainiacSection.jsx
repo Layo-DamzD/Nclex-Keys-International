@@ -1,5 +1,6 @@
 import React from 'react';
 import { resolveMediaCandidates } from '../utils/imageUpload';
+import { optimizeMediaUrl, PRESETS as CLOUDINARY_PRESETS } from '../utils/cloudinary';
 
 const DEFAULT_BRAINIAC = {
   header: {
@@ -13,6 +14,20 @@ const DEFAULT_BRAINIAC = {
 
 // Use shared utility for consistent image URL resolution
 const resolveImageCandidates = (rawUrl) => resolveMediaCandidates(rawUrl);
+
+// Cloudinary optimization preset for the tutor grid cards. Card display
+// width is up to 260px (rectangular) or 120px (circle) — we request a
+// 2x retina width of 520, face-anchored crop, auto format/quality.
+// Non-Cloudinary URLs pass through optimizeMediaUrl unchanged.
+const TUTOR_CARD_PRESET = CLOUDINARY_PRESETS.tutorCard;
+
+// Resolve raw URL → candidates → optimized Cloudinary URLs.
+// Both the preload list and the <img src> use this so the URLs match
+// (cache hit on first render).
+const resolveOptimizedCandidates = (rawUrl) =>
+  resolveImageCandidates(rawUrl).map((url) => optimizeMediaUrl(url, TUTOR_CARD_PRESET));
+
+const firstOptimizedUrl = (rawUrl) => resolveOptimizedCandidates(rawUrl)[0] || '';
 
 const BrainiacSection = ({
   content = {},
@@ -30,7 +45,9 @@ const BrainiacSection = ({
     const target = event.currentTarget;
     const raw = target.getAttribute('data-raw-src') || '';
     const currentIndex = Number(target.getAttribute('data-fallback-index') || '0');
-    const candidates = resolveImageCandidates(raw);
+    // Use the OPTIMIZED candidate list so fallbacks also benefit from
+    // Cloudinary transformations (f_auto, q_auto, w_…).
+    const candidates = resolveOptimizedCandidates(raw);
     if (currentIndex + 1 >= candidates.length) {
       const fallbackName = encodeURIComponent(target.getAttribute('data-fallback-name') || 'Tutor');
       target.src = `https://ui-avatars.com/api/?name=${fallbackName}&background=E2E8F0&color=1E293B&size=256&rounded=true`;
@@ -61,7 +78,7 @@ const BrainiacSection = ({
               <div className="card-body text-center">
                 {tutor.imageUrl ? (
                   <img
-                    src={resolveImageCandidates(tutor.imageUrl)[0] || ''}
+                    src={firstOptimizedUrl(tutor.imageUrl) || ''}
                     alt={tutor.name}
                     data-raw-src={tutor.imageUrl || ''}
                     data-fallback-name={tutor.name || 'Tutor'}

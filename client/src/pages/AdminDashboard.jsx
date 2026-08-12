@@ -20,6 +20,7 @@ import SystemLogs from '../components/admin/SystemLogs';
 import StudentFeedback from '../components/admin/StudentFeedback';
 import AdminApproval from '../components/admin/AdminApproval';
 import FaceVerificationManagement from '../components/admin/FaceVerificationManagement';
+import FaceVerifyLogcat from '../components/admin/FaceVerifyLogcat';
 import ExamSupportChat from '../components/admin/ExamSupportChat';
 import AdminSettings from '../components/admin/AdminSettings';
 import FlaggedQuestions from '../components/admin/FlaggedQuestions';
@@ -412,6 +413,12 @@ const AdminDashboard = () => {
         {activeSection === 'face-verification' && userRole === 'superadmin' && (
           <div className="section active">
             <FaceVerificationManagement />
+          </div>
+        )}
+
+        {activeSection === 'face-verify-logcat' && userRole === 'superadmin' && (
+          <div className="section active">
+            <FaceVerifyLogcat />
           </div>
         )}
 

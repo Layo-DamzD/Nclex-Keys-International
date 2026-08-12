@@ -1,5 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
+import { optimizeMediaUrl, PRESETS as CLOUDINARY_PRESETS } from '../utils/cloudinary';
+
+// Cloudinary optimization presets for the two image roles in this component:
+// - AVATAR: small 60px circular profile pic in the standard testimonial card
+// - WIDE:   full-width success-story image in imageOnly / imageWithCaption slides
+// Non-Cloudinary URLs pass through optimizeMediaUrl unchanged.
+const AVATAR_PRESET = CLOUDINARY_PRESETS.avatar;
+const WIDE_PRESET = CLOUDINARY_PRESETS.storyWide;
 
 const Testimonials = ({ content = {} }) => {
   const [loadedImages, setLoadedImages] = useState(new Set());
@@ -89,13 +97,23 @@ const Testimonials = ({ content = {} }) => {
     return candidates;
   };
 
-  const firstMediaUrl = (rawUrl) => resolveMediaCandidates(rawUrl)[0] || '';
+  const firstMediaUrl = (rawUrl, preset) => {
+    // Resolve to the first candidate URL, then apply Cloudinary optimization
+    // (f_auto / q_auto / w_<n> / c_fill / g_face) if the URL is a Cloudinary
+    // delivery URL. Non-Cloudinary URLs are returned unchanged.
+    const first = resolveMediaCandidates(rawUrl)[0] || '';
+    if (!first) return '';
+    return preset ? optimizeMediaUrl(first, preset) : first;
+  };
 
-  const handleImageFallback = (event) => {
+  const handleImageFallback = (event, preset) => {
     const target = event.currentTarget;
     const raw = target.getAttribute('data-raw-src') || '';
     const index = Number(target.getAttribute('data-fallback-index') || '0');
-    const candidates = resolveMediaCandidates(raw);
+    // OPTIMIZED candidates — fallbacks also benefit from Cloudinary transforms.
+    const candidates = resolveMediaCandidates(raw).map((url) =>
+      preset ? optimizeMediaUrl(url, preset) : url
+    );
     if (index + 1 >= candidates.length) return;
     target.setAttribute('data-fallback-index', String(index + 1));
     target.src = candidates[index + 1];
@@ -119,10 +137,14 @@ const Testimonials = ({ content = {} }) => {
     testimonials.forEach((testimonial, index) => {
       const imgUrl = testimonial.imageUrl || testimonial.avatar;
       if (imgUrl) {
+        // Decide which preset to use for preloading based on display mode.
+        // imageOnly / imageWithCaption → wide; everything else → avatar.
+        const mode = testimonial.imageDisplayMode || (testimonial.imageOnly ? 'imageOnly' : 'standard');
+        const preset = (mode === 'imageOnly' || mode === 'imageWithCaption') ? WIDE_PRESET : AVATAR_PRESET;
         const img = new window.Image();
         img.onload = () => handleImageLoad(index);
         img.onerror = () => handleImageLoad(index);
-        img.src = firstMediaUrl(imgUrl);
+        img.src = firstMediaUrl(imgUrl, preset);
       } else {
         handleImageLoad(index);
       }
@@ -173,10 +195,10 @@ const Testimonials = ({ content = {} }) => {
           }}
         >
           <img
-            src={firstMediaUrl(testimonial.imageUrl || testimonial.avatar)}
+            src={firstMediaUrl(testimonial.imageUrl || testimonial.avatar, WIDE_PRESET)}
             data-raw-src={testimonial.imageUrl || testimonial.avatar || ''}
             data-fallback-index="0"
-            onError={handleImageFallback}
+            onError={(e) => handleImageFallback(e, WIDE_PRESET)}
             alt={testimonial.name || 'Success story'}
             loading={index === 0 ? 'eager' : 'lazy'}
             style={{
@@ -215,10 +237,10 @@ const Testimonials = ({ content = {} }) => {
           <div className="testimonial-header d-flex align-items-center justify-content-center mb-4">
             {(testimonial.avatar || testimonial.imageUrl) && (
               <img
-                src={firstMediaUrl(testimonial.avatar || testimonial.imageUrl)}
+                src={firstMediaUrl(testimonial.avatar || testimonial.imageUrl, AVATAR_PRESET)}
                 data-raw-src={testimonial.avatar || testimonial.imageUrl || ''}
                 data-fallback-index="0"
-                onError={handleImageFallback}
+                onError={(e) => handleImageFallback(e, AVATAR_PRESET)}
                 alt={testimonial.name || 'Success story'}
                 loading={index === 0 ? 'eager' : 'lazy'}
                 style={{ width: '60px', height: '60px', borderRadius: '50%', marginRight: '15px', objectFit: 'cover' }}

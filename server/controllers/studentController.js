@@ -223,7 +223,7 @@ const submitTest = async (req, res) => {
         const correctPicked = userArr.filter(c => correctArr.includes(c)).length;
         const wrongPicked = userArr.filter(c => !correctArr.includes(c)).length;
         const earnedMarks = Math.max(0, correctPicked - wrongPicked);
-        const isCorrect = earnedMarks >= totalMarks ? true : (earnedMarks > 0 ? 'partial' : false);
+        const isCorrect = earnedMarks >= totalMarks ? true : false; // partial counts as incorrect (per user spec)
         return { isCorrect, earnedMarks, totalMarks };
       }
 
@@ -269,7 +269,7 @@ const submitTest = async (req, res) => {
           totalCorrect += correctPicked;
         }
         return {
-          isCorrect: totalCorrect === totalCells && earnedMarks === totalCells ? true : (earnedMarks > 0 ? 'partial' : false),
+          isCorrect: totalCorrect === totalCells && earnedMarks === totalCells ? true : false, // partial counts as incorrect (per user spec)
           earnedMarks: Math.round(earnedMarks * 100) / 100,
           totalMarks: totalCells || rows.length || 0
         };
@@ -340,8 +340,8 @@ const submitTest = async (req, res) => {
       if (parentId) {
         qid = parentId;
       }
-      if (enriched.isCorrect === true || enriched.isCorrect === 'partial') {
-        // If answered correctly or partially, remove from incorrect questions if present.
+      if (enriched.isCorrect === true) {
+        // If answered correctly, remove from incorrect questions if present.
         // ALSO track that this question was successfully re-attempted (for the
         // "Correct on Reattempt" counter in Create Test). We only add to
         // correctOnReattemptQuestions if it was previously in incorrectQuestions.
@@ -1288,11 +1288,8 @@ const getPerformanceData = async (req, res) => {
             totalOmitted += 1;
           } else if (answer.isCorrect === true) {
             totalCorrect += 1;
-          } else if (answer.isCorrect === 'partial') {
-            // For partial SATA, count earned marks
-            totalCorrect += answer.earnedMarks || 0;
-            totalIncorrect += (answer.totalMarks || 1) - (answer.earnedMarks || 0);
           } else {
+            // Includes 'partial' and false — partial counts as incorrect (per user spec)
             totalIncorrect += 1;
           }
 
@@ -1543,7 +1540,7 @@ const evaluateCATAnswer = (question, answer, scoringConfig = {}) => {
       earnedMarks = Math.max(0, correctPicked - wrongPicked);
     }
 
-    const isCorrect = earnedMarks >= totalMarks ? true : (earnedMarks > 0 ? 'partial' : false);
+    const isCorrect = earnedMarks >= totalMarks ? true : false; // partial counts as incorrect (per user spec)
     return { isCorrect, earnedMarks, totalMarks };
   }
 
@@ -1573,7 +1570,7 @@ const evaluateCATAnswer = (question, answer, scoringConfig = {}) => {
         }
         // Partial + negative: max(0, correct - wrong) / total
         const earnedMarks = Math.max(0, correct - wrong) / keys.length;
-        const isCorrect = earnedMarks >= 1 ? true : (earnedMarks > 0 ? 'partial' : false);
+        const isCorrect = earnedMarks >= 1 ? true : false; // partial counts as incorrect (per user spec)
         return { isCorrect, earnedMarks, totalMarks: 1 };
       }
     }
@@ -2333,7 +2330,7 @@ const submitCATAnswer = async (req, res) => {
         const totalEarned = batchEvaluations.reduce((s, e) => s + e.earnedMarks, 0);
         const totalPossible = batchEvaluations.reduce((s, e) => s + e.totalMarks, 0);
         evaluation = {
-          isCorrect: allCorrect ? true : (totalEarned > 0 ? 'partial' : false),
+          isCorrect: allCorrect ? true : false, // partial counts as incorrect (per user spec)
           earnedMarks: totalEarned,
           totalMarks: totalPossible
         };
@@ -2514,7 +2511,7 @@ const submitCATAnswer = async (req, res) => {
               catUser.seenQuestions.push(trackId);
             }
 
-            if (ans.isCorrect === true || ans.isCorrect === 'partial') {
+            if (ans.isCorrect === true) {
               // Correct: if previously incorrect, mark as correctOnReattempt
               const wasIncorrect = catUser.incorrectQuestions.some(
                 item => String(item.questionId) === trackIdStr
@@ -3803,8 +3800,7 @@ const exitTestSession = async (req, res) => {
               const sataEarnedMarks = earned;
               const sataTotalMarks = totalMarks;
               if (earned >= totalMarks) isCorrect = true;
-              else if (earned > 0) isCorrect = 'partial';
-              else isCorrect = false;
+              else isCorrect = false; // partial counts as incorrect (per user spec)
             } else if (subQ.type === 'fill-blank') {
               isCorrect = isFillBlankCorrect(userAnswer, subQ.correctAnswer);
             } else if (subQ.type === 'drag-drop') {
@@ -3835,8 +3831,7 @@ const exitTestSession = async (req, res) => {
                   totalCorrect += userCols.filter(c => correctCols.includes(c)).length;
                 }
                 if (totalCorrect === totalCells && totalCells > 0) isCorrect = true;
-                else if (totalCorrect > 0) isCorrect = 'partial';
-                else isCorrect = false;
+                else isCorrect = false; // partial counts as incorrect (per user spec)
               } else {
                 isCorrect = false;
               }
@@ -3845,7 +3840,7 @@ const exitTestSession = async (req, res) => {
 
           const sataCaseEarned = (subQ?.type === 'sata') ? sataEarnedMarks : undefined;
           const sataCaseTotal = (subQ?.type === 'sata') ? sataTotalMarks : undefined;
-          const earnedMarks = sataCaseEarned !== undefined ? sataCaseEarned : (isCorrect === true ? 1 : (isCorrect === 'partial' ? 0.5 : 0));
+          const earnedMarks = sataCaseEarned !== undefined ? sataCaseEarned : (isCorrect === true ? 1 : 0); // partial counts as incorrect (per user spec)
           const totalMarks = sataCaseTotal !== undefined ? sataCaseTotal : 1;
 
           allResults.push({
@@ -3906,8 +3901,7 @@ const exitTestSession = async (req, res) => {
             const sataEarnedMarks = earned;
             const sataTotalMarks = totalMarks;
             if (earned >= totalMarks) isCorrect = true;
-            else if (earned > 0) isCorrect = 'partial';
-            else isCorrect = false;
+            else isCorrect = false; // partial counts as incorrect (per user spec)
           } else if (q.type === 'fill-blank') {
             isCorrect = isFillBlankCorrect(userAnswer, q.correctAnswer);
           } else if (q.type === 'drag-drop') {
@@ -3937,8 +3931,7 @@ const exitTestSession = async (req, res) => {
                 totalCorrect += userCols.filter(c => correctCols.includes(c)).length;
               }
               if (totalCorrect === totalCells && totalCells > 0) isCorrect = true;
-              else if (totalCorrect > 0) isCorrect = 'partial';
-              else isCorrect = false;
+              else isCorrect = false; // partial counts as incorrect (per user spec)
             } else {
               isCorrect = false;
             }
@@ -3947,7 +3940,7 @@ const exitTestSession = async (req, res) => {
 
         const sataStandaloneEarned = (q?.type === 'sata') ? sataEarnedMarks : undefined;
         const sataStandaloneTotal = (q?.type === 'sata') ? sataTotalMarks : undefined;
-        const earnedMarks = sataStandaloneEarned !== undefined ? sataStandaloneEarned : (isCorrect === true ? 1 : (isCorrect === 'partial' ? 0.5 : 0));
+        const earnedMarks = sataStandaloneEarned !== undefined ? sataStandaloneEarned : (isCorrect === true ? 1 : 0); // partial counts as incorrect (per user spec)
         const totalMarks = sataStandaloneTotal !== undefined ? sataStandaloneTotal : 1;
 
         allResults.push({
@@ -4160,7 +4153,7 @@ const exitCATSession = async (req, res) => {
               exitUser.seenQuestions.push(trackId);
             }
 
-            if (ans.isCorrect === true || ans.isCorrect === 'partial') {
+            if (ans.isCorrect === true) {
               const wasIncorrect = exitUser.incorrectQuestions.some(
                 item => String(item.questionId) === trackIdStr
               );

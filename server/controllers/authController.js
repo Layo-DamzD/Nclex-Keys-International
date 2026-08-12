@@ -15,6 +15,7 @@ const {
   isEmailConfigured,
   generateSenderEmailForAdmin
 } = require('../services/emailService');
+const { logFaceEvent } = require('../services/faceEventLogger');
 
 // ── Login attempt tracking & account lockout constants ──
 // After this many consecutive failed password attempts, the account is locked.
@@ -473,6 +474,19 @@ const loginStudent = async (req, res) => {
     // client to show the face verification modal. Don't return the full user
     // data yet — client will re-request after face verification succeeds.
     if (requiresFaceVerification) {
+      // ── Face event logcat: login challenge ──
+      logFaceEvent({
+        req,
+        userId: String(user._id),
+        eventType: 'face_login_challenge',
+        details: {
+          email: user.email,
+          deviceId: normalizedDeviceId || null,
+          deviceLabel: normalizeDeviceLabel(deviceLabel) || null,
+          trustedDeviceCount: trustedDevices.length
+        },
+        level: 'warning'
+      });
       return res.json({
         requiresFaceVerification: true,
         faceVerifyReason: 'new_device',
@@ -1183,6 +1197,21 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
       }).catch((err) => console.error('Failed to send welcome email:', err));
 
       console.log('[VERIFY OTP] Registration successful (no OTP) for:', email);
+
+      // ── Face event logcat: signup capture ──
+      if (validFaceDescriptor) {
+        logFaceEvent({
+          req,
+          userId: String(user._id),
+          eventType: 'face_signup_captured',
+          details: {
+            email: user.email,
+            provider: 'face-api.js',
+            deviceId: normalizedDeviceId || null,
+            deviceLabel: normalizeDeviceLabel(deviceLabel) || null
+          }
+        });
+      }
       
       return res.status(201).json({
         _id: user._id,
@@ -1251,6 +1280,21 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
     }
 
     await pendingUser.save();
+
+    // ── Face event logcat: signup capture (OTP-verified path) ──
+    if (validFaceDescriptor) {
+      logFaceEvent({
+        req,
+        userId: String(pendingUser._id),
+        eventType: 'face_signup_captured',
+        details: {
+          email: pendingUser.email,
+          provider: 'face-api.js',
+          deviceId: normalizedDeviceId || null,
+          deviceLabel: normalizeDeviceLabel(deviceLabel) || null
+        }
+      });
+    }
 
     const claimedLead = await claimLatestPublicTestResultForUser(pendingUser);
     if (claimedLead) {

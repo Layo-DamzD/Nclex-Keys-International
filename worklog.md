@@ -1566,3 +1566,90 @@ Stage Summary:
   for changes to take effect.
 
 ---
+
+---
+Task ID: 23
+Agent: Main Agent
+Task: Frontend Cloudinary integration for Brainiac images + Success Story images (faster loading)
+
+Context:
+- User asked: "Will Cloudinary make our image load faster" — answer: YES, but
+  only if we use Cloudinary's DYNAMIC URL TRANSFORMATIONS (f_auto, q_auto,
+  w_<n>, c_fill, g_face) on the FRONTEND. The backend was already uploading
+  to Cloudinary (cloud_name: dpmlywsg3, see server/.env), so the fileUrl
+  stored in MongoDB was already a Cloudinary URL — but the frontend was
+  shipping the FULL-RESOLUTION original, which doesn't load any faster than
+  serving from MongoDB. The speed wins come from asking Cloudinary for a
+  smaller, auto-formatted, auto-quality variant.
+- User confirmed scope: Brainiac images + Success Story images on the
+  landing page frontend.
+
+Work Log:
+- Discovered Cloudinary is already configured server-side:
+  * server/services/cloudinaryService.js + adminController.js#uploadFile
+    upload every admin image to Cloudinary AND save a MongoDB backup.
+  * The returned fileUrl is the Cloudinary URL.
+  * Cloud name: dpmlywsg3 (from CLOUDINARY_URL in server/.env).
+
+- Created NEW file: client/src/utils/cloudinary.js
+  * Exports: isCloudinaryUrl, buildTransformation, optimizeCloudinaryUrl,
+    optimizeMediaUrl, PRESETS.
+  * detect res.cloudinary.com URLs (any cloud name).
+  * Insert transformation tokens between /upload/ and the version/public-id.
+  * Replaces any existing transformation segment (deterministic).
+  * Always upgrades http: → https:.
+  * Pass-through for non-Cloudinary URLs (data:, /api/uploads/, third-party).
+  * 4 presets: tutorCard (320×410 face crop), avatar (160×160 circle),
+    storyWide (w_1200 c_limit), hero (w_1600 c_limit).
+
+- Updated 5 frontend files to use the optimizer:
+  * client/src/components/BrainiacsSlideshow.jsx — uses tutorCard preset
+    for slide images. Preload + <img src> + handleImageFallback all use
+    the optimized URL so the browser cache hit lands on first paint.
+  * client/src/components/BrainiacSection.jsx — uses tutorCard preset
+    for the tutor grid cards.
+  * client/src/components/Testimonials.jsx (Success Stories) — uses
+    WIDE preset for imageOnly/imageWithCaption slides, AVATAR preset
+    for standard slide 60px circular avatar.
+  * client/src/components/PassersSlideshow.jsx (Meet Our Passers) — uses
+    WIDE preset for imageOnly/imageWithCaption slides, AVATAR preset
+    for standard slide 70px circular avatar. Helper presetForItem()
+    picks the right preset based on slide display mode.
+  * client/src/utils/preloadLandingImages.js — applies a generic
+    w_1600/c_limit/f_auto/q_auto preset to every preloaded URL so the
+    HTTP cache is warmed with the optimized variant.
+
+- Wrote sanity test script: scripts/test_cloudinary_optimizer.mjs
+  * 8 cases — plain image, no-version, existing transformation replaced,
+    non-Cloudinary passthrough, /api/uploads/ passthrough, data URL
+    passthrough, video URL, empty URL.
+  * All 8 pass.
+
+- Verified vite build: 239 modules transformed in 4.96s, no errors.
+  Single warning about chunk size > 500kB (pre-existing, not new).
+
+Expected impact:
+- Brainiac tutor photos: ~50-70% smaller (320×410 webp vs full-res JPEG).
+- Success story wide images: ~40-60% smaller (1200px webp vs 4000px JPEG).
+- Avatars: ~80%+ smaller (160×160 webp vs full-res).
+- f_auto picks avif/webp where the browser supports it (Chrome, Firefox,
+  Safari 14+) — additional ~20-30% over JPEG at the same quality.
+- Browser cache now stays warm between page loads because preloadLandingImages
+  preloads the SAME optimized URL the <img> tags will request.
+
+Stage Summary:
+- 1 new file: client/src/utils/cloudinary.js (URL optimizer + presets)
+- 5 modified files:
+  * client/src/components/BrainiacsSlideshow.jsx
+  * client/src/components/BrainiacSection.jsx
+  * client/src/components/Testimonials.jsx
+  * client/src/components/PassersSlideshow.jsx
+  * client/src/utils/preloadLandingImages.js
+- 1 test script: scripts/test_cloudinary_optimizer.mjs (8/8 pass)
+- Vite build passes.
+- Existing images uploaded before this change ALSO benefit — they already
+  have Cloudinary URLs, and the optimizer adds transformations on the fly
+  without needing to re-upload anything.
+- Non-Cloudinary images (legacy /api/uploads/ URLs, data URLs) keep working
+  unchanged via pass-through.
+

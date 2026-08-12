@@ -449,7 +449,7 @@ const TestSession = () => {
       const totalCorrect = correctArr.length || 1;
       const earned = Math.max(0, userArr.length - wrongPicked) / totalCorrect;
       if (earned >= 1) return true;
-      if (earned > 0) return 'partial';
+      // Per user spec: partial counts as incorrect
       return false;
     }
     if (type === 'matrix') {
@@ -469,7 +469,7 @@ const TestSession = () => {
         totalCorrect += userCols.filter(c => correctCols.includes(c)).length;
       }
       if (totalCorrect === totalCells && totalCells > 0) return true;
-      if (totalCorrect > 0) return 'partial';
+      // Per user spec: partial counts as incorrect
       return false;
     }
     return null;
@@ -1382,7 +1382,7 @@ const TestSession = () => {
       totalCorrect += correctPicked;
     }
     return {
-      isCorrect: totalCorrect === totalCells && earnedMarks === totalCells ? true : (earnedMarks > 0 ? 'partial' : false),
+      isCorrect: totalCorrect === totalCells && earnedMarks === totalCells ? true : false, // partial counts as incorrect (per user spec)
       earnedMarks: Math.round(earnedMarks * 100) / 100,
       totalMarks: totalCells || matrixRows.length || 0
     };
@@ -1446,7 +1446,7 @@ const TestSession = () => {
     const correctPicked = user.filter((choice) => correct.includes(choice)).length;
     const wrongPicked = user.filter((choice) => !correct.includes(choice)).length;
     const earnedMarks = Math.max(0, correctPicked - wrongPicked);
-    const isCorrect = earnedMarks >= totalCorrect ? true : (earnedMarks > 0 ? 'partial' : false);
+    const isCorrect = earnedMarks >= totalCorrect ? true : false; // partial counts as incorrect (per user spec)
 
     return {
       isCorrect,

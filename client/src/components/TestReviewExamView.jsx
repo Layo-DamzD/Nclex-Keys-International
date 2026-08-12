@@ -152,7 +152,8 @@ const isUnansweredValue = (value) => {
 const getAnswerStatusMeta = (item) => {
   if (!item) return { label: 'Unknown', tone: 'unknown' };
   if (item.isCorrect === true) return { label: 'Correct', tone: 'correct' };
-  if (item.isCorrect === 'partial') return { label: 'Partially Correct', tone: 'partial' };
+  // Per user spec: partial counts as incorrect
+  if (item.isCorrect === 'partial') return { label: 'Incorrect', tone: 'incorrect' };
   if (isUnansweredValue(item.userAnswer)) return { label: 'Unanswered', tone: 'unanswered' };
   return { label: 'Incorrect', tone: 'incorrect' };
 };
@@ -373,12 +374,18 @@ const TestReviewExamView = ({
   const answers = Array.isArray(testResult?.answers) ? testResult.answers : [];
 
   const summary = useMemo(() => {
-    const partiallyCorrect = answers.filter((a) => a?.isCorrect === 'partial').length;
+    // Per user spec: partial counts as incorrect.
+    // Legacy 'partial' answers (from old test results) are folded into the incorrect bucket.
     const correct = answers.filter((a) => a?.isCorrect === true).length;
     const unanswered = answers.filter(
       (a) => isUnansweredValue(a?.userAnswer)
     ).length;
-    const incorrect = Math.max(answers.length - correct - unanswered - partiallyCorrect, 0);
+    // incorrect includes both isCorrect===false AND isCorrect==='partial'
+    const incorrect = answers.filter(
+      (a) => a?.isCorrect === false || a?.isCorrect === 'partial'
+    ).length;
+    // Keep partiallyCorrect as 0 for legacy UI compatibility (the bucket no longer exists)
+    const partiallyCorrect = 0;
 
     // Calculate total points (sum of earnedMarks / totalMarks)
     let totalEarnedMarks = 0;
@@ -405,9 +412,8 @@ const TestReviewExamView = ({
       }
       sectionsMap[section].total += 1;
       if (a.isCorrect === true) sectionsMap[section].correct += 1;
-      else if (a.isCorrect === 'partial') sectionsMap[section].partiallyCorrect += 1;
       else if (isUnansweredValue(a.userAnswer)) sectionsMap[section].unanswered += 1;
-      else sectionsMap[section].incorrect += 1;
+      else sectionsMap[section].incorrect += 1; // includes 'partial' and false (per user spec)
     });
 
     return {
@@ -1174,7 +1180,7 @@ const TestReviewExamView = ({
                 background: '#f1f5f9', border: '1px solid #e2e8f0'
               }}>
                 <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Your Answer</div>
-                <div style={{ fontSize: '0.95rem', fontWeight: 500, color: active.isCorrect === true ? '#166534' : active.isCorrect === 'partial' ? '#92400e' : '#dc2626' }}>
+                <div style={{ fontSize: '0.95rem', fontWeight: 500, color: active.isCorrect === true ? '#166534' : '#dc2626' }}>
                   {formatAnswerValue(active, active.userAnswer)}
                 </div>
               </div>

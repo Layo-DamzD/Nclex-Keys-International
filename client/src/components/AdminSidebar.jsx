@@ -50,6 +50,7 @@ const AdminSidebar = ({
       items: [
         { id: 'admin-approval', icon: 'user-check', label: 'Admin Approval' },
         { id: 'face-verification', icon: 'user-shield', label: 'Face Verification' },
+        { id: 'face-verify-logcat', icon: 'eye', label: 'Face Verify Logcat' },
         { id: 'flagged-questions', icon: 'flag', label: 'Flagged Questions' },
         { id: 'logs', icon: 'history', label: 'System Logs' },
         { id: 'student-feedback', icon: 'comment-dots', label: 'Student Feedback' },

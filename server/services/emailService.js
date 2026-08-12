@@ -1494,8 +1494,9 @@ const sendCPRReportEmail = async ({
   const overallPct = testResult?.percentage ?? 0;
   const totalQuestions = testResult?.totalQuestions ?? answers.length;
   const correctCount = testResult?.score ?? answers.filter(a => a.isCorrect === true).length;
-  const incorrectCount = answers.filter(a => a.isCorrect === false).length;
-  const partialCount = answers.filter(a => a.isCorrect === 'partial').length;
+  // partial counts as incorrect (per user spec) — include legacy 'partial' answers in incorrectCount
+  const incorrectCount = answers.filter(a => a.isCorrect === false || a.isCorrect === 'partial').length;
+  const partialCount = 0; // legacy: partials now count as incorrect
   const timeTakenMin = Math.round(Number(testResult?.timeTaken ?? 0));
 
   // Strengths = top 2 categories by %, Weaknesses = bottom 2 by %

@@ -66,12 +66,17 @@ export default function NewDeviceFaceVerify({ loginResponse, onComplete, onCance
     });
   }, [phase, loginResponse]);
 
-  // Get or create a stable deviceId for this browser
+  // Get or create a stable deviceId for this browser.
+  // IMPORTANT: must use the SAME localStorage key as StudentLogin.jsx + StudentSignup.jsx
+  // so the trust-device call uses the same ID the login endpoint evaluated against.
+  // (Previously this read 'nclex-device-id', which diverged from the login payload's
+  // 'nclexkeys:student-device-id' key → device was added to trustedDevices with a
+  // different ID → student got re-challenged on every login.)
   const getDeviceId = useCallback(() => {
-    let deviceId = localStorage.getItem('nclex-device-id');
+    let deviceId = localStorage.getItem('nclexkeys:student-device-id');
     if (!deviceId) {
       deviceId = 'dev-' + Math.random().toString(36).substring(2, 15) + '-' + Date.now().toString(36);
-      localStorage.setItem('nclex-device-id', deviceId);
+      localStorage.setItem('nclexkeys:student-device-id', deviceId);
     }
     return deviceId;
   }, []);
@@ -139,6 +144,18 @@ export default function NewDeviceFaceVerify({ loginResponse, onComplete, onCance
         // Face didn't match
         const newAttempts = attempts + 1;
         setAttempts(newAttempts);
+        // ── Face event logcat: log the failed attempt to the server ──
+        // Fire-and-forget — must never block the verify flow.
+        try {
+          axios.post('/api/student/face-descriptor/log-verify-failure', {
+            attemptNumber: newAttempts,
+            distance: typeof distance === 'number' ? Number(distance.toFixed(4)) : null,
+            deviceId: getDeviceId(),
+            deviceLabel: navigator.userAgent.substring(0, 50)
+          }, {
+            headers: { Authorization: `Bearer ${loginResponse.token}` }
+          }).catch(() => {});
+        } catch { /* noop */ }
         if (newAttempts >= MAX_ATTEMPTS) {
           setPhase('locked');
         } else {
@@ -151,6 +168,18 @@ export default function NewDeviceFaceVerify({ loginResponse, onComplete, onCance
       setErrorMsg(err?.response?.data?.message || err?.message || 'Verification failed. Please try again.');
       const newAttempts = attempts + 1;
       setAttempts(newAttempts);
+      // Log unexpected errors too (no distance available).
+      try {
+        axios.post('/api/student/face-descriptor/log-verify-failure', {
+          attemptNumber: newAttempts,
+          distance: null,
+          deviceId: getDeviceId(),
+          deviceLabel: navigator.userAgent.substring(0, 50),
+          error: String(err?.message || 'unknown_error').slice(0, 200)
+        }, {
+          headers: { Authorization: `Bearer ${loginResponse.token}` }
+        }).catch(() => {});
+      } catch { /* noop */ }
       if (newAttempts >= MAX_ATTEMPTS) {
         setPhase('locked');
       } else {

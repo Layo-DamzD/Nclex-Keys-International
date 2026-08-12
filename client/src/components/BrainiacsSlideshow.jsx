@@ -22,6 +22,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { resolveMediaCandidates } from '../utils/imageUpload';
+import { optimizeMediaUrl, PRESETS as CLOUDINARY_PRESETS } from '../utils/cloudinary';
 
 const SLIDE_INTERVAL_MS = 5000; // 5 seconds per slide (per user spec)
 
@@ -56,6 +57,20 @@ const buildSlides = (tutors = []) => {
 };
 
 const resolveImageCandidates = (rawUrl) => resolveMediaCandidates(rawUrl);
+
+// Cloudinary optimization preset for tutor card photos — 140x180 display
+// × 2 for retina, face-anchored crop, auto format/quality. Non-Cloudinary
+// URLs pass through optimizeMediaUrl unchanged.
+const TUTOR_PRESET = CLOUDINARY_PRESETS.tutorCard;
+
+// Resolve a raw URL to its candidates list AND apply Cloudinary optimization
+// to each candidate. Used by both the preload effect and the <img src> so
+// the URLs we preload match the URLs we render (otherwise the browser
+// cache miss penalty defeats the whole point).
+const resolveOptimizedCandidates = (rawUrl) =>
+  resolveImageCandidates(rawUrl).map((url) => optimizeMediaUrl(url, TUTOR_PRESET));
+
+const firstOptimizedUrl = (rawUrl) => resolveOptimizedCandidates(rawUrl)[0] || '';
 
 const BrainiacsSlideshow = ({ content = {} }) => {
   const tutors = Array.isArray(content?.tutors) ? content.tutors : [];
@@ -93,7 +108,7 @@ const BrainiacsSlideshow = ({ content = {} }) => {
         setLoadedImages((prev) => prev.has(idx) ? prev : new Set([...prev, idx]));
         return;
       }
-      const resolved = resolveImageCandidates(slide.imageUrl)[0];
+      const resolved = firstOptimizedUrl(slide.imageUrl);
       if (!resolved) {
         setLoadedImages((prev) => prev.has(idx) ? prev : new Set([...prev, idx]));
         return;
@@ -135,7 +150,9 @@ const BrainiacsSlideshow = ({ content = {} }) => {
     const target = event.currentTarget;
     const raw = target.getAttribute('data-raw-src') || '';
     const fallbackIndex = Number(target.getAttribute('data-fallback-index') || '0');
-    const candidates = resolveImageCandidates(raw);
+    // Use the OPTIMIZED candidate list so fallbacks also benefit from
+    // Cloudinary transformations (f_auto, q_auto, w_…).
+    const candidates = resolveOptimizedCandidates(raw);
     if (fallbackIndex + 1 >= candidates.length) {
       const fallbackName = encodeURIComponent(target.getAttribute('data-fallback-name') || 'Tutor');
       target.src = `https://ui-avatars.com/api/?name=${fallbackName}&background=E2E8F0&color=1E293B&size=256&rounded=true`;
@@ -263,7 +280,7 @@ const BrainiacsSlideshow = ({ content = {} }) => {
               }}>
                 {current.imageUrl ? (
                   <img
-                    src={resolveImageCandidates(current.imageUrl)[0] || ''}
+                    src={firstOptimizedUrl(current.imageUrl) || ''}
                     alt={current.name}
                     data-raw-src={current.imageUrl}
                     data-fallback-name={current.name || 'Tutor'}

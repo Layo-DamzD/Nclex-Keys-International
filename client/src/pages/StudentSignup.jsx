@@ -146,7 +146,8 @@ const StudentSignup = () => {
   // Set to `false` to completely skip the face capture step at signup.
   // Students go directly from OTP verification → account creation.
   // Flipping this back to `true` re-enables the face capture step.
-  const FACE_CAPTURE_ENABLED = false;
+  // ACTIVATED 2026-08-13 — sign-up face verification is now live.
+  const FACE_CAPTURE_ENABLED = true;
 
   const { register, handleSubmit, watch, formState: { errors }, getValues } = useForm();
   const [signupError, setSignupError] = useState('');

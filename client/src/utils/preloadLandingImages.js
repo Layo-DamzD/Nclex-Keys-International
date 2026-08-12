@@ -37,6 +37,31 @@
  */
 
 import { resolveMediaCandidates } from './imageUpload';
+import { optimizeMediaUrl } from './cloudinary';
+
+// Cloudinary optimization preset used for preloaded images.
+//
+// Why a single "limit + auto quality/format" preset for ALL preloaded images?
+//   - We don't know in advance whether a URL will end up rendered as a small
+//     avatar, a wide story image, or a tutor card. The safest non-destructive
+//     transformation is `c_limit` (never upscale, only downscale if larger)
+//     plus `f_auto` + `q_auto`. This guarantees:
+//       • The browser fetches a webp/avif version when supported (~30-50%
+//         smaller than the original JPEG/PNG).
+//       • Cloudinary auto-tunes quality (~20-30% additional reduction).
+//       • Images wider than 1600px are downsampled (no use shipping 4000px).
+//     Smaller variants (avatars, tutor cards) are then re-requested by the
+//     actual <img> tags with their own tighter presets, and Cloudinary serves
+//     those from its derived-image cache — the preload still warms the
+//     browser's HTTP cache for the underlying public_id.
+//   - Non-Cloudinary URLs pass through optimizeMediaUrl unchanged, so this
+//     is safe to apply to every URL.
+const PRELOAD_PRESET = {
+  width: 1600,
+  crop: 'limit',
+  quality: 'auto',
+  format: 'auto',
+};
 
 const CACHE_KEY = 'nki:landing-image-urls:v1';
 const CACHE_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 7; // 7 days — refresh when admin changes content
@@ -204,10 +229,20 @@ const preloadLandingImages = ({ homeConfig, brainiacConfig } = {}) => {
   // 5. Resolve each raw URL through the candidate resolver (handles
   //    /api/uploads/ paths, relative/absolute URLs, etc.) and preload
   //    every candidate. Cheap insurance against the wrong URL being picked.
+  //    THEN apply Cloudinary optimization (f_auto, q_auto, w_1600, c_limit)
+  //    to each candidate — non-Cloudinary URLs pass through unchanged.
+  //    This means the preloaded URL matches what the <img> tag will eventually
+  //    request (in components that use the cloudinary utility), so the
+  //    browser serves it from cache on first paint.
   const resolvedUrls = new Set();
   uniqueRawUrls.forEach((raw) => {
     resolveMediaCandidates(raw).forEach((resolved) => {
-      if (resolved) resolvedUrls.add(resolved);
+      if (!resolved) return;
+      // Apply Cloudinary transformation if the URL is on res.cloudinary.com.
+      // For non-Cloudinary URLs (data:, /api/uploads/, third-party hosts),
+      // optimizeMediaUrl returns the URL unchanged.
+      const optimized = optimizeMediaUrl(resolved, PRELOAD_PRESET);
+      resolvedUrls.add(optimized);
     });
   });
 

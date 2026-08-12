@@ -2531,18 +2531,21 @@ const deleteInstructor = async (req, res) => {
 // @access  Private (super admin only)
 const getSystemLogs = async (req, res) => {
   try {
-    const { page = 1, limit = 50, level } = req.query;
+    const { page = 1, limit = 50, level, category } = req.query;
     const filter = {};
     if (level) filter.level = level;
-    
+    // category filter — used by the Face Verify Logcat panel to fetch only
+    // category='face_verify' entries. Default omitted (returns all categories).
+    if (category) filter.category = category;
+
     const logs = await SystemLog.find(filter)
       .sort({ createdAt: -1 })
       .limit(limit * 1)
       .skip((page - 1) * limit)
       .populate('user', 'name email role');
-    
+
     const total = await SystemLog.countDocuments(filter);
-    
+
     res.json({
       logs,
       totalPages: Math.ceil(total / limit),
@@ -3405,7 +3408,7 @@ const recalculateTestScores = async (req, res) => {
         const correctPicked = userArr.filter(c => correctArr.includes(c)).length;
         const wrongPicked = userArr.filter(c => !correctArr.includes(c)).length;
         const earnedMarks = Math.max(0, correctPicked - wrongPicked);
-        const isCorrect = earnedMarks >= totalMarks ? true : (earnedMarks > 0 ? 'partial' : false);
+        const isCorrect = earnedMarks >= totalMarks ? true : false; // partial counts as incorrect (per user spec)
         return { earnedMarks, totalMarks, isCorrect };
       }
 

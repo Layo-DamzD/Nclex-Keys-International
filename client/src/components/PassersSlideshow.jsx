@@ -28,6 +28,21 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { resolveMediaCandidates } from '../utils/imageUpload';
+import { optimizeMediaUrl, PRESETS as CLOUDINARY_PRESETS } from '../utils/cloudinary';
+
+// Cloudinary optimization presets for the three slide layouts in this component:
+// - imageOnly / imageWithCaption → WIDE (limit width, no upscale)
+// - standard (avatar + quote)     → AVATAR (160×160 circle, face crop)
+// Non-Cloudinary URLs pass through optimizeMediaUrl unchanged.
+const WIDE_PRESET = CLOUDINARY_PRESETS.storyWide;
+const AVATAR_PRESET = CLOUDINARY_PRESETS.avatar;
+
+// Pick the right preset for a slide based on its display mode.
+const presetForItem = (item) => {
+  if (!item) return WIDE_PRESET;
+  const mode = item.imageDisplayMode || (item.imageOnly ? 'imageOnly' : 'standard');
+  return (mode === 'imageOnly' || mode === 'imageWithCaption') ? WIDE_PRESET : AVATAR_PRESET;
+};
 
 // Per-content-type intervals (per user spec)
 const INTERVAL_IMAGE_ONLY_MS = 3000;  // 3s
@@ -44,8 +59,15 @@ const computeSlideInterval = (item) => {
   return INTERVAL_TEXT_ONLY_MS;
 };
 
-// Resolve image URL candidates (handles /api/uploads/ paths, etc.)
-const firstMediaUrl = (rawUrl) => resolveMediaCandidates(rawUrl)[0] || '';
+// Resolve image URL candidates (handles /api/uploads/ paths, etc.) then apply
+// Cloudinary optimization (f_auto / q_auto / w_<n> / c_fill / g_face) to each.
+// Non-Cloudinary URLs pass through optimizeMediaUrl unchanged.
+const resolveOptimizedCandidates = (rawUrl, preset) =>
+  resolveMediaCandidates(rawUrl).map((url) => optimizeMediaUrl(url, preset));
+
+// Pick the first optimized candidate URL for a given item.
+const firstOptimizedUrl = (rawUrl, preset) =>
+  resolveOptimizedCandidates(rawUrl, preset)[0] || '';
 
 const parseMaybeJson = (value) => {
   if (typeof value !== 'string') return value;
@@ -90,7 +112,7 @@ const PassersSlideshow = ({ content = {} }) => {
         setLoadedImages((prev) => new Set([...prev, idx]));
         return;
       }
-      const resolved = firstMediaUrl(url);
+      const resolved = firstOptimizedUrl(url, presetForItem(item));
       if (!resolved) {
         setLoadedImages((prev) => new Set([...prev, idx]));
         return;
@@ -150,11 +172,12 @@ const PassersSlideshow = ({ content = {} }) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); goNext(); }
   }, [goPrev, goNext]);
 
-  const handleImageFallback = (event) => {
+  const handleImageFallback = (event, preset) => {
     const target = event.currentTarget;
     const raw = target.getAttribute('data-raw-src') || '';
     const fallbackIndex = Number(target.getAttribute('data-fallback-index') || '0');
-    const candidates = resolveMediaCandidates(raw);
+    // OPTIMIZED candidates — fallbacks also benefit from Cloudinary transforms.
+    const candidates = resolveOptimizedCandidates(raw, preset);
     if (fallbackIndex + 1 >= candidates.length) return;
     target.setAttribute('data-fallback-index', String(fallbackIndex + 1));
     target.src = candidates[fallbackIndex + 1];
@@ -187,10 +210,10 @@ const PassersSlideshow = ({ content = {} }) => {
           }}
         >
           <img
-            src={firstMediaUrl(item.imageUrl || item.avatar)}
+            src={firstOptimizedUrl(item.imageUrl || item.avatar, WIDE_PRESET)}
             data-raw-src={item.imageUrl || item.avatar || ''}
             data-fallback-index="0"
-            onError={handleImageFallback}
+            onError={(e) => handleImageFallback(e, WIDE_PRESET)}
             alt={item.name || 'NCLEX passer'}
             loading={idx === 0 ? 'eager' : 'lazy'}
             style={{
@@ -226,10 +249,10 @@ const PassersSlideshow = ({ content = {} }) => {
           }}
         >
           <img
-            src={firstMediaUrl(item.imageUrl || item.avatar)}
+            src={firstOptimizedUrl(item.imageUrl || item.avatar, WIDE_PRESET)}
             data-raw-src={item.imageUrl || item.avatar || ''}
             data-fallback-index="0"
-            onError={handleImageFallback}
+            onError={(e) => handleImageFallback(e, WIDE_PRESET)}
             alt={item.name || 'NCLEX passer'}
             loading={idx === 0 ? 'eager' : 'lazy'}
             style={{
@@ -269,10 +292,10 @@ const PassersSlideshow = ({ content = {} }) => {
           <div className="d-flex align-items-center justify-content-center mb-3" style={{ gap: 14 }}>
             {slideHasImage && (
               <img
-                src={firstMediaUrl(item.imageUrl || item.avatar)}
+                src={firstOptimizedUrl(item.imageUrl || item.avatar, AVATAR_PRESET)}
                 data-raw-src={item.imageUrl || item.avatar || ''}
                 data-fallback-index="0"
-                onError={handleImageFallback}
+                onError={(e) => handleImageFallback(e, AVATAR_PRESET)}
                 alt={item.name || 'NCLEX passer'}
                 loading={idx === 0 ? 'eager' : 'lazy'}
                 style={{ width: 70, height: 70, borderRadius: '50%', objectFit: 'cover' }}
