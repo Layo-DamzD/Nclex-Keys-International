@@ -1653,3 +1653,76 @@ Stage Summary:
 - Non-Cloudinary images (legacy /api/uploads/ URLs, data URLs) keep working
   unchanged via pass-through.
 
+
+---
+Task ID: 24
+Agent: Main Agent
+Task: Disable Cloudinary uploads for proctoring (save storage quota)
+
+Context:
+- User reported running low on Cloudinary storage quota ("cluster").
+- Proctoring generates high-volume uploads: periodic webcam snapshots
+  (every few seconds during a test) + full screen recordings (one per
+  test session, up to 100MB each).
+- Admin content uploads (tutor photos, success stories) are low-volume
+  and should KEEP going to Cloudinary for the CDN speed benefit.
+- User wants existing proctoring assets in Cloudinary left intact —
+  only NEW proctoring uploads should be gated off.
+
+Work Log:
+- Added env-flag `PROCTORING_UPLOAD_TO_CLOUDINARY` (default: false) at
+  the top of server/routes/proctoringRoutes.js.
+  * Defaults to DISABLED — no env var needs to be set.
+  * To re-enable later: set PROCTORING_UPLOAD_TO_CLOUDINARY=true in
+    server/.env and redeploy.
+
+- Gated 3 upload points behind the flag:
+  1. uploadSnapshot — POST /api/student/proctoring/snapshot
+     Webcam snapshots during the test.
+  2. verifyFace — POST /api/student/proctoring/verify-face
+     The selfie sent for Luxand face matching. (Luxand still receives
+     the image via the searchFaceMatches call — only the Cloudinary
+     persistence is gated.)
+  3. uploadRecording — POST /api/student/proctoring/recording
+     Final screen + webcam video recordings at test end.
+
+- When the flag is OFF:
+  * cloudinaryUrl stays null on the TestResult.proctoring record.
+  * Metadata (timestamp, reason, violations, durationSeconds,
+    snapshotCount, faceVerified, faceScore) is STILL saved so admins
+    can see what happened during the test, just without video evidence.
+  * Server logs a clear message:
+    "[proctoring/recording] Cloudinary upload disabled
+     (PROCTORING_UPLOAD_TO_CLOUDINARY=false) — recording discarded,
+     metadata still saved"
+
+- Updated the response payloads of /snapshot and /recording to include:
+  * cloudinaryEnabled: now reflects BOTH isCloudinaryConfigured AND
+    PROCTORING_UPLOAD_TO_CLOUDINARY (was just isCloudinaryConfigured).
+  * cloudinaryUploadSkipped: boolean — true when intentionally not
+    uploaded (vs. Cloudinary being unconfigured).
+
+- Admin content uploads (adminController.uploadFile at
+  POST /api/admin/content/upload) are NOT touched — they still upload
+  to Cloudinary AND MongoDB backup. Only the proctoring routes are
+  gated.
+
+- Existing test results in MongoDB that already have Cloudinary URLs
+  in proctoring.snapshots[].url / recordingUrl / webcamRecordingUrl
+  are NOT modified. The admin ProctoringReviewPanel still renders
+  those videos/images normally (it uses {recordingUrl && ...} guards).
+  New test results will simply have null URLs — the panel will skip
+  rendering the video player section.
+
+- Verified: node -c routes/proctoringRoutes.js — no syntax errors.
+
+Stage Summary:
+- 1 file modified: server/routes/proctoringRoutes.js
+- New env flag: PROCTORING_UPLOAD_TO_CLOUDINARY (default false)
+- Net effect on Cloudinary storage: NEW proctoring uploads = 0 bytes.
+  Existing assets untouched. Admin content uploads unaffected.
+- Proctoring itself (violation detection, face verification, metadata
+  logging) still works — only media persistence is gated.
+- To re-enable later: add PROCTORING_UPLOAD_TO_CLOUDINARY=true to
+  server/.env (or the Render env var panel) and redeploy.
+

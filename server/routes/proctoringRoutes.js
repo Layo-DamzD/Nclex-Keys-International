@@ -19,6 +19,25 @@ const User = require('../models/user');
 const MAX_SNAPSHOT_SIZE = 2 * 1024 * 1024; // 2MB base64 (~1.5MB image)
 const MAX_RECORDING_SIZE = 100 * 1024 * 1024; // 100MB
 
+// ─── Proctoring Cloudinary upload toggle ───────────────────────────────
+// Default: DISABLED (set to 'true' to re-enable).
+//
+// Rationale (2026-08-13): proctoring generates a LOT of data — periodic
+// webcam snapshots every few seconds + full screen recordings per test
+// session. This was eating the Cloudinary storage quota. Admin content
+// uploads (tutor photos, success stories — small, occasional) still go
+// to Cloudinary via adminController.uploadFile, which is unaffected by
+// this flag. Existing proctoring assets already in Cloudinary are left
+// in place; only NEW proctoring uploads are gated off.
+//
+// To re-enable (e.g. after upgrading Cloudinary plan):
+//   PROCTORING_UPLOAD_TO_CLOUDINARY=true
+//
+// When disabled, snapshot/recording endpoints still record metadata
+// (timestamp, reason, violations, duration) — only the media URL is null.
+const PROCTORING_UPLOAD_TO_CLOUDINARY =
+  String(process.env.PROCTORING_UPLOAD_TO_CLOUDINARY || '').toLowerCase() === 'true';
+
 /**
  * POST /api/student/proctoring/snapshot
  * Body: { testId, snapshot: <dataUrl>, reason: 'periodic'|'violation'|'final', timestamp }
@@ -39,7 +58,10 @@ const uploadSnapshot = async (req, res) => {
     }
 
     let cloudinaryUrl = null;
-    if (isCloudinaryConfigured) {
+    // Only upload to Cloudinary if BOTH the global Cloudinary config is set
+    // AND the proctoring-specific toggle is enabled. The toggle defaults to
+    // false to avoid burning through the Cloudinary storage quota.
+    if (isCloudinaryConfigured && PROCTORING_UPLOAD_TO_CLOUDINARY) {
       cloudinaryUrl = await uploadDataUrl(
         snapshot,
         `proctoring/snapshots/${userId}/${testId || 'unknown'}`
@@ -67,7 +89,8 @@ const uploadSnapshot = async (req, res) => {
       success: true,
       url: cloudinaryUrl,
       stored: Boolean(testResult),
-      cloudinaryEnabled: isCloudinaryConfigured
+      cloudinaryEnabled: isCloudinaryConfigured && PROCTORING_UPLOAD_TO_CLOUDINARY,
+      cloudinaryUploadSkipped: !PROCTORING_UPLOAD_TO_CLOUDINARY
     });
   } catch (error) {
     console.error('[proctoring/snapshot] error:', error);
@@ -111,9 +134,11 @@ const verifyFace = async (req, res) => {
       });
     }
 
-    // Save the selfie as a snapshot regardless of verification result
+    // Save the selfie as a snapshot regardless of verification result.
+    // Gated by the same PROCTORING_UPLOAD_TO_CLOUDINARY flag — when disabled,
+    // the selfie is sent ONLY to Luxand for matching, not persisted.
     let cloudinaryUrl = null;
-    if (isCloudinaryConfigured) {
+    if (isCloudinaryConfigured && PROCTORING_UPLOAD_TO_CLOUDINARY) {
       cloudinaryUrl = await uploadDataUrl(
         selfie,
         `proctoring/snapshots/${userId}/verification`
@@ -205,7 +230,12 @@ const uploadRecording = async (req, res) => {
     }
 
     let cloudinaryUrl = null;
-    if (isCloudinaryConfigured) {
+    // Recording uploads are gated by PROCTORING_UPLOAD_TO_CLOUDINARY.
+    // When disabled, the recording is discarded but the violations log +
+    // duration + snapshotCount metadata are still persisted on the
+    // TestResult so admins can see WHAT happened during the test even
+    // without the video evidence.
+    if (isCloudinaryConfigured && PROCTORING_UPLOAD_TO_CLOUDINARY) {
       console.log(`[proctoring/recording] uploading ${(recording.length / 1024 / 1024).toFixed(1)}MB ${recordingType} for user ${userId}...`);
       cloudinaryUrl = await uploadVideoDataUrl(
         recording,
@@ -215,7 +245,7 @@ const uploadRecording = async (req, res) => {
         console.warn(`[proctoring/recording] Cloudinary upload returned null URL for ${recordingType}`);
       }
     } else {
-      console.warn('[proctoring/recording] Cloudinary not configured — recording discarded');
+      console.log(`[proctoring/recording] Cloudinary upload disabled (PROCTORING_UPLOAD_TO_CLOUDINARY=${PROCTORING_UPLOAD_TO_CLOUDINARY}) — recording discarded, metadata still saved`);
     }
 
     // Attach to the in-progress TestResult
@@ -249,7 +279,8 @@ const uploadRecording = async (req, res) => {
       url: cloudinaryUrl,
       recordingType,
       stored: Boolean(testResult),
-      cloudinaryEnabled: isCloudinaryConfigured
+      cloudinaryEnabled: isCloudinaryConfigured && PROCTORING_UPLOAD_TO_CLOUDINARY,
+      cloudinaryUploadSkipped: !PROCTORING_UPLOAD_TO_CLOUDINARY
     });
   } catch (error) {
     console.error('[proctoring/recording] error:', error);
