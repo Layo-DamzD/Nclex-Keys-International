@@ -1828,7 +1828,9 @@ const TestSession = () => {
       // Fallback: no versions array, use current content
       return { ...section, _displayContent: section.content, _displayLabel: section.title };
     });
-    const activeCaseTab = activeCaseTabByQuestion[subQId] || 'scenario';
+    const activeCaseTab = activeCaseTabByQuestion[subQId]
+      || (visibleSections[0] && (visibleSections[0].sectionId || `section-1`))
+      || 'section-1';
     const selectedSection = visibleSections.find((section, index) => {
       const sectionId = section?.sectionId || `section-${index + 1}`;
       return sectionId === activeCaseTab;
@@ -1897,8 +1899,39 @@ const TestSession = () => {
               <span className="patient-info-label">Patient Info</span>
             </div>
 
+            {/* ── SCENARIO BANNER ──
+                The scenario is always visible as a horizontal text banner
+                above the tabs (like a question prompt). It is NOT one of the
+                tabs — students can read it while answering any sub-question. */}
+            {currentQ.scenario && (
+              <div style={{
+                background: '#f8fafc',
+                border: '1px solid #cbd5e1',
+                borderLeft: '4px solid #2563eb',
+                borderRadius: '6px',
+                padding: '10px 12px',
+                marginBottom: '8px',
+                maxHeight: '180px',
+                overflowY: 'auto',
+                fontSize: '0.82rem',
+                lineHeight: 1.55,
+                color: '#1e293b'
+              }}>
+                <div style={{
+                  fontSize: '0.7rem', fontWeight: 800, color: '#2563eb',
+                  textTransform: 'uppercase', letterSpacing: '0.04em',
+                  marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '4px'
+                }}>
+                  <i className="fas fa-file-medical" style={{ fontSize: '0.7rem' }}></i>
+                  Scenario
+                </div>
+                <RationaleContent text={currentQ.scenario} />
+              </div>
+            )}
+
             {/* ── TABBED CASE STUDY UI ──
-                One tab for Scenario + one tab per visible section.
+                One tab per visible section (Scenario is shown as a banner
+                above the tabs — not a tab itself).
                 Only the active tab's content is shown (NOT all stacked).
                 Active tab: white bg + blue border + blue text (our brand color).
                 Inactive tab: light gray bg + dark gray text. */}
@@ -1910,26 +1943,6 @@ const TestSession = () => {
               borderBottom: 'none',
               marginBottom: 0
             }}>
-              {currentQ.scenario && (
-                <button
-                  type="button"
-                  onClick={() => setActiveCaseTabByQuestion(prev => ({ ...prev, [subQId]: 'scenario' }))}
-                  style={{
-                    padding: '6px 14px',
-                    borderRadius: '6px',
-                    border: activeCaseTab === 'scenario' ? '1.5px solid #2563eb' : '1.5px solid #cbd5e1',
-                    background: '#fff',
-                    color: activeCaseTab === 'scenario' ? '#2563eb' : '#475569',
-                    fontWeight: 700,
-                    fontSize: '0.8rem',
-                    cursor: 'pointer',
-                    boxShadow: activeCaseTab === 'scenario' ? '0 1px 2px rgba(37,99,235,0.15)' : 'none'
-                  }}
-                >
-                  <i className="fas fa-file-medical me-1" style={{ fontSize: '0.7rem' }}></i>
-                  Scenario
-                </button>
-              )}
               {visibleSections.map((section, index) => {
                 const sectionId = section?.sectionId || `section-${index + 1}`;
                 const label = section._displayLabel || section.title || `Section ${index + 1}`;
@@ -1994,20 +2007,7 @@ const TestSession = () => {
               maxHeight: '60vh',
               overflowY: 'auto'
             }}>
-              {activeCaseTab === 'scenario' && currentQ.scenario && (
-                <div className="scenario-box">
-                  <h5 style={{
-                    fontSize: '0.85rem', fontWeight: 800, color: '#1e3a5f',
-                    textTransform: 'uppercase', letterSpacing: '0.04em',
-                    marginBottom: '8px'
-                  }}>
-                    <i className="fas fa-file-medical me-1" style={{ color: '#2563eb' }}></i>
-                    Scenario
-                  </h5>
-                  <RationaleContent text={currentQ.scenario} />
-                </div>
-              )}
-              {activeCaseTab !== 'scenario' && selectedSection && (
+              {selectedSection ? (
                 <div className="section-box">
                   <h6 style={{
                     fontSize: '0.85rem', fontWeight: 800, color: '#1e3a5f',
@@ -2019,8 +2019,7 @@ const TestSession = () => {
                   </h6>
                   <RationaleContent text={selectedSection._displayContent || selectedSection.content} />
                 </div>
-              )}
-              {activeCaseTab !== 'scenario' && !selectedSection && (
+              ) : (
                 <div style={{ color: '#94a3b8', fontStyle: 'italic', fontSize: '0.85rem', textAlign: 'center', padding: '20px' }}>
                   No additional information for this tab.
                 </div>

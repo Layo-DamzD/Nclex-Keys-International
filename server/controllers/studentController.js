@@ -1747,6 +1747,21 @@ const resumeCATSession = async (req, res) => {
         };
         const confidence = getConfidenceLevel(existingMemorySession.se);
 
+        // ── Timer restore ──
+        // Compute the effective remaining time. If the student explicitly
+        // paused, the saved remaining time is what we return. If they didn't
+        // pause (e.g. browser crash), subtract the elapsed wall-clock time
+        // since the last save so the timer doesn't reset.
+        const SESSION_TIME_LIMIT_SECONDS = 5 * 60 * 60;
+        let effectiveTimeLeft = SESSION_TIME_LIMIT_SECONDS;
+        const savedSeconds = Number(existingMemorySession.remainingTimeSeconds);
+        const savedAt = existingMemorySession.lastTimerSavedAt ? new Date(existingMemorySession.lastTimerSavedAt) : null;
+        const wasPaused = Boolean(existingMemorySession.timerPaused);
+        if (Number.isFinite(savedSeconds) && savedSeconds > 0 && savedAt) {
+          const elapsedSecs = wasPaused ? 0 : Math.floor((Date.now() - savedAt.getTime()) / 1000);
+          effectiveTimeLeft = Math.max(0, savedSeconds - elapsedSecs);
+        }
+
         return res.json({
           resumed: true,
           question: currentQ,
@@ -1755,6 +1770,8 @@ const resumeCATSession = async (req, res) => {
           se: existingMemorySession.se,
           confidence,
           testType: existingMemorySession.testType,
+          timeLeft: effectiveTimeLeft,
+          timerWasPaused: wasPaused,
         });
       }
     }
@@ -1831,6 +1848,19 @@ const resumeCATSession = async (req, res) => {
     };
     const confidence = getConfidenceLevel(session.se);
 
+    // ── Timer restore (DB-rebuild path) ──
+    // Same logic as the in-memory path above: use the saved remaining time
+    // if available, subtracting elapsed wall-clock time if not paused.
+    const SESSION_TIME_LIMIT_SECONDS = 5 * 60 * 60;
+    let effectiveTimeLeft = SESSION_TIME_LIMIT_SECONDS;
+    const savedSeconds = Number(dbSession.remainingTimeSeconds);
+    const savedAt = dbSession.lastTimerSavedAt ? new Date(dbSession.lastTimerSavedAt) : null;
+    const wasPaused = Boolean(dbSession.timerPaused);
+    if (Number.isFinite(savedSeconds) && savedSeconds > 0 && savedAt) {
+      const elapsedSecs = wasPaused ? 0 : Math.floor((Date.now() - savedAt.getTime()) / 1000);
+      effectiveTimeLeft = Math.max(0, savedSeconds - elapsedSecs);
+    }
+
     res.json({
       resumed: true,
       question: currentQuestion,
@@ -1839,8 +1869,55 @@ const resumeCATSession = async (req, res) => {
       se: session.se,
       confidence,
       testType: session.testType,
+      timeLeft: effectiveTimeLeft,
+      timerWasPaused: wasPaused,
     });
 
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// @desc    Save CAT/Assessment timer state (called periodically + on pause)
+// @route   POST /api/student/cat/save-timer
+// @access  Private
+// Body: { timeLeft: number (seconds), paused: boolean }
+//
+// Persists the remaining session time so that on resume (after refresh,
+// browser close, or pause), the client can restore the correct timeLeft
+// instead of resetting to the full 5-hour session limit.
+const saveCATTimer = async (req, res) => {
+  try {
+    const studentId = req.user.id;
+    const { timeLeft, paused } = req.body || {};
+    if (typeof timeLeft !== 'number' || !Number.isFinite(timeLeft) || timeLeft < 0) {
+      return res.status(400).json({ message: 'timeLeft must be a non-negative number (seconds)' });
+    }
+    // Also update the in-memory session if it exists (so the next submit
+    // doesn't overwrite with stale data)
+    const memSession = catSessions.get(studentId);
+    if (memSession) {
+      memSession.remainingTimeSeconds = timeLeft;
+      memSession.lastTimerSavedAt = new Date();
+      memSession.timerPaused = Boolean(paused);
+    }
+    // Persist to DB (fire-and-forget would be fine, but we await so the
+    // client gets confirmation. The write is small — just 3 fields.)
+    await CatSession.updateOne(
+      { student: studentId },
+      {
+        $set: {
+          remainingTimeSeconds: timeLeft,
+          lastTimerSavedAt: new Date(),
+          timerPaused: Boolean(paused),
+          lastActivityAt: new Date(),
+        }
+      },
+      { sort: { createdAt: -1 } }
+    ).catch(err => console.error('Failed to save CAT timer:', err.message));
+
+    res.json({ success: true, timeLeft, paused: Boolean(paused) });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error' });
@@ -4243,6 +4320,7 @@ module.exports = {
   startCATSession,
   submitCATAnswer,
   resumeCATSession,
+  saveCATTimer,
   getCatSessionStatus,
   abandonCATSession,
   checkWeeklyReview,

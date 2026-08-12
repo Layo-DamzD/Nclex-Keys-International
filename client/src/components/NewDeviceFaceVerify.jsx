@@ -102,9 +102,14 @@ export default function NewDeviceFaceVerify({ loginResponse, onComplete, onCance
         return;
       }
 
-      // 3. Compare live descriptor vs stored descriptor
+      // 3. Compare live descriptor vs stored descriptor.
+      // Threshold 0.55 — same as useProctoring.js. The tiny_face_detector
+      // model produces descriptors that drift by ~0.05 between captures
+      // due to webcam lighting variance, so a slightly more lenient
+      // threshold reduces false rejections while still rejecting imposters
+      // (typical imposter distance is 0.7-1.0).
       const storedDescriptor = faceDetection.arrayToDescriptor(response.data.descriptor);
-      const { match, distance } = faceDetection.compareDescriptors(liveDescriptor, storedDescriptor, 0.5);
+      const { match, distance } = faceDetection.compareDescriptors(liveDescriptor, storedDescriptor, 0.55);
 
       if (match) {
         // 4. Mark device as trusted

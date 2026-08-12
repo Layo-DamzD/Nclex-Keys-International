@@ -353,8 +353,15 @@ const CatSession = () => {
         setSe(response.data.se);
         if (response.data.confidence) setConfidence(response.data.confidence);
         setStatus('continue');
-        // Timer is a 5-hour SESSION total — no per-question reset.
-        // Just reset the per-question start time tracker for analytics.
+        // ── Restore timer from server ──
+        // The server tracks the remaining session time across refreshes
+        // and pauses. If we get a valid timeLeft back, use it. Otherwise
+        // fall back to the full 5-hour session limit (only happens for
+        // brand-new sessions that haven't saved a timer yet).
+        if (typeof response.data.timeLeft === 'number' && response.data.timeLeft > 0) {
+          setTimeLeft(response.data.timeLeft);
+        }
+        // Reset the per-question start time tracker for analytics.
         questionStartTimeRef.current = Date.now();
         // Clear any stale localStorage
         localStorage.removeItem('nclex-cat-session-state');
@@ -494,6 +501,72 @@ const CatSession = () => {
       localStorage.removeItem('nclex-cat-session-state');
     }
   }, [status]);
+
+  // ── Periodic timer save to server (every 30s) ──
+  // Syncs the remaining session time to the server so that on resume
+  // (after refresh, browser close, or pause), the correct timeLeft is
+  // restored instead of resetting to the full 5-hour limit.
+  // Also fires immediately when the user pauses or resumes.
+  const saveTimerToServer = useRef(null);
+  saveTimerToServer.current = async (overridePaused) => {
+    if (status === 'completed' || loading) return;
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      await axios.post('/api/student/cat/save-timer', {
+        timeLeft: Math.max(0, Math.floor(timeLeft || 0)),
+        paused: typeof overridePaused === 'boolean' ? overridePaused : isPaused,
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+    } catch (err) {
+      // Silent fail — don't disrupt the test for a timer-save issue
+      console.warn('[CatSession] save-timer failed:', err?.message);
+    }
+  };
+
+  // Every 30 seconds while the test is active, persist the timer
+  useEffect(() => {
+    if (status === 'completed' || loading) return;
+    const interval = setInterval(() => {
+      saveTimerToServer.current();
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [status, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Save timer immediately on pause/resume (so the server knows whether to
+  // count elapsed wall-clock time on the next resume)
+  useEffect(() => {
+    if (status === 'completed' || loading) return;
+    saveTimerToServer.current(isPaused);
+  }, [isPaused]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Save timer on beforeunload (browser close / refresh) via sendBeacon
+  useEffect(() => {
+    if (status === 'completed') return;
+    const handleBeforeUnload = () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        const payload = JSON.stringify({
+          timeLeft: Math.max(0, Math.floor(timeLeft || 0)),
+          paused: isPaused,
+        });
+        const blob = new Blob([payload], { type: 'application/json' });
+        // sendBeacon can't set headers — auth via query string (server allows it
+        // for this route only via protect middleware, which reads token from
+        // header OR query for sendBeacon compat)
+        navigator.sendBeacon(
+          `/api/student/cat/save-timer?token=${encodeURIComponent(token)}`,
+          blob
+        );
+      } catch (err) {
+        // ignore — best-effort save
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [status, timeLeft, isPaused]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Initialize drag-drop when question changes
   useEffect(() => {
@@ -2077,7 +2150,9 @@ const CatSession = () => {
       }
       return { ...section, _displayContent: section.content, _displayLabel: section.title };
     });
-    const activeCaseTab = activeCaseTabByQuestion[subQId] || 'scenario';
+    const activeCaseTab = activeCaseTabByQuestion[subQId]
+      || (visibleSections[0] && (visibleSections[0].sectionId || `section-1`))
+      || 'section-1';
 
     return (
       <div className="test-session case-study-session app-no-copy exam-runtime-skin" style={{ position: 'relative' }}>
@@ -2201,9 +2276,39 @@ const CatSession = () => {
               <span className="patient-info-label">Patient Info</span>
             </div>
 
+            {/* ── SCENARIO BANNER ──
+                The scenario is always visible as a horizontal text banner
+                above the tabs (like a question prompt). It is NOT one of the
+                tabs — students can read it while answering any sub-question. */}
+            {currentQuestion.scenario && (
+              <div style={{
+                background: '#f8fafc',
+                border: '1px solid #cbd5e1',
+                borderLeft: '4px solid #2563eb',
+                borderRadius: '6px',
+                padding: '10px 12px',
+                marginBottom: '8px',
+                maxHeight: '180px',
+                overflowY: 'auto',
+                fontSize: '0.82rem',
+                lineHeight: 1.55,
+                color: '#1e293b'
+              }}>
+                <div style={{
+                  fontSize: '0.7rem', fontWeight: 800, color: '#2563eb',
+                  textTransform: 'uppercase', letterSpacing: '0.04em',
+                  marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '4px'
+                }}>
+                  <i className="fas fa-file-medical" style={{ fontSize: '0.7rem' }}></i>
+                  Scenario
+                </div>
+                <RationaleContent text={currentQuestion.scenario} />
+              </div>
+            )}
+
             {/* ── TABBED CASE STUDY UI ──
-                Matches TestSession.jsx: blue-themed inline-styled tabs.
-                Scenario + each visible section is a tab.
+                One tab per visible section (Scenario is shown as a banner
+                above the tabs — not a tab itself).
                 Only the active tab's content is shown. */}
             <div style={{
               display: 'flex', flexWrap: 'wrap', gap: '6px',
@@ -2213,26 +2318,6 @@ const CatSession = () => {
               borderBottom: 'none',
               marginBottom: 0
             }}>
-              {currentQuestion.scenario && (
-                <button
-                  type="button"
-                  onClick={() => setActiveCaseTabByQuestion(prev => ({ ...prev, [subQId]: 'scenario' }))}
-                  style={{
-                    padding: '6px 14px',
-                    borderRadius: '6px',
-                    border: activeCaseTab === 'scenario' ? '1.5px solid #2563eb' : '1.5px solid #cbd5e1',
-                    background: '#fff',
-                    color: activeCaseTab === 'scenario' ? '#2563eb' : '#475569',
-                    fontWeight: 700,
-                    fontSize: '0.8rem',
-                    cursor: 'pointer',
-                    boxShadow: activeCaseTab === 'scenario' ? '0 1px 2px rgba(37,99,235,0.15)' : 'none'
-                  }}
-                >
-                  <i className="fas fa-file-medical me-1" style={{ fontSize: '0.7rem' }}></i>
-                  Scenario
-                </button>
-              )}
               {visibleSections.map((section, index) => {
                 const sectionId = section?.sectionId || `section-${index + 1}`;
                 const label = section._displayLabel || section.title || `Section ${index + 1}`;
@@ -2296,20 +2381,7 @@ const CatSession = () => {
               maxHeight: '60vh',
               overflowY: 'auto'
             }}>
-              {activeCaseTab === 'scenario' && currentQuestion.scenario && (
-                <div className="scenario-box">
-                  <h5 style={{
-                    fontSize: '0.85rem', fontWeight: 800, color: '#1e3a5f',
-                    textTransform: 'uppercase', letterSpacing: '0.04em',
-                    marginBottom: '8px'
-                  }}>
-                    <i className="fas fa-file-medical me-1" style={{ color: '#2563eb' }}></i>
-                    Scenario
-                  </h5>
-                  <RationaleContent text={currentQuestion.scenario} />
-                </div>
-              )}
-              {activeCaseTab !== 'scenario' && (() => {
+              {(() => {
                 const selectedSection = visibleSections.find((section, index) => {
                   const sectionId = section?.sectionId || `section-${index + 1}`;
                   return sectionId === activeCaseTab;

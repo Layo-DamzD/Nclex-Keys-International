@@ -62,6 +62,21 @@ const catSessionSchema = new mongoose.Schema({
 
   // Time tracking
   lastActivityAt: { type: Date, default: Date.now },
+
+  // ── Timer persistence ──
+  // Saves the remaining session time (in seconds) whenever the client pauses
+  // or auto-saves. On resume, the client restores this value instead of
+  // resetting to the full 5-hour session limit.
+  // `lastTimerSavedAt` is when `remainingTimeSeconds` was last updated —
+  // lets the client subtract elapsed wall-clock time since the save if the
+  // test wasn't paused (e.g. browser crashed mid-test).
+  remainingTimeSeconds: { type: Number, default: null },
+  lastTimerSavedAt: { type: Date, default: null },
+  // True only when the student explicitly paused (timer should NOT tick
+  // down between save and resume). False during normal play — in that case
+  // the client should subtract (now - lastTimerSavedAt) from the saved
+  // remaining time to account for the gap.
+  timerPaused: { type: Boolean, default: false },
 }, {
   timestamps: true,
 });

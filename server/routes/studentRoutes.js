@@ -26,6 +26,7 @@ const {
   startCATSession,
   submitCATAnswer,
   resumeCATSession,
+  saveCATTimer,
   getCatSessionStatus,
   abandonCATSession,
   checkWeeklyReview,
@@ -81,6 +82,7 @@ router.get('/assigned-tests', protect, getAssignedTests);
 router.post('/cat/start', protect, startCATSession);
 router.post('/cat/answer', protect, submitCATAnswer);
 router.post('/cat/resume', protect, resumeCATSession);
+router.post('/cat/save-timer', protect, saveCATTimer);
 router.post('/cat/abandon', protect, abandonCATSession);
 router.get('/cat/session', protect, getCatSessionStatus);
 router.get('/check-weekly-review', protect, checkWeeklyReview);

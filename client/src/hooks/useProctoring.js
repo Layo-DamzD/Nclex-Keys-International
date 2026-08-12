@@ -208,14 +208,49 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
       e.preventDefault();
       addViolation('cut', 'Cut is disabled during proctored tests');
     };
-    // Detect tab-switch / window blur
+    // ── Detect tab-switch / window blur / browser minimize ──
+    // We use THREE signals because no single event reliably catches every
+    // "student looked away" scenario:
+    //   1. visibilitychange — fires on tab switch (reliable across browsers)
+    //   2. window blur — fires when the window loses focus (clicking another
+    //      app, clicking the taskbar, opening devtools in a separate window).
+    //      Also fires on browser MINIMIZE in Chrome/Firefox/Edge/Safari.
+    //   3. document.hidden + window.screenX/Y check — catches minimize on
+    //      browsers where blur doesn't fire on minimize (rare, but happens
+    //      on some Linux WMs).
+    // To avoid double-counting (blur + visibilitychange both firing for the
+    // same tab switch), we debounce: if a violation was added in the last
+    // 1500ms, skip the new one.
+    let lastViolationAt = 0;
+    const shouldFire = () => {
+      const now = Date.now();
+      if (now - lastViolationAt < 1500) return false;
+      lastViolationAt = now;
+      return true;
+    };
     const onVisibilityChange = () => {
       if (document.hidden) {
-        addViolation('tab_switch', 'You switched away from the test window');
+        if (shouldFire()) addViolation('tab_switch', 'You switched away from the test window');
       }
     };
     const onBlur = () => {
-      addViolation('window_blur', 'Test window lost focus');
+      if (shouldFire()) addViolation('window_blur', 'Test window lost focus');
+    };
+    // Freeze detection: if the page was hidden and is now visible again, but
+    // the wall-clock time jumped by more than 5 seconds while we were away,
+    // the student may have force-paused the browser (e.g. system sleep,
+    // developer tools debugger, etc.). Fire a violation.
+    let hiddenSince = null;
+    const onFreezeCheck = () => {
+      if (document.hidden) {
+        if (!hiddenSince) hiddenSince = Date.now();
+      } else if (hiddenSince) {
+        const gap = Date.now() - hiddenSince;
+        hiddenSince = null;
+        if (gap > 5000 && shouldFire()) {
+          addViolation('window_blur', `Test window was inactive for ${Math.round(gap/1000)}s`);
+        }
+      }
     };
     // Disable text selection
     const onSelectStart = (e) => {
@@ -264,6 +299,7 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
     document.addEventListener('cut', onCut);
     document.addEventListener('selectstart', onSelectStart);
     document.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener('visibilitychange', onFreezeCheck);
     window.addEventListener('blur', onBlur);
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
@@ -275,6 +311,7 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
       document.removeEventListener('cut', onCut);
       document.removeEventListener('selectstart', onSelectStart);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('visibilitychange', onFreezeCheck);
       window.removeEventListener('blur', onBlur);
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);
@@ -289,12 +326,28 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
         audio: false
       });
       webcamStreamRef.current = stream;
-      // Create hidden video element to hold the stream
+      // Create off-screen (NOT display:none) video element to hold the stream.
+      // Why off-screen instead of display:none: face-api.js reads pixels from
+      // the video element via canvas.drawImage(). In most browsers this works
+      // even with display:none, but Safari and some older Chromium versions
+      // refuse to render pixels from a display:none video, which silently
+      // breaks face detection. Positioning the element 1px off-screen with
+      // opacity:0 keeps the video "rendered" from the browser's perspective
+      // while keeping it invisible to the user.
       if (!videoRef.current) {
         const v = document.createElement('video');
-        v.style.display = 'none';
+        v.setAttribute('aria-hidden', 'true');
         v.muted = true;
         v.playsInline = true;
+        v.autoplay = true;
+        v.style.position = 'fixed';
+        v.style.top = '-1px';
+        v.style.left = '-1px';
+        v.style.width = '1px';
+        v.style.height = '1px';
+        v.style.opacity = '0';
+        v.style.pointerEvents = 'none';
+        v.style.zIndex = '-1';
         document.body.appendChild(v);
         videoRef.current = v;
       }
@@ -304,6 +357,11 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
           videoRef.current.play().then(resolve).catch(resolve);
         };
       });
+      // Give the video a frame to actually start rendering pixels before we
+      // let face-api.js try to detect from it. Without this delay, the first
+      // few detection attempts return null (video has stream but no decoded
+      // frame yet) and face verification falsely fails.
+      await new Promise(r => setTimeout(r, 400));
       setPermissionsGranted(p => ({ ...p, webcam: true }));
 
       // Start snapshot timer (still useful for periodic stills — quick admin review)
@@ -312,16 +370,35 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
       }, SNAPSHOT_INTERVAL_MS);
 
       // ── Tier 2.5: Start webcam VIDEO recording (Option B) ──
-      // Records the webcam stream as a video/webm file for the entire test.
+      // Records the webcam stream as a video file for the entire test.
       // Uploaded separately to Cloudinary on test end as 'webcamRecordingUrl'.
       // This gives admins full video footage of the student's face, not just
       // 30s snapshots. Storage cost: ~500MB per 5h test at 640x480 @ 5fps.
+      //
+      // mimeType: prefer VP9 → VP8 → H.264 → default. Safari doesn't support
+      // webm at all (returns video/mp4). Falling through the list picks the
+      // best codec the browser supports instead of throwing.
       try {
         webcamChunksRef.current = [];
-        const webcamRecorder = new MediaRecorder(stream, {
-          mimeType: 'video/webm;codecs=vp8',
-          videoBitsPerSecond: 200000  // 200kbps — low quality, small file
-        });
+        const pickMime = () => {
+          const candidates = [
+            'video/webm;codecs=vp9',
+            'video/webm;codecs=vp8',
+            'video/webm;codecs=h264',
+            'video/webm',
+            'video/mp4',
+          ];
+          for (const m of candidates) {
+            if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) {
+              return m;
+            }
+          }
+          return '';  // let the browser pick
+        };
+        const mime = pickMime();
+        const recorderOpts = { videoBitsPerSecond: 200000 };  // 200kbps — low quality, small file
+        if (mime) recorderOpts.mimeType = mime;
+        const webcamRecorder = new MediaRecorder(stream, recorderOpts);
         webcamRecorder.ondataavailable = (e) => {
           if (e.data.size > 0) webcamChunksRef.current.push(e.data);
         };
@@ -352,7 +429,26 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
         addViolation('screen_share_stopped', 'You stopped sharing your screen');
       });
 
-      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      // Pick the best supported mimeType (Safari doesn't support webm).
+      const pickScreenMime = () => {
+        const candidates = [
+          'video/webm;codecs=vp9',
+          'video/webm;codecs=vp8',
+          'video/webm;codecs=h264',
+          'video/webm',
+          'video/mp4',
+        ];
+        for (const m of candidates) {
+          if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) {
+            return m;
+          }
+        }
+        return '';
+      };
+      const screenMime = pickScreenMime();
+      const screenOpts = {};
+      if (screenMime) screenOpts.mimeType = screenMime;
+      const recorder = new MediaRecorder(stream, screenOpts);
       recordedChunksRef.current = [];
       recorder.ondataavailable = (e) => {
         if (e.data.size > 0) recordedChunksRef.current.push(e.data);
@@ -398,16 +494,51 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
         return false;
       }
 
-      // 3. Wait for face-api.js to detect a face in the video (retry for up to 10s)
+      // 2.5. Make sure the video is actually playing. If the stream was just
+      // attached, the video may not have decoded a frame yet. We wait for
+      // readyState >= 2 (HAVE_CURRENT_DATA) before trying to detect.
+      // This fixes the issue where face verification fails on the first
+      // attempt because the video element has the stream but no decoded
+      // pixels yet.
+      const waitForVideoReady = async (maxWaitMs = 5000) => {
+        const start = Date.now();
+        while (video.readyState < 2 && Date.now() - start < maxWaitMs) {
+          await new Promise(r => setTimeout(r, 100));
+        }
+        // Also make sure videoWidth > 0 (some browsers report readyState=2
+        // before the dimensions are available, which breaks canvas.drawImage)
+        while ((!video.videoWidth || !video.videoHeight) && Date.now() - start < maxWaitMs) {
+          await new Promise(r => setTimeout(r, 100));
+        }
+        return video.readyState >= 2 && video.videoWidth > 0;
+      };
+      const ready = await waitForVideoReady();
+      if (!ready) {
+        console.warn('[proctoring] webcam video not ready after 5s — retrying anyway');
+      }
+
+      // 3. Wait for face-api.js to detect a face in the video (retry for up to 15s)
+      // Increased from 10s to 15s because the off-screen video element can
+      // take longer to start producing decodable frames on slower machines.
       let detection = null;
-      for (let attempt = 0; attempt < 20; attempt++) {
-        detection = await faceDetection.detectSingleFace(video);
+      let lastErrorMsg = '';
+      for (let attempt = 0; attempt < 30; attempt++) {
+        try {
+          detection = await faceDetection.detectSingleFace(video);
+        } catch (detectErr) {
+          lastErrorMsg = detectErr?.message || 'detection error';
+          detection = null;
+        }
         if (detection) break;
         await new Promise(r => setTimeout(r, 500));
       }
       if (!detection) {
         setFaceVerified(false);
-        setFaceVerifyError('No face detected in camera. Please position your face in the camera view and try again.');
+        setFaceVerifyError(
+          lastErrorMsg
+            ? `Face detection failed: ${lastErrorMsg}. Please refresh and try again.`
+            : 'No face detected in camera after 15 seconds. Please check your lighting and camera, then refresh.'
+        );
         return false;
       }
 
@@ -440,9 +571,15 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
         return true;
       }
 
-      // 6. Compare live descriptor against stored descriptor
+      // 6. Compare live descriptor against stored descriptor.
+      // Use a slightly more lenient threshold (0.55) — face-api.js docs say
+      // 0.50 is the "strict" threshold, but in practice webcam lighting + the
+      // tiny_face_detector model (which is less accurate than ssd_mobilenetv1)
+      // produce descriptors that drift by ~0.05 between captures. 0.55 still
+      // rejects imposters (typical imposter distance is 0.7-1.0) while
+      // reducing false rejections for the same student.
       const storedDescriptor = faceDetection.arrayToDescriptor(response.data.descriptor);
-      const { match, distance } = faceDetection.compareDescriptors(liveDescriptor, storedDescriptor, 0.5);
+      const { match, distance } = faceDetection.compareDescriptors(liveDescriptor, storedDescriptor, 0.55);
 
       if (match) {
         setFaceVerified(true);
@@ -451,7 +588,7 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
         return true;
       } else {
         setFaceVerified(false);
-        setFaceVerifyError(`Face verification failed (distance: ${distance.toFixed(2)}, threshold: 0.50). Please ensure good lighting and remove glasses/hats.`);
+        setFaceVerifyError(`Face verification failed (distance: ${distance.toFixed(2)}, threshold: 0.55). Please ensure good lighting and remove glasses/hats.`);
         return false;
       }
     } catch (err) {
@@ -623,7 +760,11 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
     // Upload the screen recording
     if (recordedChunksRef.current.length > 0) {
       try {
-        const blob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
+        // Use the mimeType the recorder was actually created with. Falling
+        // back to video/webm is fine for Chrome/Firefox; for Safari we'll
+        // have used video/mp4.
+        const screenMime = (mediaRecorderRef.current && mediaRecorderRef.current.mimeType) || 'video/webm';
+        const blob = new Blob(recordedChunksRef.current, { type: screenMime });
         const reader = new FileReader();
         const dataUrl = await new Promise(resolve => {
           reader.onloadend = () => resolve(reader.result);
@@ -651,7 +792,8 @@ export default function useProctoring({ enabled, testId, onAutoSubmit }) {
     // ── Upload the webcam video recording (Tier 2.5) ──
     if (webcamChunksRef.current.length > 0) {
       try {
-        const blob = new Blob(webcamChunksRef.current, { type: 'video/webm' });
+        const webcamMime = (webcamRecorderRef.current && webcamRecorderRef.current.mimeType) || 'video/webm';
+        const blob = new Blob(webcamChunksRef.current, { type: webcamMime });
         const reader = new FileReader();
         const dataUrl = await new Promise(resolve => {
           reader.onloadend = () => resolve(reader.result);
