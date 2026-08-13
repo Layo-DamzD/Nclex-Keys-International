@@ -87,11 +87,18 @@ const getAdminStats = async (req, res) => {
     // one of the 15 canonical NCLEX clientNeed values.
     const allQuestions = await Question.find(
       { isDraft: { $ne: true } },
-      '_id clientNeed type reviewed'
+      '_id clientNeed type reviewed programType'
     ).lean();
 
     const clientNeedIds = new Set();
     let reviewedCount = 0;
+
+    // Per-program tallies (RN vs PN)
+    let rnCount = 0, pnCount = 0;
+    let rnReviewed = 0, pnReviewed = 0;
+    let rnClientNeeds = 0, pnClientNeeds = 0;
+    let rnCaseStudies = 0, pnCaseStudies = 0;
+    let rnUncategorized = 0, pnUncategorized = 0;
 
     // Count case studies from the CaseStudy collection directly,
     // not from linked Question documents (many case studies lack linked docs).
@@ -99,23 +106,36 @@ const getAdminStats = async (req, res) => {
 
     for (const q of allQuestions) {
       const qId = String(q._id);
+      const isPN = q.programType === 'NCLEX-PN';
 
-      // Count reviewed questions
-      if (q.reviewed) reviewedCount++;
+      // Count reviewed questions (combined + per-program)
+      if (q.reviewed) {
+        reviewedCount++;
+        if (isPN) pnReviewed++; else rnReviewed++;
+      }
 
-      // Skip case-study type from question counts (already counted above)
+      // Per-program totals
+      if (isPN) pnCount++; else rnCount++;
+
+      // Case-study-typed questions are tracked separately per program
       if (q.type === 'case-study') {
-        continue;
+        if (isPN) pnCaseStudies++; else rnCaseStudies++;
+        continue;  // skip from clientNeedIds
       }
 
       // Single clientNeed field — count if it's a valid canonical value
-      if (q.clientNeed && isValidClientNeed(q.clientNeed)) {
+      const hasValidClientNeed = q.clientNeed && isValidClientNeed(q.clientNeed);
+      if (hasValidClientNeed) {
         clientNeedIds.add(qId);
+        if (isPN) pnClientNeeds++; else rnClientNeeds++;
+      } else {
+        // Uncategorized = non-case-study question without a valid clientNeed
+        if (isPN) pnUncategorized++; else rnUncategorized++;
       }
     }
 
     const totalQuestions = allQuestions.length;
-    const uncategorized = totalQuestions - clientNeedIds.size;
+    const uncategorized = totalQuestions - clientNeedIds.size - caseStudyCount;
 
     const totalStudents = await User.countDocuments({ role: 'student' });
 
@@ -132,6 +152,7 @@ const getAdminStats = async (req, res) => {
     const successRate = totalUsage > 0 ? Math.round((totalCorrect / totalUsage) * 100) : 0;
 
     res.json({
+      // Combined totals (backward compat — sum of RN + PN)
       totalQuestions,
       clientNeedQuestions: clientNeedIds.size,
       caseStudyQuestions: caseStudyCount,
@@ -139,7 +160,18 @@ const getAdminStats = async (req, res) => {
       reviewedQuestions: reviewedCount,
       totalStudents,
       totalUsage,
-      successRate
+      successRate,
+      // Per-program breakdown (RN + PN cards on the dashboard)
+      rnTotalQuestions: rnCount,
+      pnTotalQuestions: pnCount,
+      rnReviewedQuestions: rnReviewed,
+      pnReviewedQuestions: pnReviewed,
+      rnClientNeedQuestions: rnClientNeeds,
+      pnClientNeedQuestions: pnClientNeeds,
+      rnCaseStudyQuestions: rnCaseStudies,
+      pnCaseStudyQuestions: pnCaseStudies,
+      rnUncategorized,
+      pnUncategorized
     });
   } catch (error) {
     console.error(error);
@@ -213,8 +245,10 @@ const getQuestions = async (req, res) => {
     if (difficulty) filter.difficulty = String(difficulty).toLowerCase();
     if (clientNeed) filter.clientNeed = clientNeed;
     // Filter by program type (RN/PN). If 'all' or not specified, return both.
+    // Accept 'PN', 'NCLEX-PN', 'RN', or 'NCLEX-RN' (case-insensitive).
     if (programType && String(programType).toUpperCase() !== 'ALL') {
-      const pt = String(programType).toUpperCase() === 'PN' ? 'NCLEX-PN' : 'NCLEX-RN';
+      const ptUpper = String(programType).toUpperCase();
+      const pt = (ptUpper === 'PN' || ptUpper === 'NCLEX-PN') ? 'NCLEX-PN' : 'NCLEX-RN';
       filter.programType = pt;
     }
     if (isDraft !== undefined && isDraft !== '') {
@@ -243,8 +277,9 @@ const getQuestions = async (req, res) => {
     if (uncategorized === 'true') {
       const uncategorizedFilter = {};
       if (programType && String(programType).toUpperCase() !== 'ALL') {
-        const pt = String(programType).toUpperCase() === 'PN' ? 'NCLEX-PN' : 'NCLEX-RN';
-        uncategorizedFilter.programType = pt;
+        const ptUpper2 = String(programType).toUpperCase();
+        const pt2 = (ptUpper2 === 'PN' || ptUpper2 === 'NCLEX-PN') ? 'NCLEX-PN' : 'NCLEX-RN';
+        uncategorizedFilter.programType = pt2;
       }
       const allQuestions = await Question.find(
         uncategorizedFilter,

@@ -107,11 +107,11 @@ function renderBlock(text) {
       continue;
     }
 
-    // Bullet list: - item or * item
-    if (/^[\s]*[-*]\s+/.test(line)) {
+    // Bullet list: - item, * item, or • item (Unicode bullet)
+    if (/^[\s]*[-*•]\s+/.test(line)) {
       const items = [];
-      while (i < lines.length && /^[\s]*[-*]\s+/.test(lines[i])) {
-        items.push(lines[i].replace(/^[\s]*[-*]\s+/, ''));
+      while (i < lines.length && /^[\s]*[-*•]\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^[\s]*[-*•]\s+/, ''));
         i++;
       }
       blocks.push({ type: 'ul', items });
@@ -137,7 +137,7 @@ function renderBlock(text) {
 
     // Regular paragraph — each non-empty, non-special line becomes its own paragraph
     // This preserves line breaks (e.g., multi-line correct answers)
-    while (i < lines.length && lines[i].trim() !== '' && !/^#{1,3}\s/.test(lines[i]) && !/^\*\*.+?\*\*\s*$/.test(lines[i]) && !/^[-*]\s/.test(lines[i]) && !/^\d+\.\s/.test(lines[i]) && !/^\|/.test(lines[i]) && !/^(-{3,}|\*{3,})\s*$/.test(lines[i])) {
+    while (i < lines.length && lines[i].trim() !== '' && !/^#{1,3}\s/.test(lines[i]) && !/^\*\*.+?\*\*\s*$/.test(lines[i]) && !/^[-*•]\s/.test(lines[i]) && !/^\d+\.\s/.test(lines[i]) && !/^\|/.test(lines[i]) && !/^(-{3,}|\*{3,})\s*$/.test(lines[i])) {
       blocks.push({ type: 'p', content: lines[i] });
       i++;
     }
