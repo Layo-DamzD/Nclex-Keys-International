@@ -341,6 +341,12 @@ const questions = [
   },
 ];
 
+// ── Super admin attribution ────────────────────────────────────────────
+// Every inserted question is attributed to this super admin so uploads
+// count toward their payment metric. Override via env SUPERADMIN_EMAIL
+// if you ever need to attribute to a different account.
+const SUPERADMIN_EMAIL = process.env.SUPERADMIN_EMAIL || 'oluwalayomi2011@gmail.com';
+
 // ── Main ────────────────────────────────────────────────────────────────
 async function main() {
   log(`Mode: ${APPLY ? 'APPLY (will insert)' : 'DRY-RUN (no writes)'}`);
@@ -349,6 +355,20 @@ async function main() {
   await mongoose.connect(process.env.MONGO_URI || process.env.MONGODB_URI);
   log('Connected to MongoDB.');
   const Question = require(path.resolve(__dirname, '../server/models/Question'));
+  const User = require(path.resolve(__dirname, '../server/models/user'));
+
+  // Look up the super admin user for attribution
+  const superAdmin = await User.findOne({
+    email: SUPERADMIN_EMAIL,
+    role: 'superadmin',
+  }).select('_id email').lean();
+  if (!superAdmin) {
+    log(`✖ No super admin found with email "${SUPERADMIN_EMAIL}". Aborting.`);
+    log(`  Set SUPERADMIN_EMAIL env var to override, or check the user exists.`);
+    await mongoose.disconnect();
+    process.exit(1);
+  }
+  log(`Attributing uploads to: ${superAdmin.email} (${superAdmin._id})`);
 
   let inserted = 0;
   let skipped = 0;
@@ -378,6 +398,7 @@ async function main() {
         reviewed: true,
         reviewedAt: new Date(),
         isNextGen: false,
+        uploadedBy: superAdmin._id,  // ← attributes the upload for payment
       });
       log(`  [${i + 1}/${questions.length}] INSERTED (${doc._id}): ${q.questionText.substring(0, 60)}...`);
       inserted++;
