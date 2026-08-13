@@ -2191,3 +2191,42 @@ Stage Summary:
 - New scripts:
   * scripts/parseAndInsertPNBatches.js (reusable parser for any paste-format PN file)
 - Awaiting user: restart server, refresh browser, test PN filter on Manage Questions page (should now show 148 PN questions).
+
+---
+Task ID: 31
+Agent: Main Agent
+Task: Fix RN questions uploaded by Faye — convert all "detailed rationale" format to structured Batch 5 format (MAJOR CONCEPT / CORRECT OPTION / INCORRECT OPTIONS / CLOSEST DISTRACTOR / NCLEX KEYS REASONING)
+
+Work Log:
+- INSPECTED Faye's 85 RN questions — scripts/inspectFayeRNRationales.js + inspectFayeRNRationales_Full.js
+  * 77 in "detailed" format (all-caps headers: CORRECT ANSWER, MAJOR CONCEPT, DETAILED RATIONALE, INCORRECT OPTIONS, CLOSEST DISTRACTOR, NCLEX KEYS REASONING)
+  * 8 in "mixedcase" format (mixed-case headers: Major Concept, Correct Answer, Incorrect Answers, Closest Distractor, NCLEX Keys Reasoning)
+  * 0 in Batch 5 format
+- CREATED migration script — scripts/migrateFayeRNRationalesToBatch5Format.js
+  * migrateDetailed(): reorders sections (MAJOR CONCEPT first), merges CORRECT ANSWER + DETAILED RATIONALE into new CORRECT OPTION section, keeps INCORRECT OPTIONS / CLOSEST DISTRACTOR / NCLEX KEYS REASONING verbatim
+  * migrateMixedcase(): pure header relabeling (Major Concept → MAJOR CONCEPT, Correct Answer → CORRECT OPTION, Incorrect Answers → INCORRECT OPTIONS, Closest Distractor → CLOSEST DISTRACTOR, NCLEX Keys Reasoning → NCLEX KEYS REASONING)
+- APPLIED MIGRATION — 85/85 migrated (77 detailed + 8 mixedcase), 0 failures
+- AUDITED — scripts/auditFayeRNMigratedQuestions.js
+  * Found 54 MC questions where CORRECT OPTION section incorrectly contained ALL 4 lettered options (because original DETAILED RATIONALE had per-option explanations for all options, not just narrative about the correct one)
+  * 3 SATA questions also flagged but they are correct (multiple letters in CORRECT OPTION is expected for SATA)
+- CREATED FIX-UP — scripts/fixFayeRNMigratedQuestions.js
+  * Parses CORRECT OPTION section into per-option blocks (split by "A. ", "B. " etc.)
+  * Identifies the correct block using question.correctAnswer
+  * Keeps only the correct block under CORRECT OPTION
+  * Moves other blocks to INCORRECT OPTIONS section (merged with any existing content)
+  * Only fixes MC questions; SATA skipped (already correct)
+- APPLIED FIX-UP — 54/54 fixed, 0 failures
+- FINAL AUDIT: 82 clean MC + 3 SATA (correctly multi-letter) = 85/85 in proper Batch 5 structured format
+- VERIFIED — scripts/verifyFayeRNMigration_Final.js: spot-checked 3 questions (2 MC + 1 SATA), all show proper structure
+
+Stage Summary:
+- All 85 RN questions uploaded by Faye now use the structured rationale format:
+  **MAJOR CONCEPT** → **CORRECT OPTION** → **INCORRECT OPTIONS** → **CLOSEST DISTRACTOR** → **NCLEX KEYS REASONING**
+- New scripts (all under scripts/):
+  * inspectFayeRNRationales.js + inspectFayeRNRationales_Full.js — diagnostic
+  * migrateFayeRNRationalesToBatch5Format.js — first-pass migration
+  * auditFayeRNMigratedQuestions.js — finds questions needing fix-up
+  * fixFayeRNMigratedQuestions.js — second-pass fix-up for MC questions
+  * verifyFayeRNMigration.js + verifyFayeRNMigration_Final.js — spot-check verification
+- All scripts idempotent (re-running won't change already-fixed questions).
+- Pushed to GitHub main.
