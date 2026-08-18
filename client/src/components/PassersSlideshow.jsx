@@ -146,11 +146,17 @@ const PassersSlideshow = ({ content = {} }) => {
   //
   // Triggers:
   //   (a) loadedImages.size >= total → ALL resolved → ready ✅ (PRIMARY)
-  //   (b) 15s last-resort safety timeout → only fires if a URL hangs
-  //       indefinitely (e.g. a remote host is down). 15s is long enough
-  //       that real users on slow connections still get the full wait,
-  //       but short enough that a broken URL doesn't block the UI
-  //       forever. If this fires, the user will see a degraded
+  //   (b) SCALED last-resort safety timeout → only fires if a URL hangs
+  //       indefinitely. The timeout SCALES WITH the number of images:
+  //         Math.max(15000, total * 1500)
+  //       i.e. at least 15s, plus 1.5s per image. So:
+  //         • 10 images → 15s minimum
+  //         • 19 images → 28.5s
+  //         • 30 images → 45s
+  //         • 100 images → 150s
+  //       This way "more than 19" still gets a generous allowance for
+  //       slow connections, while a single hung URL still releases the
+  //       UI in finite time. If this fires, the user will see a degraded
   //       experience on the hung slide but the rest will work.
   useEffect(() => {
     if (total === 0) return;
@@ -162,12 +168,17 @@ const PassersSlideshow = ({ content = {} }) => {
       return;
     }
 
-    // Last-resort safety timeout. Re-runs as loadedImages changes so
-    // it gets cleared the moment all images resolve (no early reveal).
+    // SCALED last-resort safety timeout. Re-runs as loadedImages changes
+    // so it gets cleared the moment all images resolve (no early reveal).
+    const safetyMs = Math.max(15000, total * 1500);
     const safety = setTimeout(() => {
-      console.warn('[PassersSlideshow] Safety timeout fired — some images failed to load within 15s');
+      console.warn(
+        `[PassersSlideshow] Safety timeout fired after ${safetyMs}ms — ` +
+        `${loadedImages.size} of ${total} images resolved. ` +
+        `The remaining ${total - loadedImages.size} may be hung.`
+      );
       setIsReady(true);
-    }, 15000);
+    }, safetyMs);
     return () => clearTimeout(safety);
   }, [total, loadedImages, isReady]);
 
