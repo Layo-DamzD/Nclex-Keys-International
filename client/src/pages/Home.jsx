@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import AOS from 'aos';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
 import Stats from '../components/Stats';
-import Program from '../components/Program';
 import Footer from '../components/Footer';
 import SectionTeaser from '../components/SectionTeaser';
 import LandingLayoutRenderer from '../components/LandingLayoutRenderer';
@@ -11,52 +11,118 @@ import useLandingPageContent from '../hooks/useLandingPageContent';
 import preloadLandingImages from '../utils/preloadLandingImages';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LANDING PAGE SECTION ORDER (redesigned per user spec 2026-08-18)
+// LANDING PAGE — "GATEWAY" STRUCTURE (per GPT advice + user mum feedback
+// 2026-08-18: "landing page is too full … should be a gateway, rather than
+// trying to explain everything there").
 //
-// The landing page used to embed the FULL Brainiacs slideshow (vision &
-// mission) and the FULL Passers slideshow (testimonials) inline. User
-// feedback: "my mum said her landing page is too full that all those
-// testimony braniacs vision and mission should have their own separate
-// page that when they it will just be. A short text then they will click
-// to know more then it will take them to testimony page and the rest".
+// NEW section order — short, scannable, click-through oriented:
+//   1. Hero          — headline + 2-3 lines + 3 benefits + GET STARTED button
+//   2. Stats         — credibility (Nurses Trained / Pass Rate / Questions / 24/7)
+//   3. Three teasers — Why Choose NCLEX KEYS? / Meet the Brainiacs / Success Stories
+//                      (each teaser = short text + click-through button to its
+//                       own dedicated page where the full content lives)
+//   4. Final CTA     — "Ready to Start Your NCLEX Journey?" → Get Started
+//   5. Footer
 //
-// New layout:
-//   1. Hero (story)                  — kept
-//   2. Brainiacs teaser             ← short text + "Click to know more" → /brainiac
-//   3. Testimonials teaser          ← short text + "Click to know more" → /testimonials
-//   4. Stats                         — kept
-//   5. Program                       — kept
+// What moved OFF the landing page:
+//   - Full Program section (Why Choose + 11 benefit cards + Mission & Vision)
+//     → now lives at /why-choose-nclex-keys
+//   - Full Brainiacs slideshow (vision/mission + tutors) → already at /brainiac
+//   - Full Passers slideshow (testimonials) → already at /testimonials
 //
-// The full Brainiacs content (tutors, vision, mission) lives on /brainiac.
-// The full Passers slideshow lives on /testimonials. Both dedicated pages
-// reuse the same admin-managed data (LandingPageStudio) — no admin-side
-// changes needed.
+// No admin-side changes — the dedicated pages reuse the same admin-managed
+// data (LandingPageStudio) the inline sections used.
 // ─────────────────────────────────────────────────────────────────────────────
-const HOME_SECTION_ORDER = ['hero', 'brainiacs_teaser', 'testimonials_teaser', 'stats', 'program'];
+const HOME_SECTION_ORDER = ['hero', 'stats', 'three_teasers', 'final_cta'];
 
 // Fallback content shown when the structured config fails to load entirely
 const FallbackContent = () => (
   <>
     <Hero />
-    <SectionTeaser
-      id="brainiacs-teaser"
-      iconClass="fas fa-user-graduate"
-      heading="Meet the Brainiacs"
-      description="Our NCLEX Keys Super Team — expert tutors and our AI study companion Brainiac — built to guide you to a first-time pass."
-      buttonText="Meet the Brainiacs"
-      buttonTo="/brainiac"
-    />
-    <SectionTeaser
-      id="testimonials-teaser"
-      iconClass="fas fa-quote-right"
-      heading="Success Stories"
-      description="Real nurses. Real results. Hear from graduates who turned their NCLEX dream into reality with NCLEX Keys."
-      buttonText="Read success stories"
-      buttonTo="/testimonials"
-      variant="dark"
-    />
     <Stats />
-    <Program />
+    {/* Three-teaser row */}
+    <section className="home-teasers-section" style={{ padding: '80px 0', background: '#f8fafc' }}>
+      <div className="container">
+        <div className="text-center mb-5">
+          <h2 style={{ fontFamily: "'Roboto Slab', serif", color: '#1d3557', fontWeight: 700, marginBottom: 8 }}>
+            Explore NCLEX KEYS
+          </h2>
+          <p style={{ color: '#457b9d', maxWidth: '640px', margin: '0 auto' }}>
+            Three ways to discover what makes our program different.
+          </p>
+        </div>
+        <div className="row g-4 justify-content-center">
+          <div className="col-md-4">
+            <SectionTeaser
+              iconClass="fas fa-bullseye"
+              heading="Why Choose NCLEX KEYS?"
+              description="Strategic, intensive coaching that transforms NCLEX preparation into confident success."
+              buttonText="Learn More"
+              buttonTo="/why-choose-nclex-keys"
+              variant="light"
+              embedded
+            />
+          </div>
+          <div className="col-md-4">
+            <SectionTeaser
+              iconClass="fas fa-user-graduate"
+              heading="Meet the Brainiacs"
+              description="Meet the expert nurses and educators behind NCLEX KEYS."
+              buttonText="Meet Our Team"
+              buttonTo="/brainiac"
+              variant="brand"
+              embedded
+            />
+          </div>
+          <div className="col-md-4">
+            <SectionTeaser
+              iconClass="fas fa-quote-right"
+              heading="Success Stories"
+              description="Real nurses. Real results. Hear from graduates who turned their NCLEX dream into reality."
+              buttonText="Read Success Stories"
+              buttonTo="/testimonials"
+              variant="dark"
+              embedded
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+    {/* Final CTA */}
+    <section className="home-final-cta" style={{
+      padding: '100px 0',
+      background: 'linear-gradient(135deg, #0d6efd 0%, #6f42c1 100%)',
+      color: 'white',
+      textAlign: 'center',
+    }}>
+      <div className="container">
+        <h2 style={{
+          fontFamily: "'Roboto Slab', serif",
+          fontSize: '2.5rem',
+          fontWeight: 700,
+          marginBottom: 16,
+        }}>
+          Ready to Start Your NCLEX Journey?
+        </h2>
+        <p style={{
+          fontSize: '1.15rem',
+          maxWidth: '640px',
+          margin: '0 auto 32px',
+          opacity: 0.9,
+        }}>
+          Join thousands of nurses who passed their NCLEX-RN/PN with NCLEX KEYS. Your success story starts here.
+        </p>
+        <Link to="/signup" className="btn btn-light btn-lg" style={{
+          padding: '14px 40px',
+          borderRadius: 30,
+          fontWeight: 700,
+          color: '#0d6efd',
+          fontSize: '1.05rem',
+        }}>
+          Get Started <i className="fas fa-arrow-right ms-2" aria-hidden="true"></i>
+        </Link>
+      </div>
+    </section>
   </>
 );
 
@@ -75,10 +141,10 @@ const Home = () => {
   const sections = homeConfig?.sections || {};
 
   // ⭐ AGGRESSIVE IMAGE PRELOADING
-  // We still preload hero / stats / program images so they appear instantly
-  // when the user lands. We no longer preload brainiacs/passers images here
-  // because those sections moved to dedicated pages — preloading them on
-  // the landing page would waste bandwidth for users who never click
+  // We still preload hero / stats images so they appear instantly when the
+  // user lands. We no longer preload brainiacs / passers / program images
+  // here because those sections moved to dedicated pages — preloading them
+  // on the landing page would waste bandwidth for users who never click
   // through. Those pages do their own preloading.
   useEffect(() => {
     preloadLandingImages({
@@ -105,7 +171,7 @@ const Home = () => {
       configMode: homeConfig?.mode, isStructured,
     });
     if (sections?.program?.cards) {
-      console.log('[Home] Program cards count:', sections.program.cards.length);
+      console.log('[Home] Program cards count (now on /why-choose-nclex-keys, not here):', sections.program.cards.length);
     }
   }, [homeConfig, hasHomeConfig, homeLoading, homeError, isStructured, sections]);
 
@@ -178,7 +244,7 @@ const Home = () => {
   }
 
   // Non-structured (canvas) mode — render via the legacy LandingLayoutRenderer.
-  // Section teasers only apply to the structured landing page.
+  // The gateway structure only applies to the structured landing page.
   if (!isStructured && homeConfig) {
     return (
       <>
@@ -204,44 +270,129 @@ const Home = () => {
     );
   }
 
-  // ── Structured mode: render sections in the new order ──
-  // Each section reads its content from the homeConfig.sections object.
-  // Brainiacs + Passers are NO LONGER rendered inline — they live on
-  // dedicated pages (/brainiac and /testimonials). The landing page just
-  // shows teaser cards with "Click to know more" buttons.
+  // ── Structured mode: render the new "gateway" section order ──
+  // Hero → Stats → 3 teasers (Why Choose / Brainiacs / Success Stories) →
+  // Final CTA. The full content for each teaser lives on its own dedicated
+  // page (/why-choose-nclex-keys, /brainiac, /testimonials).
   const renderSection = (sectionKey) => {
     switch (sectionKey) {
       case 'hero':
         return <Hero content={sections.hero} key="hero" />;
-      case 'brainiacs_teaser':
-        return (
-          <SectionTeaser
-            id="brainiacs-teaser"
-            key="brainiacs_teaser"
-            iconClass="fas fa-user-graduate"
-            heading="Meet the Brainiacs"
-            description="Our NCLEX Keys Super Team — expert tutors and our AI study companion Brainiac — built to guide you to a first-time pass."
-            buttonText="Meet the Brainiacs"
-            buttonTo="/brainiac"
-          />
-        );
-      case 'testimonials_teaser':
-        return (
-          <SectionTeaser
-            id="testimonials-teaser"
-            key="testimonials_teaser"
-            iconClass="fas fa-quote-right"
-            heading="Success Stories"
-            description="Real nurses. Real results. Hear from graduates who turned their NCLEX dream into reality with NCLEX Keys."
-            buttonText="Read success stories"
-            buttonTo="/testimonials"
-            variant="dark"
-          />
-        );
       case 'stats':
         return <Stats content={sections.stats} key="stats" />;
-      case 'program':
-        return <Program content={sections.program} key="program" />;
+      case 'three_teasers':
+        return (
+          <section
+            key="three_teasers"
+            className="home-teasers-section"
+            style={{ padding: '80px 0', background: '#f8fafc' }}
+          >
+            <div className="container">
+              <div className="text-center mb-5" data-aos="fade-down">
+                <h2 style={{ fontFamily: "'Roboto Slab', serif", color: '#1d3557', fontWeight: 700, marginBottom: 8 }}>
+                  Explore NCLEX KEYS
+                </h2>
+                <p style={{ color: '#457b9d', maxWidth: '640px', margin: '0 auto' }}>
+                  Three ways to discover what makes our program different.
+                </p>
+              </div>
+              <div className="row g-4 justify-content-center">
+                {/* Why Choose NCLEX KEYS? */}
+                <div className="col-md-4" data-aos="zoom-in" data-aos-delay="80">
+                  <SectionTeaser
+                    iconClass="fas fa-bullseye"
+                    heading="Why Choose NCLEX KEYS?"
+                    description="Strategic, intensive coaching that transforms NCLEX preparation into confident success."
+                    buttonText="Learn More"
+                    buttonTo="/why-choose-nclex-keys"
+                    variant="light"
+                    embedded
+                  />
+                </div>
+                {/* Meet the Brainiacs — copy per GPT suggestion 2026-08-18:
+                    personality retained, but clearer for new visitors who
+                    may not know what "Brainiacs" means. */}
+                <div className="col-md-4" data-aos="zoom-in" data-aos-delay="160">
+                  <SectionTeaser
+                    iconClass="fas fa-user-graduate"
+                    heading="Meet the Brainiacs"
+                    description="Meet the expert nurses and educators behind NCLEX KEYS."
+                    buttonText="Meet Our Team"
+                    buttonTo="/brainiac"
+                    variant="brand"
+                    embedded
+                  />
+                </div>
+                {/* Success Stories */}
+                <div className="col-md-4" data-aos="zoom-in" data-aos-delay="240">
+                  <SectionTeaser
+                    iconClass="fas fa-quote-right"
+                    heading="Success Stories"
+                    description="Real nurses. Real results. Hear from graduates who turned their NCLEX dream into reality."
+                    buttonText="Read Success Stories"
+                    buttonTo="/testimonials"
+                    variant="dark"
+                    embedded
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      case 'final_cta':
+        return (
+          <section
+            key="final_cta"
+            className="home-final-cta"
+            style={{
+              padding: '100px 0',
+              background: 'linear-gradient(135deg, #0d6efd 0%, #6f42c1 100%)',
+              color: 'white',
+              textAlign: 'center',
+            }}
+          >
+            <div className="container">
+              <h2
+                style={{
+                  fontFamily: "'Roboto Slab', serif",
+                  fontSize: '2.5rem',
+                  fontWeight: 700,
+                  marginBottom: 16,
+                }}
+                data-aos="fade-up"
+              >
+                Ready to Start Your NCLEX Journey?
+              </h2>
+              <p
+                style={{
+                  fontSize: '1.15rem',
+                  maxWidth: '640px',
+                  margin: '0 auto 32px',
+                  opacity: 0.9,
+                }}
+                data-aos="fade-up"
+                data-aos-delay="100"
+              >
+                Join thousands of nurses who passed their NCLEX-RN/PN with NCLEX KEYS. Your success story starts here.
+              </p>
+              <Link
+                to="/signup"
+                className="btn btn-light btn-lg"
+                style={{
+                  padding: '14px 40px',
+                  borderRadius: 30,
+                  fontWeight: 700,
+                  color: '#0d6efd',
+                  fontSize: '1.05rem',
+                }}
+                data-aos="zoom-in"
+                data-aos-delay="200"
+              >
+                Get Started <i className="fas fa-arrow-right ms-2" aria-hidden="true"></i>
+              </Link>
+            </div>
+          </section>
+        );
       default:
         return null;
     }

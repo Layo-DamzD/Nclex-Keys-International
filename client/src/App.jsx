@@ -15,6 +15,7 @@ import StudentDashboard from './pages/StudentDashboard';
 import StudentTestReviewPage from './pages/StudentTestReviewPage';
 import Brainiac from './pages/Brainiac';
 import TestimonialsPage from './pages/TestimonialsPage';
+import WhyChoosePage from './pages/WhyChoosePage';
 import PublicKnowledgeTest from './pages/PublicKnowledgeTest';
 import ProtectedRoute from './components/ProtectedRoute';
 import TestSession from './components/TestSession';
@@ -208,6 +209,7 @@ const router = createBrowserRouter([
       { path: '/contact', element: <Contact /> },
       { path: '/brainiac', element: <Brainiac /> },
       { path: '/testimonials', element: <TestimonialsPage /> },
+      { path: '/why-choose-nclex-keys', element: <WhyChoosePage /> },
       { path: '/test-your-knowledge', element: <PublicKnowledgeTest /> },
       { path: '/login', element: <StudentLogin /> },
       { path: '/signup', element: <StudentSignup /> },
