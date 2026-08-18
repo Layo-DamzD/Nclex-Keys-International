@@ -137,31 +137,37 @@ const PassersSlideshow = ({ content = {} }) => {
     });
   }, [items, total]);
 
-  // ⭐ ROLLER GATE — flip `isReady` to true once we have enough loaded to
-  // safely reveal the first slide without a blank flash.
-  // Preferred trigger: ALL slides resolved (loaded or errored).
-  // Acceptable trigger: at least the first slide resolved.
-  // Fallback: 3.5s safety timeout so we never block forever.
+  // ⭐ ROLLER GATE — flip `isReady` to true ONLY when ALL slide images
+  // have finished loading (or errored). Per user spec 2026-08-18:
+  // "Ten image does not load finish … the entire 19 does not load finish
+  // before the spinner disappears" — the spinner MUST stay visible until
+  // every single image has resolved, so the user can navigate forward
+  // without ever seeing a half-loaded slide.
+  //
+  // Triggers:
+  //   (a) loadedImages.size >= total → ALL resolved → ready ✅ (PRIMARY)
+  //   (b) 15s last-resort safety timeout → only fires if a URL hangs
+  //       indefinitely (e.g. a remote host is down). 15s is long enough
+  //       that real users on slow connections still get the full wait,
+  //       but short enough that a broken URL doesn't block the UI
+  //       forever. If this fires, the user will see a degraded
+  //       experience on the hung slide but the rest will work.
   useEffect(() => {
     if (total === 0) return;
     if (isReady) return;
 
-    // All slides resolved → ready immediately.
+    // ALL slides resolved → ready immediately.
     if (loadedImages.size >= total) {
       setIsReady(true);
       return;
     }
-    // At least the first slide resolved → also acceptable (rest will
-    // load in the background as the user navigates).
-    if (loadedImages.has(0)) {
-      setIsReady(true);
-      return;
-    }
 
-    // Otherwise, set a safety timeout. We also re-run this effect as
-    // loadedImages changes so the timeout is cleared early once either
-    // of the triggers above fires.
-    const safety = setTimeout(() => setIsReady(true), 3500);
+    // Last-resort safety timeout. Re-runs as loadedImages changes so
+    // it gets cleared the moment all images resolve (no early reveal).
+    const safety = setTimeout(() => {
+      console.warn('[PassersSlideshow] Safety timeout fired — some images failed to load within 15s');
+      setIsReady(true);
+    }, 15000);
     return () => clearTimeout(safety);
   }, [total, loadedImages, isReady]);
 
@@ -414,16 +420,17 @@ const PassersSlideshow = ({ content = {} }) => {
           }}
         >
           {/* ⭐ ROLLER OVERLAY
-              Visible while images preload. Once `isReady` flips to true,
-              the overlay unmounts and the first slide is revealed.
-              Per user spec: "all success story can load first before it
-              shows number one … in that way they won't see a blank page". */}
+              Visible while images preload. The spinner stays until ALL
+              slides are loaded (or 15s last-resort safety fires).
+              Per user spec: "the entire 19 does not load finish before
+              the spinner disappears" — so we wait for every image and
+              show live progress (X of 19) so the user knows it's working. */}
           {!isReady && (
             <div
               className="passers-loader-overlay"
               role="status"
               aria-live="polite"
-              aria-label="Loading success stories"
+              aria-label={`Loading success stories — ${loadedImages.size} of ${total} ready`}
               style={{
                 position: 'absolute',
                 inset: 0,
@@ -459,8 +466,21 @@ const PassersSlideshow = ({ content = {} }) => {
               }}>
                 Loading success stories…
               </p>
+              {/* Live progress counter so the user can see the spinner
+                  is genuinely waiting for every image, not stuck. */}
+              {total > 1 && (
+                <p style={{
+                  color: '#0d6efd',
+                  fontWeight: 700,
+                  fontSize: '0.95rem',
+                  margin: 0,
+                  fontVariantNumeric: 'tabular-nums',
+                }}>
+                  {loadedImages.size} of {total} ready
+                </p>
+              )}
               <small style={{ color: '#6b7280' }}>
-                Preparing all stories for a smooth experience
+                Loading all stories first so you get a smooth experience
               </small>
             </div>
           )}
