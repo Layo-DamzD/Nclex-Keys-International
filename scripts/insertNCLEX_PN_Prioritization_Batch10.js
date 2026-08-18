@@ -66,8 +66,8 @@ function composeRationale({
   lines.push('**INCORRECT OPTIONS**');
   lines.push('');
   for (const opt of incorrectOptions) {
-    // WITH bullet on incorrect option — "- A. text"
-    lines.push(`- ${opt.letter.toUpperCase()}. ${opt.text}`);
+    // PLAIN (no bullet) on incorrect option — "A. text" — per user instruction 2026-08-18
+    lines.push(`${opt.letter.toUpperCase()}. ${opt.text}`);
     lines.push('');
     opt.explanation.split(/\n\n+/).forEach((p) => {
       if (p.trim()) { lines.push(p.trim()); lines.push(''); }
