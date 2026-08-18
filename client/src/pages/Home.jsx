@@ -5,34 +5,56 @@ import Hero from '../components/Hero';
 import Stats from '../components/Stats';
 import Program from '../components/Program';
 import Footer from '../components/Footer';
-import BrainiacsSlideshow from '../components/BrainiacsSlideshow';
-import PassersSlideshow from '../components/PassersSlideshow';
+import SectionTeaser from '../components/SectionTeaser';
 import LandingLayoutRenderer from '../components/LandingLayoutRenderer';
 import useLandingPageContent from '../hooks/useLandingPageContent';
 import preloadLandingImages from '../utils/preloadLandingImages';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LANDING PAGE SECTION ORDER (redesigned per user spec)
+// LANDING PAGE SECTION ORDER (redesigned per user spec 2026-08-18)
 //
-//   1. BrainiacsSlideshow  ← NEW, before the story (5s/slide, manual nav)
-//   2. Hero (story)        ← video space removed
-//   3. PassersSlideshow    ← NEW, directly under story (3s/6s/7s variable, manual nav)
-//   4. Stats
-//   5. Program
+// The landing page used to embed the FULL Brainiacs slideshow (vision &
+// mission) and the FULL Passers slideshow (testimonials) inline. User
+// feedback: "my mum said her landing page is too full that all those
+// testimony braniacs vision and mission should have their own separate
+// page that when they it will just be. A short text then they will click
+// to know more then it will take them to testimony page and the rest".
 //
-// NOTE: The old Testimonials section (which lived at the bottom) has been
-// replaced by PassersSlideshow. PassersSlideshow uses the same data
-// (`sections.testimonials.items`) so admin keeps managing content via
-// LandingPageStudio — no admin-side changes needed.
+// New layout:
+//   1. Hero (story)                  — kept
+//   2. Brainiacs teaser             ← short text + "Click to know more" → /brainiac
+//   3. Testimonials teaser          ← short text + "Click to know more" → /testimonials
+//   4. Stats                         — kept
+//   5. Program                       — kept
+//
+// The full Brainiacs content (tutors, vision, mission) lives on /brainiac.
+// The full Passers slideshow lives on /testimonials. Both dedicated pages
+// reuse the same admin-managed data (LandingPageStudio) — no admin-side
+// changes needed.
 // ─────────────────────────────────────────────────────────────────────────────
-const HOME_SECTION_ORDER = ['brainiacs', 'hero', 'passers', 'stats', 'program'];
+const HOME_SECTION_ORDER = ['hero', 'brainiacs_teaser', 'testimonials_teaser', 'stats', 'program'];
 
 // Fallback content shown when the structured config fails to load entirely
 const FallbackContent = () => (
   <>
-    <BrainiacsSlideshow content={{ tutors: [] }} />
     <Hero />
-    <PassersSlideshow content={{ items: [] }} />
+    <SectionTeaser
+      id="brainiacs-teaser"
+      iconClass="fas fa-user-graduate"
+      heading="Meet the Brainiacs"
+      description="Our NCLEX Keys Super Team — expert tutors and our AI study companion Brainiac — built to guide you to a first-time pass."
+      buttonText="Meet the Brainiacs"
+      buttonTo="/brainiac"
+    />
+    <SectionTeaser
+      id="testimonials-teaser"
+      iconClass="fas fa-quote-right"
+      heading="Success Stories"
+      description="Real nurses. Real results. Hear from graduates who turned their NCLEX dream into reality with NCLEX Keys."
+      buttonText="Read success stories"
+      buttonTo="/testimonials"
+      variant="dark"
+    />
     <Stats />
     <Program />
   </>
@@ -47,58 +69,45 @@ const Home = () => {
     error: homeError,
   } = useLandingPageContent('home');
 
-  // Brainiacs config (tutors array — managed separately at /brainiac page)
-  const {
-    config: brainiacConfig,
-    hasSavedConfig: hasBrainiacConfig,
-    loading: brainiacLoading,
-  } = useLandingPageContent('brainiac');
-
   const [renderError, setRenderError] = useState(null);
 
   const isStructured = homeConfig?.mode === 'structured';
   const sections = homeConfig?.sections || {};
 
   // ⭐ AGGRESSIVE IMAGE PRELOADING
-  // As soon as we have EITHER config (even partial), start preloading every
-  // image we can find. This runs on every config change so newly added
-  // images get pulled in too. The util is idempotent — calling it twice
-  // with the same URLs is harmless because the browser caches them.
+  // We still preload hero / stats / program images so they appear instantly
+  // when the user lands. We no longer preload brainiacs/passers images here
+  // because those sections moved to dedicated pages — preloading them on
+  // the landing page would waste bandwidth for users who never click
+  // through. Those pages do their own preloading.
   useEffect(() => {
     preloadLandingImages({
       homeConfig: hasHomeConfig ? homeConfig : null,
-      brainiacConfig: hasBrainiacConfig ? brainiacConfig : null,
+      brainiacConfig: null,
     });
-  }, [homeConfig, brainiacConfig, hasHomeConfig, hasBrainiacConfig]);
+  }, [homeConfig, hasHomeConfig]);
 
-  // Also do an EARLY preload on mount with whatever we have (possibly null)
-  // so we don't wait for the API round-trip if the config is cached locally.
   useEffect(() => {
     preloadLandingImages({
       homeConfig: hasHomeConfig ? homeConfig : null,
-      brainiacConfig: hasBrainiacConfig ? brainiacConfig : null,
+      brainiacConfig: null,
     });
   }, []);
 
   useEffect(() => {
     AOS.refresh();
-  }, [isStructured, homeConfig, brainiacConfig]);
+  }, [isStructured, homeConfig]);
 
   useEffect(() => {
     console.log('[Home] ====== RENDER ======');
     console.log('[Home] State:', {
       hasHomeConfig, homeLoading, homeError,
-      hasBrainiacConfig, brainiacLoading,
       configMode: homeConfig?.mode, isStructured,
     });
     if (sections?.program?.cards) {
       console.log('[Home] Program cards count:', sections.program.cards.length);
     }
-    const testimonialContent =
-      sections.testimonials || sections.successStories || sections.success || sections.successStory || { items: [] };
-    console.log('[Home] Passers items count:', testimonialContent?.items?.length || 0);
-    console.log('[Home] Brainiac tutors count:', Array.isArray(brainiacConfig?.tutors) ? brainiacConfig.tutors.length : 0);
-  }, [homeConfig, brainiacConfig, hasHomeConfig, hasBrainiacConfig, homeLoading, brainiacLoading, homeError, isStructured, sections]);
+  }, [homeConfig, hasHomeConfig, homeLoading, homeError, isStructured, sections]);
 
   // Error boundary - if render fails, show fallback
   useEffect(() => {
@@ -110,7 +119,7 @@ const Home = () => {
     return () => window.removeEventListener('error', handleError);
   }, []);
 
-  const loading = homeLoading || brainiacLoading;
+  const loading = homeLoading;
 
   // Max loading time fallback — show content after 3s even if API is slow
   const [maxLoadTimeReached, setMaxLoadTimeReached] = useState(false);
@@ -168,8 +177,8 @@ const Home = () => {
     );
   }
 
-  // Non-structured (canvas) mode — render via the legacy LandingLayoutRenderer
-  // Brainiacs + Passers slideshows only apply to the structured landing page.
+  // Non-structured (canvas) mode — render via the legacy LandingLayoutRenderer.
+  // Section teasers only apply to the structured landing page.
   if (!isStructured && homeConfig) {
     return (
       <>
@@ -196,23 +205,39 @@ const Home = () => {
   }
 
   // ── Structured mode: render sections in the new order ──
-  // Build the section components. Each section reads its content from the
-  // homeConfig.sections object (or brainiacConfig for brainiacs).
-  const testimonialContent =
-    sections.testimonials ||
-    sections.successStories ||
-    sections.success ||
-    sections.successStory ||
-    { items: [] };
-
+  // Each section reads its content from the homeConfig.sections object.
+  // Brainiacs + Passers are NO LONGER rendered inline — they live on
+  // dedicated pages (/brainiac and /testimonials). The landing page just
+  // shows teaser cards with "Click to know more" buttons.
   const renderSection = (sectionKey) => {
     switch (sectionKey) {
-      case 'brainiacs':
-        return <BrainiacsSlideshow content={brainiacConfig || { tutors: [] }} key="brainiacs" />;
       case 'hero':
         return <Hero content={sections.hero} key="hero" />;
-      case 'passers':
-        return <PassersSlideshow content={testimonialContent} key="passers" />;
+      case 'brainiacs_teaser':
+        return (
+          <SectionTeaser
+            id="brainiacs-teaser"
+            key="brainiacs_teaser"
+            iconClass="fas fa-user-graduate"
+            heading="Meet the Brainiacs"
+            description="Our NCLEX Keys Super Team — expert tutors and our AI study companion Brainiac — built to guide you to a first-time pass."
+            buttonText="Meet the Brainiacs"
+            buttonTo="/brainiac"
+          />
+        );
+      case 'testimonials_teaser':
+        return (
+          <SectionTeaser
+            id="testimonials-teaser"
+            key="testimonials_teaser"
+            iconClass="fas fa-quote-right"
+            heading="Success Stories"
+            description="Real nurses. Real results. Hear from graduates who turned their NCLEX dream into reality with NCLEX Keys."
+            buttonText="Read success stories"
+            buttonTo="/testimonials"
+            variant="dark"
+          />
+        );
       case 'stats':
         return <Stats content={sections.stats} key="stats" />;
       case 'program':
