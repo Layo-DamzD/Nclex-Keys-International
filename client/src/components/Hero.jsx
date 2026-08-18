@@ -1,5 +1,7 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+// NOTE: `Link` import removed 2026-08-18 — no longer needed after the green
+// "Get Started" button was removed from the Hero. The CTA at the bottom of
+// the landing page (Home.jsx final_cta) handles signup routing now.
 
 const DEFAULT_CONTENT = {
   badgeText: '97% First-Time Pass Rate',
@@ -76,11 +78,21 @@ const Hero = ({ content = {} }) => {
                 </div>
               ))}
             </div>
-            <div className="cta-buttons">
-              <Link to={data.ctaUrl} className="btn btn-primary btn-lg px-5 py-3 nki-hero-cta-btn">
-                <i className="fas fa-user-plus me-2"></i>{data.ctaText}
-              </Link>
-            </div>
+            {/* ⭐ GREEN "Get Started" BUTTON REMOVED 2026-08-18
+                Per user spec: "Remove the green get started button since it's
+                at the bottom already". The landing page already has a strong
+                "Get Started" CTA in the final_cta section at the bottom of
+                the page (Home.jsx). Having two identical CTAs diluted focus
+                and pushed the hero too far down the fold.
+
+                If a CTA is needed again later, render it here:
+                  <Link to={data.ctaUrl} className="btn btn-primary btn-lg
+                        px-5 py-3 nki-hero-cta-btn">
+                    <i className="fas fa-user-plus me-2"></i>{data.ctaText}
+                  </Link>
+                The `ctaText` and `ctaUrl` fields on `DEFAULT_CONTENT` are
+                intentionally kept so the Hero data shape stays stable — no
+                admin-side breakage. */}
           </div>
 
           {/* Media Column - Right, flush to edge.

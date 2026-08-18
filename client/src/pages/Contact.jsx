@@ -116,7 +116,7 @@ const Contact = () => {
                 color: 'white'
               }}>
                 <h3 className="mb-3">Ready to Start Your NCLEX Journey?</h3>
-                <p className="mb-4 opacity-90">Join thousands of successful nurses who passed with NCLEX KEYS</p>
+                <p className="mb-4 opacity-90">Join thousands of successful nurses who passed with NCLEX KEYS International Institute</p>
                 <Link to="/signup" className="btn btn-light btn-lg" style={{ borderRadius: '25px', padding: '12px 40px' }}>
                   <i className="fas fa-user-plus me-2"></i>
                   Get Started Today

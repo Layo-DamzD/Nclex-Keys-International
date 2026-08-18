@@ -45,7 +45,7 @@ const FallbackContent = () => (
       <div className="container">
         <div className="text-center mb-5">
           <h2 style={{ fontFamily: "'Roboto Slab', serif", color: '#1d3557', fontWeight: 700, marginBottom: 8 }}>
-            Explore NCLEX KEYS
+            Explore NCLEX KEYS International Institute
           </h2>
           <p style={{ color: '#457b9d', maxWidth: '640px', margin: '0 auto' }}>
             Three ways to discover what makes our program different.
@@ -56,7 +56,7 @@ const FallbackContent = () => (
             <SectionTeaser
               iconClass="fas fa-bullseye"
               heading="Why Choose NCLEX KEYS?"
-              description="Strategic, intensive coaching that transforms NCLEX preparation into confident success."
+              description="Strategic, intensive coaching from NCLEX KEYS International Institute that transforms NCLEX preparation into confident success."
               buttonText="Learn More"
               buttonTo="/why-choose-nclex-keys"
               variant="light"
@@ -67,7 +67,7 @@ const FallbackContent = () => (
             <SectionTeaser
               iconClass="fas fa-user-graduate"
               heading="Meet the Brainiacs"
-              description="Meet the expert nurses and educators behind NCLEX KEYS."
+              description="Meet the expert nurses and educators behind NCLEX KEYS International Institute."
               buttonText="Meet Our Team"
               buttonTo="/brainiac"
               variant="brand"
@@ -110,7 +110,7 @@ const FallbackContent = () => (
           margin: '0 auto 32px',
           opacity: 0.9,
         }}>
-          Join thousands of nurses who passed their NCLEX-RN/PN with NCLEX KEYS. Your success story starts here.
+          Join thousands of nurses who passed their NCLEX-RN/PN with NCLEX KEYS International Institute. Your success story starts here.
         </p>
         <Link to="/signup" className="btn btn-light btn-lg" style={{
           padding: '14px 40px',
@@ -290,7 +290,7 @@ const Home = () => {
             <div className="container">
               <div className="text-center mb-5" data-aos="fade-down">
                 <h2 style={{ fontFamily: "'Roboto Slab', serif", color: '#1d3557', fontWeight: 700, marginBottom: 8 }}>
-                  Explore NCLEX KEYS
+                  Explore NCLEX KEYS International Institute
                 </h2>
                 <p style={{ color: '#457b9d', maxWidth: '640px', margin: '0 auto' }}>
                   Three ways to discover what makes our program different.
@@ -373,7 +373,7 @@ const Home = () => {
                 data-aos="fade-up"
                 data-aos-delay="100"
               >
-                Join thousands of nurses who passed their NCLEX-RN/PN with NCLEX KEYS. Your success story starts here.
+                Join thousands of nurses who passed their NCLEX-RN/PN with NCLEX KEYS International Institute. Your success story starts here.
               </p>
               <Link
                 to="/signup"

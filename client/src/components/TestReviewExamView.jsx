@@ -1698,7 +1698,7 @@ const TestReviewExamView = ({
           <div className="exam-review-summary-hero-head">
             <h4>Review Exam</h4>
           </div>
-          <div className="exam-review-summary-hero-title">{testResult?.testName || 'NCLEX KEYS Exam'}</div>
+          <div className="exam-review-summary-hero-title">{testResult?.testName || 'NCLEX KEYS International Institute Exam'}</div>
           <div className="exam-review-summary-scoreline">
             <span>Your Score</span>
             <strong>{percent}%</strong>

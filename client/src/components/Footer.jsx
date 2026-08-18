@@ -68,7 +68,7 @@ const Footer = ({ content = {} }) => {
               >
                 <img
                   src="/images/logo.png.jpg"
-                  alt="NCLEX KEYS"
+                  alt="NCLEX KEYS International Institute"
                   width="50"
                   height="50"
                   style={{ objectFit: 'contain', marginRight: '12px' }}

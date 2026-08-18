@@ -30,7 +30,7 @@ const AdminSecret = () => {
           <div className="warning-box">
             <i className="fas fa-exclamation-triangle"></i>
             <div className="warning-text">
-              <strong>Security Notice:</strong> This portal is restricted to authorized NCLEX KEYS administrators only.
+              <strong>Security Notice:</strong> This portal is restricted to authorized NCLEX KEYS International Institute administrators only.
               All access attempts are logged and monitored.
             </div>
           </div>

@@ -89,7 +89,7 @@ const DEFAULT_CONTENT = {
       {
         icon: 'fa-bullseye',
         title: 'Mission',
-        text: 'NCLEX KEYS is dedicated to empowering future nurses by providing intensive, results-driven coaching and strategic mentorship.'
+        text: 'NCLEX KEYS International Institute is dedicated to empowering future nurses by providing intensive, results-driven coaching and strategic mentorship.'
       },
       {
         icon: 'fa-people-arrows',

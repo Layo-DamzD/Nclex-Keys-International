@@ -158,7 +158,7 @@ function MaintenancePage() {
           color: '#475569',
           marginTop: '40px',
         }}>
-          NCLEX Keys International Institute
+          NCLEX KEYS International Institute
         </p>
       </div>
     </div>

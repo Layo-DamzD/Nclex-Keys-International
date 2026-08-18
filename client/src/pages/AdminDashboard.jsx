@@ -271,7 +271,7 @@ const AdminDashboard = () => {
         <div className="header">
           <div>
             <h1>
-              Welcome to <span>Nclex Keys</span> Admin
+              Welcome to <span>NCLEX KEYS International Institute</span> Admin
             </h1>
             <p style={{ color: '#64748b', marginTop: '8px' }}>
               {userRole === 'superadmin' ? 'Super Admin' : 'Admin'} Dashboard

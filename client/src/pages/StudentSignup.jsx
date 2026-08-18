@@ -169,7 +169,7 @@ const StudentSignup = () => {
   const email = watch('email');
   const accessHelpNumber = '+2347037367480';
   const accessHelpWaLink = `https://wa.me/${accessHelpNumber.replace(/\D/g, '')}?text=${encodeURIComponent(
-    'Hello, I need my student signup access code for NCLEX KEYS.'
+    'Hello, I need my student signup access code for NCLEX KEYS International Institute.'
   )}`;
   // Only show WhatsApp help for actual "wrong access code" errors, not generic messages
   const showAccessHelp = /Message.*WhatsApp.*access code/i.test(signupError) || /Message.*WhatsApp.*access code/i.test(otpError);
@@ -348,7 +348,7 @@ const StudentSignup = () => {
           <div className="signup-clean-header">
             <i className="fas fa-user-graduate signup-clean-header-icon" aria-hidden="true" />
             <h1>{step === 1 ? 'Signup' : step === 2 ? 'Verify Email' : 'Face Verification'}</h1>
-            <p>{step === 1 ? 'Create your NCLEX KEYS account' : step === 2 ? `Enter the OTP sent to ${email}` : 'Capture your face to complete registration'}</p>
+            <p>{step === 1 ? 'Create your NCLEX KEYS International Institute account' : step === 2 ? `Enter the OTP sent to ${email}` : 'Capture your face to complete registration'}</p>
           </div>
           <div className="signup-clean-form-wrap">
             {step === 1 ? (

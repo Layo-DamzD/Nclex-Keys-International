@@ -54,8 +54,8 @@ const StudentLogin = () => {
   const techOfficerWhatsappLink = techOfficerWhatsAppDigits
     ? `https://wa.me/${techOfficerWhatsAppDigits}?text=${encodeURIComponent(
       isSubscriptionExpiredError
-        ? 'Hello, my NCLEX KEYS subscription has expired and I need to renew it.'
-        : 'Hello Tech Officer, my NCLEX KEYS account was suspended and I need help logging in.'
+        ? 'Hello, my NCLEX KEYS International Institute subscription has expired and I need to renew it.'
+        : 'Hello Tech Officer, my NCLEX KEYS International Institute account was suspended and I need help logging in.'
     )}`
     : '';
 
@@ -188,7 +188,7 @@ const StudentLogin = () => {
             </div>
             <div>
               <h1>Welcome</h1>
-              <p>Access your NCLEX KEYS account</p>
+              <p>Access your NCLEX KEYS International Institute account</p>
             </div>
           </div>
 

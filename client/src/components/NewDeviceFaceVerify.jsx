@@ -200,7 +200,7 @@ export default function NewDeviceFaceVerify({ loginResponse, onComplete, onCance
   };
 
   const whatsappLink = `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(
-    'Hello, I am having trouble with face verification on my NCLEX Keys account. Please assist.'
+    'Hello, I am having trouble with face verification on my NCLEX KEYS International Institute account. Please assist.'
   )}`;
   const emailLink = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Face Verification Issue')}`;
 

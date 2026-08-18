@@ -132,13 +132,13 @@ const AdminSidebar = ({
           <div className="logo-icon" style={{ padding: 0, overflow: 'hidden', background: '#fff' }}>
             <img
               src="/logo.png.jpg"
-              alt="Nclex Keys Logo"
+              alt="NCLEX KEYS International Institute Logo"
               style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
             />
           </div>
           <div>
-            <div>Nclex Keys</div>
-            <div className="domain">Admin Panel</div>
+            <div>NCLEX KEYS</div>
+            <div className="domain">International Institute · Admin</div>
           </div>
         </div>
       </div>

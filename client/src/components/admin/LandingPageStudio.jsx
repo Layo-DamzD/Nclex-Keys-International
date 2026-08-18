@@ -102,7 +102,7 @@ const DEFAULT_HOME_CONFIG = {
           {
             icon: 'fa-bullseye',
             title: 'Mission',
-            text: 'NCLEX KEYS is dedicated to empowering future nurses by providing intensive, results-driven coaching and strategic mentorship.',
+            text: 'NCLEX KEYS International Institute is dedicated to empowering future nurses by providing intensive, results-driven coaching and strategic mentorship.',
           },
           {
             icon: 'fa-people-arrows',
@@ -496,7 +496,7 @@ const LandingPageStudio = () => {
       cards.push({
         icon: 'fa-star',
         title: 'New Reason',
-        text: 'Add another reason students should choose NCLEX KEYS.',
+        text: 'Add another reason students should choose NCLEX KEYS International Institute.',
       });
       next.sections.program.cards = cards;
     });

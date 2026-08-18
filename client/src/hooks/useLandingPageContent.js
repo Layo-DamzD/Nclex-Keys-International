@@ -59,7 +59,7 @@ const getDefaultFallbackConfig = (pageKey) => {
         missionVision: {
           heading: 'Our Mission & Vision',
           cards: [
-            { icon: 'fa-bullseye', title: 'Mission', text: 'NCLEX KEYS is dedicated to empowering future nurses by providing intensive, results-driven coaching and strategic mentorship.' },
+            { icon: 'fa-bullseye', title: 'Mission', text: 'NCLEX KEYS International Institute is dedicated to empowering future nurses by providing intensive, results-driven coaching and strategic mentorship.' },
             { icon: 'fa-people-arrows', title: 'Vision', text: 'To be the globally recognized premier standard for strategic NCLEX preparation, transforming aspiring nurses into confident, licensed clinicians.' }
           ]
         }

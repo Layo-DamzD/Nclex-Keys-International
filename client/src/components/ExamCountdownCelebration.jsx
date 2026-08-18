@@ -280,7 +280,7 @@ const ExamCountdownCelebration = ({
         <div className="exam-celebration-content">
           <h2>Congratulations!</h2>
           <p>
-            For the successful completion of the {programName} review with Nclex Keys, thank you for believing in us.
+            For the successful completion of the {programName} review with NCLEX KEYS International Institute, thank you for believing in us.
           </p>
           <p>
             It has already ended in praise. Congratulations!

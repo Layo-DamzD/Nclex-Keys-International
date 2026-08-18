@@ -72,7 +72,7 @@ const AdminLogin = () => {
           <div className="admin-login-header">
             <i className="fas fa-shield-alt"></i>
             <h1>Admin Login</h1>
-            <p>Secure access to NCLEX KEYS admin panel</p>
+            <p>Secure access to NCLEX KEYS International Institute admin panel</p>
           </div>
           <div className="admin-login-form">
             {error && <div className="alert alert-danger">{error}</div>}

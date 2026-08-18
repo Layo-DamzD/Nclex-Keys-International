@@ -53,8 +53,8 @@ const TestimonialsPage = () => {
   return (
     <div className="testimonials-page">
       <SEO
-        title="Success Stories & Testimonials — NCLEX Keys"
-        description="Hear from nurses who passed the NCLEX-RN and NCLEX-PN exams with NCLEX Keys International Institute. Real success stories from real graduates."
+        title="Success Stories & Testimonials — NCLEX KEYS International Institute"
+        description="Hear from nurses who passed the NCLEX-RN and NCLEX-PN exams with NCLEX KEYS International Institute. Real success stories from real graduates."
         canonicalPath="/testimonials"
       />
       <Navbar />

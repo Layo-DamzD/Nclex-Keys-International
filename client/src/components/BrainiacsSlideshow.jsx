@@ -30,7 +30,7 @@ const SLIDE_INTERVAL_MS = 5000; // 5 seconds per slide (per user spec)
 const TITLE_SLIDE = {
   id: '__title_slide__',
   isTitleSlide: true,
-  title: 'Meet NCLEX KEYS Super Team',
+  title: 'Meet the NCLEX KEYS International Institute Super Team',
   subtitle: 'The brains behind your NCLEX success.',
 };
 

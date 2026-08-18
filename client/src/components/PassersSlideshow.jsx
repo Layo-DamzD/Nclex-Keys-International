@@ -98,6 +98,19 @@ const PassersSlideshow = ({ content = {} }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [loadedImages, setLoadedImages] = useState(new Set());
+  // ⭐ ROLLER / LOADER STATE
+  // Per user spec 2026-08-18: "add roller to the success story so that all
+  // success story can load first before it shows number one then move to the
+  // next in that way they won't see a blank page".
+  //
+  // We keep a spinner overlay visible until either:
+  //   (a) ALL slide images are loaded (success OR error) — preferred, gives
+  //       a perfectly smooth first-paint with no blank-card flash, OR
+  //   (b) the current (first) slide's image is loaded — acceptable minimum
+  //       for slow connections where waiting for ALL images is too long, OR
+  //   (c) a 3.5s safety timeout fires — guarantees we never block the UI
+  //       forever if a URL hangs.
+  const [isReady, setIsReady] = useState(false);
   const timerRef = useRef(null);
 
   const total = items.length;
@@ -123,6 +136,34 @@ const PassersSlideshow = ({ content = {} }) => {
       img.src = resolved;
     });
   }, [items, total]);
+
+  // ⭐ ROLLER GATE — flip `isReady` to true once we have enough loaded to
+  // safely reveal the first slide without a blank flash.
+  // Preferred trigger: ALL slides resolved (loaded or errored).
+  // Acceptable trigger: at least the first slide resolved.
+  // Fallback: 3.5s safety timeout so we never block forever.
+  useEffect(() => {
+    if (total === 0) return;
+    if (isReady) return;
+
+    // All slides resolved → ready immediately.
+    if (loadedImages.size >= total) {
+      setIsReady(true);
+      return;
+    }
+    // At least the first slide resolved → also acceptable (rest will
+    // load in the background as the user navigates).
+    if (loadedImages.has(0)) {
+      setIsReady(true);
+      return;
+    }
+
+    // Otherwise, set a safety timeout. We also re-run this effect as
+    // loadedImages changes so the timeout is cleared early once either
+    // of the triggers above fires.
+    const safety = setTimeout(() => setIsReady(true), 3500);
+    return () => clearTimeout(safety);
+  }, [total, loadedImages, isReady]);
 
   // Clamp currentIndex if items shrink (defensive — shouldn't normally happen)
   useEffect(() => {
@@ -372,108 +413,166 @@ const PassersSlideshow = ({ content = {} }) => {
             minHeight: '320px',
           }}
         >
-          {renderSlide(current, currentIndex)}
-
-          {/* Prev / Next controls */}
-          {total > 1 && (
-            <>
-              <button
-                type="button"
-                className="passers-nav-btn passers-nav-prev"
-                onClick={goPrev}
-                aria-label="Previous passer"
-                style={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '-12px',
-                  transform: 'translateY(-50%)',
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '50%',
-                  background: 'white',
-                  border: '1px solid #e5e7eb',
-                  color: '#1d3557',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  zIndex: 5,
-                  boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
-                  transition: 'all 200ms ease',
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = '#1d3557'; e.currentTarget.style.color = 'white'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = 'white'; e.currentTarget.style.color = '#1d3557'; }}
-              >
-                <i className="fas fa-chevron-left" style={{ fontSize: '1.1rem' }}></i>
-              </button>
-              <button
-                type="button"
-                className="passers-nav-btn passers-nav-next"
-                onClick={goNext}
-                aria-label="Next passer"
-                style={{
-                  position: 'absolute',
-                  top: '50%',
-                  right: '-12px',
-                  transform: 'translateY(-50%)',
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '50%',
-                  background: 'white',
-                  border: '1px solid #e5e7eb',
-                  color: '#1d3557',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  zIndex: 5,
-                  boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
-                  transition: 'all 200ms ease',
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = '#1d3557'; e.currentTarget.style.color = 'white'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = 'white'; e.currentTarget.style.color = '#1d3557'; }}
-              >
-                <i className="fas fa-chevron-right" style={{ fontSize: '1.1rem' }}></i>
-              </button>
-            </>
-          )}
-
-          {/* Slide indicator dots */}
-          {total > 1 && (
+          {/* ⭐ ROLLER OVERLAY
+              Visible while images preload. Once `isReady` flips to true,
+              the overlay unmounts and the first slide is revealed.
+              Per user spec: "all success story can load first before it
+              shows number one … in that way they won't see a blank page". */}
+          {!isReady && (
             <div
-              className="passers-slide-dots"
+              className="passers-loader-overlay"
+              role="status"
+              aria-live="polite"
+              aria-label="Loading success stories"
               style={{
+                position: 'absolute',
+                inset: 0,
+                zIndex: 10,
                 display: 'flex',
-                gap: '8px',
+                flexDirection: 'column',
+                alignItems: 'center',
                 justifyContent: 'center',
-                marginTop: '24px',
+                gap: 14,
+                background: 'rgba(255, 255, 255, 0.96)',
+                borderRadius: 16,
+                minHeight: '320px',
               }}
             >
-              {items.map((item, idx) => (
-                <button
-                  key={item.id || idx}
-                  type="button"
-                  onClick={() => goTo(idx)}
-                  aria-label={`Go to passer ${idx + 1}`}
-                  aria-current={idx === currentIndex}
-                  style={{
-                    width: idx === currentIndex ? 28 : 10,
-                    height: 10,
-                    borderRadius: 5,
-                    background: idx === currentIndex ? '#1d3557' : 'rgba(29, 53, 87, 0.3)',
-                    border: 'none',
-                    cursor: 'pointer',
-                    transition: 'all 300ms ease',
-                    padding: 0,
-                  }}
-                />
-              ))}
+              <div
+                className="passers-roller spinner-border"
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderWidth: 5,
+                  color: '#0d6efd',
+                }}
+                role="status"
+              >
+                <span className="visually-hidden">Loading…</span>
+              </div>
+              <p style={{
+                color: '#1d3557',
+                fontWeight: 600,
+                fontSize: '1rem',
+                margin: 0,
+                textAlign: 'center',
+              }}>
+                Loading success stories…
+              </p>
+              <small style={{ color: '#6b7280' }}>
+                Preparing all stories for a smooth experience
+              </small>
             </div>
+          )}
+
+          {/* Reveal the slide + controls only after the roller overlay
+              is gone, so the user never sees a blank/broken first slide. */}
+          {isReady && (
+            <>
+              {renderSlide(current, currentIndex)}
+
+              {/* Prev / Next controls */}
+              {total > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="passers-nav-btn passers-nav-prev"
+                    onClick={goPrev}
+                    aria-label="Previous passer"
+                    style={{
+                      position: 'absolute',
+                      top: '50%',
+                      left: '-12px',
+                      transform: 'translateY(-50%)',
+                      width: '48px',
+                      height: '48px',
+                      borderRadius: '50%',
+                      background: 'white',
+                      border: '1px solid #e5e7eb',
+                      color: '#1d3557',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      zIndex: 5,
+                      boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
+                      transition: 'all 200ms ease',
+                    }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = '#1d3557'; e.currentTarget.style.color = 'white'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.background = 'white'; e.currentTarget.style.color = '#1d3557'; }}
+                  >
+                    <i className="fas fa-chevron-left" style={{ fontSize: '1.1rem' }}></i>
+                  </button>
+                  <button
+                    type="button"
+                    className="passers-nav-btn passers-nav-next"
+                    onClick={goNext}
+                    aria-label="Next passer"
+                    style={{
+                      position: 'absolute',
+                      top: '50%',
+                      right: '-12px',
+                      transform: 'translateY(-50%)',
+                      width: '48px',
+                      height: '48px',
+                      borderRadius: '50%',
+                      background: 'white',
+                      border: '1px solid #e5e7eb',
+                      color: '#1d3557',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      zIndex: 5,
+                      boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
+                      transition: 'all 200ms ease',
+                    }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = '#1d3557'; e.currentTarget.style.color = 'white'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.background = 'white'; e.currentTarget.style.color = '#1d3557'; }}
+                  >
+                    <i className="fas fa-chevron-right" style={{ fontSize: '1.1rem' }}></i>
+                  </button>
+                </>
+              )}
+
+              {/* Slide indicator dots */}
+              {total > 1 && (
+                <div
+                  className="passers-slide-dots"
+                  style={{
+                    display: 'flex',
+                    gap: '8px',
+                    justifyContent: 'center',
+                    marginTop: '24px',
+                  }}
+                >
+                  {items.map((item, idx) => (
+                    <button
+                      key={item.id || idx}
+                      type="button"
+                      onClick={() => goTo(idx)}
+                      aria-label={`Go to passer ${idx + 1}`}
+                      aria-current={idx === currentIndex}
+                      style={{
+                        width: idx === currentIndex ? 28 : 10,
+                        height: 10,
+                        borderRadius: 5,
+                        background: idx === currentIndex ? '#1d3557' : 'rgba(29, 53, 87, 0.3)',
+                        border: 'none',
+                        cursor: 'pointer',
+                        transition: 'all 300ms ease',
+                        padding: 0,
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
 
         {/* Slide counter */}
-        {total > 1 && (
+        {isReady && total > 1 && (
           <div style={{
             textAlign: 'center',
             marginTop: '14px',

@@ -74,7 +74,7 @@ const AdminSignup = () => {
           <div className="admin-signup-header">
             <i className="fas fa-user-shield"></i>
             <h1>Admin Signup</h1>
-            <p>Create administrator account for NCLEX KEYS</p>
+            <p>Create administrator account for NCLEX KEYS International Institute</p>
             <div className="security-badge">
               <i className="fas fa-lock"></i> Restricted Access
             </div>
