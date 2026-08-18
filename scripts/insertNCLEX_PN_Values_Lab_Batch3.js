@@ -17,12 +17,15 @@
  *   - isDraft: false
  *   - reviewed: true
  *
- * RATIONALE FORMAT (per user feedback from Task 35):
+ * RATIONALE FORMAT (per user feedback 2026-08-18):
  *   **MAJOR CONCEPT**
  *   **CORRECT OPTION**       → plain "C. text" (NO bullet, NO dash)
  *   **INCORRECT OPTIONS**    → each option prefixed with "- A. text" (WITH bullet)
  *   **CLOSEST DISTRACTOR**   → pure prose (no bullet, no letter prefix)
  *   **NCLEX KEYS REASONING**
+ *
+ * NOTE (2026-08-18): User clarified — INCORRECT options KEEP the bullet,
+ * CORRECT option does NOT have a bullet.
  *
  * Q60 STEM DISAMBIGUATION:
  *   The existing DB row _id 6a81cd6f8d7f591cb490fc56 has stem ending
@@ -78,8 +81,9 @@ function composeRationale({
   lines.push('**INCORRECT OPTIONS**');
   lines.push('');
   for (const opt of incorrectOptions) {
-    // INCORRECT options: PLAIN (no bullet) — per user instruction 2026-08-18
-    lines.push(`${opt.letter.toUpperCase()}. ${opt.text}`);
+    // INCORRECT options: WITH bullet ("- A. text") — per user instruction 2026-08-18
+    // CORRECT option stays plain (no bullet).
+    lines.push(`- ${opt.letter.toUpperCase()}. ${opt.text}`);
     lines.push('');
     opt.explanation.split(/\n\n+/).forEach((p) => {
       if (p.trim()) { lines.push(p.trim()); lines.push(''); }
