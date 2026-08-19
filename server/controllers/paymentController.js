@@ -37,39 +37,63 @@ const { sendStudentOtpEmail, isEmailConfigured } = require('../services/emailSer
 /**
  * Read the IP-detected country from the request.
  *
- * Primary: Cloudflare `CF-IPCountry` header (ISO 3166-1 alpha-2, e.g. "US").
- * Fallback: ipinfo.io lookup using client IP (slow path, only if CF header missing).
+ * Primary: ipinfo.io lookup (uses MaxMind GeoIP2 data — most accurate for
+ *          mobile networks and ISP routing anomalies. Cloudflare's CF-IPCountry
+ *          header sometimes reports the routing country (e.g. France) instead of
+ *          the user's actual country (e.g. Nigeria) when their ISP routes through
+ *          Europe. ipinfo.io is more reliable for these cases.)
+ * Fallback: Cloudflare `CF-IPCountry` header (ISO 3166-1 alpha-2, e.g. "US").
+ * Default: null → caller falls back to "dollar" bucket ($60/$100, fail-closed).
  *
- * @returns {{country: string|null, source: 'cloudflare'|'ipinfo'|'none', ip: string}}
+ * @returns {Promise<{country: string|null, source: 'ipinfo'|'cloudflare'|'none', ip: string}>}
  */
 async function getIpCountry(req) {
-  // Cloudflare adds CF-IPCountry header on every request — free, instant
+  const ip = req.headers['cf-connecting-ip']
+    || (req.headers['x-forwarded-for'] ? req.headers['x-forwarded-for'].split(',')[0].trim() : null)
+    || req.socket?.remoteAddress
+    || '';
+
+  // Skip lookup for local / loopback IPs (development)
+  if (!ip || ip === '::1' || ip === '127.0.0.1' || ip === '::ffff:127.0.0.1') {
+    return { country: null, source: 'none', ip: '' };
+  }
+
+  // ── Primary: ipinfo.io ──
+  // Uses MaxMind GeoIP2 data, generally more accurate for mobile/ISP routing
+  // than Cloudflare's CF-IPCountry header. Free tier = 50k req/month without token.
+  try {
+    const https = require('https');
+    const tokenParam = process.env.IPINFO_TOKEN ? `?token=${process.env.IPINFO_TOKEN}` : '';
+    const lookupResult = await new Promise((resolve) => {
+      const r = https.get(`https://ipinfo.io/${encodeURIComponent(ip)}/json${tokenParam}`, { timeout: 5000 }, (res) => {
+        let data = '';
+        res.on('data', c => data += c);
+        res.on('end', () => {
+          try { resolve(JSON.parse(data)); } catch { resolve(null); }
+        });
+      });
+      r.on('error', () => resolve(null));
+      r.on('timeout', () => { r.destroy(); resolve(null); });
+    });
+    if (lookupResult && lookupResult.country && lookupResult.country.length === 2) {
+      return {
+        country: lookupResult.country.toUpperCase(),
+        source: 'ipinfo',
+        ip,
+        ipinfoRaw: lookupResult  // for audit log
+      };
+    }
+  } catch (e) {
+    console.warn('[IP] ipinfo lookup failed:', e.message);
+  }
+
+  // ── Fallback: Cloudflare CF-IPCountry header ──
   if (req.headers['cf-ipcountry']) {
     return {
       country: req.headers['cf-ipcountry'],
       source: 'cloudflare',
-      ip: req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || ''
+      ip
     };
-  }
-
-  // Fallback to ipinfo.io (rare — only happens if not behind Cloudflare)
-  const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || '';
-  if (ip && ip !== '::1' && ip !== '127.0.0.1' && ip !== '::ffff:127.0.0.1') {
-    try {
-      const https = require('https');
-      const lookupResult = await new Promise((resolve) => {
-        https.get(`https://ipinfo.io/${ip}/country?token=${process.env.IPINFO_TOKEN || ''}`, (res) => {
-          let data = '';
-          res.on('data', c => data += c);
-          res.on('end', () => resolve(data.trim()));
-        }).on('error', () => resolve(null));
-      });
-      if (lookupResult && lookupResult.length === 2) {
-        return { country: lookupResult, source: 'ipinfo', ip };
-      }
-    } catch (e) {
-      console.warn('[IP] ipinfo lookup failed:', e.message);
-    }
   }
 
   return { country: null, source: 'none', ip };

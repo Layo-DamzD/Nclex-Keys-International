@@ -8,12 +8,12 @@ import FaceCapture from '../components/FaceCapture';
 
 // ── Task 50 — IP-locked pricing (Flutterwave) ──
 // Package picker drives the price; the actual price is resolved by the SERVER
-// from CF-IPCountry, NOT from the user-selected country dropdown. A US-located
-// user who picks "Nigeria" in the country dropdown will still be charged the
-// dollar-tier price. See server/controllers/paymentController.js → getQuote.
+// from ipinfo.io (primary) / CF-IPCountry (fallback), NOT from the user-selected
+// country dropdown. The dropdown is cosmetic — pricing is stealth-mode, no
+// "Detected location" or "Price is locked" text is shown to the user.
 const PACKAGE_OPTIONS = [
   { value: 'general', label: 'General Class', description: '30-day access to all NCLEX KEYS learning materials.' },
-  { value: 'general_plus_one', label: 'General Class + One', description: '30-day access + 1 retake of failed exams.' }
+  { value: 'general_plus_one', label: 'General Class Plus One in One', description: '30-day access + a dedicated personal tutor for one-on-one guidance.' }
 ];
 const SIGNUP_FORM_STORAGE_KEY = 'nclexkeys:pending-signup-form';
 
@@ -500,58 +500,32 @@ const StudentSignup = () => {
 
                   <div className="mb-3">
                     <label className="form-label fw-bold">Package <span className="text-danger">*</span></label>
-                    <div className="d-flex flex-column gap-2">
+                    <select
+                      className={`form-control ${errors.package ? 'is-invalid' : ''}`}
+                      {...register('package', { required: 'Please pick a package' })}
+                      onChange={(e) => setPackagePicked(e.target.value)}
+                      defaultValue=""
+                    >
+                      <option value="">Select package</option>
                       {PACKAGE_OPTIONS.map(opt => (
-                        <label
-                          key={opt.value}
-                          className={`form-check-label d-flex align-items-start gap-2 p-2 rounded border ${pickedPackage === opt.value ? 'border-primary bg-light' : 'border-secondary'}`}
-                          style={{ cursor: 'pointer' }}
-                        >
-                          <input
-                            type="radio"
-                            value={opt.value}
-                            style={{ marginTop: '4px' }}
-                            {...register('package', { required: 'Please pick a package' })}
-                            onChange={(e) => setPackagePicked(e.target.value)}
-                          />
-                          <div>
-                            <div className="fw-bold">{opt.label}</div>
-                            <small className="text-muted">{opt.description}</small>
-                          </div>
-                        </label>
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
                       ))}
-                    </div>
-                    {errors.package && <div className="invalid-feedback d-block">{errors.package.message}</div>}
+                    </select>
+                    {errors.package && <div className="invalid-feedback">{errors.package.message}</div>}
 
-                    {/* Price quote — IP-detected. The country dropdown above does NOT affect this price. */}
-                    <div className="mt-3 p-3 rounded" style={{ background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                      {priceQuoteLoading ? (
-                        <span className="text-muted"><i className="fas fa-spinner fa-spin me-1" /> Detecting your location…</span>
-                      ) : priceQuoteError ? (
-                        <span className="text-danger small">{priceQuoteError}</span>
-                      ) : priceQuote ? (
-                        <>
-                          <div className="d-flex justify-content-between align-items-center">
-                            <div>
-                              <div className="small text-muted">Detected location</div>
-                              <div className="fw-bold">
-                                {priceQuote.ipCountry && priceQuote.ipCountry !== 'unknown'
-                                  ? `${priceQuote.ipCountry} — ${priceQuote.bucketLabel}`
-                                  : `Rest of World (${priceQuote.bucketLabel})`}
-                              </div>
-                            </div>
-                            <div className="text-end">
-                              <div className="small text-muted">Amount due</div>
-                              <div className="fw-bold fs-5 text-primary">{priceQuote.formattedPrice}</div>
-                            </div>
-                          </div>
-                          <div className="small text-muted mt-2">
-                            <i className="fas fa-info-circle me-1" />
-                            Price is locked by your IP location. Changing the country field above will not change the amount due.
-                          </div>
-                        </>
-                      ) : null}
-                    </div>
+                    {/* Just show the amount — no "Detected location" or "Price is locked" text
+                        (stealth-mode pricing: don't reveal we're checking IP) */}
+                    {priceQuoteLoading ? (
+                      <div className="mt-2 small text-muted"><i className="fas fa-spinner fa-spin me-1" /> Loading price…</div>
+                    ) : priceQuoteError ? (
+                      <div className="mt-2 small text-danger">{priceQuoteError}</div>
+                    ) : priceQuote ? (
+                      <div className="mt-2 small">
+                        Amount due: <strong className="text-dark fs-6">{priceQuote.formattedPrice}</strong>
+                      </div>
+                    ) : null}
                   </div>
 
                   <div className="mb-3">
