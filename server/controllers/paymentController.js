@@ -45,8 +45,15 @@ const { sendStudentOtpEmail, isEmailConfigured } = require('../services/emailSer
  * Fallback: Cloudflare `CF-IPCountry` header (ISO 3166-1 alpha-2, e.g. "US").
  * Default: null → caller falls back to "dollar" bucket ($60/$100, fail-closed).
  *
- * @returns {Promise<{country: string|null, source: 'ipinfo'|'cloudflare'|'none', ip: string}>}
+ * Caching: results are cached in-memory for 5 minutes per IP, so when a user
+ * switches packages on the signup form, the second /quote call is instant
+ * (no second ipinfo.io roundtrip).
+ *
+ * @returns {Promise<{country: string|null, source: 'ipinfo'|'cloudflare'|'none'|'cache', ip: string}>}
  */
+const _ipCache = new Map(); // ip -> { country, source, ts, ipinfoRaw }
+const IP_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
 async function getIpCountry(req) {
   const ip = req.headers['cf-connecting-ip']
     || (req.headers['x-forwarded-for'] ? req.headers['x-forwarded-for'].split(',')[0].trim() : null)
@@ -56,6 +63,17 @@ async function getIpCountry(req) {
   // Skip lookup for local / loopback IPs (development)
   if (!ip || ip === '::1' || ip === '127.0.0.1' || ip === '::ffff:127.0.0.1') {
     return { country: null, source: 'none', ip: '' };
+  }
+
+  // ── Check in-memory cache (speeds up repeated /quote calls when user switches package) ──
+  const cached = _ipCache.get(ip);
+  if (cached && (Date.now() - cached.ts) < IP_CACHE_TTL_MS) {
+    return {
+      country: cached.country,
+      source: 'cache',
+      ip,
+      ipinfoRaw: cached.ipinfoRaw
+    };
   }
 
   // ── Primary: ipinfo.io ──
@@ -76,12 +94,15 @@ async function getIpCountry(req) {
       r.on('timeout', () => { r.destroy(); resolve(null); });
     });
     if (lookupResult && lookupResult.country && lookupResult.country.length === 2) {
-      return {
-        country: lookupResult.country.toUpperCase(),
-        source: 'ipinfo',
-        ip,
-        ipinfoRaw: lookupResult  // for audit log
-      };
+      const country = lookupResult.country.toUpperCase();
+      // Cache the result
+      _ipCache.set(ip, { country, source: 'ipinfo', ts: Date.now(), ipinfoRaw: lookupResult });
+      // Trim cache to last 1000 entries to prevent memory leak
+      if (_ipCache.size > 1000) {
+        const oldestKey = _ipCache.keys().next().value;
+        _ipCache.delete(oldestKey);
+      }
+      return { country, source: 'ipinfo', ip, ipinfoRaw: lookupResult };
     }
   } catch (e) {
     console.warn('[IP] ipinfo lookup failed:', e.message);
@@ -89,11 +110,9 @@ async function getIpCountry(req) {
 
   // ── Fallback: Cloudflare CF-IPCountry header ──
   if (req.headers['cf-ipcountry']) {
-    return {
-      country: req.headers['cf-ipcountry'],
-      source: 'cloudflare',
-      ip
-    };
+    const country = req.headers['cf-ipcountry'];
+    _ipCache.set(ip, { country, source: 'cloudflare', ts: Date.now(), ipinfoRaw: null });
+    return { country, source: 'cloudflare', ip };
   }
 
   return { country: null, source: 'none', ip };

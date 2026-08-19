@@ -13,11 +13,14 @@ const {
   sendStudentWelcomeEmail,
   sendStudentOtpEmail,
   sendAccountLockedEmail,
+  sendNewStudentSignupAdminEmail,
   isEmailConfigured,
   generateSenderEmailForAdmin
 } = require('../services/emailService');
 const { logFaceEvent } = require('../services/faceEventLogger');
 const { SUBSCRIPTION_DURATION_DAYS } = require('../services/subscriptionExpiryService');
+const { PACKAGES, BUCKETS } = require('../config/pricing');
+const NCLEX_KEYS_ADMIN_EMAIL = process.env.NCLEX_KEYS_ADMIN_EMAIL || process.env.MAIL_FROM || 'admin@nclexkeysintl.com';
 
 // ── Login attempt tracking & account lockout constants ──
 // After this many consecutive failed password attempts, the account is locked.
@@ -1224,6 +1227,21 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
         isSelfSignup: true
       }).catch((err) => console.error('Failed to send welcome email:', err));
 
+      // ── Task 50: notify admin that a new student just signed up ──
+      sendNewStudentSignupAdminEmail({
+        to: NCLEX_KEYS_ADMIN_EMAIL,
+        studentName: user.name,
+        studentEmail: user.email,
+        packageLabel: PACKAGES[payment.package]?.label || payment.package,
+        bucketLabel: BUCKETS[payment.bucket]?.label || payment.bucket,
+        amount: payment.amount,
+        currency: payment.currency,
+        ipCountry: payment.ipCountry,
+        txRef: payment.txRef,
+        flutterwaveTxId: payment.flutterwaveTxId,
+        subscriptionEndDate: user.subscriptionEndDate
+      }).catch((err) => console.error('Failed to send admin signup notification:', err));
+
       console.log('[VERIFY OTP] Registration successful (no OTP) for:', email);
 
       // ── Face event logcat: signup capture ──
@@ -1252,7 +1270,9 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
         subscriptionEndDate: user.subscriptionEndDate,
         emailVerified: false,
         token: generateToken(user._id),
-        redirectToLogin: true
+        redirectToLogin: true,
+        // Frontend uses this to show the "rep will reach out within 24h" success screen
+        signupComplete: true
       });
     }
 
@@ -1349,8 +1369,23 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
       isSelfSignup: true
     }).catch((err) => console.error('Failed to send welcome email:', err));
 
+    // ── Task 50: notify admin that a new student just signed up ──
+    sendNewStudentSignupAdminEmail({
+      to: NCLEX_KEYS_ADMIN_EMAIL,
+      studentName: pendingUser.name,
+      studentEmail: pendingUser.email,
+      packageLabel: PACKAGES[payment.package]?.label || payment.package,
+      bucketLabel: BUCKETS[payment.bucket]?.label || payment.bucket,
+      amount: payment.amount,
+      currency: payment.currency,
+      ipCountry: payment.ipCountry,
+      txRef: payment.txRef,
+      flutterwaveTxId: payment.flutterwaveTxId,
+      subscriptionEndDate: pendingUser.subscriptionEndDate
+    }).catch((err) => console.error('Failed to send admin signup notification:', err));
+
     console.log('[VERIFY OTP] Registration successful for:', email);
-    
+
     res.status(201).json({
       _id: pendingUser._id,
       name: pendingUser.name,
@@ -1362,7 +1397,9 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
       subscriptionEndDate: pendingUser.subscriptionEndDate,
       emailVerified: true,
       token: generateToken(pendingUser._id),
-      redirectToLogin: true
+      redirectToLogin: true,
+      // Frontend uses this to show the "rep will reach out within 24h" success screen
+      signupComplete: true
     });
   } catch (error) {
     console.error('Error in verify and register:', error);

@@ -25,7 +25,7 @@ const PACKAGES = {
     description: '30-day access to all NCLEX KEYS learning materials, practice tests, and study resources.'
   },
   general_plus_one: {
-    label: 'General Class Plus One in One',
+    label: 'General Class Plus a Personal Tutor',
     description: '30-day access + a dedicated personal tutor for one-on-one guidance throughout your subscription.'
   }
 };

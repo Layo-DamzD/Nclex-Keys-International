@@ -1702,6 +1702,96 @@ const sendSubscriptionExpiredStudentEmail = async ({ to, name }) => {
 };
 
 /**
+ * Email to NCLEX KEYS ADMIN when a new student successfully completes signup.
+ * Sent right after OTP verification + account creation.
+ * Says: "New student signup: <name> <<email>> completed registration with the
+ * <package> package. <bucket>/<amount> <currency>. IP: <ipCountry>. Reach out
+ * within 24 hours (esp. for Plus a Personal Tutor — they need tutor assignment)."
+ */
+const sendNewStudentSignupAdminEmail = async ({
+  to,
+  studentName,
+  studentEmail,
+  packageLabel,
+  bucketLabel,
+  amount,
+  currency,
+  ipCountry,
+  txRef,
+  flutterwaveTxId,
+  subscriptionEndDate
+}) => {
+  if (!isEmailConfigured()) return { sent: false, reason: 'not_configured' };
+  const transporter = createTransporter();
+  if (!transporter) return { sent: false, reason: 'transporter_unavailable' };
+
+  const isPlusTutor = /tutor/i.test(String(packageLabel || ''));
+  const expiryIso = (subscriptionEndDate instanceof Date ? subscriptionEndDate : new Date()).toISOString();
+  const subject = `[New Student Signup] ${studentName} <${studentEmail}> — ${packageLabel}`;
+  const text = [
+    'Hello NCLEX KEYS Admin,',
+    '',
+    'A new student has successfully completed signup and payment.',
+    '',
+    'Student details:',
+    `  Name:                  ${studentName}`,
+    `  Email:                 ${studentEmail}`,
+    `  Package:               ${packageLabel}${isPlusTutor ? ' (includes personal tutor — assign a tutor)' : ''}`,
+    `  Pricing bucket:        ${bucketLabel}`,
+    `  Amount paid:           ${Number(amount).toLocaleString()} ${currency}`,
+    `  IP-detected country:   ${ipCountry || 'unknown'}`,
+    `  Flutterwave txRef:     ${txRef}`,
+    `  Flutterwave txId:      ${flutterwaveTxId || '(pending)'}`,
+    `  Subscription ends:     ${expiryIso}`,
+    '',
+    isPlusTutor
+      ? 'ACTION REQUIRED: This student purchased the "Plus a Personal Tutor" package. Please assign them a dedicated tutor and reach out within 24 hours as promised on signup.'
+      : 'ACTION: As promised on signup, an NCLEX KEYS rep should reach out to this student within 24 hours.',
+    '',
+    'This notification was sent automatically when the student completed OTP verification.',
+    '',
+    'Best regards,',
+    'NCLEX KEYS International Institute — Automated System'
+  ].join('\n');
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">New Student Signup — ${studentName}</h2>
+      <p>Hello NCLEX KEYS Admin,</p>
+      <p>A new student has successfully completed signup and payment.</p>
+      <h3 style="margin-top:20px;color:#111827;">Student details</h3>
+      <table style="margin:12px 0;border-collapse:collapse;">
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Name:</td><td>${studentName}</td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Email:</td><td><a href="mailto:${studentEmail}">${studentEmail}</a></td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Package:</td><td>${packageLabel}${isPlusTutor ? ' <span style="color:#dc2626;font-weight:bold;">(includes personal tutor — assign a tutor)</span>' : ''}</td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Pricing bucket:</td><td>${bucketLabel}</td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Amount paid:</td><td><strong>${Number(amount).toLocaleString()} ${currency}</strong></td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">IP-detected country:</td><td>${ipCountry || 'unknown'}</td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Flutterwave txRef:</td><td><code>${txRef}</code></td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Flutterwave txId:</td><td><code>${flutterwaveTxId || '(pending)'}</code></td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Subscription ends:</td><td>${expiryIso}</td></tr>
+      </table>
+      <div style="margin-top:20px;padding:16px;border-radius:8px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;">
+        <strong>⚠️ Action required:</strong>
+        ${isPlusTutor
+          ? 'This student purchased the "Plus a Personal Tutor" package. Please assign them a dedicated tutor and reach out within 24 hours as promised on signup.'
+          : 'As promised on signup, an NCLEX KEYS rep should reach out to this student within 24 hours.'}
+      </div>
+      <p style="margin-top:16px;color:#6b7280;">This notification was sent automatically when the student completed OTP verification.</p>
+      <p style="margin-top:8px;color:#6b7280;">Best regards,<br>NCLEX KEYS International Institute — Automated System</p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({ from: getMailFrom(), to, subject, text, html });
+    return { sent: true };
+  } catch (error) {
+    const _cat = categorizeSmtpError(error);
+    return { sent: false, reason: _cat.reason, hint: _cat.hint, error: error?.message };
+  }
+};
+
+/**
  * Email to NCLEX KEYS ADMIN when a student's subscription expires.
  * Says: "<Name> student's subscription has expired. Please remove them from any
  * active cohorts / chat groups. The account has been deactivated automatically."
@@ -1776,6 +1866,7 @@ module.exports = {
   sendAccountLockedEmail,
   sendNewDeviceFaceVerifyFailedEmail,
   sendCPRReportEmail,
+  sendNewStudentSignupAdminEmail,
   sendSubscriptionExpiredStudentEmail,
   sendSubscriptionExpiredAdminEmail,
   getSenderForUser,

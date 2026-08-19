@@ -44,6 +44,7 @@ const SignupVerify = () => {
   const [otp, setOtp] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [signupComplete, setSignupComplete] = useState(false); // shows "rep will reach out" screen when true
 
   const pollStartRef = useRef(Date.now());
   const failedPollAttemptsRef = useRef(0);
@@ -153,13 +154,17 @@ const SignupVerify = () => {
         deviceLabel
       };
 
-      await axios.post('/api/auth/student/verify-otp-and-register', payload);
+      const response = await axios.post('/api/auth/student/verify-otp-and-register', payload);
 
-      // Success — clear stash and redirect to login
+      // Success — show "rep will reach out within 24h" screen before login
       localStorage.removeItem(SIGNUP_FORM_STORAGE_KEY);
-      navigate('/login', {
-        state: { message: 'Registration successful! Please log in to continue.' }
-      });
+      setSignupComplete(true);
+      // Auto-advance to /login after 8 seconds (user can also click "Continue to Login")
+      // setTimeout handled by useEffect when signupComplete flips to true
+      // Stash the response token if returned so /login can auto-fill
+      if (response?.data?.token) {
+        sessionStorage.setItem('nclexkeys:post-signup-token', response.data.token);
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'OTP verification failed. Please try again.');
     } finally {
@@ -167,8 +172,49 @@ const SignupVerify = () => {
     }
   };
 
+  // Auto-redirect to /login 8 seconds after the success screen appears,
+  // OR keep them on the success screen until they click "Continue to Login".
+  // (8s is long enough to read the message, short enough to not feel trapped.)
+  useEffect(() => {
+    if (!signupComplete) return;
+    const t = setTimeout(() => {
+      navigate('/login', {
+        state: { message: 'Registration successful! Please log in to continue.' }
+      });
+    }, 8000);
+    return () => clearTimeout(t);
+  }, [signupComplete, navigate]);
+
   // ── Render ──
   const renderBody = () => {
+    // ── Signup success screen (shown BEFORE redirect to /login) ──
+    // "An NCLEX KEYS International Institute rep will reach out to you within 24 hours."
+    if (signupComplete) {
+      return (
+        <div className="text-center">
+          <i className="fas fa-check-circle fa-4x text-success mb-3"></i>
+          <h2 className="h4 mb-3">Registration Successful!</h2>
+          <p className="text-muted mb-4">
+            Welcome to NCLEX KEYS International Institute. Your account has been created and your subscription is now active.
+          </p>
+          <div className="alert alert-info" style={{ background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e40af' }}>
+            <i className="fas fa-headset me-2"></i>
+            <strong>An NCLEX KEYS International Institute representative will reach out to you within 24 hours.</strong>
+            <div className="small mt-2" style={{ opacity: 0.8 }}>
+              You'll be redirected to the login page shortly, or click the button below to continue now.
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary w-100 py-3 fw-bold"
+            onClick={() => navigate('/login', { state: { message: 'Registration successful! Please log in to continue.' } })}
+          >
+            Continue to Login <i className="fas fa-arrow-right ms-2" />
+          </button>
+        </div>
+      );
+    }
+
     if (paymentStatus === 'no_ref') {
       return (
         <div className="text-center">

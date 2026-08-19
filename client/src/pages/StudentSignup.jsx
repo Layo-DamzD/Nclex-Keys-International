@@ -13,7 +13,7 @@ import FaceCapture from '../components/FaceCapture';
 // "Detected location" or "Price is locked" text is shown to the user.
 const PACKAGE_OPTIONS = [
   { value: 'general', label: 'General Class', description: '30-day access to all NCLEX KEYS learning materials.' },
-  { value: 'general_plus_one', label: 'General Class Plus One in One', description: '30-day access + a dedicated personal tutor for one-on-one guidance.' }
+  { value: 'general_plus_one', label: 'General Class Plus a Personal Tutor', description: '30-day access + a dedicated personal tutor for one-on-one guidance.' }
 ];
 const SIGNUP_FORM_STORAGE_KEY = 'nclexkeys:pending-signup-form';
 
