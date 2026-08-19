@@ -55,8 +55,13 @@ const _ipCache = new Map(); // ip -> { country, source, ts, ipinfoRaw }
 const IP_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 async function getIpCountry(req) {
-  const ip = req.headers['cf-connecting-ip']
-    || (req.headers['x-forwarded-for'] ? req.headers['x-forwarded-for'].split(',')[0].trim() : null)
+  // ── Removed CF-Connecting-IP entirely (per user request "remove cf for now completely") ──
+  // CF-Connecting-IP can be unreliable in multi-hop setups (user → CF → Vercel → CF → Render)
+  // where the LAST CF hop overwrites the original user's IP with the intermediate proxy IP.
+  // Instead: read X-Forwarded-For (first IP = original client), fall back to socket IP.
+
+  const xff = req.headers['x-forwarded-for'];
+  const ip = (xff ? String(xff).split(',')[0].trim() : null)
     || req.socket?.remoteAddress
     || '';
 
@@ -77,8 +82,8 @@ async function getIpCountry(req) {
   }
 
   // ── Primary: ipinfo.io ──
-  // Uses MaxMind GeoIP2 data, generally more accurate for mobile/ISP routing
-  // than Cloudflare's CF-IPCountry header. Free tier = 50k req/month without token.
+  // Uses MaxMind GeoIP2 data, generally more accurate for mobile/ISP routing.
+  // Free tier = 50k req/month without token.
   try {
     const https = require('https');
     const tokenParam = process.env.IPINFO_TOKEN ? `?token=${process.env.IPINFO_TOKEN}` : '';
@@ -108,15 +113,43 @@ async function getIpCountry(req) {
     console.warn('[IP] ipinfo lookup failed:', e.message);
   }
 
-  // ── Fallback: Cloudflare CF-IPCountry header ──
-  if (req.headers['cf-ipcountry']) {
-    const country = req.headers['cf-ipcountry'];
-    _ipCache.set(ip, { country, source: 'cloudflare', ts: Date.now(), ipinfoRaw: null });
-    return { country, source: 'cloudflare', ip };
-  }
-
-  return { country: null, source: 'none', ip };
+  // ── No fallback — if ipinfo fails, default to dollar bucket ($60/$100, fail-closed) ──
+  return { country: null, source: 'ipinfo_failed', ip };
 }
+
+/**
+ * DEBUG endpoint — returns ALL IP-related headers + what country would be resolved.
+ * Visit https://<your-server>/api/payment/debug-ip to see exactly what your browser
+ * sends + how the server would detect your country.
+ *
+ * Public endpoint (no auth) — safe to expose, only returns headers + IP geolocation.
+ */
+exports.debugIp = async (req, res) => {
+  const ipHeaders = {
+    'x-forwarded-for': req.headers['x-forwarded-for'] || null,
+    'x-real-ip': req.headers['x-real-ip'] || null,
+    'cf-connecting-ip': req.headers['cf-connecting-ip'] || null,
+    'cf-ipcountry': req.headers['cf-ipcountry'] || null,
+    'x-forwarded': req.headers['x-forwarded'] || null,
+    'forwarded': req.headers['forwarded'] || null,
+    'true-client-ip': req.headers['true-client-ip'] || null,
+    'x-client-ip': req.headers['x-client-ip'] || null,
+    'socket.remoteAddress': req.socket?.remoteAddress || null
+  };
+  const detection = await getIpCountry(req);
+  const bucket = detection.country ? mapCountryToBucket(detection.country) : 'dollar';
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  res.json({
+    receivedHeaders: ipHeaders,
+    resolvedIp: detection.ip,
+    resolvedCountry: detection.country,
+    source: detection.source,
+    bucket,
+    bucketLabel: BUCKETS[bucket].label,
+    serverTime: new Date().toISOString(),
+    note: 'If resolvedCountry is null or wrong, that explains the wrong price. Paste this output back to me.'
+  });
+};
 
 /**
  * Generate a unique transaction reference code.

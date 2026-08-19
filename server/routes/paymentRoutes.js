@@ -4,17 +4,24 @@ const {
   initPayment,
   flutterwaveWebhook,
   getPaymentStatus,
-  getQuote
+  getQuote,
+  debugIp
 } = require('../controllers/paymentController');
+
+// ── Aggressive no-cache headers for ALL /api/payment/* responses ──
+// Prevents Vercel edge + browser from caching stale pricing/payment-status
+// responses (which would cause the user to see an old price after we deploy fixes).
+router.use((req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  next();
+});
 
 // Init payment — called by signup form when user clicks "Pay with Flutterwave"
 router.post('/init', initPayment);
 
 // Flutterwave webhook — called by Flutterwave after payment completes
-// NOTE: this endpoint is registered BEFORE express.json() in server.js so
-// we get the raw body. However, since we use simple string comparison
-// (not HMAC), express.json() is fine. Just make sure the verif-hash header
-// is preserved.
 router.post('/flutterwave-webhook', flutterwaveWebhook);
 
 // Get payment status — polled by /signup/verify page after Flutterwave redirect
@@ -22,5 +29,8 @@ router.get('/status/:txRef', getPaymentStatus);
 
 // Get IP-detected quote — called by signup form on page load + when package changes
 router.get('/quote', getQuote);
+
+// DEBUG endpoint — visit /api/payment/debug-ip in browser to see all IP headers + resolved country
+router.get('/debug-ip', debugIp);
 
 module.exports = router;
