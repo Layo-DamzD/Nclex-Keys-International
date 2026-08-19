@@ -1,0 +1,191 @@
+/**
+ * Flutterwave v3 API wrapper — used for IP-locked student signup payment.
+ * ----------------------------------------------------------------
+ * Docs: https://developer.flutterwave.com/reference/endpoints/payments
+ *
+ * Endpoints used:
+ *   POST /v3/payments                  — initialize standard payment
+ *   GET  /v3/transactions/:id/verify   — verify transaction after webhook
+ *
+ * Webhook signature:
+ *   Flutterwave sends the secret hash (set in your dashboard) in the
+ *   `verif-hash` HTTP header. Verify by comparing with FLW_WEBHOOK_HASH env var.
+ *
+ * Env vars required:
+ *   FLW_SECRET_KEY    — server-to-Flutterwave Bearer token (test: FLWSESS_TEST-..., live: FLWSESS-...)
+ *   FLW_PUBLIC_KEY     — frontend (optional for v3 standard flow, kept for completeness)
+ *   FLW_WEBHOOK_HASH   — secret hash you set on Flutterwave webhook settings
+ *   FRONTEND_URL       — base URL of the client (e.g. https://nclexkeysintl.com)
+ */
+
+const crypto = require('crypto');
+const https = require('https');
+
+const FLW_BASE = 'https://api.flutterwave.com/v3';
+
+function getSecretKey() {
+  const k = process.env.FLW_SECRET_KEY;
+  if (!k) {
+    throw new Error(
+      'FLW_SECRET_KEY env var not set. Add your Flutterwave secret key to /server/.env ' +
+      '(test key first: FLWSESS_TEST-XXXXXXXXXXXXXXXXXXXX).'
+    );
+  }
+  return k;
+}
+
+function getFrontendUrl() {
+  return process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173';
+}
+
+/**
+ * Initialize a standard payment via Flutterwave v3 /payments endpoint.
+ *
+ * @param {Object} args
+ * @param {string} args.txRef          — NCX-XXXXXX reference code (we generate)
+ * @param {number} args.amount          — amount to charge
+ * @param {string} args.currency        — NGN, USD, GBP
+ * @param {string} args.email           — student's email
+ * @param {string} [args.customerName]  — student's name (optional)
+ * @param {string} args.packageLabel    — "General Class" / "General Class + One"
+ * @param {string} args.bucketLabel      — "Nigeria" / "Other Africa" / "Europe" / "Rest of World"
+ *
+ * @returns {Promise<{paymentLink: string, txRef: string}>}
+ */
+async function initPayment({ txRef, amount, currency, email, customerName, packageLabel, bucketLabel }) {
+  const payload = {
+    tx_ref: txRef,
+    amount: String(amount),
+    currency: currency,
+    customer: {
+      email,
+      phonenumber: '',
+      name: customerName || email
+    },
+    // User spec: card-only payment options (Flutterwave supports card, banktransfer,
+    // account, mobilemoney, ussd, etc., but we lock to "card" per user instruction.)
+    payment_options: 'card',
+    redirect_url: `${getFrontendUrl()}/signup/verify?ref=${encodeURIComponent(txRef)}`,
+    customizations: {
+      title: 'NCLEX KEYS International',
+      description: `${packageLabel} — ${bucketLabel} tier`,
+      logo: 'https://nclexkeysintl.com/logo.png'
+    }
+  };
+
+  const body = JSON.stringify(payload);
+
+  return new Promise((resolve, reject) => {
+    const req = https.request(`${FLW_BASE}/payments`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${getSecretKey()}`,
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(body)
+      }
+    }, (res) => {
+      let data = '';
+      res.on('data', chunk => data += chunk);
+      res.on('end', () => {
+        let json;
+        try {
+          json = JSON.parse(data);
+        } catch (e) {
+          reject(new Error(`Failed to parse Flutterwave response: ${e.message}. Raw: ${data.slice(0, 500)}`));
+          return;
+        }
+        if (json.status !== 'success' || !json.data?.link) {
+          reject(new Error(`Flutterwave init failed: ${json.message || data}`));
+          return;
+        }
+        resolve({
+          paymentLink: json.data.link,
+          txRef
+        });
+      });
+    });
+
+    req.on('error', (e) => reject(new Error(`Network error calling Flutterwave: ${e.message}`)));
+    req.write(body);
+    req.end();
+  });
+}
+
+/**
+ * Verify a transaction by txId (called after webhook fires).
+ * Recommended by Flutterwave to prevent webhook spoofing even with signature verification.
+ *
+ * @param {string|number} txId — Flutterwave transaction ID (from webhook payload `data.id`)
+ * @returns {Promise<{status, amount, currency, txId, txRef, customerEmail, flwRef, createdAt}>}
+ */
+async function verifyTransaction(txId) {
+  return new Promise((resolve, reject) => {
+    const req = https.request(`${FLW_BASE}/transactions/${encodeURIComponent(txId)}/verify`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${getSecretKey()}`,
+        'Content-Type': 'application/json'
+      }
+    }, (res) => {
+      let data = '';
+      res.on('data', chunk => data += chunk);
+      res.on('end', () => {
+        let json;
+        try {
+          json = JSON.parse(data);
+        } catch (e) {
+          reject(new Error(`Failed to parse Flutterwave verify response: ${e.message}`));
+          return;
+        }
+        if (json.status !== 'success' || !json.data) {
+          reject(new Error(`Flutterwave verify failed: ${json.message || data}`));
+          return;
+        }
+        resolve({
+          status: json.data.status,         // "successful" | "cancelled" | "failed"
+          amount: json.data.amount,
+          currency: json.data.currency,
+          txId: json.data.id,
+          txRef: json.data.tx_ref,
+          customerEmail: json.data.customer?.email,
+          flwRef: json.data.flw_ref,
+          createdAt: json.data.created_at
+        });
+      });
+    });
+
+    req.on('error', (e) => reject(new Error(`Network error verifying Flutterwave: ${e.message}`)));
+    req.end();
+  });
+}
+
+/**
+ * Verify the Flutterwave webhook signature.
+ * Flutterwave sends the secret hash (set in your dashboard) in the
+ * `verif-hash` HTTP header. Compare with FLW_WEBHOOK_HASH env var using
+ * a constant-time comparison to prevent timing attacks.
+ *
+ * @param {string|null|undefined} signatureHeader — value of `verif-hash` HTTP header
+ * @returns {boolean} true if signature matches
+ */
+function verifyWebhookSignature(signatureHeader) {
+  const secret = process.env.FLW_WEBHOOK_HASH;
+  if (!secret) {
+    throw new Error('FLW_WEBHOOK_HASH env var not set');
+  }
+  if (!signatureHeader || typeof signatureHeader !== 'string') return false;
+
+  // Constant-time string comparison
+  const a = Buffer.from(String(signatureHeader), 'utf8');
+  const b = Buffer.from(String(secret), 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+module.exports = {
+  initPayment,
+  verifyTransaction,
+  verifyWebhookSignature,
+  getSecretKey,
+  getFrontendUrl
+};

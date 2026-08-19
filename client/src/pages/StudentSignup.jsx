@@ -6,6 +6,17 @@ import { COUNTRIES } from '../constants/Countries';
 import SEO from '../components/SEO';
 import FaceCapture from '../components/FaceCapture';
 
+// ── Task 50 — IP-locked pricing (Flutterwave) ──
+// Package picker drives the price; the actual price is resolved by the SERVER
+// from CF-IPCountry, NOT from the user-selected country dropdown. A US-located
+// user who picks "Nigeria" in the country dropdown will still be charged the
+// dollar-tier price. See server/controllers/paymentController.js → getQuote.
+const PACKAGE_OPTIONS = [
+  { value: 'general', label: 'General Class', description: '30-day access to all NCLEX KEYS learning materials.' },
+  { value: 'general_plus_one', label: 'General Class + One', description: '30-day access + 1 retake of failed exams.' }
+];
+const SIGNUP_FORM_STORAGE_KEY = 'nclexkeys:pending-signup-form';
+
 const DEVICE_STORAGE_KEY = 'nclexkeys:student-device-id';
 const getOrCreateDeviceId = () => {
   const existing = localStorage.getItem(DEVICE_STORAGE_KEY);
@@ -149,21 +160,29 @@ const StudentSignup = () => {
   // ACTIVATED 2026-08-13 — sign-up face verification is now live.
   const FACE_CAPTURE_ENABLED = true;
 
-  const { register, handleSubmit, watch, formState: { errors }, getValues } = useForm();
+  const { register, handleSubmit, watch, formState: { errors }, getValues } = useForm({
+    defaultValues: { package: 'general' }
+  });
   const [signupError, setSignupError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [step, setStep] = useState(1); // 1 = form, 2 = OTP verification, 3 = face capture (skipped when FACE_CAPTURE_ENABLED=false)
+  const [step, setStep] = useState(1); // 1 = form, 2 = OTP verification (handled by /signup/verify page now)
   const [otp, setOtp] = useState('');
   const [otpError, setOtpError] = useState('');
   const [resendDisabled, setResendDisabled] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const [pendingOtp, setPendingOtp] = useState(null); // OTP stored between step 2 → 3
   const [faceDescriptor, setFaceDescriptor] = useState(null); // 128-dim Float32Array from face-api.js
+  // ── Task 50 state ──
+  const [packagePicked, setPackagePicked] = useState('general');
+  const [priceQuote, setPriceQuote] = useState(null);
+  const [priceQuoteLoading, setPriceQuoteLoading] = useState(false);
+  const [priceQuoteError, setPriceQuoteError] = useState('');
   const navigate = useNavigate();
   const deviceId = useMemo(() => getOrCreateDeviceId(), []);
   const deviceLabel = useMemo(() => getDeviceLabel(), []);
+  const pickedPackage = watch('package') || 'general';
 
   const password = watch('password');
   const email = watch('email');
@@ -183,6 +202,30 @@ const StudentSignup = () => {
     };
   }, []);
 
+  // ── Task 50 — fetch IP-locked price quote whenever package changes ──
+  // This hits /api/payment/quote?package=X — server reads CF-IPCountry to
+  // resolve the bucket, then returns the bucket's price for the picked package.
+  // The user-selected "Country" dropdown on the form does NOT affect this —
+  // only the IP-detected country drives the price.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setPriceQuoteLoading(true);
+      setPriceQuoteError('');
+      try {
+        const res = await axios.get('/api/payment/quote', { params: { package: pickedPackage } });
+        if (!cancelled) setPriceQuote(res.data);
+      } catch (err) {
+        if (!cancelled) {
+          setPriceQuoteError(err.response?.data?.message || 'Could not load pricing. Please refresh.');
+        }
+      } finally {
+        if (!cancelled) setPriceQuoteLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [pickedPackage]);
+
   // Countdown timer for resend OTP
   useEffect(() => {
     if (countdown > 0) {
@@ -193,28 +236,44 @@ const StudentSignup = () => {
     }
   }, [countdown]);
 
-  // Handle form submission - send OTP
+  // ── Task 50 — Handle form submission: init Flutterwave payment ──
+  // 1. Stash entire form data in localStorage so /signup/verify page can restore it after Flutterwave redirect
+  // 2. Call /api/payment/init → server resolves IP bucket, returns Flutterwave checkout URL
+  // 3. Redirect user to Flutterwave checkout
+  // After payment, Flutterwave redirects to /signup/verify?ref=NCX-XXX where user enters OTP
   const onContinue = async (data) => {
     setLoading(true);
     setSignupError('');
     try {
-      const response = await axios.post('/api/auth/student/send-otp', {
+      const fullData = { ...data, deviceId, deviceLabel };
+
+      // Stash form data so /signup/verify can restore it
+      localStorage.setItem(SIGNUP_FORM_STORAGE_KEY, JSON.stringify(fullData));
+
+      // Init payment
+      const response = await axios.post('/api/payment/init', {
         email: data.email,
         name: `${data.firstName} ${data.lastName}`,
-        accessCode: data.accessCode  // ⭐ Include access code for early validation
+        package: data.package,
+        country: data.country  // cosmetic only — server ignores this for pricing
       });
-      
-      if (response.data.skipOtp) {
-        // Email not configured, proceed directly with registration
-        await registerUser(data, null);
-      } else {
-        // Move to OTP verification step
-        setStep(2);
-        setResendDisabled(true);
-        setCountdown(60); // 60 second cooldown
+
+      const { paymentLink, txRef } = response.data;
+      if (!paymentLink) {
+        throw new Error('No payment link returned from server');
       }
+
+      // Stash txRef too so /signup/verify can find it
+      const stashed = JSON.parse(localStorage.getItem(SIGNUP_FORM_STORAGE_KEY) || '{}');
+      stashed.txRef = txRef;
+      localStorage.setItem(SIGNUP_FORM_STORAGE_KEY, JSON.stringify(stashed));
+
+      // Redirect to Flutterwave checkout
+      window.location.href = paymentLink;
     } catch (error) {
-      setSignupError(error.response?.data?.message || 'Failed to send OTP');
+      setSignupError(error.response?.data?.message || error.message || 'Failed to start payment');
+      // Clean up the stash on error
+      localStorage.removeItem(SIGNUP_FORM_STORAGE_KEY);
     } finally {
       setLoading(false);
     }
@@ -440,14 +499,59 @@ const StudentSignup = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-bold">Access Code Given To You By Admin</label>
-                    <input
-                      type="text"
-                      className={`form-control ${errors.accessCode ? 'is-invalid' : ''}`}
-                      autoComplete="one-time-code"
-                      {...register('accessCode', { required: 'Access code is required' })}
-                    />
-                    {errors.accessCode && <div className="invalid-feedback">{errors.accessCode.message}</div>}
+                    <label className="form-label fw-bold">Package <span className="text-danger">*</span></label>
+                    <div className="d-flex flex-column gap-2">
+                      {PACKAGE_OPTIONS.map(opt => (
+                        <label
+                          key={opt.value}
+                          className={`form-check-label d-flex align-items-start gap-2 p-2 rounded border ${pickedPackage === opt.value ? 'border-primary bg-light' : 'border-secondary'}`}
+                          style={{ cursor: 'pointer' }}
+                        >
+                          <input
+                            type="radio"
+                            value={opt.value}
+                            style={{ marginTop: '4px' }}
+                            {...register('package', { required: 'Please pick a package' })}
+                            onChange={(e) => setPackagePicked(e.target.value)}
+                          />
+                          <div>
+                            <div className="fw-bold">{opt.label}</div>
+                            <small className="text-muted">{opt.description}</small>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                    {errors.package && <div className="invalid-feedback d-block">{errors.package.message}</div>}
+
+                    {/* Price quote — IP-detected. The country dropdown above does NOT affect this price. */}
+                    <div className="mt-3 p-3 rounded" style={{ background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                      {priceQuoteLoading ? (
+                        <span className="text-muted"><i className="fas fa-spinner fa-spin me-1" /> Detecting your location…</span>
+                      ) : priceQuoteError ? (
+                        <span className="text-danger small">{priceQuoteError}</span>
+                      ) : priceQuote ? (
+                        <>
+                          <div className="d-flex justify-content-between align-items-center">
+                            <div>
+                              <div className="small text-muted">Detected location</div>
+                              <div className="fw-bold">
+                                {priceQuote.ipCountry && priceQuote.ipCountry !== 'unknown'
+                                  ? `${priceQuote.ipCountry} — ${priceQuote.bucketLabel}`
+                                  : `Rest of World (${priceQuote.bucketLabel})`}
+                              </div>
+                            </div>
+                            <div className="text-end">
+                              <div className="small text-muted">Amount due</div>
+                              <div className="fw-bold fs-5 text-primary">{priceQuote.formattedPrice}</div>
+                            </div>
+                          </div>
+                          <div className="small text-muted mt-2">
+                            <i className="fas fa-info-circle me-1" />
+                            Price is locked by your IP location. Changing the country field above will not change the amount due.
+                          </div>
+                        </>
+                      ) : null}
+                    </div>
                   </div>
 
                   <div className="mb-3">
@@ -521,9 +625,13 @@ const StudentSignup = () => {
                   <button
                     type="submit"
                     className="btn btn-primary w-100 py-3 fw-bold signup-clean-submit"
-                    disabled={loading}
+                    disabled={loading || priceQuoteLoading}
                   >
-                    {loading ? 'Sending OTP...' : 'Continue'}
+                    {loading ? (
+                      <><i className="fas fa-spinner fa-spin me-2" /> Starting payment…</>
+                    ) : (
+                      <><i className="fas fa-credit-card me-2" /> Pay {priceQuote?.formattedPrice || ''} with Flutterwave</>
+                    )}
                   </button>
                 </form>
               </>

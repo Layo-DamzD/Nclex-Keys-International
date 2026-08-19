@@ -6,6 +6,7 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import StudentLogin from './pages/StudentLogin';
 import StudentSignup from './pages/StudentSignup';
+import SignupVerify from './pages/SignupVerify';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import AdminForgotPassword from './pages/AdminForgotPassword';
@@ -213,6 +214,7 @@ const router = createBrowserRouter([
       { path: '/test-your-knowledge', element: <PublicKnowledgeTest /> },
       { path: '/login', element: <StudentLogin /> },
       { path: '/signup', element: <StudentSignup /> },
+      { path: '/signup/verify', element: <SignupVerify /> },
       { path: '/forgot-password', element: <ForgotPassword /> },
       { path: '/reset-password/:token', element: <ResetPassword /> },
 

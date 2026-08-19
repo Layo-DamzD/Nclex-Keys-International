@@ -1650,6 +1650,115 @@ const sendCPRReportEmail = async ({
   }
 };
 
+// ─────────────────────────────────────────────────────────────────────
+// Subscription expiry notifications (Task 50 — automated deactivation)
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Email to STUDENT when their subscription expires.
+ * Professional, neutral tone. Says: "your access to learning materials has been revoked;
+ * renew to restore access."
+ */
+const sendSubscriptionExpiredStudentEmail = async ({ to, name }) => {
+  if (!isEmailConfigured()) return { sent: false, reason: 'not_configured' };
+  const transporter = createTransporter();
+  if (!transporter) return { sent: false, reason: 'transporter_unavailable' };
+
+  const displayName = name || 'there';
+  const subject = 'Your NCLEX KEYS Subscription Has Expired';
+  const text = [
+    `Hello ${displayName},`,
+    '',
+    'Your NCLEX KEYS International Institute subscription has expired.',
+    'As a result, your access to our learning materials, practice tests, and study resources has been revoked.',
+    '',
+    'To restore your access, please log in to your account and complete a renewal payment.',
+    'Once your renewal payment is confirmed, your access will be restored automatically, typically within a few minutes.',
+    '',
+    'If you have any questions or need assistance, our support team is available to help.',
+    '',
+    'Best regards,',
+    'The NCLEX KEYS International Institute Team'
+  ].join('\n');
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
+      <h2 style="margin:0 0 12px;color:#dc2626;">Your Subscription Has Expired</h2>
+      <p>Hello ${displayName},</p>
+      <p>Your NCLEX KEYS International Institute subscription has expired. As a result, your access to our learning materials, practice tests, and study resources has been revoked.</p>
+      <p>To restore your access, please log in to your account and complete a renewal payment. Once your renewal payment is confirmed, your access will be restored automatically, typically within a few minutes.</p>
+      <p>If you have any questions or need assistance, our support team is available to help.</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Team</p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({ from: getMailFrom(), to, subject, text, html });
+    return { sent: true };
+  } catch (error) {
+    const _cat = categorizeSmtpError(error);
+    return { sent: false, reason: _cat.reason, hint: _cat.hint, error: error?.message };
+  }
+};
+
+/**
+ * Email to NCLEX KEYS ADMIN when a student's subscription expires.
+ * Says: "<Name> student's subscription has expired. Please remove them from any
+ * active cohorts / chat groups. The account has been deactivated automatically."
+ */
+const sendSubscriptionExpiredAdminEmail = async ({ to, studentName, studentEmail, expiredAt }) => {
+  if (!isEmailConfigured()) return { sent: false, reason: 'not_configured' };
+  const transporter = createTransporter();
+  if (!transporter) return { sent: false, reason: 'transporter_unavailable' };
+
+  const expiryIso = (expiredAt instanceof Date ? expiredAt : new Date()).toISOString();
+  const subject = `[Action Required] Student Subscription Expired — ${studentName} <${studentEmail}>`;
+  const text = [
+    'Hello NCLEX KEYS Admin,',
+    '',
+    'This is an automated notification that a student\'s subscription has expired.',
+    '',
+    'Student details:',
+    `  Name:        ${studentName}`,
+    `  Email:       ${studentEmail}`,
+    `  Expired at:  ${expiryIso}`,
+    '',
+    'Action required:',
+    'The student account has been automatically deactivated and can no longer access learning materials, practice tests, or proctoring. Please remove the student from any active instructor-led cohorts, group chats, or study groups they may have been added to, as appropriate.',
+    '',
+    'If the student completes a renewal payment, their account will be reactivated automatically and you will receive a separate notification.',
+    '',
+    'Best regards,',
+    'NCLEX KEYS International Institute — Automated System'
+  ].join('\n');
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
+      <h2 style="margin:0 0 12px;color:#dc2626;">Student Subscription Expired — Action Required</h2>
+      <p>Hello NCLEX KEYS Admin,</p>
+      <p>This is an automated notification that a student's subscription has expired.</p>
+      <h3 style="margin-top:20px;color:#111827;">Student details</h3>
+      <table style="margin:12px 0;border-collapse:collapse;">
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Name:</td><td>${studentName}</td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Email:</td><td>${studentEmail}</td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Expired at:</td><td>${expiryIso}</td></tr>
+      </table>
+      <h3 style="margin-top:20px;color:#111827;">Action required</h3>
+      <p>The student account has been automatically deactivated and can no longer access learning materials, practice tests, or proctoring. Please remove the student from any active instructor-led cohorts, group chats, or study groups they may have been added to, as appropriate.</p>
+      <p>If the student completes a renewal payment, their account will be reactivated automatically and you will receive a separate notification.</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>NCLEX KEYS International Institute — Automated System</p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({ from: getMailFrom(), to, subject, text, html });
+    return { sent: true };
+  } catch (error) {
+    const _cat = categorizeSmtpError(error);
+    return { sent: false, reason: _cat.reason, hint: _cat.hint, error: error?.message };
+  }
+};
+
 module.exports = {
   isEmailConfigured,
   sendPasswordResetEmail,
@@ -1667,6 +1776,8 @@ module.exports = {
   sendAccountLockedEmail,
   sendNewDeviceFaceVerifyFailedEmail,
   sendCPRReportEmail,
+  sendSubscriptionExpiredStudentEmail,
+  sendSubscriptionExpiredAdminEmail,
   getSenderForUser,
   generateSenderEmailForAdmin,
 };

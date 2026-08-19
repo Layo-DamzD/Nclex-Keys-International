@@ -97,6 +97,7 @@ app.use('/api/admin/tests', require('./routes/testRoutes'));
 app.use('/api/admin/analytics', require('./routes/analyticsRoutes'));
 app.use('/api/chat', require('./routes/chatRoutes'));
 app.use('/api/student/proctoring', require('./routes/proctoringRoutes'));
+app.use('/api/payment', require('./routes/paymentRoutes'));
 const faceDescriptorRoutes = require('./routes/faceDescriptorRoutes');
 app.use('/api/student/face-descriptor', faceDescriptorRoutes.studentRouter);
 app.use('/api/admin/face-descriptor', faceDescriptorRoutes.adminRouter);
@@ -287,4 +288,15 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
+
+  // ── Start daily subscription expiry sweep (Task 50) ──
+  // Runs once immediately on boot (60s delay) + once every 24h.
+  // Deactivates any student whose subscriptionEndDate has passed and
+  // sends expiry emails to both student and NCLEX Keys admin.
+  try {
+    const { startExpiryCron } = require('./services/subscriptionExpiryService');
+    startExpiryCron();
+  } catch (e) {
+    console.error('[EXPIRY CRON] Failed to start:', e.message);
+  }
 });

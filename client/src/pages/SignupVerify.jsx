@@ -1,0 +1,325 @@
+/**
+ * SignupVerify — post-payment OTP entry page.
+ *
+ * Flow (Task 50):
+ *   1. User completed form on /signup → clicked "Pay with Flutterwave"
+ *   2. Backend (/api/payment/init) resolved IP-locked price, called
+ *      Flutterwave, returned paymentLink + txRef. Form data was stashed
+ *      in localStorage under SIGNUP_FORM_STORAGE_KEY.
+ *   3. User redirected to Flutterwave checkout → paid with card.
+ *   4. Flutterwave redirected back to /signup/verify?ref=NCX-XXXXXX.
+ *      AT THE SAME TIME, Flutterwave called our webhook
+ *      (/api/payment/flutterwave-webhook). The webhook verified the
+ *      signature + transaction, marked Payment.status='captured',
+ *      and sent the OTP email.
+ *
+ *   This page:
+ *     - Reads txRef from URL ?ref=NCX-XXXXXX
+ *     - Polls /api/payment/status/:txRef until status='captured'
+ *       (handles the race where Flutterwave redirect arrives before
+ *       the webhook completes)
+ *     - Once captured: shows OTP form
+ *     - On submit: calls /api/auth/student/verify-otp-and-register
+ *       with txRef + otp + stashed form data
+ *     - On success: clears stash, navigates to /login
+ */
+
+import React, { useEffect, useState, useRef } from 'react';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import axios from 'axios';
+import SEO from '../components/SEO';
+
+const SIGNUP_FORM_STORAGE_KEY = 'nclexkeys:pending-signup-form';
+const POLL_INTERVAL_MS = 3000;          // 3s between polls
+const MAX_POLL_DURATION_MS = 10 * 60 * 1000;  // 10 min timeout
+const MAX_FAILED_POLL_ATTEMPTS = 5;     // abort after 5 consecutive errors
+
+const SignupVerify = () => {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const txRef = searchParams.get('ref');
+
+  const [paymentStatus, setPaymentStatus] = useState('loading'); // loading | pending | captured | failed | cancelled | not_found | no_ref
+  const [paymentRecord, setPaymentRecord] = useState(null);
+  const [otp, setOtp] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const pollStartRef = useRef(Date.now());
+  const failedPollAttemptsRef = useRef(0);
+  const intervalRef = useRef(null);
+
+  // ── Poll for payment status until captured or timeout ──
+  useEffect(() => {
+    if (!txRef) {
+      setPaymentStatus('no_ref');
+      return;
+    }
+
+    let cancelled = false;
+
+    const checkStatus = async () => {
+      try {
+        const res = await axios.get(`/api/payment/status/${txRef}`);
+        if (cancelled) return;
+
+        failedPollAttemptsRef.current = 0; // reset on successful fetch
+        const status = res.data.status;
+        setPaymentRecord(res.data);
+
+        if (status === 'captured') {
+          setPaymentStatus('captured');
+          clearInterval(intervalRef.current);
+          return;
+        }
+        if (status === 'failed' || status === 'cancelled' || status === 'refunded') {
+          setPaymentStatus(status);
+          clearInterval(intervalRef.current);
+          return;
+        }
+
+        // pending — keep polling unless we've timed out
+        if (Date.now() - pollStartRef.current > MAX_POLL_DURATION_MS) {
+          setPaymentStatus('timeout');
+          clearInterval(intervalRef.current);
+        }
+      } catch (err) {
+        if (cancelled) return;
+        failedPollAttemptsRef.current += 1;
+        if (failedPollAttemptsRef.current >= MAX_FAILED_POLL_ATTEMPTS) {
+          setError('Unable to reach the server to confirm payment status. Please refresh the page.');
+          setPaymentStatus('poll_error');
+          clearInterval(intervalRef.current);
+          return;
+        }
+        // Otherwise wait and try again next tick
+        if (err.response?.status === 404) {
+          setPaymentStatus('not_found');
+          clearInterval(intervalRef.current);
+        }
+      }
+    };
+
+    // Initial check immediately
+    checkStatus();
+    intervalRef.current = setInterval(checkStatus, POLL_INTERVAL_MS);
+
+    return () => {
+      cancelled = true;
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [txRef]);
+
+  // ── OTP submit handler ──
+  const onVerify = async (e) => {
+    e.preventDefault();
+    if (!otp || otp.length < 6) {
+      setError('Please enter the 6-digit OTP sent to your email.');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      // Restore stashed form data
+      const stashedRaw = localStorage.getItem(SIGNUP_FORM_STORAGE_KEY);
+      if (!stashedRaw) {
+        setError('Could not find your signup form data. Please return to the signup page and try again.');
+        setLoading(false);
+        return;
+      }
+      const stashed = JSON.parse(stashedRaw);
+      const deviceId = stashed.deviceId || (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID() : `dev-${Date.now()}-${Math.random().toString(16).slice(2)}`);
+      const ua = navigator?.userAgent || '';
+      const platform = navigator?.platform || 'Unknown';
+      let browser = 'Browser';
+      if (/edg/i.test(ua)) browser = 'Edge';
+      else if (/chrome/i.test(ua)) browser = 'Chrome';
+      else if (/safari/i.test(ua) && !/chrome/i.test(ua)) browser = 'Safari';
+      else if (/firefox/i.test(ua)) browser = 'Firefox';
+      const deviceLabel = stashed.deviceLabel || `${browser} on ${platform}`.slice(0, 160);
+
+      const payload = {
+        name: `${stashed.firstName || ''} ${stashed.lastName || ''}`.trim(),
+        email: stashed.email,
+        password: stashed.password,
+        program: stashed.program,
+        phone: stashed.phone || '',
+        country: stashed.country,
+        examDate: stashed.examDate || null,
+        txRef,
+        otp,
+        deviceId,
+        deviceLabel
+      };
+
+      await axios.post('/api/auth/student/verify-otp-and-register', payload);
+
+      // Success — clear stash and redirect to login
+      localStorage.removeItem(SIGNUP_FORM_STORAGE_KEY);
+      navigate('/login', {
+        state: { message: 'Registration successful! Please log in to continue.' }
+      });
+    } catch (err) {
+      setError(err.response?.data?.message || 'OTP verification failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ── Render ──
+  const renderBody = () => {
+    if (paymentStatus === 'no_ref') {
+      return (
+        <div className="text-center">
+          <i className="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+          <h2 className="h4">Missing transaction reference</h2>
+          <p className="text-muted">We couldn't find a transaction reference in the URL. Please return to the signup page to start again.</p>
+          <Link to="/signup" className="btn btn-primary">Back to signup</Link>
+        </div>
+      );
+    }
+
+    if (paymentStatus === 'loading' || paymentStatus === 'pending') {
+      return (
+        <div className="text-center">
+          <i className="fas fa-spinner fa-spin fa-3x text-primary mb-3"></i>
+          <h2 className="h4">Confirming your payment…</h2>
+          <p className="text-muted">Please wait while we confirm your payment with Flutterwave. This usually takes a few seconds.</p>
+          {paymentRecord && (
+            <div className="mt-3 small text-muted">
+              Reference: <code>{txRef}</code>
+              {paymentRecord.amount && paymentRecord.currency ? (
+                <> • Amount: <strong>{paymentRecord.amount.toLocaleString()} {paymentRecord.currency}</strong></>
+              ) : null}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (paymentStatus === 'captured') {
+      return (
+        <>
+          <div className="text-center mb-4">
+            <i className="fas fa-check-circle fa-3x text-success mb-3"></i>
+            <h2 className="h4">Payment received!</h2>
+            <p className="text-muted">
+              We've sent a 6-digit verification code to<br />
+              <strong>{paymentRecord?.email}</strong>
+            </p>
+          </div>
+          <form onSubmit={onVerify}>
+            <div className="mb-4">
+              <label className="form-label fw-bold">Enter OTP</label>
+              <input
+                type="text"
+                className="form-control form-control-lg text-center"
+                placeholder="000000"
+                maxLength={6}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                style={{ letterSpacing: '0.5em', fontSize: '1.5rem' }}
+                autoFocus
+              />
+            </div>
+            {error && <div className="alert alert-danger">{error}</div>}
+            <button
+              type="submit"
+              className="btn btn-primary w-100 py-3 fw-bold"
+              disabled={loading || otp.length < 6}
+            >
+              {loading ? (
+                <><i className="fas fa-spinner fa-spin me-2" /> Verifying…</>
+              ) : (
+                <>Verify OTP &amp; Complete Registration</>
+              )}
+            </button>
+          </form>
+        </>
+      );
+    }
+
+    if (paymentStatus === 'failed' || paymentStatus === 'cancelled') {
+      return (
+        <div className="text-center">
+          <i className="fas fa-times-circle fa-3x text-danger mb-3"></i>
+          <h2 className="h4">Payment {paymentStatus === 'cancelled' ? 'cancelled' : 'failed'}</h2>
+          <p className="text-muted">
+            Your payment was {paymentStatus === 'cancelled' ? 'cancelled' : 'not successful'}. No charges were applied.
+            Please return to the signup page to try again.
+          </p>
+          <Link to="/signup" className="btn btn-primary">Back to signup</Link>
+        </div>
+      );
+    }
+
+    if (paymentStatus === 'not_found') {
+      return (
+        <div className="text-center">
+          <i className="fas fa-search fa-3x text-warning mb-3"></i>
+          <h2 className="h4">Transaction not found</h2>
+          <p className="text-muted">
+            We couldn't find a transaction with reference <code>{txRef}</code>.
+            Please return to the signup page to start again.
+          </p>
+          <Link to="/signup" className="btn btn-primary">Back to signup</Link>
+        </div>
+      );
+    }
+
+    if (paymentStatus === 'timeout') {
+      return (
+        <div className="text-center">
+          <i className="fas fa-clock fa-3x text-warning mb-3"></i>
+          <h2 className="h4">Still confirming your payment…</h2>
+          <p className="text-muted">
+            We're still waiting for Flutterwave to confirm your payment.
+            If you've already paid, please wait a few minutes and refresh this page.
+            If you haven't paid yet, return to the signup page.
+          </p>
+          <div className="d-flex gap-2 justify-content-center">
+            <button onClick={() => window.location.reload()} className="btn btn-primary">Refresh</button>
+            <Link to="/signup" className="btn btn-outline-secondary">Back to signup</Link>
+          </div>
+        </div>
+      );
+    }
+
+    if (paymentStatus === 'poll_error') {
+      return (
+        <div className="text-center">
+          <i className="fas fa-wifi fa-3x text-warning mb-3"></i>
+          <h2 className="h4">Connection problem</h2>
+          <p className="text-muted">{error || 'We could not reach the server to confirm your payment.'}</p>
+          <button onClick={() => window.location.reload()} className="btn btn-primary">Try again</button>
+        </div>
+      );
+    }
+
+    return null;
+  };
+
+  return (
+    <div className="signup-clean-page" style={{ minHeight: '100vh', paddingTop: '60px', paddingBottom: '60px' }}>
+      <SEO
+        title="Verify Your Signup - NCLEX KEYS"
+        description="Enter the OTP sent to your email to complete your NCLEX KEYS International Institute student signup."
+        canonicalPath="/signup/verify"
+      />
+      <div className="signup-clean-card-shell" style={{ maxWidth: '500px', margin: '0 auto', padding: '0 16px' }}>
+        <div className="signup-clean-card" style={{ background: '#fff', borderRadius: '12px', padding: '32px' }}>
+          <div className="signup-clean-header" style={{ textAlign: 'center', marginBottom: '24px' }}>
+            <h1 className="h3 mb-2">Verify Your Signup</h1>
+            <p className="text-muted">Reference: <code>{txRef || '—'}</code></p>
+          </div>
+          <div className="signup-clean-form-wrap">
+            {renderBody()}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SignupVerify;

@@ -1,0 +1,469 @@
+/**
+ * Payment controller — handles Flutterwave payment initiation + webhook.
+ *
+ * Routes:
+ *   POST /api/payment/init                  — initiate payment (called by signup form)
+ *   POST /api/payment/flutterwave-webhook  — Flutterwave webhook (called by Flutterwave)
+ *   GET  /api/payment/status/:txRef          — poll payment status (called by /signup/verify page)
+ *   GET  /api/payment/quote?package=X        — get IP-detected quote (called by signup form)
+ *
+ * Anti-fraud rule:
+ *   The price is LOCKED by the IP-detected country (CF-IPCountry header,
+ *   fallback to ipinfo.io). The user-selected "country" dropdown on the
+ *   signup form is cosmetic — it does NOT affect price. A US-located user
+ *   who picks "Nigeria" in the dropdown will still be charged $60/$100 USD.
+ */
+
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+const Payment = require('../models/Payment');
+const User = require('../models/user');
+const {
+  PACKAGES,
+  BUCKETS,
+  isValidPackage,
+  getPrice,
+  formatPrice,
+  OTP_EXPIRY_MINUTES
+} = require('../config/pricing');
+const { mapCountryToBucket } = require('../config/countryBuckets');
+const flutterwaveService = require('../services/flutterwaveService');
+const { sendStudentOtpEmail, isEmailConfigured } = require('../services/emailService');
+
+// ─────────────────────────────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Read the IP-detected country from the request.
+ *
+ * Primary: Cloudflare `CF-IPCountry` header (ISO 3166-1 alpha-2, e.g. "US").
+ * Fallback: ipinfo.io lookup using client IP (slow path, only if CF header missing).
+ *
+ * @returns {{country: string|null, source: 'cloudflare'|'ipinfo'|'none', ip: string}}
+ */
+async function getIpCountry(req) {
+  // Cloudflare adds CF-IPCountry header on every request — free, instant
+  if (req.headers['cf-ipcountry']) {
+    return {
+      country: req.headers['cf-ipcountry'],
+      source: 'cloudflare',
+      ip: req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || ''
+    };
+  }
+
+  // Fallback to ipinfo.io (rare — only happens if not behind Cloudflare)
+  const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || '';
+  if (ip && ip !== '::1' && ip !== '127.0.0.1' && ip !== '::ffff:127.0.0.1') {
+    try {
+      const https = require('https');
+      const lookupResult = await new Promise((resolve) => {
+        https.get(`https://ipinfo.io/${ip}/country?token=${process.env.IPINFO_TOKEN || ''}`, (res) => {
+          let data = '';
+          res.on('data', c => data += c);
+          res.on('end', () => resolve(data.trim()));
+        }).on('error', () => resolve(null));
+      });
+      if (lookupResult && lookupResult.length === 2) {
+        return { country: lookupResult, source: 'ipinfo', ip };
+      }
+    } catch (e) {
+      console.warn('[IP] ipinfo lookup failed:', e.message);
+    }
+  }
+
+  return { country: null, source: 'none', ip };
+}
+
+/**
+ * Generate a unique transaction reference code.
+ * Format: NCX-XXXXXX (6 chars from Crockford base32 alphabet, excluding I/L/O/U
+ * to avoid confusion with 1/1/0/V).
+ *
+ * ~30 bits of entropy = ~1 billion combinations. With 6 chars, collisions
+ * are astronomically unlikely — but we still retry on collision.
+ */
+function generateTxRef() {
+  const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // 30 chars (no I/L/O/U)
+  const bytes = crypto.randomBytes(6);
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += alphabet[bytes[i] % alphabet.length];
+  }
+  return `NCX-${code}`;
+}
+
+/**
+ * Case-insensitive exact-match regex for email queries.
+ */
+function emailExactRegex(emailStr) {
+  const escaped = String(emailStr).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^${escaped}$`, 'i');
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// POST /api/payment/init
+// ─────────────────────────────────────────────────────────────────────
+exports.initPayment = async (req, res) => {
+  try {
+    const { email, name, package: pkg, country: cosmeticCountry } = req.body;
+
+    // Validate
+    if (!email || !name || !pkg) {
+      return res.status(400).json({ message: 'Email, name, and package are required' });
+    }
+    if (!isValidPackage(pkg)) {
+      return res.status(400).json({
+        message: `Invalid package. Valid options: ${Object.keys(PACKAGES).join(', ')}`
+      });
+    }
+
+    // Block if a verified student already exists with this email
+    const existingStudent = await User.findOne({
+      email: emailExactRegex(email),
+      role: 'student'
+    });
+    if (existingStudent && existingStudent.emailVerified) {
+      return res.status(400).json({
+        message: 'A verified student account with this email already exists. Please log in instead.'
+      });
+    }
+
+    // ── IP-locked pricing ──
+    // Resolve bucket from IP, NOT from the user-selected country dropdown.
+    const { country: ipCountry, source: ipSource, ip } = await getIpCountry(req);
+    const bucket = ipCountry ? mapCountryToBucket(ipCountry) : 'dollar'; // fail-closed → highest tier
+    const price = getPrice(bucket, pkg);
+
+    // Generate a unique txRef (retry on rare collisions)
+    let txRef;
+    for (let i = 0; i < 5; i++) {
+      const candidate = generateTxRef();
+      const existing = await Payment.findOne({ txRef: candidate });
+      if (!existing) {
+        txRef = candidate;
+        break;
+      }
+    }
+    if (!txRef) {
+      return res.status(500).json({ message: 'Failed to generate unique transaction reference. Please try again.' });
+    }
+
+    // Persist Payment record (status=pending)
+    const payment = await Payment.create({
+      txRef,
+      email,
+      package: pkg,
+      bucket,
+      amount: price.amount,
+      currency: price.currency,
+      ipCountry,
+      ipBucket: bucket,
+      ipAddress: ip,
+      status: 'pending'
+    });
+
+    // Call Flutterwave
+    let flutterwaveResult;
+    try {
+      flutterwaveResult = await flutterwaveService.initPayment({
+        txRef,
+        amount: price.amount,
+        currency: price.currency,
+        email,
+        customerName: name,
+        packageLabel: PACKAGES[pkg].label,
+        bucketLabel: BUCKETS[bucket].label
+      });
+    } catch (flwErr) {
+      payment.status = 'failed';
+      payment.failedAt = new Date();
+      payment.webhookPayloads = payment.webhookPayloads || [];
+      payment.webhookPayloads.push({
+        receivedAt: new Date(),
+        payload: { error: flwErr.message }
+      });
+      await payment.save();
+      console.error('[PAYMENT INIT] Flutterwave call failed:', flwErr.message);
+      return res.status(502).json({
+        message: 'Failed to initialize payment with Flutterwave.',
+        hint: 'Ensure FLW_SECRET_KEY env var is set on the server.',
+        error: flwErr.message
+      });
+    }
+
+    payment.flutterwavePaymentLink = flutterwaveResult.paymentLink;
+    await payment.save();
+
+    console.log(
+      `[PAYMENT INIT] email=${email} | bucket=${bucket} | pkg=${pkg} | ` +
+      `amount=${formatPrice(price)} | txRef=${txRef} | ipCountry=${ipCountry || 'unknown'} (${ipSource})`
+    );
+
+    res.json({
+      paymentLink: flutterwaveResult.paymentLink,
+      txRef,
+      amount: price.amount,
+      currency: price.currency,
+      bucket,
+      bucketLabel: BUCKETS[bucket].label,
+      ipCountry: ipCountry || 'unknown',
+      ipSource,
+      packageLabel: PACKAGES[pkg].label,
+      formattedPrice: formatPrice(price)
+    });
+  } catch (error) {
+    console.error('[PAYMENT INIT] Error:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────
+// POST /api/payment/flutterwave-webhook
+// ─────────────────────────────────────────────────────────────────────
+exports.flutterwaveWebhook = async (req, res) => {
+  // Step 1: verify the webhook signature
+  let signatureValid = false;
+  try {
+    signatureValid = flutterwaveService.verifyWebhookSignature(req.headers['verif-hash']);
+  } catch (e) {
+    console.error('[WEBHOOK] Signature verify error:', e.message);
+  }
+
+  if (!signatureValid) {
+    console.warn('[WEBHOOK] Invalid signature — rejecting (verif-hash mismatch)');
+    return res.status(401).json({ message: 'Invalid signature' });
+  }
+
+  // Acknowledge to Flutterwave immediately (per their docs) so they don't retry
+  res.status(200).json({ status: 'ok' });
+
+  // Process the event asynchronously (after acknowledging)
+  try {
+    const { event, data } = req.body || {};
+
+    if (event !== 'charge.completed') {
+      console.log(`[WEBHOOK] Ignoring non-charge event: ${event}`);
+      return;
+    }
+
+    const txRef = data?.tx_ref;
+    const txId = data?.id;
+    const status = data?.status; // "successful" | "cancelled" | "failed"
+    const amount = data?.amount;
+    const currency = data?.currency;
+    const customerEmail = data?.customer?.email;
+
+    if (!txRef) {
+      console.warn('[WEBHOOK] No tx_ref in payload');
+      return;
+    }
+
+    const payment = await Payment.findOne({ txRef });
+    if (!payment) {
+      console.warn(`[WEBHOOK] No payment found for txRef=${txRef}`);
+      return;
+    }
+
+    // Append webhook payload for audit
+    payment.webhookPayloads = payment.webhookPayloads || [];
+    payment.webhookPayloads.push({ receivedAt: new Date(), payload: req.body });
+
+    if (status === 'successful') {
+      // Re-verify via /transactions/:id/verify (Flutterwave's recommended anti-spoof step)
+      let verifiedAmount = amount;
+      let verifiedCurrency = currency;
+      let verifiedTxId = txId;
+      try {
+        const verification = await flutterwaveService.verifyTransaction(txId);
+        if (verification.status !== 'successful') {
+          console.warn(
+            `[WEBHOOK] Verify returned status=${verification.status} (webhook said successful) — NOT marking captured`
+          );
+          payment.status = 'failed';
+          payment.failedAt = new Date();
+          await payment.save();
+          return;
+        }
+        verifiedAmount = verification.amount;
+        verifiedCurrency = verification.currency;
+        verifiedTxId = verification.txId;
+      } catch (verifyErr) {
+        console.error('[WEBHOOK] Verify call failed:', verifyErr.message);
+        // Fail-closed — don't mark captured (in case of network glitch, Flutterwave will retry)
+        return;
+      }
+
+      // Sanity check: amount + currency must match what we initiated
+      if (
+        Number(verifiedAmount) !== Number(payment.amount) ||
+        String(verifiedCurrency).toUpperCase() !== String(payment.currency).toUpperCase()
+      ) {
+        console.error(
+          `[WEBHOOK] Amount/currency mismatch! Initiated ${payment.amount} ${payment.currency}, ` +
+          `received ${verifiedAmount} ${verifiedCurrency}`
+        );
+        payment.status = 'failed';
+        payment.failedAt = new Date();
+        await payment.save();
+        return;
+      }
+
+      // ── Mark captured ──
+      payment.status = 'captured';
+      payment.flutterwaveTxId = String(verifiedTxId || txId);
+      payment.capturedAt = new Date();
+      await payment.save();
+
+      console.log(
+        `[WEBHOOK] Payment captured: txRef=${payment.txRef} | email=${payment.email} | ` +
+        `${payment.amount} ${payment.currency} | flwTxId=${payment.flutterwaveTxId}`
+      );
+
+      // ── Send OTP email ──
+      if (!isEmailConfigured()) {
+        console.warn('[WEBHOOK] Email not configured — OTP not sent. Payment is captured but user cannot complete verification.');
+        return;
+      }
+
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      const hashedOtp = await bcrypt.hash(otp, 10);
+      const otpExpiry = Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000;
+
+      // Find or create pending verification user
+      let pendingUser = await User.findOne({ email: emailExactRegex(payment.email) });
+      if (pendingUser && pendingUser.role === 'student' && pendingUser.emailVerified) {
+        // Edge case: user already verified. Likely a renewal. Update payment status and skip OTP.
+        console.warn(`[WEBHOOK] User ${payment.email} already verified — treating as renewal`);
+        pendingUser.paymentStatus = 'captured';
+        pendingUser.paymentRefCode = payment.txRef;
+        pendingUser.paymentConfirmedAt = new Date();
+        pendingUser.flutterwaveTxId = payment.flutterwaveTxId;
+        // Reactivate + extend subscription
+        pendingUser.status = 'active';
+        pendingUser.subscriptionEndDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+        pendingUser.subscriptionExpiredAt = null;
+        await pendingUser.save();
+        payment.userId = pendingUser._id;
+        await payment.save();
+        // TODO: send a "subscription renewed" email (optional)
+        return;
+      }
+
+      if (pendingUser) {
+        // Update existing pending record with fresh OTP
+        pendingUser.emailVerificationCode = hashedOtp;
+        pendingUser.emailVerificationExpire = otpExpiry;
+        pendingUser.emailVerified = false;
+        // Stash payment + IP info for when OTP verifies
+        pendingUser.paymentStatus = 'captured';
+        pendingUser.paymentRefCode = payment.txRef;
+        pendingUser.paymentConfirmedAt = new Date();
+        pendingUser.flutterwaveTxId = payment.flutterwaveTxId;
+        pendingUser.ipCountry = payment.ipCountry;
+        pendingUser.countryBucket = payment.bucket;
+        pendingUser.package = payment.package;
+        await pendingUser.save();
+      } else {
+        // Create new pending record with random temp password
+        pendingUser = await User.create({
+          email: payment.email,
+          emailVerificationCode: hashedOtp,
+          emailVerificationExpire: otpExpiry,
+          role: 'student',
+          name: 'Pending Verification',
+          password: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10),
+          emailVerified: false,
+          country: 'pending',
+          paymentStatus: 'captured',
+          paymentRefCode: payment.txRef,
+          paymentConfirmedAt: new Date(),
+          flutterwaveTxId: payment.flutterwaveTxId,
+          ipCountry: payment.ipCountry,
+          countryBucket: payment.bucket,
+          package: payment.package
+        });
+      }
+
+      // Send OTP email
+      const emailResult = await sendStudentOtpEmail({
+        to: payment.email,
+        name: 'there',
+        otp
+      });
+      if (!emailResult.sent) {
+        console.error(`[WEBHOOK] Failed to send OTP email to ${payment.email}:`, emailResult);
+      } else {
+        console.log(`[WEBHOOK] OTP sent to ${payment.email} for txRef ${txRef}`);
+      }
+    } else {
+      // Cancelled or failed
+      payment.status = status === 'cancelled' ? 'cancelled' : 'failed';
+      payment.failedAt = new Date();
+      await payment.save();
+      console.log(`[WEBHOOK] Payment ${txRef} marked ${payment.status}`);
+    }
+  } catch (error) {
+    console.error('[WEBHOOK] Processing error:', error);
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────
+// GET /api/payment/status/:txRef
+// ─────────────────────────────────────────────────────────────────────
+exports.getPaymentStatus = async (req, res) => {
+  try {
+    const { txRef } = req.params;
+    const payment = await Payment.findOne({ txRef }).lean();
+    if (!payment) {
+      return res.status(404).json({ message: 'Payment not found' });
+    }
+    res.json({
+      txRef: payment.txRef,
+      status: payment.status,
+      email: payment.email,
+      amount: payment.amount,
+      currency: payment.currency,
+      bucket: payment.bucket,
+      package: payment.package,
+      capturedAt: payment.capturedAt
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────
+// GET /api/payment/quote?package=general
+// Called by the signup form on page load + when user changes package picker.
+// Returns the IP-detected price (NOT the user-selected-country price).
+// ─────────────────────────────────────────────────────────────────────
+exports.getQuote = async (req, res) => {
+  try {
+    const pkg = req.query.package;
+    if (!pkg || !isValidPackage(pkg)) {
+      return res.status(400).json({
+        message: `Invalid package. Valid: ${Object.keys(PACKAGES).join(', ')}`
+      });
+    }
+
+    const { country: ipCountry, source: ipSource } = await getIpCountry(req);
+    const bucket = ipCountry ? mapCountryToBucket(ipCountry) : 'dollar';
+    const price = getPrice(bucket, pkg);
+
+    res.json({
+      ipCountry: ipCountry || 'unknown',
+      ipSource,
+      bucket,
+      bucketLabel: BUCKETS[bucket].label,
+      package: pkg,
+      packageLabel: PACKAGES[pkg].label,
+      amount: price.amount,
+      currency: price.currency,
+      formattedPrice: formatPrice(price),
+      durationDays: 30
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};

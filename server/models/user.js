@@ -13,6 +13,36 @@ const userSchema = new mongoose.Schema({
   status: { type: String, enum: ['active', 'inactive'], default: 'active' },
   createdAt: { type: Date, default: Date.now },
   subscriptionStartDate: { type: Date, default: Date.now },
+  // ── Subscription + payment (Task 50 — Flutterwave + IP-locked pricing) ──
+  // subscriptionEndDate is set when the account is verified (i.e. when payment
+  // is captured and OTP verified). The daily expiry sweep cron deactivates
+  // any user whose subscriptionEndDate has passed and sends expiry emails
+  // to both the student and NCLEX Keys admin.
+  subscriptionEndDate: { type: Date, default: null },
+  subscriptionExpiredAt: { type: Date, default: null }, // when cron deactivated
+  // IP-detected at signup (CF-IPCountry). Drives pricing — NOT the user-
+  // selected `country` dropdown (which is purely cosmetic).
+  ipCountry: { type: String, default: null },
+  countryBucket: {
+    type: String,
+    enum: ['nigeria', 'other_africa', 'europe', 'dollar'],
+    default: null
+  },
+  // Package selected at signup
+  package: {
+    type: String,
+    enum: ['general', 'general_plus_one'],
+    default: null
+  },
+  // Payment tracking (links to Payment.txRef)
+  paymentStatus: {
+    type: String,
+    enum: ['pending', 'captured', 'failed', 'cancelled', 'refunded'],
+    default: 'pending'
+  },
+  paymentRefCode: { type: String, default: null },    // NCX-XXXXXX → Payment.txRef
+  paymentConfirmedAt: { type: Date, default: null }, // when webhook marked captured
+  flutterwaveTxId: { type: String, default: null },
   program: { type: String, enum: ['NCLEX-RN', 'NCLEX-PN'] },
   phone: String,
   country: String,

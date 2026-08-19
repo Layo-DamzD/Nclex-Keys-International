@@ -2,6 +2,7 @@ const User = require('../models/user');
 const PublicTestLead = require('../models/PublicTestLead');
 const TestResult = require('../models/testResult');
 const Activity = require('../models/Activity');
+const Payment = require('../models/Payment');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
@@ -16,6 +17,7 @@ const {
   generateSenderEmailForAdmin
 } = require('../services/emailService');
 const { logFaceEvent } = require('../services/faceEventLogger');
+const { SUBSCRIPTION_DURATION_DAYS } = require('../services/subscriptionExpiryService');
 
 // ── Login attempt tracking & account lockout constants ──
 // After this many consecutive failed password attempts, the account is locked.
@@ -1109,13 +1111,13 @@ const sendStudentSignupOtp = async (req, res) => {
 // @access  Public
 const verifyOtpAndRegisterStudent = async (req, res) => {
   try {
-    const { name, email, password, program, phone, country, examDate, deviceId, deviceLabel, accessCode, otp, faceDescriptor } = req.body;
+    const { name, email, password, program, phone, country, examDate, deviceId, deviceLabel, otp, faceDescriptor, txRef } = req.body;
 
-    console.log('[VERIFY OTP] Request received:', { email, hasOtp: !!otp, name, country, hasFace: !!faceDescriptor });
+    console.log('[VERIFY OTP] Request received:', { email, hasOtp: !!otp, name, country, hasFace: !!faceDescriptor, txRef });
 
-    // Validate required fields
-    if (!name || !email || !password || !country || !accessCode) {
-      return res.status(400).json({ message: 'All required fields must be provided' });
+    // Validate required fields — txRef is the new payment gate (replaces accessCode)
+    if (!name || !email || !password || !country || !txRef) {
+      return res.status(400).json({ message: 'All required fields must be provided (name, email, password, country, txRef)' });
     }
 
     // Validate face descriptor if provided (must be array of 128 numbers)
@@ -1125,11 +1127,24 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
       return res.status(400).json({ message: 'Invalid face descriptor format' });
     }
 
-    // Validate access code again (for security)
-    if (normalizeAccessCode(accessCode) !== normalizeAccessCode(STUDENT_SIGNUP_ACCESS_CODE)) {
-      return res.status(403).json({
-        message: `Message ${SIGNUP_ACCESS_HELP_NUMBER} on WhatsApp to get your access code.`
+    // ── PAYMENT GATE (Task 50 — replaces WhatsApp access code) ──
+    // Verify the txRef corresponds to a captured Payment record for this email.
+    const payment = await Payment.findOne({ txRef });
+    if (!payment) {
+      return res.status(403).json({ message: 'No payment found for this transaction reference. Please start a new signup.' });
+    }
+    if (payment.email.toLowerCase() !== String(email).toLowerCase()) {
+      return res.status(403).json({ message: 'Transaction reference does not match this email. Please use the email you paid with.' });
+    }
+    if (payment.status !== 'captured') {
+      return res.status(402).json({
+        message: `Payment status is "${payment.status}". Only captured payments can complete signup. Please complete your payment first.`,
+        paymentStatus: payment.status
       });
+    }
+    // (If userId is already set on the Payment, the account was already created — block re-use.)
+    if (payment.userId) {
+      return res.status(400).json({ message: 'This payment has already been used to create an account. Please log in instead.' });
     }
 
     // If email is NOT configured, skip OTP entirely and create user directly
@@ -1178,11 +1193,24 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
         examDate: examDate || null,
         trustedDevices,
         subscriptionStartDate: new Date(),
+        subscriptionEndDate: new Date(Date.now() + SUBSCRIPTION_DURATION_DAYS * 24 * 60 * 60 * 1000),
         emailVerified: false,
         faceDescriptor: validFaceDescriptor ? faceDescriptor : undefined,
         faceEnrolledAt: validFaceDescriptor ? new Date() : undefined,
-        faceVerificationProvider: validFaceDescriptor ? 'face-api.js' : undefined
+        faceVerificationProvider: validFaceDescriptor ? 'face-api.js' : undefined,
+        // ── Task 50: subscription + payment fields ──
+        ipCountry: payment.ipCountry,
+        countryBucket: payment.bucket,
+        package: payment.package,
+        paymentStatus: 'captured',
+        paymentRefCode: payment.txRef,
+        paymentConfirmedAt: payment.capturedAt,
+        flutterwaveTxId: payment.flutterwaveTxId
       });
+
+      // Link payment back to user
+      payment.userId = user._id;
+      await payment.save();
 
       const claimedLead = await claimLatestPublicTestResultForUser(user);
       if (claimedLead) {
@@ -1212,7 +1240,7 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
           }
         });
       }
-      
+
       return res.status(201).json({
         _id: user._id,
         name: user.name,
@@ -1221,7 +1249,7 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
         examDate: user.examDate,
         country: user.country,
         subscriptionStartDate: user.subscriptionStartDate,
-        subscriptionExpiresAt: new Date(new Date(user.subscriptionStartDate).getTime() + STUDENT_SUBSCRIPTION_DAYS * 24 * 60 * 60 * 1000),
+        subscriptionEndDate: user.subscriptionEndDate,
         emailVerified: false,
         token: generateToken(user._id),
         redirectToLogin: true
@@ -1270,9 +1298,18 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
     pendingUser.examDate = examDate || null;
     pendingUser.trustedDevices = trustedDevices;
     pendingUser.subscriptionStartDate = new Date();
+    pendingUser.subscriptionEndDate = new Date(Date.now() + SUBSCRIPTION_DURATION_DAYS * 24 * 60 * 60 * 1000);
     pendingUser.emailVerified = true;
     pendingUser.emailVerificationCode = undefined;
     pendingUser.emailVerificationExpire = undefined;
+    // ── Task 50: subscription + payment fields ──
+    pendingUser.ipCountry = payment.ipCountry;
+    pendingUser.countryBucket = payment.bucket;
+    pendingUser.package = payment.package;
+    pendingUser.paymentStatus = 'captured';
+    pendingUser.paymentRefCode = payment.txRef;
+    pendingUser.paymentConfirmedAt = payment.capturedAt || new Date();
+    pendingUser.flutterwaveTxId = payment.flutterwaveTxId;
     if (validFaceDescriptor) {
       pendingUser.faceDescriptor = faceDescriptor;
       pendingUser.faceEnrolledAt = new Date();
@@ -1280,6 +1317,10 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
     }
 
     await pendingUser.save();
+
+    // Link payment back to user
+    payment.userId = pendingUser._id;
+    await payment.save();
 
     // ── Face event logcat: signup capture (OTP-verified path) ──
     if (validFaceDescriptor) {
@@ -1318,7 +1359,7 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
       examDate: pendingUser.examDate,
       country: pendingUser.country,
       subscriptionStartDate: pendingUser.subscriptionStartDate,
-      subscriptionExpiresAt: new Date(new Date(pendingUser.subscriptionStartDate).getTime() + STUDENT_SUBSCRIPTION_DAYS * 24 * 60 * 60 * 1000),
+      subscriptionEndDate: pendingUser.subscriptionEndDate,
       emailVerified: true,
       token: generateToken(pendingUser._id),
       redirectToLogin: true
