@@ -118,6 +118,62 @@ async function getIpCountry(req) {
 }
 
 /**
+ * HEALTH endpoint — verifies that all required env vars are set on the server.
+ * Visit https://<your-server>/api/payment/health to check that Flutterwave is
+ * configured correctly. Does NOT expose the actual secret values — just whether
+ * they're set + the first/last 4 chars so you can verify the right key is loaded.
+ */
+exports.health = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  const checks = {
+    FLW_SECRET_KEY: {
+      set: !!process.env.FLW_SECRET_KEY,
+      isPlaceholder: process.env.FLW_SECRET_KEY?.includes('REPLACE_WITH'),
+      preview: process.env.FLW_SECRET_KEY ? `${process.env.FLW_SECRET_KEY.slice(0, 12)}...${process.env.FLW_SECRET_KEY.slice(-4)}` : null,
+      isTestKey: process.env.FLW_SECRET_KEY?.startsWith('FLWSESS_TEST-'),
+      isLiveKey: process.env.FLW_SECRET_KEY?.startsWith('FLWSESS-') && !process.env.FLW_SECRET_KEY?.startsWith('FLWSESS_TEST-')
+    },
+    FLW_PUBLIC_KEY: {
+      set: !!process.env.FLW_PUBLIC_KEY,
+      isPlaceholder: process.env.FLW_PUBLIC_KEY?.includes('REPLACE_WITH'),
+      preview: process.env.FLW_PUBLIC_KEY ? `${process.env.FLW_PUBLIC_KEY.slice(0, 12)}...${process.env.FLW_PUBLIC_KEY.slice(-4)}` : null,
+      isTestKey: process.env.FLW_PUBLIC_KEY?.startsWith('FLWPUBK_TEST-'),
+      isLiveKey: process.env.FLW_PUBLIC_KEY?.startsWith('FLWPUBK-') && !process.env.FLW_PUBLIC_KEY?.startsWith('FLWPUBK_TEST-')
+    },
+    FLW_WEBHOOK_HASH: {
+      set: !!process.env.FLW_WEBHOOK_HASH,
+      isPlaceholder: process.env.FLW_WEBHOOK_HASH?.includes('REPLACE_WITH'),
+      length: process.env.FLW_WEBHOOK_HASH?.length
+    },
+    FRONTEND_URL: {
+      set: !!process.env.FRONTEND_URL,
+      value: process.env.FRONTEND_URL || null,
+      redirectTo: process.env.FRONTEND_URL ? `${process.env.FRONTEND_URL}/signup/verify?ref=NCX-TEST` : null
+    },
+    NCLEX_KEYS_ADMIN_EMAIL: {
+      set: !!process.env.NCLEX_KEYS_ADMIN_EMAIL,
+      value: process.env.NCLEX_KEYS_ADMIN_EMAIL || process.env.MAIL_FROM || null
+    },
+    IPINFO_TOKEN: {
+      set: !!process.env.IPINFO_TOKEN,
+      note: 'Optional — free tier works without it (50k req/month)'
+    }
+  };
+  const allGood = checks.FLW_SECRET_KEY.set && !checks.FLW_SECRET_KEY.isPlaceholder
+              && checks.FLW_PUBLIC_KEY.set && !checks.FLW_PUBLIC_KEY.isPlaceholder
+              && checks.FLW_WEBHOOK_HASH.set && !checks.FLW_WEBHOOK_HASH.isPlaceholder
+              && checks.FRONTEND_URL.set;
+  res.json({
+    ok: allGood,
+    message: allGood
+      ? 'All required env vars are set. You can test a signup payment now.'
+      : 'Some env vars are missing or still placeholders. Fix them on Render dashboard → Environment, then redeploy.',
+    checks,
+    serverTime: new Date().toISOString()
+  });
+};
+
+/**
  * DEBUG endpoint — returns ALL IP-related headers + what country would be resolved.
  * Visit https://<your-server>/api/payment/debug-ip to see exactly what your browser
  * sends + how the server would detect your country.

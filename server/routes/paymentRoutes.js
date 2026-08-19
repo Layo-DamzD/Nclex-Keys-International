@@ -5,7 +5,8 @@ const {
   flutterwaveWebhook,
   getPaymentStatus,
   getQuote,
-  debugIp
+  debugIp,
+  health
 } = require('../controllers/paymentController');
 
 // ── Aggressive no-cache headers for ALL /api/payment/* responses ──
@@ -17,6 +18,9 @@ router.use((req, res, next) => {
   res.setHeader('Expires', '0');
   next();
 });
+
+// Health check — visit /api/payment/health to verify all env vars are set
+router.get('/health', health);
 
 // Init payment — called by signup form when user clicks "Pay with Flutterwave"
 router.post('/init', initPayment);

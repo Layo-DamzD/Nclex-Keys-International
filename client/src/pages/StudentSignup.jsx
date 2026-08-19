@@ -203,17 +203,18 @@ const StudentSignup = () => {
   }, []);
 
   // ── Task 50 — fetch IP-locked price quote whenever package changes ──
-  // This hits /api/payment/quote?package=X — server reads CF-IPCountry to
-  // resolve the bucket, then returns the bucket's price for the picked package.
-  // The user-selected "Country" dropdown on the form does NOT affect this —
-  // only the IP-detected country drives the price.
+  // This hits /api/payment/quote?package=X&_t=<timestamp> — the _t cache-buster
+  // ensures Vercel's edge never serves a stale cached response from before
+  // the latest IP-detection fix deployed.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setPriceQuoteLoading(true);
       setPriceQuoteError('');
       try {
-        const res = await axios.get('/api/payment/quote', { params: { package: pickedPackage } });
+        const res = await axios.get('/api/payment/quote', {
+          params: { package: pickedPackage, _t: Date.now() }
+        });
         if (!cancelled) setPriceQuote(res.data);
       } catch (err) {
         if (!cancelled) {
@@ -271,7 +272,13 @@ const StudentSignup = () => {
       // Redirect to Flutterwave checkout
       window.location.href = paymentLink;
     } catch (error) {
-      setSignupError(error.response?.data?.message || error.message || 'Failed to start payment');
+      // Surface the actual error so user can see what went wrong (env var missing, Flutterwave rejected, etc.)
+      const errData = error.response?.data || {};
+      const errMessage = errData.message || error.message || 'Failed to start payment';
+      const errHint = errData.hint ? ` (${errData.hint})` : '';
+      const errDetail = errData.error ? ` — ${errData.error}` : '';
+      setSignupError(`${errMessage}${errHint}${errDetail}`);
+      console.error('[PAYMENT INIT] failed:', { status: error.response?.status, data: errData, message: errMessage });
       // Clean up the stash on error
       localStorage.removeItem(SIGNUP_FORM_STORAGE_KEY);
     } finally {

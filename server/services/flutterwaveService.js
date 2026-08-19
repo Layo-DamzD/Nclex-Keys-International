@@ -76,6 +76,13 @@ async function initPayment({ txRef, amount, currency, email, customerName, packa
   const body = JSON.stringify(payload);
 
   return new Promise((resolve, reject) => {
+    // ── 15-second timeout — if Flutterwave doesn't respond, fail fast
+    // (prevents Vercel's 60s proxy timeout from masking the real error) ──
+    const timeoutHandle = setTimeout(() => {
+      req.destroy(new Error('Flutterwave API timed out after 15 seconds'));
+      reject(new Error('Flutterwave API call timed out after 15 seconds. Check if FLW_SECRET_KEY is set correctly on Render.'));
+    }, 15000);
+
     const req = https.request(`${FLW_BASE}/payments`, {
       method: 'POST',
       headers: {
@@ -87,15 +94,18 @@ async function initPayment({ txRef, amount, currency, email, customerName, packa
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => {
+        clearTimeout(timeoutHandle);
         let json;
         try {
           json = JSON.parse(data);
         } catch (e) {
-          reject(new Error(`Failed to parse Flutterwave response: ${e.message}. Raw: ${data.slice(0, 500)}`));
+          reject(new Error(`Failed to parse Flutterwave response: ${e.message}. Raw response (first 500 chars): ${data.slice(0, 500)}`));
           return;
         }
         if (json.status !== 'success' || !json.data?.link) {
-          reject(new Error(`Flutterwave init failed: ${json.message || data}`));
+          // Surface the actual Flutterwave error message so we can debug
+          const flwMsg = json.message || '(no message)';
+          reject(new Error(`Flutterwave rejected the payment request. Status: ${json.status || 'unknown'}. Message: ${flwMsg}. Check FLW_SECRET_KEY is correctly set on Render.`));
           return;
         }
         resolve({
@@ -105,7 +115,10 @@ async function initPayment({ txRef, amount, currency, email, customerName, packa
       });
     });
 
-    req.on('error', (e) => reject(new Error(`Network error calling Flutterwave: ${e.message}`)));
+    req.on('error', (e) => {
+      clearTimeout(timeoutHandle);
+      reject(new Error(`Network error calling Flutterwave: ${e.message}`));
+    });
     req.write(body);
     req.end();
   });
