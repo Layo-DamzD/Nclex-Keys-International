@@ -202,14 +202,19 @@ const StudentSignup = () => {
     };
   }, []);
 
-  // ── Task 50 — fetch IP-locked price quote whenever package changes ──
-  // OPTIMIZATION: After the first /quote call, we cache the bucket locally.
-  // When the user switches packages, we compute the new price instantly from
-  // the price matrix without a network round-trip. This makes switching feel instant.
-  // We still re-fetch from the server periodically (every 5 min) to catch any
-   // server-side price matrix changes.
-  const bucketCacheRef = useRef(null); // { bucket, bucketLabel, ipCountry, ipSource, ts }
-  const BUCKET_CACHE_TTL_MS = 5 * 60 * 1000; // 5 min — match server cache TTL
+  // ── Task 50 — IP-locked pricing with client-side country detection ──
+  // Architecture: User → Cloudflare → Vercel → Cloudflare → Render.
+  // The second CF hop overwrites CF-IPCountry, and Vercel mangles X-Forwarded-For.
+  // So the BROWSER calls ipinfo.io directly (no proxy chain) to get the real
+  // country code, then sends it to the backend. This is the ONLY reliable method.
+  //
+  // Price switching is instant: after the first /quote call, the bucket is cached
+  // client-side. Subsequent package switches compute the price from the local
+  // matrix with zero network round-trips.
+
+  const bucketCacheRef = useRef(null); // { bucket, bucketLabel, ipCountry, ts }
+  const clientCountryRef = useRef(null); // ISO 2-letter code detected by browser
+  const BUCKET_CACHE_TTL_MS = 5 * 60 * 1000; // 5 min
 
   // Price matrix (mirrored from server config/pricing.js for instant client-side switching)
   const CLIENT_PRICE_MATRIX = {
@@ -218,7 +223,6 @@ const StudentSignup = () => {
     europe:        { general: { amount: 35,    currency: 'GBP' }, general_plus_one: { amount: 70,    currency: 'GBP' } },
     dollar:        { general: { amount: 60,    currency: 'USD' }, general_plus_one: { amount: 100,   currency: 'USD' } }
   };
-  const BUCKET_LABELS = { nigeria: 'Nigeria', other_africa: 'Other Africa', europe: 'Europe', dollar: 'Rest of World' };
   const CURRENCY_SYMBOLS = { NGN: '₦', GBP: '£', USD: '$' };
 
   function formatClientPrice(amount, currency) {
@@ -226,49 +230,71 @@ const StudentSignup = () => {
     return `${sym}${Number(amount).toLocaleString('en-US')} ${currency}`;
   }
 
+  // ── Detect country from browser (runs once on mount) ──
+  // Returns a promise that resolves with the 2-letter country code (or null).
+  // This runs in parallel with the first render — the quote effect awaits it.
+  const countryPromiseRef = useRef(null);
+  if (!countryPromiseRef.current) {
+    countryPromiseRef.current = (async () => {
+      try {
+        const res = await axios.get('https://ipinfo.io/json', { timeout: 5000 });
+        if (res.data?.country) {
+          const cc = res.data.country.toUpperCase();
+          clientCountryRef.current = cc;
+          return cc;
+        }
+      } catch (e) {
+        console.warn('[Quote] Client country detection failed:', e.message);
+      }
+      return null;
+    })();
+  }
+
   useEffect(() => {
     let cancelled = false;
 
-    // If we have a fresh bucket cache, compute price instantly (no network call)
-    if (bucketCacheRef.current && (Date.now() - bucketCacheRef.current.ts) < BUCKET_CACHE_TTL_MS) {
-      const { bucket, bucketLabel, ipCountry, ipSource } = bucketCacheRef.current;
-      const price = CLIENT_PRICE_MATRIX[bucket]?.[pickedPackage];
-      if (price) {
-        setPriceQuote({
-          ipCountry: ipCountry || 'unknown',
-          ipSource: 'client-cache',
-          bucket,
-          bucketLabel,
-          package: pickedPackage,
-          packageLabel: pickedPackage === 'general' ? 'General Class' : 'General Class Plus a Personal Tutor',
-          amount: price.amount,
-          currency: price.currency,
-          formattedPrice: formatClientPrice(price.amount, price.currency),
-          durationDays: 30
-        });
-        setPriceQuoteLoading(false);
-        setPriceQuoteError('');
-        return;
-      }
-    }
-
-    // No cache or cache expired — fetch from server
     (async () => {
+      // Wait for client country detection (resolves quickly, ~200ms)
+      const detectedCountry = await countryPromiseRef.current;
+      if (cancelled) return;
+
+      // If we have a fresh bucket cache, compute price instantly (no network call)
+      if (bucketCacheRef.current && (Date.now() - bucketCacheRef.current.ts) < BUCKET_CACHE_TTL_MS) {
+        const { bucket, bucketLabel, ipCountry } = bucketCacheRef.current;
+        const price = CLIENT_PRICE_MATRIX[bucket]?.[pickedPackage];
+        if (price) {
+          setPriceQuote({
+            ipCountry: ipCountry || 'unknown',
+            ipSource: 'client-cache',
+            bucket,
+            bucketLabel,
+            package: pickedPackage,
+            packageLabel: pickedPackage === 'general' ? 'General Class' : 'General Class Plus a Personal Tutor',
+            amount: price.amount,
+            currency: price.currency,
+            formattedPrice: formatClientPrice(price.amount, price.currency),
+            durationDays: 30
+          });
+          setPriceQuoteLoading(false);
+          setPriceQuoteError('');
+          return;
+        }
+      }
+
+      // Fetch from server, passing client-detected country
       setPriceQuoteLoading(true);
       setPriceQuoteError('');
       try {
-        const res = await axios.get('/api/payment/quote', {
-          params: { package: pickedPackage, _t: Date.now() }
-        });
+        const params = { package: pickedPackage, _t: Date.now() };
+        if (detectedCountry) params.detected_country = detectedCountry;
+        const res = await axios.get('/api/payment/quote', { params });
         if (!cancelled) {
           const data = res.data;
           setPriceQuote(data);
-          // Cache the bucket for instant future switches
           bucketCacheRef.current = {
             bucket: data.bucket,
             bucketLabel: data.bucketLabel,
             ipCountry: data.ipCountry,
-            ipSource: data.ipSource,
             ts: Date.now()
           };
         }
@@ -280,6 +306,7 @@ const StudentSignup = () => {
         if (!cancelled) setPriceQuoteLoading(false);
       }
     })();
+
     return () => { cancelled = true; };
   }, [pickedPackage]);
 
@@ -312,7 +339,8 @@ const StudentSignup = () => {
         email: data.email,
         name: `${data.firstName} ${data.lastName}`,
         package: data.package,
-        country: data.country  // cosmetic only — server ignores this for pricing
+        country: data.country,  // cosmetic only — server ignores this for pricing
+        detected_country: clientCountryRef.current || undefined  // real IP-detected country from browser
       });
 
       const { paymentLink, txRef } = response.data;

@@ -55,52 +55,39 @@ const _ipCache = new Map(); // ip -> { country, source, ts, ipinfoRaw }
 const IP_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 async function getIpCountry(req) {
-  // ── Priority chain for IP country detection ──
-  // Architecture: User (Nigeria) → Cloudflare → Vercel → Render
-  // Problem: Vercel rewrites X-Forwarded-For, so the first IP may be Vercel/CF proxy, not the user.
-  // Solution: Use CF-IPCountry (set by Cloudflare at the edge, sees real user IP) as PRIMARY,
-  // fall back to ipinfo.io lookup on the XFF IP, then fail-closed to dollar bucket.
+  // ── Server-side IP country detection (fallback only) ──
+  // Architecture: User → Cloudflare (domain) → Vercel → Cloudflare (Render) → Render
+  // PROBLEM: Second CF hop OVERWRITES CF-IPCountry with Vercel's server location.
+  // Vercel rewrites X-Forwarded-For. Server-side detection is unreliable.
+  //
+  // The PRIMARY method is client-side: browser calls ipinfo.io directly
+  // (no proxy chain) and passes country via detected_country param.
+  // This function handles server-side fallback only.
 
-  // ── Step 0: Extract client IP (for caching + ipinfo fallback) ──
   const xff = req.headers['x-forwarded-for'];
   const ip = (xff ? String(xff).split(',')[0].trim() : null)
     || req.socket?.remoteAddress
     || '';
 
-  // Skip lookup for local / loopback IPs (development)
   if (!ip || ip === '::1' || ip === '127.0.0.1' || ip === '::ffff:127.0.0.1') {
     return { country: null, source: 'none', ip: '' };
   }
 
-  // ── Check in-memory cache (speeds up repeated /quote calls when user switches package) ──
   const cached = _ipCache.get(ip);
   if (cached && (Date.now() - cached.ts) < IP_CACHE_TTL_MS) {
-    return {
-      country: cached.country,
-      source: 'cache',
-      ip,
-      ipinfoRaw: cached.ipinfoRaw
-    };
+    return { country: cached.country, source: 'cache', ip, ipinfoRaw: cached.ipinfoRaw };
   }
 
-  // ── Primary: CF-IPCountry header (Cloudflare GeoIP at the edge) ──
-  // This is the MOST reliable source in our architecture because Cloudflare
-  // sees the user's real IP directly, before any Vercel proxy rewriting.
-  // It's a 2-letter ISO code (e.g. "NG", "US", "GB") with ~99.8% accuracy.
+  // CF-IPCountry: only reliable with a SINGLE CF hop (e.g. direct Render access)
   const cfCountry = req.headers['cf-ipcountry'];
   if (cfCountry && /^[A-Z]{2}$/i.test(cfCountry.trim())) {
     const country = cfCountry.trim().toUpperCase();
     _ipCache.set(ip, { country, source: 'cf-ipcountry', ts: Date.now(), ipinfoRaw: null });
-    if (_ipCache.size > 1000) {
-      const oldestKey = _ipCache.keys().next().value;
-      _ipCache.delete(oldestKey);
-    }
+    if (_ipCache.size > 1000) { _ipCache.delete(_ipCache.keys().next().value); }
     return { country, source: 'cf-ipcountry', ip };
   }
 
-  // ── Fallback: ipinfo.io (MaxMind GeoIP2) ──
-  // Used when there's no Cloudflare in front (e.g. direct Render access).
-  // Free tier = 50k req/month without token.
+  // ipinfo.io fallback
   try {
     const https = require('https');
     const tokenParam = process.env.IPINFO_TOKEN ? `?token=${process.env.IPINFO_TOKEN}` : '';
@@ -108,9 +95,7 @@ async function getIpCountry(req) {
       const r = https.get(`https://ipinfo.io/${encodeURIComponent(ip)}/json${tokenParam}`, { timeout: 5000 }, (res) => {
         let data = '';
         res.on('data', c => data += c);
-        res.on('end', () => {
-          try { resolve(JSON.parse(data)); } catch { resolve(null); }
-        });
+        res.on('end', () => { try { resolve(JSON.parse(data)); } catch { resolve(null); } });
       });
       r.on('error', () => resolve(null));
       r.on('timeout', () => { r.destroy(); resolve(null); });
@@ -118,18 +103,33 @@ async function getIpCountry(req) {
     if (lookupResult && lookupResult.country && lookupResult.country.length === 2) {
       const country = lookupResult.country.toUpperCase();
       _ipCache.set(ip, { country, source: 'ipinfo', ts: Date.now(), ipinfoRaw: lookupResult });
-      if (_ipCache.size > 1000) {
-        const oldestKey = _ipCache.keys().next().value;
-        _ipCache.delete(oldestKey);
-      }
+      if (_ipCache.size > 1000) { _ipCache.delete(_ipCache.keys().next().value); }
       return { country, source: 'ipinfo', ip, ipinfoRaw: lookupResult };
     }
   } catch (e) {
     console.warn('[IP] ipinfo lookup failed:', e.message);
   }
 
-  // ── No fallback — if both sources fail, default to dollar bucket ($60/$100, fail-closed) ──
   return { country: null, source: 'all_failed', ip };
+}
+
+/**
+ * Resolve country: client-detected (PRIMARY) > server-side (fallback).
+ * @param {object} req - Express request
+ * @param {string} clientCountry - 2-letter ISO code from browser ipinfo.io call
+ * @returns {Promise<{country, source, ip}>}
+ */
+async function resolveCountry(req, clientCountry) {
+  // Client-detected country is the most reliable (browser → ipinfo.io, no proxies)
+  if (clientCountry && /^[A-Z]{2}$/i.test(clientCountry.trim())) {
+    return {
+      country: clientCountry.trim().toUpperCase(),
+      source: 'client-ipinfo',
+      ip: ''
+    };
+  }
+  // Fall back to server-side detection
+  return getIpCountry(req);
 }
 
 /**
@@ -253,7 +253,7 @@ function emailExactRegex(emailStr) {
 // ─────────────────────────────────────────────────────────────────────
 exports.initPayment = async (req, res) => {
   try {
-    const { email, name, package: pkg, country: cosmeticCountry } = req.body;
+    const { email, name, package: pkg, country: cosmeticCountry, detected_country } = req.body;
 
     // Validate
     if (!email || !name || !pkg) {
@@ -277,8 +277,8 @@ exports.initPayment = async (req, res) => {
     }
 
     // ── IP-locked pricing ──
-    // Resolve bucket from IP, NOT from the user-selected country dropdown.
-    const { country: ipCountry, source: ipSource, ip } = await getIpCountry(req);
+    // Resolve bucket from client-detected country (PRIMARY) or server-side IP (fallback).
+    const { country: ipCountry, source: ipSource, ip } = await resolveCountry(req, detected_country);
     const bucket = ipCountry ? mapCountryToBucket(ipCountry) : 'dollar'; // fail-closed → highest tier
     const price = getPrice(bucket, pkg);
 
@@ -588,13 +588,14 @@ exports.getPaymentStatus = async (req, res) => {
 exports.getQuote = async (req, res) => {
   try {
     const pkg = req.query.package;
+    const detectedCountry = req.query.detected_country;
     if (!pkg || !isValidPackage(pkg)) {
       return res.status(400).json({
         message: `Invalid package. Valid: ${Object.keys(PACKAGES).join(', ')}`
       });
     }
 
-    const { country: ipCountry, source: ipSource } = await getIpCountry(req);
+    const { country: ipCountry, source: ipSource } = await resolveCountry(req, detectedCountry);
     const bucket = ipCountry ? mapCountryToBucket(ipCountry) : 'dollar';
     const price = getPrice(bucket, pkg);
 
