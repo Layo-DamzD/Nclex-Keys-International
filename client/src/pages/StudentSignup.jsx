@@ -695,9 +695,9 @@ const StudentSignup = () => {
                     disabled={loading || priceQuoteLoading}
                   >
                     {loading ? (
-                      <><i className="fas fa-spinner fa-spin me-2" /> Starting payment…</>
+                      <><i className="fas fa-spinner fa-spin me-2" /> Processing payment…</>
                     ) : (
-                      <><i className="fas fa-credit-card me-2" /> Pay {priceQuote?.formattedPrice || ''} with Flutterwave</>
+                      <><i className="fas fa-lock me-2" /> Pay {priceQuote?.formattedPrice || ''}</>
                     )}
                   </button>
                 </form>
