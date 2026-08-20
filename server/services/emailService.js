@@ -1712,6 +1712,8 @@ const sendNewStudentSignupAdminEmail = async ({
   to,
   studentName,
   studentEmail,
+  studentPhone,
+  studentProgram,
   packageLabel,
   bucketLabel,
   amount,
@@ -1736,6 +1738,8 @@ const sendNewStudentSignupAdminEmail = async ({
     'Student details:',
     `  Name:                  ${studentName}`,
     `  Email:                 ${studentEmail}`,
+    `  Phone:                 ${studentPhone || '(not provided)'}`,
+    `  Program:               ${studentProgram || '(not provided)'}`,
     `  Package:               ${packageLabel}${isPlusTutor ? ' (includes personal tutor — assign a tutor)' : ''}`,
     `  Pricing bucket:        ${bucketLabel}`,
     `  Amount paid:           ${Number(amount).toLocaleString()} ${currency}`,
@@ -1763,6 +1767,8 @@ const sendNewStudentSignupAdminEmail = async ({
       <table style="margin:12px 0;border-collapse:collapse;">
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Name:</td><td>${studentName}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Email:</td><td><a href="mailto:${studentEmail}">${studentEmail}</a></td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Phone:</td><td><a href="tel:${studentPhone}">${studentPhone || '(not provided)'}</a></td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Program:</td><td>${studentProgram || '(not provided)'}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Package:</td><td>${packageLabel}${isPlusTutor ? ' <span style="color:#dc2626;font-weight:bold;">(includes personal tutor — assign a tutor)</span>' : ''}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Pricing bucket:</td><td>${bucketLabel}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Amount paid:</td><td><strong>${Number(amount).toLocaleString()} ${currency}</strong></td></tr>

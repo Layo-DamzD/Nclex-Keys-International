@@ -552,13 +552,14 @@ const StudentSignup = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-bold">Phone Number (optional)</label>
+                    <label className="form-label fw-bold">Phone Number <span className="text-danger">*</span></label>
                     <input
                       type="tel"
-                      className="form-control"
+                      className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
                       autoComplete="tel"
-                      {...register('phone')}
+                      {...register('phone', { required: 'Phone number is required' })}
                     />
+                    {errors.phone && <div className="invalid-feedback d-block">{errors.phone.message}</div>}
                   </div>
 
                   <div className="mb-3">
