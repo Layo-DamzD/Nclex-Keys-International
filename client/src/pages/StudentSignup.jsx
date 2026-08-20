@@ -593,8 +593,10 @@ const StudentSignup = () => {
                     <label className="form-label fw-bold">Package <span className="text-danger">*</span></label>
                     <select
                       className={`form-control ${errors.package ? 'is-invalid' : ''}`}
-                      {...register('package', { required: 'Please pick a package' })}
-                      onChange={(e) => setPackagePicked(e.target.value)}
+                      {...register('package', {
+                        required: 'Please pick a package',
+                        onChange: (e) => setPackagePicked(e.target.value)
+                      })}
                       defaultValue=""
                     >
                       <option value="">Select package</option>
