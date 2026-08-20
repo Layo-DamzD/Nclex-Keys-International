@@ -120,7 +120,18 @@ async function getIpCountry(req) {
  * @returns {Promise<{country, source, ip}>}
  */
 async function resolveCountry(req, clientCountry) {
-  // Client-detected country is the most reliable (browser → ipinfo.io, no proxies)
+  // Priority 1: X-Client-Country (set by Vercel Edge Middleware from CF-IPCountry
+  // before Render's Cloudflare overwrites it)
+  const xClientCountry = req.headers['x-client-country'];
+  if (xClientCountry && /^[A-Z]{2}$/i.test(xClientCountry.trim())) {
+    return {
+      country: xClientCountry.trim().toUpperCase(),
+      source: 'vercel-edge-cf',
+      ip: ''
+    };
+  }
+
+  // Priority 2: Client-detected country (browser calls ipinfo.io directly, no proxies)
   if (clientCountry && /^[A-Z]{2}$/i.test(clientCountry.trim())) {
     return {
       country: clientCountry.trim().toUpperCase(),
@@ -128,7 +139,7 @@ async function resolveCountry(req, clientCountry) {
       ip: ''
     };
   }
-  // Fall back to server-side detection
+  // Priority 3: Server-side detection (unreliable in double-Cloudflare setup)
   return getIpCountry(req);
 }
 
@@ -197,6 +208,7 @@ exports.health = async (req, res) => {
  */
 exports.debugIp = async (req, res) => {
   const ipHeaders = {
+    'x-client-country': req.headers['x-client-country'] || null,
     'x-forwarded-for': req.headers['x-forwarded-for'] || null,
     'x-real-ip': req.headers['x-real-ip'] || null,
     'cf-connecting-ip': req.headers['cf-connecting-ip'] || null,
@@ -207,7 +219,7 @@ exports.debugIp = async (req, res) => {
     'x-client-ip': req.headers['x-client-ip'] || null,
     'socket.remoteAddress': req.socket?.remoteAddress || null
   };
-  const detection = await getIpCountry(req);
+  const detection = await resolveCountry(req, req.query.detected_country);
   const bucket = detection.country ? mapCountryToBucket(detection.country) : 'dollar';
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
   res.json({
