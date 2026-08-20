@@ -576,32 +576,48 @@ exports.flutterwaveWebhook = async (req, res) => {
 // ─────────────────────────────────────────────────────────────────────
 // GET /api/payment/status/:txRef
 // ─────────────────────────────────────────────────────────────────────
-// Proactive verification: if the payment is still "pending" and was created
-// more than 10 seconds ago, this endpoint calls Flutterwave's transaction
-// lookup API directly by tx_ref (instead of only waiting for the webhook).
-// This eliminates the ~1-minute delay users see when the webhook is slow,
-// missing, or misconfigured (e.g. test keys + live webhook only).
+// Proactive verification: if the payment is still "pending", this endpoint
+// calls Flutterwave directly to verify the transaction. Two triggers:
+//   1. Client passes ?flw_tx_id=X (from Flutterwave redirect URL) → verify
+//      IMMEDIATELY on the first request. This is the fastest path.
+//   2. No flw_tx_id but payment has been pending >10s → look up via
+//      getTransactionByRef (fallback for when redirect params are missing).
+// This eliminates the delay when the webhook is slow, missing, or
+// misconfigured (e.g. test keys + live webhook only).
 exports.getPaymentStatus = async (req, res) => {
   try {
     const { txRef } = req.params;
+    const clientFlwTxId = req.query.flw_tx_id;
     const payment = await Payment.findOne({ txRef }).lean();
     if (!payment) {
       return res.status(404).json({ message: 'Payment not found' });
     }
 
-    // ── Proactive verification fallback ──
-    // If still pending after 10s and we haven't tried yet, look up the
-    // transaction directly from Flutterwave by our tx_ref. This works even
-    // when the webhook is not configured (e.g. test keys with no test webhook).
-    if (
+    // ── Proactive verification ──
+    const shouldVerifyNow =
       payment.status === 'pending' &&
       !_proactiveVerifyAttempted.has(txRef) &&
-      (Date.now() - new Date(payment.createdAt).getTime()) > 10000
-    ) {
+      (clientFlwTxId || (Date.now() - new Date(payment.createdAt).getTime()) > 10000);
+
+    if (shouldVerifyNow) {
       _proactiveVerifyAttempted.add(txRef);
-      console.log(`[STATUS] Payment ${txRef} still pending after 10s — proactively verifying via Flutterwave`);
+      const txIdToVerify = clientFlwTxId || payment.flutterwaveTxId;
+      console.log(
+        `[STATUS] Proactively verifying ${txRef}` +
+        (clientFlwTxId ? ` (client-provided txId: ${clientFlwTxId})` : ' (10s elapsed, using getTransactionByRef)')
+      );
+
       try {
-        const lookup = await flutterwaveService.getTransactionByRef(txRef);
+        let lookup = null;
+
+        if (txIdToVerify) {
+          // Fast path: verify directly using the transaction ID
+          lookup = await flutterwaveService.verifyTransaction(txIdToVerify);
+        } else {
+          // Slow path: look up by our tx_ref
+          lookup = await flutterwaveService.getTransactionByRef(txRef);
+        }
+
         if (lookup && lookup.status === 'successful') {
           // Amount/currency sanity check (same as webhook)
           if (
@@ -701,7 +717,7 @@ exports.getPaymentStatus = async (req, res) => {
             capturedAt: updated.capturedAt
           });
         }
-        // lookup is null = transaction not found yet (user hasn't paid), return pending as-is
+        // lookup is null = transaction not found yet, return pending as-is
       } catch (verifyErr) {
         // Don't fail the status endpoint — just log and return the current status
         console.warn(`[STATUS] Proactive verify failed for ${txRef}:`, verifyErr.message);

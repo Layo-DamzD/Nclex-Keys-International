@@ -38,6 +38,9 @@ const SignupVerify = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const txRef = searchParams.get('ref');
+  // Flutterwave appends transaction_id to the redirect URL — use this for
+  // instant verification instead of waiting for the slow webhook.
+  const flwTxId = searchParams.get('transaction_id');
 
   const [paymentStatus, setPaymentStatus] = useState('loading'); // loading | pending | captured | failed | cancelled | not_found | no_ref
   const [paymentRecord, setPaymentRecord] = useState(null);
@@ -61,7 +64,10 @@ const SignupVerify = () => {
 
     const checkStatus = async () => {
       try {
-        const res = await axios.get(`/api/payment/status/${txRef}`);
+        // Pass Flutterwave's transaction_id so the server can verify
+        // immediately instead of waiting for the webhook
+        const params = flwTxId ? { flw_tx_id: flwTxId } : {};
+        const res = await axios.get(`/api/payment/status/${txRef}`, { params });
         if (cancelled) return;
 
         failedPollAttemptsRef.current = 0; // reset on successful fetch
@@ -101,8 +107,10 @@ const SignupVerify = () => {
       }
     };
 
-    // Initial check immediately
+    // Initial check immediately — first call includes flw_tx_id
+    // so the server verifies with Flutterwave right away
     checkStatus();
+    // Subsequent polls don't need flw_tx_id (server caches the result)
     intervalRef.current = setInterval(checkStatus, POLL_INTERVAL_MS);
 
     return () => {
