@@ -55,11 +55,13 @@ const _ipCache = new Map(); // ip -> { country, source, ts, ipinfoRaw }
 const IP_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 async function getIpCountry(req) {
-  // ── Removed CF-Connecting-IP entirely (per user request "remove cf for now completely") ──
-  // CF-Connecting-IP can be unreliable in multi-hop setups (user → CF → Vercel → CF → Render)
-  // where the LAST CF hop overwrites the original user's IP with the intermediate proxy IP.
-  // Instead: read X-Forwarded-For (first IP = original client), fall back to socket IP.
+  // ── Priority chain for IP country detection ──
+  // Architecture: User (Nigeria) → Cloudflare → Vercel → Render
+  // Problem: Vercel rewrites X-Forwarded-For, so the first IP may be Vercel/CF proxy, not the user.
+  // Solution: Use CF-IPCountry (set by Cloudflare at the edge, sees real user IP) as PRIMARY,
+  // fall back to ipinfo.io lookup on the XFF IP, then fail-closed to dollar bucket.
 
+  // ── Step 0: Extract client IP (for caching + ipinfo fallback) ──
   const xff = req.headers['x-forwarded-for'];
   const ip = (xff ? String(xff).split(',')[0].trim() : null)
     || req.socket?.remoteAddress
@@ -81,8 +83,23 @@ async function getIpCountry(req) {
     };
   }
 
-  // ── Primary: ipinfo.io ──
-  // Uses MaxMind GeoIP2 data, generally more accurate for mobile/ISP routing.
+  // ── Primary: CF-IPCountry header (Cloudflare GeoIP at the edge) ──
+  // This is the MOST reliable source in our architecture because Cloudflare
+  // sees the user's real IP directly, before any Vercel proxy rewriting.
+  // It's a 2-letter ISO code (e.g. "NG", "US", "GB") with ~99.8% accuracy.
+  const cfCountry = req.headers['cf-ipcountry'];
+  if (cfCountry && /^[A-Z]{2}$/i.test(cfCountry.trim())) {
+    const country = cfCountry.trim().toUpperCase();
+    _ipCache.set(ip, { country, source: 'cf-ipcountry', ts: Date.now(), ipinfoRaw: null });
+    if (_ipCache.size > 1000) {
+      const oldestKey = _ipCache.keys().next().value;
+      _ipCache.delete(oldestKey);
+    }
+    return { country, source: 'cf-ipcountry', ip };
+  }
+
+  // ── Fallback: ipinfo.io (MaxMind GeoIP2) ──
+  // Used when there's no Cloudflare in front (e.g. direct Render access).
   // Free tier = 50k req/month without token.
   try {
     const https = require('https');
@@ -100,9 +117,7 @@ async function getIpCountry(req) {
     });
     if (lookupResult && lookupResult.country && lookupResult.country.length === 2) {
       const country = lookupResult.country.toUpperCase();
-      // Cache the result
       _ipCache.set(ip, { country, source: 'ipinfo', ts: Date.now(), ipinfoRaw: lookupResult });
-      // Trim cache to last 1000 entries to prevent memory leak
       if (_ipCache.size > 1000) {
         const oldestKey = _ipCache.keys().next().value;
         _ipCache.delete(oldestKey);
@@ -113,8 +128,8 @@ async function getIpCountry(req) {
     console.warn('[IP] ipinfo lookup failed:', e.message);
   }
 
-  // ── No fallback — if ipinfo fails, default to dollar bucket ($60/$100, fail-closed) ──
-  return { country: null, source: 'ipinfo_failed', ip };
+  // ── No fallback — if both sources fail, default to dollar bucket ($60/$100, fail-closed) ──
+  return { country: null, source: 'all_failed', ip };
 }
 
 /**

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -203,11 +203,56 @@ const StudentSignup = () => {
   }, []);
 
   // ── Task 50 — fetch IP-locked price quote whenever package changes ──
-  // This hits /api/payment/quote?package=X&_t=<timestamp> — the _t cache-buster
-  // ensures Vercel's edge never serves a stale cached response from before
-  // the latest IP-detection fix deployed.
+  // OPTIMIZATION: After the first /quote call, we cache the bucket locally.
+  // When the user switches packages, we compute the new price instantly from
+  // the price matrix without a network round-trip. This makes switching feel instant.
+  // We still re-fetch from the server periodically (every 5 min) to catch any
+   // server-side price matrix changes.
+  const bucketCacheRef = useRef(null); // { bucket, bucketLabel, ipCountry, ipSource, ts }
+  const BUCKET_CACHE_TTL_MS = 5 * 60 * 1000; // 5 min — match server cache TTL
+
+  // Price matrix (mirrored from server config/pricing.js for instant client-side switching)
+  const CLIENT_PRICE_MATRIX = {
+    nigeria:       { general: { amount: 30000, currency: 'NGN' }, general_plus_one: { amount: 60000, currency: 'NGN' } },
+    other_africa:  { general: { amount: 50,    currency: 'USD' }, general_plus_one: { amount: 80,    currency: 'USD' } },
+    europe:        { general: { amount: 35,    currency: 'GBP' }, general_plus_one: { amount: 70,    currency: 'GBP' } },
+    dollar:        { general: { amount: 60,    currency: 'USD' }, general_plus_one: { amount: 100,   currency: 'USD' } }
+  };
+  const BUCKET_LABELS = { nigeria: 'Nigeria', other_africa: 'Other Africa', europe: 'Europe', dollar: 'Rest of World' };
+  const CURRENCY_SYMBOLS = { NGN: '₦', GBP: '£', USD: '$' };
+
+  function formatClientPrice(amount, currency) {
+    const sym = CURRENCY_SYMBOLS[currency] || '';
+    return `${sym}${Number(amount).toLocaleString('en-US')} ${currency}`;
+  }
+
   useEffect(() => {
     let cancelled = false;
+
+    // If we have a fresh bucket cache, compute price instantly (no network call)
+    if (bucketCacheRef.current && (Date.now() - bucketCacheRef.current.ts) < BUCKET_CACHE_TTL_MS) {
+      const { bucket, bucketLabel, ipCountry, ipSource } = bucketCacheRef.current;
+      const price = CLIENT_PRICE_MATRIX[bucket]?.[pickedPackage];
+      if (price) {
+        setPriceQuote({
+          ipCountry: ipCountry || 'unknown',
+          ipSource: 'client-cache',
+          bucket,
+          bucketLabel,
+          package: pickedPackage,
+          packageLabel: pickedPackage === 'general' ? 'General Class' : 'General Class Plus a Personal Tutor',
+          amount: price.amount,
+          currency: price.currency,
+          formattedPrice: formatClientPrice(price.amount, price.currency),
+          durationDays: 30
+        });
+        setPriceQuoteLoading(false);
+        setPriceQuoteError('');
+        return;
+      }
+    }
+
+    // No cache or cache expired — fetch from server
     (async () => {
       setPriceQuoteLoading(true);
       setPriceQuoteError('');
@@ -215,7 +260,18 @@ const StudentSignup = () => {
         const res = await axios.get('/api/payment/quote', {
           params: { package: pickedPackage, _t: Date.now() }
         });
-        if (!cancelled) setPriceQuote(res.data);
+        if (!cancelled) {
+          const data = res.data;
+          setPriceQuote(data);
+          // Cache the bucket for instant future switches
+          bucketCacheRef.current = {
+            bucket: data.bucket,
+            bucketLabel: data.bucketLabel,
+            ipCountry: data.ipCountry,
+            ipSource: data.ipSource,
+            ts: Date.now()
+          };
+        }
       } catch (err) {
         if (!cancelled) {
           setPriceQuoteError(err.response?.data?.message || 'Could not load pricing. Please refresh.');
