@@ -6,6 +6,7 @@
  * Endpoints used:
  *   POST /v3/payments                  — initialize standard payment
  *   GET  /v3/transactions/:id/verify   — verify transaction after webhook
+ *   GET  /v3/transactions?tx_ref=X     — look up transaction by our reference
  *
  * Webhook signature:
  *   Flutterwave sends the secret hash (set in your dashboard) in the
@@ -133,6 +134,13 @@ async function initPayment({ txRef, amount, currency, email, customerName, packa
  */
 async function verifyTransaction(txId) {
   return new Promise((resolve, reject) => {
+    // ── 15-second timeout — same as initPayment ──
+    // Prevents a hung Flutterwave API call from blocking the webhook
+    // processing pipeline (which delays the user seeing "Payment received!").
+    const timeoutHandle = setTimeout(() => {
+      req.destroy(new Error('Flutterwave verify API timed out after 15 seconds'));
+    }, 15000);
+
     const req = https.request(`${FLW_BASE}/transactions/${encodeURIComponent(txId)}/verify`, {
       method: 'GET',
       headers: {
@@ -143,6 +151,7 @@ async function verifyTransaction(txId) {
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => {
+        clearTimeout(timeoutHandle);
         let json;
         try {
           json = JSON.parse(data);
@@ -167,7 +176,73 @@ async function verifyTransaction(txId) {
       });
     });
 
-    req.on('error', (e) => reject(new Error(`Network error verifying Flutterwave: ${e.message}`)));
+    req.on('error', (e) => {
+      clearTimeout(timeoutHandle);
+      reject(new Error(`Network error verifying Flutterwave: ${e.message}`));
+    });
+    req.end();
+  });
+}
+
+/**
+ * Look up a transaction by our tx_ref (used for proactive verification
+ * in the status endpoint, so we don't depend on the webhook having fired).
+ *
+ * Flutterwave API: GET /v3/transactions?tx_ref=NCX-XXXXXX
+ * Returns the first matching transaction.
+ *
+ * @param {string} txRef — our reference code (NCX-XXXXXX)
+ * @returns {Promise<{status, amount, currency, txId, txRef, customerEmail, flwRef, createdAt}|null>}
+ */
+async function getTransactionByRef(txRef) {
+  return new Promise((resolve, reject) => {
+    const timeoutHandle = setTimeout(() => {
+      req.destroy(new Error('Flutterwave transaction lookup timed out after 15 seconds'));
+    }, 15000);
+
+    const url = `${FLW_BASE}/transactions?tx_ref=${encodeURIComponent(txRef)}`;
+    const req = https.request(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${getSecretKey()}`,
+        'Content-Type': 'application/json'
+      }
+    }, (res) => {
+      let data = '';
+      res.on('data', chunk => data += chunk);
+      res.on('end', () => {
+        clearTimeout(timeoutHandle);
+        let json;
+        try {
+          json = JSON.parse(data);
+        } catch (e) {
+          reject(new Error(`Failed to parse Flutterwave lookup response: ${e.message}`));
+          return;
+        }
+        if (json.status !== 'success' || !json.data || !json.data.length) {
+          // No transaction found yet (user hasn't paid)
+          resolve(null);
+          return;
+        }
+        // Take the first (most recent) transaction for this ref
+        const tx = json.data[0];
+        resolve({
+          status: tx.status,             // "successful" | "cancelled" | "failed"
+          amount: tx.amount,
+          currency: tx.currency,
+          txId: tx.id,
+          txRef: tx.tx_ref,
+          customerEmail: tx.customer?.email,
+          flwRef: tx.flw_ref,
+          createdAt: tx.created_at
+        });
+      });
+    });
+
+    req.on('error', (e) => {
+      clearTimeout(timeoutHandle);
+      reject(new Error(`Network error looking up Flutterwave transaction: ${e.message}`));
+    });
     req.end();
   });
 }
@@ -198,6 +273,7 @@ function verifyWebhookSignature(signatureHeader) {
 module.exports = {
   initPayment,
   verifyTransaction,
+  getTransactionByRef,
   verifyWebhookSignature,
   getSecretKey,
   getFrontendUrl

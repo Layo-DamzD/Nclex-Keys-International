@@ -30,6 +30,12 @@ const { mapCountryToBucket } = require('../config/countryBuckets');
 const flutterwaveService = require('../services/flutterwaveService');
 const { sendStudentOtpEmail, isEmailConfigured } = require('../services/emailService');
 
+// In-memory guard: track which txRefs we've already attempted proactive
+// verification for, so we don't hammer Flutterwave on every 3s poll.
+const _proactiveVerifyAttempted = new Set();
+// Clean up old entries every 30 minutes to prevent memory leak
+setInterval(() => { _proactiveVerifyAttempted.clear(); }, 30 * 60 * 1000);
+
 // ─────────────────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────────────────
@@ -570,6 +576,11 @@ exports.flutterwaveWebhook = async (req, res) => {
 // ─────────────────────────────────────────────────────────────────────
 // GET /api/payment/status/:txRef
 // ─────────────────────────────────────────────────────────────────────
+// Proactive verification: if the payment is still "pending" and was created
+// more than 10 seconds ago, this endpoint calls Flutterwave's transaction
+// lookup API directly by tx_ref (instead of only waiting for the webhook).
+// This eliminates the ~1-minute delay users see when the webhook is slow,
+// missing, or misconfigured (e.g. test keys + live webhook only).
 exports.getPaymentStatus = async (req, res) => {
   try {
     const { txRef } = req.params;
@@ -577,6 +588,126 @@ exports.getPaymentStatus = async (req, res) => {
     if (!payment) {
       return res.status(404).json({ message: 'Payment not found' });
     }
+
+    // ── Proactive verification fallback ──
+    // If still pending after 10s and we haven't tried yet, look up the
+    // transaction directly from Flutterwave by our tx_ref. This works even
+    // when the webhook is not configured (e.g. test keys with no test webhook).
+    if (
+      payment.status === 'pending' &&
+      !_proactiveVerifyAttempted.has(txRef) &&
+      (Date.now() - new Date(payment.createdAt).getTime()) > 10000
+    ) {
+      _proactiveVerifyAttempted.add(txRef);
+      console.log(`[STATUS] Payment ${txRef} still pending after 10s — proactively verifying via Flutterwave`);
+      try {
+        const lookup = await flutterwaveService.getTransactionByRef(txRef);
+        if (lookup && lookup.status === 'successful') {
+          // Amount/currency sanity check (same as webhook)
+          if (
+            Number(lookup.amount) === Number(payment.amount) &&
+            String(lookup.currency).toUpperCase() === String(payment.currency).toUpperCase()
+          ) {
+            // Mark captured atomically (webhook may also race to do this)
+            await Payment.updateOne(
+              { txRef, status: 'pending' },
+              {
+                $set: {
+                  status: 'captured',
+                  flutterwaveTxId: String(lookup.txId || payment.flutterwaveTxId),
+                  capturedAt: new Date()
+                }
+              }
+            );
+            console.log(`[STATUS] Proactively captured payment ${txRef}`);
+
+            // Send OTP email (duplicate OTPs are harmless — user uses the latest one)
+            if (isEmailConfigured()) {
+              const otp = String(Math.floor(100000 + Math.random() * 900000));
+              const hashedOtp = await bcrypt.hash(otp, 10);
+              const otpExpiry = Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000;
+
+              let pendingUser = await User.findOne({ email: emailExactRegex(payment.email) });
+              if (pendingUser && pendingUser.role === 'student' && pendingUser.emailVerified) {
+                // Already verified — treat as renewal, skip OTP
+              } else if (pendingUser) {
+                pendingUser.emailVerificationCode = hashedOtp;
+                pendingUser.emailVerificationExpire = otpExpiry;
+                pendingUser.emailVerified = false;
+                pendingUser.paymentStatus = 'captured';
+                pendingUser.paymentRefCode = payment.txRef;
+                pendingUser.paymentConfirmedAt = new Date();
+                pendingUser.flutterwaveTxId = String(lookup.txId || payment.flutterwaveTxId);
+                pendingUser.ipCountry = payment.ipCountry;
+                pendingUser.countryBucket = payment.bucket;
+                pendingUser.package = payment.package;
+                await pendingUser.save();
+              } else {
+                await User.create({
+                  email: payment.email,
+                  emailVerificationCode: hashedOtp,
+                  emailVerificationExpire: otpExpiry,
+                  role: 'student',
+                  name: 'Pending Verification',
+                  password: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10),
+                  emailVerified: false,
+                  country: 'pending',
+                  paymentStatus: 'captured',
+                  paymentRefCode: payment.txRef,
+                  paymentConfirmedAt: new Date(),
+                  flutterwaveTxId: String(lookup.txId || payment.flutterwaveTxId),
+                  ipCountry: payment.ipCountry,
+                  countryBucket: payment.bucket,
+                  package: payment.package
+                });
+              }
+
+              const emailResult = await sendStudentOtpEmail({ to: payment.email, name: 'there', otp });
+              if (!emailResult.sent) {
+                console.error(`[STATUS] Failed to send proactive OTP to ${payment.email}:`, emailResult);
+              } else {
+                console.log(`[STATUS] Proactive OTP sent to ${payment.email} for txRef ${txRef}`);
+              }
+            }
+
+            // Re-fetch to get the updated document
+            const updated = await Payment.findOne({ txRef }).lean();
+            return res.json({
+              txRef: updated.txRef,
+              status: updated.status,
+              email: updated.email,
+              amount: updated.amount,
+              currency: updated.currency,
+              bucket: updated.bucket,
+              package: updated.package,
+              capturedAt: updated.capturedAt
+            });
+          }
+        } else if (lookup && (lookup.status === 'failed' || lookup.status === 'cancelled')) {
+          // Mark failed/cancelled proactively
+          await Payment.updateOne(
+            { txRef, status: 'pending' },
+            { $set: { status: lookup.status, failedAt: new Date() } }
+          );
+          const updated = await Payment.findOne({ txRef }).lean();
+          return res.json({
+            txRef: updated.txRef,
+            status: updated.status,
+            email: updated.email,
+            amount: updated.amount,
+            currency: updated.currency,
+            bucket: updated.bucket,
+            package: updated.package,
+            capturedAt: updated.capturedAt
+          });
+        }
+        // lookup is null = transaction not found yet (user hasn't paid), return pending as-is
+      } catch (verifyErr) {
+        // Don't fail the status endpoint — just log and return the current status
+        console.warn(`[STATUS] Proactive verify failed for ${txRef}:`, verifyErr.message);
+      }
+    }
+
     res.json({
       txRef: payment.txRef,
       status: payment.status,
