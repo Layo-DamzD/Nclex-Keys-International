@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -502,21 +503,14 @@ const PublicKnowledgeTest = () => {
             <section className="public-test-lock-card">
               <h2>Test Submitted</h2>
               <p>
-                Your responses have been recorded.
-                {' '}
-                <strong>
-                  Message
-                  {' '}
-                  <a href={resultContactWaLink} target="_blank" rel="noreferrer">
-                    {resultContactNumber}
-                  </a>
-                  {' '}
-                  to see your result.
-                </strong>
+                Your responses have been recorded. Attempted {answeredCount} of {questions.length} questions.
               </p>
-              <p className="small text-muted mb-0">
-                Attempted {answeredCount} of {questions.length} questions.
+              <p style={{ fontSize: '1.05rem', marginTop: '8px' }}>
+                <strong>Sign up to unlock your full result, detailed explanations, and personalized weak-area analysis.</strong>
               </p>
+              <Link to="/signup" className="btn btn-success" style={{ marginTop: '12px', padding: '12px 32px', fontSize: '1rem', borderRadius: '10px', textDecoration: 'none' }}>
+                Sign Up to See Your Result
+              </Link>
             </section>
           ) : (
             <section className="public-test-card">
