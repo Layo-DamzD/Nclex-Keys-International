@@ -4,7 +4,7 @@
  * Buckets (4):
  *   - nigeria       → pays in NGN (₦30,000 / ₦60,000)
  *   - other_africa  → pays in USD ($50 / $80)
- *   - europe        → pays in GBP (£35 / £70)
+ *   - europe        → pays in GBP (£35 / £60)
  *   - dollar        → pays in USD ($60 / $100)  ← DEFAULT for everything else
  *
  * Buckets are resolved from the user's IP-detected country (CF-IPCountry
@@ -40,7 +40,7 @@ const BUCKETS = {
 const PRICE_MATRIX = {
   nigeria:       { general: { amount: 30000, currency: 'NGN' }, general_plus_one: { amount: 60000, currency: 'NGN' } },
   other_africa:  { general: { amount: 50,    currency: 'USD' }, general_plus_one: { amount: 80,    currency: 'USD' } },
-  europe:        { general: { amount: 35,    currency: 'GBP' }, general_plus_one: { amount: 70,    currency: 'GBP' } },
+  europe:        { general: { amount: 35,    currency: 'GBP' }, general_plus_one: { amount: 60,    currency: 'GBP' } },
   dollar:        { general: { amount: 60,    currency: 'USD' }, general_plus_one: { amount: 100,   currency: 'USD' } }
 };
 
