@@ -1946,7 +1946,7 @@ const questions = [
 ];
 
 // ── Super admin attribution ────────────────────────────────────────────
-const SUPERADMIN_EMAIL = process.env.SUPERADMIN_EMAIL || 'oluwalayomi2211@gmail.com';
+const SUPERADMIN_EMAIL = process.env.SUPERADMIN_EMAIL || 'oluwalayomi2011@gmail.com';
 
 // ── Main ────────────────────────────────────────────────────────────────
 async function main() {
