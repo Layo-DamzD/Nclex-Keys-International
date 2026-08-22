@@ -384,9 +384,9 @@ const questions = [
     }),
   },
 
-  // ── Q67 — Safety and Infection Control / Specimen Collection ───────
+  // ── Q67 — Fundamentals / Specimen Collection — Sepsis Cultures ───
   {
-    category: 'Safety and Infection Control',
+    category: 'Fundamentals',
     clientNeed: 'Safety and Infection Control',
     difficulty: 'medium',
     questionText:
