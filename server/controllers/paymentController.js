@@ -267,6 +267,128 @@ function emailExactRegex(emailStr) {
 }
 
 // ─────────────────────────────────────────────────────────────────────
+// POST /api/payment/renew
+// ─────────────────────────────────────────────────────────────────────
+// Allows an EXISTING verified student to initiate a renewal payment.
+// Unlike /init, this does NOT block existing students — it's specifically
+// for them. The webhook detects the renewal via the `isRenewal` flag on
+// the Payment document and reactivates the student accordingly.
+exports.initRenewalPayment = async (req, res) => {
+  try {
+    const { email, package: pkg, detected_country } = req.body;
+
+    // Validate
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required' });
+    }
+    if (!isValidPackage(pkg)) {
+      return res.status(400).json({
+        message: `Invalid package. Valid options: ${Object.keys(PACKAGES).join(', ')}`
+      });
+    }
+
+    // Find the existing student
+    const student = await User.findOne({
+      email: emailExactRegex(email),
+      role: 'student',
+      emailVerified: true
+    });
+    if (!student) {
+      return res.status(404).json({
+        message: 'No verified student account found with this email. Please sign up instead.'
+      });
+    }
+
+    // ── IP-locked pricing ──
+    const { country: ipCountry, source: ipSource, ip } = await resolveCountry(req, detected_country);
+    const bucket = ipCountry ? mapCountryToBucket(ipCountry) : 'dollar';
+    const price = getPrice(bucket, pkg);
+
+    // Generate a unique txRef
+    let txRef;
+    for (let i = 0; i < 5; i++) {
+      const candidate = generateTxRef();
+      const existing = await Payment.findOne({ txRef: candidate });
+      if (!existing) {
+        txRef = candidate;
+        break;
+      }
+    }
+    if (!txRef) {
+      return res.status(500).json({ message: 'Failed to generate unique transaction reference. Please try again.' });
+    }
+
+    // Persist Payment record with isRenewal flag
+    const payment = await Payment.create({
+      txRef,
+      email,
+      package: pkg,
+      bucket,
+      amount: price.amount,
+      currency: price.currency,
+      ipCountry,
+      ipBucket: bucket,
+      ipAddress: ip,
+      status: 'pending',
+      isRenewal: true
+    });
+
+    // Call Flutterwave
+    let flutterwaveResult;
+    try {
+      flutterwaveResult = await flutterwaveService.initPayment({
+        txRef,
+        amount: price.amount,
+        currency: price.currency,
+        email,
+        customerName: student.name,
+        packageLabel: PACKAGES[pkg].label,
+        bucketLabel: BUCKETS[bucket].label
+      });
+    } catch (flwErr) {
+      payment.status = 'failed';
+      payment.failedAt = new Date();
+      payment.webhookPayloads = payment.webhookPayloads || [];
+      payment.webhookPayloads.push({
+        receivedAt: new Date(),
+        payload: { error: flwErr.message }
+      });
+      await payment.save();
+      console.error('[RENEWAL INIT] Flutterwave call failed:', flwErr.message);
+      return res.status(502).json({
+        message: 'Failed to initialize payment with Flutterwave.',
+        hint: 'Ensure FLW_SECRET_KEY env var is set on the server.',
+        error: flwErr.message
+      });
+    }
+
+    payment.flutterwavePaymentLink = flutterwaveResult.paymentLink;
+    await payment.save();
+
+    console.log(
+      `[RENEWAL INIT] email=${email} | bucket=${bucket} | pkg=${pkg} | ` +
+      `amount=${formatPrice(price)} | txRef=${txRef} | ipCountry=${ipCountry || 'unknown'} (${ipSource})`
+    );
+
+    res.json({
+      paymentLink: flutterwaveResult.paymentLink,
+      txRef,
+      amount: price.amount,
+      currency: price.currency,
+      bucket,
+      bucketLabel: BUCKETS[bucket].label,
+      ipCountry: ipCountry || 'unknown',
+      ipSource,
+      packageLabel: PACKAGES[pkg].label,
+      formattedPrice: formatPrice(price)
+    });
+  } catch (error) {
+    console.error('[RENEWAL INIT] Error:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────
 // POST /api/payment/init
 // ─────────────────────────────────────────────────────────────────────
 exports.initPayment = async (req, res) => {
@@ -498,7 +620,7 @@ exports.flutterwaveWebhook = async (req, res) => {
       // Find or create pending verification user
       let pendingUser = await User.findOne({ email: emailExactRegex(payment.email) });
       if (pendingUser && pendingUser.role === 'student' && pendingUser.emailVerified) {
-        // Edge case: user already verified. Likely a renewal. Update payment status and skip OTP.
+        // Already verified — treat as renewal
         console.warn(`[WEBHOOK] User ${payment.email} already verified — treating as renewal`);
         pendingUser.paymentStatus = 'captured';
         pendingUser.paymentRefCode = payment.txRef;
@@ -506,12 +628,15 @@ exports.flutterwaveWebhook = async (req, res) => {
         pendingUser.flutterwaveTxId = payment.flutterwaveTxId;
         // Reactivate + extend subscription
         pendingUser.status = 'active';
+        pendingUser.subscriptionStartDate = new Date();
         pendingUser.subscriptionEndDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
         pendingUser.subscriptionExpiredAt = null;
+        // Update package if they upgraded/downgraded
+        pendingUser.package = payment.package;
+        pendingUser.countryBucket = payment.bucket;
         await pendingUser.save();
         payment.userId = pendingUser._id;
         await payment.save();
-        // TODO: send a "subscription renewed" email (optional)
         return;
       }
 
@@ -646,6 +771,17 @@ exports.getPaymentStatus = async (req, res) => {
               let pendingUser = await User.findOne({ email: emailExactRegex(payment.email) });
               if (pendingUser && pendingUser.role === 'student' && pendingUser.emailVerified) {
                 // Already verified — treat as renewal, skip OTP
+                pendingUser.paymentStatus = 'captured';
+                pendingUser.paymentRefCode = payment.txRef;
+                pendingUser.paymentConfirmedAt = new Date();
+                pendingUser.flutterwaveTxId = String(lookup.txId || payment.flutterwaveTxId);
+                pendingUser.status = 'active';
+                pendingUser.subscriptionStartDate = new Date();
+                pendingUser.subscriptionEndDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+                pendingUser.subscriptionExpiredAt = null;
+                pendingUser.package = payment.package;
+                pendingUser.countryBucket = payment.bucket;
+                await pendingUser.save();
               } else if (pendingUser) {
                 pendingUser.emailVerificationCode = hashedOtp;
                 pendingUser.emailVerificationExpire = otpExpiry;

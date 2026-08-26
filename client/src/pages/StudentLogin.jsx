@@ -195,17 +195,29 @@ const StudentLogin = () => {
           {loginError && (
             <div className="lamp-login-alert" role="alert">
               <div>{loginError}</div>
-              {showSupportLink && techOfficerWhatsappLink && (
-                <div className="mt-2">
-                  <a
-                    href={techOfficerWhatsappLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="lamp-login-whatsapp-link"
-                  >
-                    <i className="fab fa-whatsapp me-2"></i>
-                    Contact Support on WhatsApp
-                  </a>
+              {showSupportLink && (
+                <div className="mt-3">
+                  {isSubscriptionExpiredError && (
+                    <button
+                      type="button"
+                      className="btn btn-primary w-100 mb-2 py-2 fw-bold"
+                      onClick={() => navigate(`/renew?email=${encodeURIComponent(getValues('email'))}`)}
+                    >
+                      <i className="fas fa-redo-alt me-2"></i>
+                      Renew Subscription
+                    </button>
+                  )}
+                  {techOfficerWhatsappLink && (
+                    <a
+                      href={techOfficerWhatsappLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="lamp-login-whatsapp-link d-block text-center"
+                    >
+                      <i className="fab fa-whatsapp me-2"></i>
+                      Or Contact Support on WhatsApp
+                    </a>
+                  )}
                 </div>
               )}
             </div>

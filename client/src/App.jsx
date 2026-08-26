@@ -28,6 +28,7 @@ import AdminSecret from './pages/AdminSecret';
 import AdminLogin from './pages/AdminLogin';
 import AdminSignup from './pages/AdminSignup';
 import AdminTestReviewPage from './pages/AdminTestReviewPage';
+import StudentRenewal from './pages/StudentRenewal';
 import { AppThemeProvider } from './context/AppThemeContext';
 import PwaInstallPrompt from './components/PwaInstallPrompt';
 import CookieConsentBanner from './components/CookieConsentBanner';
@@ -213,6 +214,7 @@ const router = createBrowserRouter([
       { path: '/why-choose-nclex-keys', element: <WhyChoosePage /> },
       { path: '/test-your-knowledge', element: <PublicKnowledgeTest /> },
       { path: '/login', element: <StudentLogin /> },
+      { path: '/renew', element: <StudentRenewal /> },
       { path: '/signup', element: <StudentSignup /> },
       { path: '/signup/verify', element: <SignupVerify /> },
       { path: '/forgot-password', element: <ForgotPassword /> },

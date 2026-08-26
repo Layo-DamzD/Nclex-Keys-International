@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const {
   initPayment,
+  initRenewalPayment,
   flutterwaveWebhook,
   getPaymentStatus,
   getQuote,
@@ -24,6 +25,9 @@ router.get('/health', health);
 
 // Init payment — called by signup form when user clicks "Pay with Flutterwave"
 router.post('/init', initPayment);
+
+// Init renewal payment — called by /renew page for existing students
+router.post('/renew', initRenewalPayment);
 
 // Flutterwave webhook — called by Flutterwave after payment completes
 router.post('/flutterwave-webhook', flutterwaveWebhook);

@@ -64,10 +64,25 @@ export const UserProvider = ({ children }) => {
         const isInactiveOrAuthError = /inactive|suspended|not authorized/i.test(message) || statusCode === 401;
 
         if (hasStudentToken && isStudentAuthCheck && isAuthFailure && isInactiveOrAuthError) {
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-          setUser(null);
-          setLoading(false);
+          // If subscription expired mid-session, redirect to /renew
+          const isExpired = /subscription has expired|renew your subscription/i.test(message);
+          if (isExpired) {
+            const cachedUser = JSON.parse(localStorage.getItem('user') || '{}');
+            const renewEmail = cachedUser?.email || '';
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            setUser(null);
+            setLoading(false);
+            // Redirect to renew page with email pre-filled
+            if (renewEmail && window.location.pathname !== '/renew') {
+              window.location.href = `/renew?email=${encodeURIComponent(renewEmail)}`;
+            }
+          } else {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            setUser(null);
+            setLoading(false);
+          }
         }
 
         return Promise.reject(error);
