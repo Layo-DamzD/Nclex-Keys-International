@@ -36,8 +36,10 @@ const sanitizeQuestionsForLinkedDoc = (questions) =>
     return sanitized;
   });
 
-const buildLinkedQuestionPayload = (caseStudyDoc) => ({
+const buildLinkedQuestionPayload = (caseStudyDoc, programType = 'NCLEX-RN') => ({
   type: 'case-study',
+  programType,
+  category: caseStudyDoc.category || '',
   clientNeed: caseStudyDoc.clientNeed || '',
   questionText: caseStudyDoc.title,
   rationale: caseStudyDoc.scenario,
