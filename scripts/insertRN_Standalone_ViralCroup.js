@@ -70,28 +70,22 @@ Which action should the nurse take first?`,
 
     correctAnswer: 'B',
 
-    rationale: `NCLEX KEYS REASONING
-
-MAJOR CONCEPT
+    rationale: `MAJOR CONCEPT
 This child has moderate-to-severe croup with significant upper-airway narrowing. Stridor at rest, retractions, decreased air movement, and hypoxemia indicate the subglottic airway is dangerously narrowed. The priority is keeping the child calm while treating the airway — agitation, crying, and struggling increase oxygen demand and worsen airflow through an already narrowed airway.
 
-PATHOPHYSIOLOGY
-Croup causes subglottic mucosal edema that narrows the upper airway. Nebulized epinephrine reduces this edema and improves airflow. Keeping the child calm minimizes oxygen consumption and prevents further airway narrowing from agitation.
+CORRECT OPTION
+\u2022 B — Keep the child calm with the parent, provide prescribed oxygen, and prepare nebulized epinephrine. Addresses both the child's distress and the airway obstruction simultaneously.
 
-CORRECT ANSWER
-• B — Keep the child calm with the parent, provide prescribed oxygen, and prepare nebulized epinephrine. Addresses both the child's distress and the airway obstruction simultaneously.
-
-INCORRECT ANSWERS
-• A (Tongue depressor) — unnecessary and can provoke intense crying that worsens obstruction.
-• C (Vigorous coughing/chest percussion) — does not relieve subglottic swelling; agitating the child worsens distress.
-• D (Supine positioning + throat culture) — supine positioning compromises breathing in upper-airway obstruction; diagnostic testing must not delay stabilization.
-
-TRAPS
-• If drooling, tripod positioning, and toxic appearance were present, think epiglottitis — but those findings are absent here.
-• Supine positioning is never the answer for a child with upper-airway obstruction.
+INCORRECT OPTIONS
+\u2022 A (Tongue depressor) — unnecessary and can provoke intense crying that worsens obstruction.
+\u2022 C (Vigorous coughing/chest percussion) — does not relieve subglottic swelling; agitating the child worsens distress.
+\u2022 D (Supine positioning + throat culture) — supine positioning compromises breathing in upper-airway obstruction; diagnostic testing must not delay stabilization.
 
 CLOSEST DISTRACTOR
-A — students may want to visualize the airway, but NCLEX asks whether that information is worth the physiologic cost in a child who already has significant obstruction. Do not provoke unnecessary distress when the clinical diagnosis is clear and the airway is at risk.`
+A — students may want to visualize the airway, but NCLEX asks whether that information is worth the physiologic cost in a child who already has significant obstruction. Do not provoke unnecessary distress when the clinical diagnosis is clear and the airway is at risk.
+
+NCLEX KEYS REASONING
+PATHOPHYSIOLOGY: Croup causes subglottic mucosal edema that narrows the upper airway. Nebulized epinephrine reduces this edema and improves airflow. Keeping the child calm minimizes oxygen consumption and prevents further airway narrowing from agitation. TRAPS: If drooling, tripod positioning, and toxic appearance were present, think epiglottitis — but those findings are absent here. Supine positioning is never the answer for a child with upper-airway obstruction.`
   };
 
   // Summary

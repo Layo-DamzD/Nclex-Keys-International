@@ -80,29 +80,24 @@ For each nursing action, indicate whether it is Appropriate or Not Appropriate f
       { rowText: 'Assume the absence of high fever means the infection is mild', correctColumns: [1] }
     ],
 
-    rationale: `NCLEX KEYS REASONING
-
-MAJOR CONCEPT
+    rationale: `MAJOR CONCEPT
 Pertussis is especially dangerous in young infants because the classic "whoop" may be absent. The dominant manifestation can be apnea, cyanosis, and respiratory compromise. This infant's witnessed 12-second apnea episode is the most important danger signal and the primary reason for hospitalization and close monitoring.
 
-PATHOPHYSIOLOGY
-Bordetella pertussis produces toxins that paralyze cilia and cause airway inflammation. In young infants, this manifests as apnea rather than the classic whoop. The infant's immature respiratory control center makes apnea the primary threat.
+CORRECT OPTIONS
+\u2022 Initiate droplet precautions — pertussis is highly transmissible through respiratory droplets.
+\u2022 Closely monitor for apnea and oxygen desaturation — young infants can develop apnea even without dramatic coughing.
+\u2022 Suction secretions gently when needed — maintains airway patency when secretions contribute to difficulty.
+\u2022 Administer prescribed macrolide antibiotic therapy — treats the infection and reduces transmission.
 
-CORRECT ANSWERS (Appropriate)
-• Droplet precautions — pertussis is highly transmissible through respiratory droplets.
-• Close apnea monitoring with continuous pulse oximetry — young infants can develop apnea even without dramatic coughing.
-• Gentle suctioning — maintains airway patency when secretions contribute to difficulty.
-• Prescribed macrolide antibiotic therapy — treats the infection and reduces transmission.
-
-INCORRECT ANSWERS (Not Appropriate)
-• Large-volume rapid feedings — increases fatigue, provokes coughing, and creates aspiration risk in an infant with intermittent respiratory compromise. Smaller, carefully monitored feedings are better tolerated.
-• Assuming no fever means mild disease — pertussis does not require high fever to be life-threatening. In a young infant, apnea is the red flag, not temperature.
-
-TRAPS
-• Priority is determined by threat to airway and breathing, not by which vital sign looks most abnormal.
+INCORRECT OPTIONS
+\u2022 Encourage the infant to complete large-volume feedings rapidly — increases fatigue, provokes coughing, and creates aspiration risk in an infant with intermittent respiratory compromise. Smaller, carefully monitored feedings are better tolerated.
+\u2022 Assume the absence of high fever means the infection is mild — pertussis does not require high fever to be life-threatening. In a young infant, apnea is the red flag, not temperature.
 
 CLOSEST DISTRACTOR
-Assuming no fever means mild infection — students may find the normal temperature reassuring, but a 7-week-old with confirmed pertussis and witnessed apnea is not "mild" by any clinical standard.`
+Assuming no fever means mild infection — students may find the normal temperature reassuring, but a 7-week-old with confirmed pertussis and witnessed apnea is not "mild" by any clinical standard.
+
+NCLEX KEYS REASONING
+PATHOPHYSIOLOGY: Bordetella pertussis produces toxins that paralyze cilia and cause airway inflammation. In young infants, this manifests as apnea rather than the classic whoop. The infant's immature respiratory control center makes apnea the primary threat. TRAPS: Priority is determined by threat to airway and breathing, not by which vital sign looks most abnormal.`
   };
 
   // Summary
