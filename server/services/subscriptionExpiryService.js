@@ -15,6 +15,8 @@ const User = require('../models/user');
 const {
   sendSubscriptionExpiredStudentEmail,
   sendSubscriptionExpiredAdminEmail,
+  sendSubscriptionExpiringSoonStudentEmail,
+  sendExpiringTomorrowAdminDigestEmail,
   isEmailConfigured
 } = require('../services/emailService');
 
@@ -82,6 +84,7 @@ async function runExpirySweep() {
             to: ADMIN_EMAIL,
             studentName: user.name,
             studentEmail: user.email,
+            studentPackage: user.package,
             expiredAt: user.subscriptionEndDate
           });
           console.log(`[EXPIRY SWEEP] Admin notification sent to ${ADMIN_EMAIL} for ${user.email}`);
@@ -110,9 +113,104 @@ async function runExpirySweep() {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// Cron scheduler — runs sweep once daily after server startup.
+// Reminder sweep — sends 5-day countdown emails to students
+// + admin digest of students expiring tomorrow
+// ─────────────────────────────────────────────────────────────────────
+
+const REMINDER_WINDOW_DAYS = 5;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * Find active students whose subscription ends within the next N days
+ * (but has NOT yet expired). Sends them a reminder email with days remaining.
+ * Also sends admin a digest of students expiring tomorrow.
+ *
+ * @returns {Promise<{reminded: number, adminDigestSent: boolean, errors: number}>}
+ */
+async function runReminderSweep() {
+  const startedAt = new Date();
+  console.log(`[REMINDER SWEEP] Starting at ${startedAt.toISOString()}`);
+
+  const now = new Date();
+  const fiveDaysFromNow = new Date(now.getTime() + REMINDER_WINDOW_DAYS * MS_PER_DAY);
+
+  // Active students expiring within 5 days (not yet expired)
+  const expiringSoon = await User.find({
+    role: 'student',
+    status: 'active',
+    subscriptionEndDate: { $type: 'date', $gt: now, $lte: fiveDaysFromNow }
+  }).lean();
+
+  console.log(`[REMINDER SWEEP] Found ${expiringSoon.length} student(s) expiring within ${REMINDER_WINDOW_DAYS} days`);
+
+  let reminded = 0;
+  let errors = 0;
+  const expiringTomorrow = [];
+
+  const tomorrowStart = new Date(now);
+  tomorrowStart.setHours(0, 0, 0, 0);
+  tomorrowStart.setDate(tomorrowStart.getDate() + 1);
+  const tomorrowEnd = new Date(tomorrowStart);
+  tomorrowEnd.setHours(23, 59, 59, 999);
+
+  for (const student of expiringSoon) {
+    const msRemaining = student.subscriptionEndDate.getTime() - now.getTime();
+    const daysRemaining = Math.max(1, Math.ceil(msRemaining / MS_PER_DAY));
+
+    // Collect students expiring tomorrow for admin digest
+    if (student.subscriptionEndDate >= tomorrowStart && student.subscriptionEndDate <= tomorrowEnd) {
+      expiringTomorrow.push(student);
+    }
+
+    if (!isEmailConfigured()) continue;
+
+    try {
+      const result = await sendSubscriptionExpiringSoonStudentEmail({
+        to: student.email,
+        name: student.name,
+        daysRemaining,
+        subscriptionEndDate: student.subscriptionEndDate
+      });
+      if (result.sent) {
+        reminded++;
+        console.log(`[REMINDER SWEEP] Reminder sent to ${student.email} (${daysRemaining} days remaining)`);
+      }
+    } catch (err) {
+      console.error(`[REMINDER SWEEP] Failed to send reminder to ${student.email}:`, err.message);
+      errors++;
+    }
+  }
+
+  // Send admin digest of students expiring tomorrow
+  let adminDigestSent = false;
+  if (isEmailConfigured() && expiringTomorrow.length > 0) {
+    try {
+      const result = await sendExpiringTomorrowAdminDigestEmail({
+        to: ADMIN_EMAIL,
+        students: expiringTomorrow
+      });
+      if (result.sent) {
+        adminDigestSent = true;
+        console.log(`[REMINDER SWEEP] Admin digest sent — ${expiringTomorrow.length} student(s) expiring tomorrow`);
+      }
+    } catch (err) {
+      console.error('[REMINDER SWEEP] Failed to send admin digest:', err.message);
+      errors++;
+    }
+  }
+
+  const finishedAt = new Date();
+  const durationMs = finishedAt - startedAt;
+  const summary = { reminded, adminDigestSent, expiringTomorrowCount: expiringTomorrow.length, errors, durationMs };
+  console.log(`[REMINDER SWEEP] Done (${durationMs}ms) — ${JSON.stringify(summary)}`);
+  return summary;
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Cron scheduler — runs both sweeps daily after server startup.
 // ─────────────────────────────────────────────────────────────────────
 let cronHandle = null;
+let reminderCronHandle = null;
 
 function startExpiryCron() {
   // Initial run — wait 60s for DB connection to stabilize
@@ -126,6 +224,17 @@ function startExpiryCron() {
   }, 24 * 60 * 60 * 1000);
 
   console.log('[EXPIRY CRON] Scheduled daily subscription expiry sweep');
+
+  // Reminder sweep — initial run after 120s, then daily
+  setTimeout(() => {
+    runReminderSweep().catch(e => console.error('[REMINDER CRON] Initial run error:', e.message));
+  }, 120 * 1000);
+
+  reminderCronHandle = setInterval(() => {
+    runReminderSweep().catch(e => console.error('[REMINDER CRON] Run error:', e.message));
+  }, 24 * 60 * 60 * 1000);
+
+  console.log('[REMINDER CRON] Scheduled daily subscription reminder sweep (5-day countdown)');
 }
 
 function stopExpiryCron() {
@@ -134,10 +243,16 @@ function stopExpiryCron() {
     cronHandle = null;
     console.log('[EXPIRY CRON] Stopped');
   }
+  if (reminderCronHandle) {
+    clearInterval(reminderCronHandle);
+    reminderCronHandle = null;
+    console.log('[REMINDER CRON] Stopped');
+  }
 }
 
 module.exports = {
   runExpirySweep,
+  runReminderSweep,
   startExpiryCron,
   stopExpiryCron,
   SUBSCRIPTION_DURATION_DAYS

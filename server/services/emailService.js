@@ -1802,7 +1802,7 @@ const sendNewStudentSignupAdminEmail = async ({
  * Says: "<Name> student's subscription has expired. Please remove them from any
  * active cohorts / chat groups. The account has been deactivated automatically."
  */
-const sendSubscriptionExpiredAdminEmail = async ({ to, studentName, studentEmail, expiredAt }) => {
+const sendSubscriptionExpiredAdminEmail = async ({ to, studentName, studentEmail, studentPackage, expiredAt }) => {
   if (!isEmailConfigured()) return { sent: false, reason: 'not_configured' };
   const transporter = createTransporter();
   if (!transporter) return { sent: false, reason: 'transporter_unavailable' };
@@ -1817,6 +1817,7 @@ const sendSubscriptionExpiredAdminEmail = async ({ to, studentName, studentEmail
     'Student details:',
     `  Name:        ${studentName}`,
     `  Email:       ${studentEmail}`,
+    `  Package:     ${studentPackage === 'general_plus_one' ? 'General Class + Personal Tutor' : 'General Class'}`,
     `  Expired at:  ${expiryIso}`,
     '',
     'Action required:',
@@ -1837,11 +1838,234 @@ const sendSubscriptionExpiredAdminEmail = async ({ to, studentName, studentEmail
       <table style="margin:12px 0;border-collapse:collapse;">
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Name:</td><td>${studentName}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Email:</td><td>${studentEmail}</td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Package:</td><td>${studentPackage === 'general_plus_one' ? 'General Class + Personal Tutor' : 'General Class'}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Expired at:</td><td>${expiryIso}</td></tr>
       </table>
       <h3 style="margin-top:20px;color:#111827;">Action required</h3>
       <p>The student account has been automatically deactivated and can no longer access learning materials, practice tests, or proctoring. Please remove the student from any active instructor-led cohorts, group chats, or study groups they may have been added to, as appropriate.</p>
       <p>If the student completes a renewal payment, their account will be reactivated automatically and you will receive a separate notification.</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>NCLEX KEYS International Institute — Automated System</p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({ from: getMailFrom(), to, subject, text, html });
+    return { sent: true };
+  } catch (error) {
+    const _cat = categorizeSmtpError(error);
+    return { sent: false, reason: _cat.reason, hint: _cat.hint, error: error?.message };
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────
+// Subscription expiring-soon reminders
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Email to STUDENT when subscription is expiring in X days (5,4,3,2,1).
+ * Sent daily by the reminder sweep.
+ */
+const sendSubscriptionExpiringSoonStudentEmail = async ({ to, name, daysRemaining, subscriptionEndDate }) => {
+  if (!isEmailConfigured()) return { sent: false, reason: 'not_configured' };
+  const transporter = createTransporter();
+  if (!transporter) return { sent: false, reason: 'transporter_unavailable' };
+
+  const displayName = name || 'there';
+  const expiryDate = (subscriptionEndDate instanceof Date ? subscriptionEndDate : new Date()).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const subject = daysRemaining === 1
+    ? 'URGENT: Your NCLEX KEYS Subscription Expires Tomorrow'
+    : `Reminder: Your NCLEX KEYS Subscription Expires in ${daysRemaining} Days`;
+
+  const text = [
+    `Hello ${displayName},`,
+    '',
+    daysRemaining === 1
+      ? 'This is a reminder that your NCLEX KEYS International Institute subscription will expire TOMORROW.'
+      : `This is a reminder that your NCLEX KEYS International Institute subscription will expire in ${daysRemaining} days.`,
+    '',
+    `Your subscription end date: ${expiryDate}`,
+    '',
+    'Once your subscription expires, your access to all learning materials, practice tests, live classes, and study resources will be terminated.',
+    '',
+    'To avoid any interruption, please log in to your account and complete a renewal payment before your subscription ends.',
+    '',
+    'If you have any questions or need assistance, our support team is available to help.',
+    '',
+    'Best regards,',
+    'The NCLEX KEYS International Institute Team'
+  ].join('\n');
+
+  const urgencyColor = daysRemaining <= 2 ? '#dc2626' : daysRemaining <= 4 ? '#d97706' : '#2563eb';
+  const html = `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
+      <h2 style="margin:0 0 12px;color:${urgencyColor};">${daysRemaining === 1 ? '⚠️ Your Subscription Expires Tomorrow!' : `Your Subscription Expires in ${daysRemaining} Days`}</h2>
+      <p>Hello ${displayName},</p>
+      <p>${daysRemaining === 1
+        ? 'This is a reminder that your <strong>NCLEX KEYS International Institute subscription will expire <span style="color:#dc2626;font-weight:bold;">TOMORROW</span></strong>.'
+        : `This is a reminder that your <strong>NCLEX KEYS International Institute subscription will expire in <span style="color:${urgencyColor};font-weight:bold;">${daysRemaining} days</span></strong>.`}</p>
+      <div style="margin:16px 0;padding:16px;border-radius:8px;background:#f0f9ff;border:1px solid #bae6fd;">
+        <p style="margin:0 0 4px;"><strong>Subscription end date:</strong></p>
+        <p style="margin:0;font-size:1.1rem;font-weight:bold;color:#0369a1;">${expiryDate}</p>
+      </div>
+      <p>Once your subscription expires, your access to <strong>all learning materials, practice tests, live classes, and study resources</strong> will be terminated.</p>
+      <p>To avoid any interruption, please log in to your account and complete a renewal payment before your subscription ends.</p>
+      <p style="margin-top:16px;color:#6b7280;">If you have any questions or need assistance, our support team is available to help.</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Team</p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({ from: getMailFrom(), to, subject, text, html });
+    return { sent: true };
+  } catch (error) {
+    const _cat = categorizeSmtpError(error);
+    return { sent: false, reason: _cat.reason, hint: _cat.hint, error: error?.message };
+  }
+};
+
+/**
+ * Email to ADMIN: daily digest of students whose subscription expires TOMORROW.
+ * Single email with a table of all such students.
+ */
+const sendExpiringTomorrowAdminDigestEmail = async ({ to, students }) => {
+  if (!isEmailConfigured()) return { sent: false, reason: 'not_configured' };
+  const transporter = createTransporter();
+  if (!transporter) return { sent: false, reason: 'transporter_unavailable' };
+
+  if (!students || students.length === 0) return { sent: false, reason: 'no_students' };
+
+  const count = students.length;
+  const subject = count === 1
+    ? '[Expiring Tomorrow] 1 Student Subscription Ending'
+    : `[Expiring Tomorrow] ${count} Student Subscriptions Ending`;
+
+  const studentRows = students.map(s => {
+    const pkg = s.package === 'general_plus_one' ? 'General + Tutor' : 'General Class';
+    const expiry = new Date(s.subscriptionEndDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return `  Name: ${s.name}  |  Email: ${s.email}  |  Package: ${pkg}  |  Expires: ${expiry}  |  Phone: ${s.phone || 'N/A'}`;
+  });
+
+  const text = [
+    'Hello NCLEX KEYS Admin,',
+    '',
+    `The following ${count} student subscription(s) will expire TOMORROW. Please prepare to remove them from active classes if they do not renew.`,
+    '',
+    ...studentRows,
+    '',
+    'These students have been receiving daily reminder emails to renew. If any of them complete a renewal payment, their account will be reactivated automatically and you will receive a separate notification.',
+    '',
+    'Best regards,',
+    'NCLEX KEYS International Institute — Automated System'
+  ].join('\n');
+
+  const tableRows = students.map(s => {
+    const pkg = s.package === 'general_plus_one' ? 'General + Tutor' : 'General Class';
+    const expiry = new Date(s.subscriptionEndDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return `<tr>
+      <td style="padding:6px 12px;border-bottom:1px solid #e5e7eb;">${s.name}</td>
+      <td style="padding:6px 12px;border-bottom:1px solid #e5e7eb;"><a href="mailto:${s.email}">${s.email}</a></td>
+      <td style="padding:6px 12px;border-bottom:1px solid #e5e7eb;">${s.phone || 'N/A'}</td>
+      <td style="padding:6px 12px;border-bottom:1px solid #e5e7eb;">${pkg}</td>
+      <td style="padding:6px 12px;border-bottom:1px solid #e5e7eb;font-weight:bold;">${expiry}</td>
+    </tr>`;
+  }).join('');
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:700px;margin:0 auto;padding:24px;">
+      <h2 style="margin:0 0 12px;color:#d97706;">⚠️ ${count} Student Subscription(s) Expiring Tomorrow</h2>
+      <p>Hello NCLEX KEYS Admin,</p>
+      <p>The following student subscription(s) will expire <strong>tomorrow</strong>. Please prepare to remove them from active classes if they do not renew.</p>
+      <table style="margin:16px 0;border-collapse:collapse;width:100%;border:1px solid #e5e7eb;border-radius:8px;">
+        <thead>
+          <tr style="background:#f9fafb;">
+            <th style="padding:8px 12px;text-align:left;border-bottom:2px solid #d1d5db;">Name</th>
+            <th style="padding:8px 12px;text-align:left;border-bottom:2px solid #d1d5db;">Email</th>
+            <th style="padding:8px 12px;text-align:left;border-bottom:2px solid #d1d5db;">Phone</th>
+            <th style="padding:8px 12px;text-align:left;border-bottom:2px solid #d1d5db;">Package</th>
+            <th style="padding:8px 12px;text-align:left;border-bottom:2px solid #d1d5db;">Expires</th>
+          </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+      <p style="color:#6b7280;font-size:0.9rem;">These students have been receiving daily reminder emails to renew. If any of them complete a renewal payment, their account will be reactivated automatically and you will receive a separate notification.</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>NCLEX KEYS International Institute — Automated System</p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({ from: getMailFrom(), to, subject, text, html });
+    return { sent: true };
+  } catch (error) {
+    const _cat = categorizeSmtpError(error);
+    return { sent: false, reason: _cat.reason, hint: _cat.hint, error: error?.message };
+  }
+};
+
+/**
+ * Email to ADMIN when an existing student completes a renewal payment.
+ * Includes phone, price paid, package, email.
+ */
+const sendRenewalPaymentAdminEmail = async ({
+  to,
+  studentName,
+  studentEmail,
+  studentPhone,
+  package,
+  packageLabel,
+  amount,
+  currency,
+  bucketLabel,
+  txRef,
+  flutterwaveTxId,
+  subscriptionEndDate
+}) => {
+  if (!isEmailConfigured()) return { sent: false, reason: 'not_configured' };
+  const transporter = createTransporter();
+  if (!transporter) return { sent: false, reason: 'transporter_unavailable' };
+
+  const expiryIso = (subscriptionEndDate instanceof Date ? subscriptionEndDate : new Date()).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const subject = `[Renewal Payment] ${studentName} <${studentEmail}> — ${packageLabel}`;
+
+  const text = [
+    'Hello NCLEX KEYS Admin,',
+    '',
+    'An existing student has completed a renewal payment.',
+    '',
+    'Student details:',
+    `  Name:              ${studentName}`,
+    `  Email:             ${studentEmail}`,
+    `  Phone:             ${studentPhone || '(not provided)'}`,
+    `  Package:           ${packageLabel}`,
+    `  Pricing bucket:    ${bucketLabel}`,
+    `  Amount paid:       ${Number(amount).toLocaleString()} ${currency}`,
+    `  Flutterwave txRef: ${txRef}`,
+    `  Flutterwave txId:  ${flutterwaveTxId || 'N/A'}`,
+    `  New subscription ends: ${expiryIso}`,
+    '',
+    'The student account has been reactivated automatically. No further action is required unless they have the tutor package — in that case, confirm their tutor assignment is still valid.',
+    '',
+    'Best regards,',
+    'NCLEX KEYS International Institute — Automated System'
+  ].join('\n');
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
+      <h2 style="margin:0 0 12px;color:#16a34a;">Renewal Payment — ${studentName}</h2>
+      <p>Hello NCLEX KEYS Admin,</p>
+      <p>An existing student has completed a <strong>renewal payment</strong>. Their account has been reactivated automatically.</p>
+      <h3 style="margin-top:20px;color:#111827;">Student details</h3>
+      <table style="margin:12px 0;border-collapse:collapse;">
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Name:</td><td>${studentName}</td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Email:</td><td><a href="mailto:${studentEmail}">${studentEmail}</a></td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Phone:</td><td><a href="tel:${studentPhone}">${studentPhone || '(not provided)'}</a></td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Package:</td><td>${packageLabel}</td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Pricing bucket:</td><td>${bucketLabel}</td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Amount paid:</td><td><strong>${Number(amount).toLocaleString()} ${currency}</strong></td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Flutterwave txRef:</td><td><code>${txRef}</code></td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Flutterwave txId:</td><td><code>${flutterwaveTxId || 'N/A'}</code></td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">New subscription ends:</td><td>${expiryIso}</td></tr>
+      </table>
+      <div style="margin-top:16px;padding:12px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;">Account reactivated automatically. No further action required unless the student has the tutor package.</div>
       <p style="margin-top:24px;color:#6b7280;">Best regards,<br>NCLEX KEYS International Institute — Automated System</p>
     </div>
   `;
@@ -1875,6 +2099,9 @@ module.exports = {
   sendNewStudentSignupAdminEmail,
   sendSubscriptionExpiredStudentEmail,
   sendSubscriptionExpiredAdminEmail,
+  sendSubscriptionExpiringSoonStudentEmail,
+  sendExpiringTomorrowAdminDigestEmail,
+  sendRenewalPaymentAdminEmail,
   getSenderForUser,
   generateSenderEmailForAdmin,
 };

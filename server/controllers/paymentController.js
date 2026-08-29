@@ -28,7 +28,7 @@ const {
 } = require('../config/pricing');
 const { mapCountryToBucket } = require('../config/countryBuckets');
 const flutterwaveService = require('../services/flutterwaveService');
-const { sendStudentOtpEmail, isEmailConfigured } = require('../services/emailService');
+const { sendStudentOtpEmail, sendRenewalPaymentAdminEmail, isEmailConfigured } = require('../services/emailService');
 
 // In-memory guard: track which txRefs we've already attempted proactive
 // verification for, so we don't hammer Flutterwave on every 3s poll.
@@ -637,6 +637,33 @@ exports.flutterwaveWebhook = async (req, res) => {
         await pendingUser.save();
         payment.userId = pendingUser._id;
         await payment.save();
+
+        // Send admin notification for renewal payment
+        if (isEmailConfigured()) {
+          try {
+            const packageLabel = payment.package === 'general_plus_one'
+              ? 'General Class Plus a Personal Tutor'
+              : 'General Class';
+            await sendRenewalPaymentAdminEmail({
+              to: process.env.NCLEX_KEYS_ADMIN_EMAIL || process.env.MAIL_FROM || 'admin@nclexkeysintl.com',
+              studentName: pendingUser.name,
+              studentEmail: pendingUser.email,
+              studentPhone: pendingUser.phone,
+              package: payment.package,
+              packageLabel,
+              amount: payment.amount,
+              currency: payment.currency,
+              bucketLabel: payment.bucket,
+              txRef: payment.txRef,
+              flutterwaveTxId: payment.flutterwaveTxId,
+              subscriptionEndDate: pendingUser.subscriptionEndDate
+            });
+            console.log(`[WEBHOOK] Renewal admin notification sent for ${payment.email}`);
+          } catch (emailErr) {
+            console.error(`[WEBHOOK] Failed to send renewal admin notification for ${payment.email}:`, emailErr.message);
+          }
+        }
+
         return;
       }
 
