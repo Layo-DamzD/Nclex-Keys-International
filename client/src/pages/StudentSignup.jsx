@@ -517,8 +517,8 @@ const StudentSignup = () => {
                     <div className="alert alert-danger"><div>{signupError}</div></div>
                   )}
 
-                  <h2 className="text-center fw-bold mb-1" style={{ fontSize: '1.25rem', color: '#1e293b' }}>Select Your Package</h2>
-                  <p className="text-center text-muted mb-4" style={{ fontSize: '0.88rem' }}>Choose the plan that works best for you</p>
+                  <h2 className="text-center fw-bold mb-1" style={{ fontSize: '1.25rem', color: '#ffffff' }}>Click Your Preferred Package</h2>
+                  <p className="text-center mb-4" style={{ fontSize: '0.88rem', color: '#c7d2fe' }}>Tap on the plan you want to select it, then proceed to payment below</p>
 
                   {/* ── General Class Card ── */}
                   <div
