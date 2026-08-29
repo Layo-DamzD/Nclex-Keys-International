@@ -525,26 +525,27 @@ const StudentSignup = () => {
                     className="pkg-card"
                     onClick={() => { setSelectedPackage('general'); setPriceQuote(null); }}
                     style={{
-                      border: selectedPackage === 'general' ? '2px solid #4f46e5' : '2px solid #e2e8f0',
+                      border: selectedPackage === 'general' ? '3px solid #4f46e5' : '2px solid #e2e8f0',
                       borderRadius: '12px',
                       padding: '20px',
                       cursor: 'pointer',
                       transition: 'all 0.2s ease',
                       background: selectedPackage === 'general' ? '#eef2ff' : '#ffffff',
-                      marginBottom: '16px'
+                      marginBottom: '16px',
+                      boxShadow: selectedPackage === 'general' ? '0 0 0 3px rgba(79,70,229,0.18)' : 'none'
                     }}
                   >
-                    <h3 className="fw-bold" style={{ fontSize: '1.05rem', color: '#1e293b', margin: '0 0 8px 0' }}>General Class Schedule</h3>
-                    <p style={{ color: '#64748b', fontSize: '0.88rem', margin: '0 0 14px 0', lineHeight: '1.5' }}>
+                    <h3 className="fw-bold" style={{ fontSize: '1.05rem', color: '#000000', margin: '0 0 8px 0' }}>General Class Schedule</h3>
+                    <p style={{ color: '#1a1a1a', fontSize: '0.88rem', margin: '0 0 14px 0', lineHeight: '1.5' }}>
                       Get 48 hours of live NCLEX classes every month with structured learning and ongoing support.
                     </p>
                     <div style={{ background: '#f8fafc', borderRadius: '8px', padding: '12px 16px', marginBottom: '10px' }}>
-                      <p className="fw-bold" style={{ fontSize: '0.82rem', color: '#334155', margin: '0 0 8px 0' }}>Weekly Schedule (WAT)</p>
+                      <p className="fw-bold" style={{ fontSize: '0.82rem', color: '#000000', margin: '0 0 8px 0' }}>Weekly Schedule (WAT)</p>
                       {['Monday: 12 PM \u2013 2 PM', 'Tuesday: 8 PM \u2013 10 PM', 'Wednesday: 4 PM \u2013 6 PM', 'Thursday: 6 PM \u2013 8 PM', 'Friday: 8 PM \u2013 10 PM', 'Saturday: 8 PM \u2013 10 PM'].map(s => (
-                        <p key={s} style={{ margin: '2px 0', fontSize: '0.8rem', color: '#475569', lineHeight: '1.4' }}>{s}</p>
+                        <p key={s} style={{ margin: '2px 0', fontSize: '0.8rem', color: '#1a1a1a', lineHeight: '1.4', fontWeight: 500 }}>{s}</p>
                       ))}
                     </div>
-                    <p style={{ fontSize: '0.78rem', color: '#94a3b8', margin: 0, lineHeight: '1.4' }}>
+                    <p style={{ fontSize: '0.78rem', color: '#333333', fontWeight: 600, margin: 0, lineHeight: '1.4' }}>
                       Classes run 6 days a week, 2 hours per session, throughout your active enrollment.
                     </p>
                   </div>
@@ -554,30 +555,31 @@ const StudentSignup = () => {
                     className="pkg-card"
                     onClick={() => { setSelectedPackage('general_plus_one'); setPriceQuote(null); }}
                     style={{
-                      border: selectedPackage === 'general_plus_one' ? '2px solid #4f46e5' : '2px solid #e2e8f0',
+                      border: selectedPackage === 'general_plus_one' ? '3px solid #4f46e5' : '2px solid #e2e8f0',
                       borderRadius: '12px',
                       padding: '20px',
                       cursor: 'pointer',
                       transition: 'all 0.2s ease',
                       background: selectedPackage === 'general_plus_one' ? '#eef2ff' : '#ffffff',
                       marginBottom: '20px',
-                      position: 'relative'
+                      position: 'relative',
+                      boxShadow: selectedPackage === 'general_plus_one' ? '0 0 0 3px rgba(79,70,229,0.18)' : 'none'
                     }}
                   >
                     <div style={{ position: 'absolute', top: '-10px', right: '16px', background: '#4f46e5', color: '#fff', fontSize: '0.68rem', fontWeight: 700, padding: '3px 10px', borderRadius: '20px', letterSpacing: '0.5px' }}>
                       BEST VALUE
                     </div>
-                    <h3 className="fw-bold" style={{ fontSize: '1.05rem', color: '#1e293b', margin: '0 0 6px 0' }}>1-on-1 NCLEX Preparation Package</h3>
+                    <h3 className="fw-bold" style={{ fontSize: '1.05rem', color: '#000000', margin: '0 0 6px 0' }}>1-on-1 NCLEX Preparation Package</h3>
                     <p className="fw-bold" style={{ fontSize: '0.88rem', color: '#4f46e5', margin: '0 0 8px 0' }}>
                       Personalized 1-on-1 Classes \u2014 24 Hours Monthly
                     </p>
-                    <p style={{ color: '#64748b', fontSize: '0.85rem', margin: '0 0 14px 0', lineHeight: '1.5' }}>
+                    <p style={{ color: '#1a1a1a', fontSize: '0.85rem', fontWeight: 500, margin: '0 0 14px 0', lineHeight: '1.5' }}>
                       Receive 24 hours of personalized private classes monthly, with class times scheduled based on mutually convenient availability between the tutor and student. Includes daily tasks, Question Bank follow-up, progress monitoring, guidance, and advice.
                     </p>
                     <div style={{ background: '#f8fafc', borderRadius: '8px', padding: '12px 16px', marginBottom: '8px' }}>
-                      <p className="fw-bold" style={{ fontSize: '0.82rem', color: '#334155', margin: '0 0 8px 0' }}>General Classes \u2014 48 Hours Monthly</p>
+                      <p className="fw-bold" style={{ fontSize: '0.82rem', color: '#000000', margin: '0 0 8px 0' }}>General Classes \u2014 48 Hours Monthly</p>
                       {['Monday: 12 PM \u2013 2 PM WAT', 'Tuesday: 8 PM \u2013 10 PM WAT', 'Wednesday: 4 PM \u2013 6 PM WAT', 'Thursday: 6 PM \u2013 8 PM WAT', 'Friday: 8 PM \u2013 10 PM WAT', 'Saturday: 8 PM \u2013 10 PM WAT'].map(s => (
-                        <p key={s} style={{ margin: '2px 0', fontSize: '0.8rem', color: '#475569', lineHeight: '1.4' }}>{s}</p>
+                        <p key={s} style={{ margin: '2px 0', fontSize: '0.8rem', color: '#1a1a1a', lineHeight: '1.4', fontWeight: 500 }}>{s}</p>
                       ))}
                     </div>
                     <p className="fw-bold" style={{ fontSize: '0.85rem', color: '#4f46e5', margin: '8px 0 0 0' }}>
