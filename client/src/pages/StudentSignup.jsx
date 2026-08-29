@@ -11,10 +11,7 @@ import FaceCapture from '../components/FaceCapture';
 // from ipinfo.io (primary) / CF-IPCountry (fallback), NOT from the user-selected
 // country dropdown. The dropdown is cosmetic — pricing is stealth-mode, no
 // "Detected location" or "Price is locked" text is shown to the user.
-const PACKAGE_OPTIONS = [
-  { value: 'general', label: 'General Class', description: '30-day access to all NCLEX KEYS learning materials.' },
-  { value: 'general_plus_one', label: 'General Class Plus a Personal Tutor', description: '30-day access + a dedicated personal tutor for one-on-one guidance.' }
-];
+// Package selection is now a separate step after form validation — see showPackageSelection state below.
 const SIGNUP_FORM_STORAGE_KEY = 'nclexkeys:pending-signup-form';
 
 const DEVICE_STORAGE_KEY = 'nclexkeys:student-device-id';
@@ -161,7 +158,7 @@ const StudentSignup = () => {
   const FACE_CAPTURE_ENABLED = true;
 
   const { register, handleSubmit, watch, formState: { errors }, getValues } = useForm({
-    defaultValues: { package: 'general' }
+    defaultValues: {}
   });
   const [signupError, setSignupError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -174,15 +171,16 @@ const StudentSignup = () => {
   const [countdown, setCountdown] = useState(0);
   const [pendingOtp, setPendingOtp] = useState(null); // OTP stored between step 2 → 3
   const [faceDescriptor, setFaceDescriptor] = useState(null); // 128-dim Float32Array from face-api.js
-  // ── Task 50 state ──
-  const [packagePicked, setPackagePicked] = useState('general');
+  // ── Package selection state ──
+  const [showPackageSelection, setShowPackageSelection] = useState(false);
+  const [selectedPackage, setSelectedPackage] = useState(null);
+  const formDataRef = useRef(null); // stores validated form data for payment init
   const [priceQuote, setPriceQuote] = useState(null);
   const [priceQuoteLoading, setPriceQuoteLoading] = useState(false);
   const [priceQuoteError, setPriceQuoteError] = useState('');
   const navigate = useNavigate();
   const deviceId = useMemo(() => getOrCreateDeviceId(), []);
   const deviceLabel = useMemo(() => getDeviceLabel(), []);
-  const pickedPackage = watch('package') || 'general';
 
   const password = watch('password');
   const email = watch('email');
@@ -251,25 +249,24 @@ const StudentSignup = () => {
   }
 
   useEffect(() => {
+    if (!selectedPackage) return; // Don't fetch price until a package is selected
     let cancelled = false;
 
     (async () => {
-      // Wait for client country detection (resolves quickly, ~200ms)
       const detectedCountry = await countryPromiseRef.current;
       if (cancelled) return;
 
-      // If we have a fresh bucket cache, compute price instantly (no network call)
       if (bucketCacheRef.current && (Date.now() - bucketCacheRef.current.ts) < BUCKET_CACHE_TTL_MS) {
         const { bucket, bucketLabel, ipCountry } = bucketCacheRef.current;
-        const price = CLIENT_PRICE_MATRIX[bucket]?.[pickedPackage];
+        const price = CLIENT_PRICE_MATRIX[bucket]?.[selectedPackage];
         if (price) {
           setPriceQuote({
             ipCountry: ipCountry || 'unknown',
             ipSource: 'client-cache',
             bucket,
             bucketLabel,
-            package: pickedPackage,
-            packageLabel: pickedPackage === 'general' ? 'General Class' : 'General Class Plus a Personal Tutor',
+            package: selectedPackage,
+            packageLabel: selectedPackage === 'general' ? 'General Class' : '1-on-1 NCLEX Preparation Package',
             amount: price.amount,
             currency: price.currency,
             formattedPrice: formatClientPrice(price.amount, price.currency),
@@ -281,11 +278,10 @@ const StudentSignup = () => {
         }
       }
 
-      // Fetch from server, passing client-detected country
       setPriceQuoteLoading(true);
       setPriceQuoteError('');
       try {
-        const params = { package: pickedPackage, _t: Date.now() };
+        const params = { package: selectedPackage, _t: Date.now() };
         if (detectedCountry) params.detected_country = detectedCountry;
         const res = await axios.get('/api/payment/quote', { params });
         if (!cancelled) {
@@ -308,7 +304,7 @@ const StudentSignup = () => {
     })();
 
     return () => { cancelled = true; };
-  }, [pickedPackage]);
+  }, [selectedPackage]);
 
   // Countdown timer for resend OTP
   useEffect(() => {
@@ -320,27 +316,32 @@ const StudentSignup = () => {
     }
   }, [countdown]);
 
-  // ── Task 50 — Handle form submission: init Flutterwave payment ──
-  // 1. Stash entire form data in localStorage so /signup/verify page can restore it after Flutterwave redirect
-  // 2. Call /api/payment/init → server resolves IP bucket, returns Flutterwave checkout URL
-  // 3. Redirect user to Flutterwave checkout
-  // After payment, Flutterwave redirects to /signup/verify?ref=NCX-XXX where user enters OTP
-  const onContinue = async (data) => {
+  // ── Handle form submission: validate form, then show package selection ──
+  // The actual Flutterwave payment is initiated only after the user picks a package.
+  // Validate form and show package selection (does NOT initiate payment yet)
+  const onContinue = (data) => {
+    setSignupError('');
+    formDataRef.current = data;
+    setShowPackageSelection(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Initiate Flutterwave payment after user selects a package
+  const handlePackagePayment = async () => {
+    if (!selectedPackage || !formDataRef.current) return;
     setLoading(true);
     setSignupError('');
     try {
-      const fullData = { ...data, deviceId, deviceLabel };
-
-      // Stash form data so /signup/verify can restore it
+      const data = formDataRef.current;
+      const fullData = { ...data, deviceId, deviceLabel, package: selectedPackage };
       localStorage.setItem(SIGNUP_FORM_STORAGE_KEY, JSON.stringify(fullData));
 
-      // Init payment
       const response = await axios.post('/api/payment/init', {
         email: data.email,
         name: `${data.firstName} ${data.lastName}`,
-        package: data.package,
-        country: data.country,  // cosmetic only — server ignores this for pricing
-        detected_country: clientCountryRef.current || undefined  // real IP-detected country from browser
+        package: selectedPackage,
+        country: data.country,
+        detected_country: clientCountryRef.current || undefined
       });
 
       const { paymentLink, txRef } = response.data;
@@ -348,22 +349,17 @@ const StudentSignup = () => {
         throw new Error('No payment link returned from server');
       }
 
-      // Stash txRef too so /signup/verify can find it
       const stashed = JSON.parse(localStorage.getItem(SIGNUP_FORM_STORAGE_KEY) || '{}');
       stashed.txRef = txRef;
       localStorage.setItem(SIGNUP_FORM_STORAGE_KEY, JSON.stringify(stashed));
-
-      // Redirect to Flutterwave checkout
       window.location.href = paymentLink;
     } catch (error) {
-      // Surface the actual error so user can see what went wrong (env var missing, Flutterwave rejected, etc.)
       const errData = error.response?.data || {};
       const errMessage = errData.message || error.message || 'Failed to start payment';
       const errHint = errData.hint ? ` (${errData.hint})` : '';
       const errDetail = errData.error ? ` — ${errData.error}` : '';
       setSignupError(`${errMessage}${errHint}${errDetail}`);
       console.error('[PAYMENT INIT] failed:', { status: error.response?.status, data: errData, message: errMessage });
-      // Clean up the stash on error
       localStorage.removeItem(SIGNUP_FORM_STORAGE_KEY);
     } finally {
       setLoading(false);
@@ -502,6 +498,123 @@ const StudentSignup = () => {
           </div>
           <div className="signup-clean-form-wrap">
             {step === 1 ? (
+              showPackageSelection ? (
+                <>
+                  {/* ── Package Selection Screen ── */}
+                  <div className="text-center mb-3">
+                    <button
+                      type="button"
+                      className="btn btn-link"
+                      onClick={() => { setShowPackageSelection(false); setSelectedPackage(null); setPriceQuote(null); }}
+                      disabled={loading}
+                      style={{ fontSize: '0.88rem', color: '#64748b' }}
+                    >
+                      <i className="fas fa-arrow-left me-2"></i>Back to form
+                    </button>
+                  </div>
+
+                  {signupError && (
+                    <div className="alert alert-danger"><div>{signupError}</div></div>
+                  )}
+
+                  <h2 className="text-center fw-bold mb-1" style={{ fontSize: '1.25rem', color: '#1e293b' }}>Select Your Package</h2>
+                  <p className="text-center text-muted mb-4" style={{ fontSize: '0.88rem' }}>Choose the plan that works best for you</p>
+
+                  {/* ── General Class Card ── */}
+                  <div
+                    className="pkg-card"
+                    onClick={() => { setSelectedPackage('general'); setPriceQuote(null); }}
+                    style={{
+                      border: selectedPackage === 'general' ? '2px solid #4f46e5' : '2px solid #e2e8f0',
+                      borderRadius: '12px',
+                      padding: '20px',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                      background: selectedPackage === 'general' ? '#eef2ff' : '#ffffff',
+                      marginBottom: '16px'
+                    }}
+                  >
+                    <h3 className="fw-bold" style={{ fontSize: '1.05rem', color: '#1e293b', margin: '0 0 8px 0' }}>General Class Schedule</h3>
+                    <p style={{ color: '#64748b', fontSize: '0.88rem', margin: '0 0 14px 0', lineHeight: '1.5' }}>
+                      Get 48 hours of live NCLEX classes every month with structured learning and ongoing support.
+                    </p>
+                    <div style={{ background: '#f8fafc', borderRadius: '8px', padding: '12px 16px', marginBottom: '10px' }}>
+                      <p className="fw-bold" style={{ fontSize: '0.82rem', color: '#334155', margin: '0 0 8px 0' }}>Weekly Schedule (WAT)</p>
+                      {['Monday: 12 PM \u2013 2 PM', 'Tuesday: 8 PM \u2013 10 PM', 'Wednesday: 4 PM \u2013 6 PM', 'Thursday: 6 PM \u2013 8 PM', 'Friday: 8 PM \u2013 10 PM', 'Saturday: 8 PM \u2013 10 PM'].map(s => (
+                        <p key={s} style={{ margin: '2px 0', fontSize: '0.8rem', color: '#475569', lineHeight: '1.4' }}>{s}</p>
+                      ))}
+                    </div>
+                    <p style={{ fontSize: '0.78rem', color: '#94a3b8', margin: 0, lineHeight: '1.4' }}>
+                      Classes run 6 days a week, 2 hours per session, throughout your active enrollment.
+                    </p>
+                  </div>
+
+                  {/* ── 1-on-1 Package Card ── */}
+                  <div
+                    className="pkg-card"
+                    onClick={() => { setSelectedPackage('general_plus_one'); setPriceQuote(null); }}
+                    style={{
+                      border: selectedPackage === 'general_plus_one' ? '2px solid #4f46e5' : '2px solid #e2e8f0',
+                      borderRadius: '12px',
+                      padding: '20px',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                      background: selectedPackage === 'general_plus_one' ? '#eef2ff' : '#ffffff',
+                      marginBottom: '20px',
+                      position: 'relative'
+                    }}
+                  >
+                    <div style={{ position: 'absolute', top: '-10px', right: '16px', background: '#4f46e5', color: '#fff', fontSize: '0.68rem', fontWeight: 700, padding: '3px 10px', borderRadius: '20px', letterSpacing: '0.5px' }}>
+                      BEST VALUE
+                    </div>
+                    <h3 className="fw-bold" style={{ fontSize: '1.05rem', color: '#1e293b', margin: '0 0 6px 0' }}>1-on-1 NCLEX Preparation Package</h3>
+                    <p className="fw-bold" style={{ fontSize: '0.88rem', color: '#4f46e5', margin: '0 0 8px 0' }}>
+                      Personalized 1-on-1 Classes \u2014 24 Hours Monthly
+                    </p>
+                    <p style={{ color: '#64748b', fontSize: '0.85rem', margin: '0 0 14px 0', lineHeight: '1.5' }}>
+                      Receive 24 hours of personalized private classes monthly, with class times scheduled based on mutually convenient availability between the tutor and student. Includes daily tasks, Question Bank follow-up, progress monitoring, guidance, and advice.
+                    </p>
+                    <div style={{ background: '#f8fafc', borderRadius: '8px', padding: '12px 16px', marginBottom: '8px' }}>
+                      <p className="fw-bold" style={{ fontSize: '0.82rem', color: '#334155', margin: '0 0 8px 0' }}>General Classes \u2014 48 Hours Monthly</p>
+                      {['Monday: 12 PM \u2013 2 PM WAT', 'Tuesday: 8 PM \u2013 10 PM WAT', 'Wednesday: 4 PM \u2013 6 PM WAT', 'Thursday: 6 PM \u2013 8 PM WAT', 'Friday: 8 PM \u2013 10 PM WAT', 'Saturday: 8 PM \u2013 10 PM WAT'].map(s => (
+                        <p key={s} style={{ margin: '2px 0', fontSize: '0.8rem', color: '#475569', lineHeight: '1.4' }}>{s}</p>
+                      ))}
+                    </div>
+                    <p className="fw-bold" style={{ fontSize: '0.85rem', color: '#4f46e5', margin: '8px 0 0 0' }}>
+                      Total: Up to 72 Hours of Live NCLEX Classes Monthly
+                    </p>
+                  </div>
+
+                  {/* ── Price Display & Pay Button ── */}
+                  {selectedPackage && (
+                    <div>
+                      {priceQuoteLoading ? (
+                        <div className="text-center text-muted mb-3" style={{ fontSize: '0.85rem' }}><i className="fas fa-spinner fa-spin me-1" /> Loading price\u2026</div>
+                      ) : priceQuoteError ? (
+                        <div className="alert alert-danger py-2" style={{ fontSize: '0.85rem' }}>{priceQuoteError}</div>
+                      ) : priceQuote ? (
+                        <div className="text-center mb-3">
+                          <span style={{ fontSize: '0.88rem', color: '#64748b' }}>Amount: </span>
+                          <strong style={{ fontSize: '1.3rem', color: '#1e293b' }}>{priceQuote.formattedPrice}</strong>
+                        </div>
+                      ) : null}
+
+                      <button
+                        type="button"
+                        className="btn btn-primary w-100 py-3 fw-bold signup-clean-submit"
+                        onClick={handlePackagePayment}
+                        disabled={loading || !selectedPackage || priceQuoteLoading}
+                      >
+                        {loading ? (
+                          <><i className="fas fa-spinner fa-spin me-2" /> Processing payment\u2026</>
+                        ) : (
+                          <><i className="fas fa-lock me-2" /> Pay {priceQuote?.formattedPrice || ''}</>
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
               // Step 1: Registration Form
               <>
                 {signupError && (
@@ -591,38 +704,6 @@ const StudentSignup = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-bold">Package <span className="text-danger">*</span></label>
-                    <select
-                      className={`form-control ${errors.package ? 'is-invalid' : ''}`}
-                      {...register('package', {
-                        required: 'Please pick a package',
-                        onChange: (e) => setPackagePicked(e.target.value)
-                      })}
-                      defaultValue=""
-                    >
-                      <option value="">Select package</option>
-                      {PACKAGE_OPTIONS.map(opt => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                    {errors.package && <div className="invalid-feedback">{errors.package.message}</div>}
-
-                    {/* Just show the amount — no "Detected location" or "Price is locked" text
-                        (stealth-mode pricing: don't reveal we're checking IP) */}
-                    {priceQuoteLoading ? (
-                      <div className="mt-2 small text-muted"><i className="fas fa-spinner fa-spin me-1" /> Loading price…</div>
-                    ) : priceQuoteError ? (
-                      <div className="mt-2 small text-danger">{priceQuoteError}</div>
-                    ) : priceQuote ? (
-                      <div className="mt-2 small">
-                        Amount due: <strong className="text-dark fs-6">{priceQuote.formattedPrice}</strong>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="mb-3">
                     <label className="form-label fw-bold">Expected Exam Date (optional but recommended)</label>
                     <input
                       type="date"
@@ -693,16 +774,13 @@ const StudentSignup = () => {
                   <button
                     type="submit"
                     className="btn btn-primary w-100 py-3 fw-bold signup-clean-submit"
-                    disabled={loading || priceQuoteLoading}
+                    disabled={loading}
                   >
-                    {loading ? (
-                      <><i className="fas fa-spinner fa-spin me-2" /> Processing payment…</>
-                    ) : (
-                      <><i className="fas fa-lock me-2" /> Pay {priceQuote?.formattedPrice || ''}</>
-                    )}
+                    Continue <i className="fas fa-arrow-right ms-2" />
                   </button>
                 </form>
               </>
+              )
             ) : step === 2 ? (
               // Step 2: OTP Verification
               <>

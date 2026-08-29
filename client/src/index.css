@@ -9992,6 +9992,12 @@ body.signup-love-rain-active {
   color: #ffffff !important;
 }
 
+/* Package selection cards */
+.pkg-card:hover {
+  border-color: #a5b4fc !important;
+  box-shadow: 0 2px 12px rgba(79, 70, 229, 0.08);
+}
+
 .signup-face-modal-overlay {
   position: fixed;
   inset: 0;
