@@ -50,7 +50,7 @@ async function main() {
 
 A 7-week-old infant (full term, has not yet received first DTaP dose) is evaluated. Older sibling has had persistent cough for 2 weeks.
 
-Parent reports: Nasal congestion began 8 days ago. Cough has become more frequent. Infant occasionally turns red during coughing. Feeding has decreased. Today the infant had a period during which \"the baby stopped breathing for a few seconds.\"
+Parent reports: Nasal congestion began 8 days ago. Cough has become more frequent. Infant occasionally turns red during coughing. Feeding has decreased. Today the infant had a period during which "the baby stopped breathing for a few seconds."
 
 Vital Signs:
 Temperature: 37.4°C (99.3°F) | HR: 164/min | RR: 48/min | SpO₂: 93% on room air
@@ -82,13 +82,27 @@ For each nursing action, indicate whether it is Appropriate or Not Appropriate f
 
     rationale: `NCLEX KEYS REASONING
 
-Pertussis is especially dangerous in young infants because the classic \"whoop\" may be absent. Instead, the dominant manifestation can be apnea, cyanosis, and respiratory compromise. This infant's witnessed 12-second apnea episode is the most important danger signal and the primary reason the infant requires hospitalization and close monitoring.
+MAJOR CONCEPT
+Pertussis is especially dangerous in young infants because the classic "whoop" may be absent. The dominant manifestation can be apnea, cyanosis, and respiratory compromise. This infant's witnessed 12-second apnea episode is the most important danger signal and the primary reason for hospitalization and close monitoring.
 
-Droplet precautions are essential because pertussis is highly transmissible through respiratory droplets. Protecting other infants, staff, and vulnerable contacts is a simultaneous nursing priority alongside treating the affected infant. Close apnea monitoring with continuous pulse oximetry is critical because young infants with pertussis can develop apnea even without dramatic coughing episodes. Gentle suctioning helps maintain airway patency when secretions contribute to difficulty. Prescribed macrolide antibiotic therapy treats the infection and reduces transmission.
+PATHOPHYSIOLOGY
+Bordetella pertussis produces toxins that paralyze cilia and cause airway inflammation. In young infants, this manifests as apnea rather than the classic whoop. The infant's immature respiratory control center makes apnea the primary threat.
 
-Large-volume rapid feedings are inappropriate in an infant with coughing episodes and intermittent respiratory compromise. Large feeds increase fatigue, provoke coughing, and create aspiration risk. Smaller, carefully monitored feedings are better tolerated. Assuming the absence of fever means mild disease is dangerous because pertussis does not require high fever to be life-threatening. In a young infant, apnea is the red flag, not temperature. Priority is determined by threat to airway and breathing, not by which vital sign looks most abnormal.
+CORRECT ANSWERS (Appropriate)
+• Droplet precautions — pertussis is highly transmissible through respiratory droplets.
+• Close apnea monitoring with continuous pulse oximetry — young infants can develop apnea even without dramatic coughing.
+• Gentle suctioning — maintains airway patency when secretions contribute to difficulty.
+• Prescribed macrolide antibiotic therapy — treats the infection and reduces transmission.
 
-The closest distractor is assuming no fever means mild infection. Students may find the normal temperature reassuring, but a 7-week-old with confirmed pertussis and witnessed apnea is not \"mild\" by any clinical standard.`
+INCORRECT ANSWERS (Not Appropriate)
+• Large-volume rapid feedings — increases fatigue, provokes coughing, and creates aspiration risk in an infant with intermittent respiratory compromise. Smaller, carefully monitored feedings are better tolerated.
+• Assuming no fever means mild disease — pertussis does not require high fever to be life-threatening. In a young infant, apnea is the red flag, not temperature.
+
+TRAPS
+• Priority is determined by threat to airway and breathing, not by which vital sign looks most abnormal.
+
+CLOSEST DISTRACTOR
+Assuming no fever means mild infection — students may find the normal temperature reassuring, but a 7-week-old with confirmed pertussis and witnessed apnea is not "mild" by any clinical standard.`
   };
 
   // Summary

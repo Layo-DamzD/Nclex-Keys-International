@@ -102,25 +102,71 @@ Severe dyspnea at rest. Diffuse crackles. Cyanosis of lips. Marked activity into
 
         rationale: `NCLEX KEYS REASONING
 
-This client rapidly ascended to high altitude and developed severe hypoxemia (SpO2 74%), dyspnea at rest, diffuse crackles, cyanosis, and pink frothy sputum. The rapid ascent timing, young age with no cardiac history, absence of JVD and peripheral edema, and presence of pink frothy sputum strongly support high-altitude pulmonary edema (HAPE), a life-threatening noncardiogenic pulmonary edema caused by hypoxic pulmonary vasoconstriction and capillary leakage.
+MAJOR CONCEPT
+Rapid ascent to 3,600 m + severe hypoxemia (SpO₂ 74%) + dyspnea at rest + diffuse crackles + cyanosis + pink frothy sputum + no cardiac history + no JVD/edema = HAPE, a life-threatening noncardiogenic pulmonary edema caused by hypoxic pulmonary vasoconstriction and capillary leakage.
 
-Cardiogenic pulmonary edema is the closest distractor because both conditions produce crackles, hypoxemia, and frothy sputum. However, this client has no cardiac disease, no volume overload signs (no JVD, no edema), and the deterioration occurred directly after rapid ascent to altitude. That environmental clue is diagnostic, not decorative.
+PATHOPHYSIOLOGY
+Hypobaric hypoxia at altitude causes pulmonary vasoconstriction, which increases capillary hydrostatic pressure and forces fluid into the alveoli. The result is noncardiogenic pulmonary edema — the heart is normal, but the lungs fill with fluid from pressure generated in the pulmonary vasculature.
 
-The two priority actions are immediate descent and supplemental oxygen. Descent increases ambient oxygen pressure and removes the physiologic trigger. Oxygen improves arterial oxygenation and reduces hypoxic pulmonary vasoconstriction, interrupting the deterioration cycle. Strenuous walking increases oxygen demand in a client who is already profoundly hypoxemic. Remaining at altitude allows the process to continue. Restricting oxygen in a client with SpO2 74% is dangerous and represents an inappropriate application of the hypoxic drive concept.
+CORRECT ANSWER — CONDITION
+• High-altitude pulmonary edema (index 1)
 
-The correct monitoring parameters are oxygen saturation and respiratory distress. These directly assess whether the intervention is working. Orange urine, abdominal girth, and serum glucose do not assess the acute pulmonary emergency.`
+CORRECT ANSWERS — ACTIONS
+• Begin immediate descent (index 0) — increases ambient oxygen pressure, removes the physiologic trigger.
+• Administer supplemental oxygen (index 1) — improves arterial oxygenation and reduces hypoxic pulmonary vasoconstriction.
+
+INCORRECT ACTIONS
+• Strenuous walking — increases oxygen demand in a client already profoundly hypoxemic.
+• Remaining at altitude — allows the process to continue worsening.
+• Restricting oxygen — dangerous in a client with SpO₂ 74%; inappropriate application of the hypoxic drive concept.
+
+CORRECT ANSWERS — PARAMETERS
+• Increasing oxygen saturation (index 0) — directly assesses whether intervention is working.
+• Decreasing respiratory distress (index 1) — directly assesses clinical improvement.
+
+INCORRECT PARAMETERS
+• Orange urine, abdominal girth, serum glucose — do not assess the acute pulmonary emergency.
+
+CLOSEST DISTRACTOR
+Cardiogenic pulmonary edema — both produce crackles, hypoxemia, and frothy sputum. However, no cardiac disease, no JVD, no edema, and deterioration directly after rapid ascent to altitude point to HAPE. The environmental clue is diagnostic, not decorative.
+
+TRAPS
+• The hypoxic drive concept applies to COPD patients at baseline, NOT to an acutely hypoxemic client at altitude with SpO₂ 74%. Restricting oxygen here would be fatal.`
       }
     ],
 
     rationale: `NCLEX KEYS REASONING
 
-This client rapidly ascended to high altitude and developed severe hypoxemia (SpO2 74%), dyspnea at rest, diffuse crackles, cyanosis, and pink frothy sputum. The rapid ascent timing, young age with no cardiac history, absence of JVD and peripheral edema, and presence of pink frothy sputum strongly support high-altitude pulmonary edema (HAPE), a life-threatening noncardiogenic pulmonary edema caused by hypoxic pulmonary vasoconstriction and capillary leakage.
+MAJOR CONCEPT
+Rapid ascent to 3,600 m + severe hypoxemia (SpO₂ 74%) + dyspnea at rest + diffuse crackles + cyanosis + pink frothy sputum + no cardiac history + no JVD/edema = HAPE, a life-threatening noncardiogenic pulmonary edema caused by hypoxic pulmonary vasoconstriction and capillary leakage.
 
-Cardiogenic pulmonary edema is the closest distractor because both conditions produce crackles, hypoxemia, and frothy sputum. However, this client has no cardiac disease, no volume overload signs (no JVD, no edema), and the deterioration occurred directly after rapid ascent to altitude. That environmental clue is diagnostic, not decorative.
+PATHOPHYSIOLOGY
+Hypobaric hypoxia at altitude causes pulmonary vasoconstriction, which increases capillary hydrostatic pressure and forces fluid into the alveoli. The result is noncardiogenic pulmonary edema — the heart is normal, but the lungs fill with fluid from pressure generated in the pulmonary vasculature.
 
-The two priority actions are immediate descent and supplemental oxygen. Descent increases ambient oxygen pressure and removes the physiologic trigger. Oxygen improves arterial oxygenation and reduces hypoxic pulmonary vasoconstriction, interrupting the deterioration cycle. Strenuous walking increases oxygen demand in a client who is already profoundly hypoxemic. Remaining at altitude allows the process to continue. Restricting oxygen in a client with SpO2 74% is dangerous and represents an inappropriate application of the hypoxic drive concept.
+CORRECT ANSWER — CONDITION
+• High-altitude pulmonary edema (index 1)
 
-The correct monitoring parameters are oxygen saturation and respiratory distress. These directly assess whether the intervention is working. Orange urine, abdominal girth, and serum glucose do not assess the acute pulmonary emergency.`
+CORRECT ANSWERS — ACTIONS
+• Begin immediate descent (index 0) — increases ambient oxygen pressure, removes the physiologic trigger.
+• Administer supplemental oxygen (index 1) — improves arterial oxygenation and reduces hypoxic pulmonary vasoconstriction.
+
+INCORRECT ACTIONS
+• Strenuous walking — increases oxygen demand in a client already profoundly hypoxemic.
+• Remaining at altitude — allows the process to continue worsening.
+• Restricting oxygen — dangerous in a client with SpO₂ 74%; inappropriate application of the hypoxic drive concept.
+
+CORRECT ANSWERS — PARAMETERS
+• Increasing oxygen saturation (index 0) — directly assesses whether intervention is working.
+• Decreasing respiratory distress (index 1) — directly assesses clinical improvement.
+
+INCORRECT PARAMETERS
+• Orange urine, abdominal girth, serum glucose — do not assess the acute pulmonary emergency.
+
+CLOSEST DISTRACTOR
+Cardiogenic pulmonary edema — both produce crackles, hypoxemia, and frothy sputum. However, no cardiac disease, no JVD, no edema, and deterioration directly after rapid ascent to altitude point to HAPE. The environmental clue is diagnostic, not decorative.
+
+TRAPS
+• The hypoxic drive concept applies to COPD patients at baseline, NOT to an acutely hypoxemic client at altitude with SpO₂ 74%. Restricting oxygen here would be fatal.`
   };
 
   const bowtieQ = questionData.questions[0];

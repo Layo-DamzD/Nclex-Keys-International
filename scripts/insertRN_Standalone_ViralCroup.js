@@ -46,15 +46,15 @@ async function main() {
     reviewedBy: admin._id,
     uploadedBy: admin._id,
 
-    questionText: `Viral Croup \u2014 Impending Upper Airway Obstruction
+    questionText: `Viral Croup — Impending Upper Airway Obstruction
 
 A 2-year-old child (12 kg) with no chronic illness and current immunizations presents with rhinorrhea and low-grade fever for 2 days. During the night, symptoms became much worse.
 
-Nurses' Notes \u2014 0215:
+Nurses' Notes — 0215:
 Barking cough. Hoarse voice. Inspiratory stridor. Child sitting upright on parent's lap. Becomes increasingly distressed when staff attempt examination. Parent reports symptoms became much worse during the night.
 
 Vital Signs:
-Temperature: 38.0\u00b0C (100.4\u00b0F) | HR: 148/min | RR: 38/min | SpO\u2082: 91% on room air
+Temperature: 38.0°C (100.4°F) | HR: 148/min | RR: 38/min | SpO₂: 91% on room air
 
 Respiratory Assessment:
 Inspiratory stridor at rest. Moderate suprasternal and intercostal retractions. Nasal flaring. Barking cough. Decreased air movement. No drooling. No tripod positioning. Child is anxious but responsive.
@@ -72,13 +72,26 @@ Which action should the nurse take first?`,
 
     rationale: `NCLEX KEYS REASONING
 
-This child has moderate-to-severe croup with significant upper-airway narrowing. Stridor at rest, retractions, decreased air movement, and hypoxemia are not findings of mild croup \u2014 they indicate that the subglottic airway is dangerously narrowed.
+MAJOR CONCEPT
+This child has moderate-to-severe croup with significant upper-airway narrowing. Stridor at rest, retractions, decreased air movement, and hypoxemia indicate the subglottic airway is dangerously narrowed. The priority is keeping the child calm while treating the airway — agitation, crying, and struggling increase oxygen demand and worsen airflow through an already narrowed airway.
 
-The priority is to keep the child calm while treating the airway. Agitation, crying, and struggling increase oxygen demand and worsen airflow through an already narrowed airway. Nebulized epinephrine reduces upper-airway mucosal edema and improves airflow in moderate-to-severe croup. The child should remain with the parent in a position of comfort while oxygen and prescribed therapy are provided.
+PATHOPHYSIOLOGY
+Croup causes subglottic mucosal edema that narrows the upper airway. Nebulized epinephrine reduces this edema and improves airflow. Keeping the child calm minimizes oxygen consumption and prevents further airway narrowing from agitation.
 
-A tongue depressor examination is unnecessary and can provoke intense crying that worsens obstruction. If drooling, tripod positioning, and toxic appearance were present, epiglottitis would be the primary concern, but those findings are absent. Chest percussion does not relieve subglottic swelling and agitating the child worsens distress. Supine positioning compromises breathing in a child with upper-airway obstruction, and diagnostic testing must not delay stabilization of a threatened airway.
+CORRECT ANSWER
+• B — Keep the child calm with the parent, provide prescribed oxygen, and prepare nebulized epinephrine. Addresses both the child's distress and the airway obstruction simultaneously.
 
-The closest distractor is A. Students may want to visualize the airway, but NCLEX asks whether that information is worth the physiologic cost in a child who already has significant obstruction. Do not provoke unnecessary distress when the clinical diagnosis is clear and the airway is at risk.`
+INCORRECT ANSWERS
+• A (Tongue depressor) — unnecessary and can provoke intense crying that worsens obstruction.
+• C (Vigorous coughing/chest percussion) — does not relieve subglottic swelling; agitating the child worsens distress.
+• D (Supine positioning + throat culture) — supine positioning compromises breathing in upper-airway obstruction; diagnostic testing must not delay stabilization.
+
+TRAPS
+• If drooling, tripod positioning, and toxic appearance were present, think epiglottitis — but those findings are absent here.
+• Supine positioning is never the answer for a child with upper-airway obstruction.
+
+CLOSEST DISTRACTOR
+A — students may want to visualize the airway, but NCLEX asks whether that information is worth the physiologic cost in a child who already has significant obstruction. Do not provoke unnecessary distress when the clinical diagnosis is clear and the airway is at risk.`
   };
 
   // Summary

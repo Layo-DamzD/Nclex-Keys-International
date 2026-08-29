@@ -80,11 +80,26 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial'],
     visibleSectionVersions: [],
-    rationale: `This infant has two interconnected problems that must be recognized together: worsening respiratory distress caused by RSV bronchiolitis, and inadequate hydration resulting from the infant's inability to feed effectively while struggling to breathe. RSV inflames and obstructs the small airways, increasing resistance and producing tachypnea, retractions, hypoxemia, and increased work of breathing. The same increased respiratory effort makes coordinated sucking and swallowing difficult, so intake falls and dehydration develops.
+    rationale: `NCLEX KEYS REASONING
 
-RR 64/min with retractions indicates significantly increased work of breathing in a 4-month-old. SpO\u2082 89% on room air confirms hypoxemia requiring intervention. Intake decreased from 120 mL to approximately 30 mL per feeding represents a 75% reduction that, combined with increased insensible losses from tachypnea and fever, places the infant at serious risk for dehydration. Two wet diapers in 12 hours is below the expected minimum and supports inadequate hydration. Nasal flaring is a sign of increased respiratory effort in an infant.
+MAJOR CONCEPT
+This infant has two interconnected problems: worsening respiratory distress from RSV bronchiolitis and inadequate hydration from inability to feed while struggling to breathe. RSV inflames the small airways, increasing resistance and work of breathing. The same increased effort makes coordinated sucking/swallowing difficult, so intake drops and dehydration develops.
 
-Fever at 38.1\u00b0C is relevant to the overall clinical picture but is not the most immediately threatening finding compared to hypoxemia, tachypnea, retractions, poor feeding, and reduced urine output. The NCLEX distinction is between findings that require urgent respiratory or fluid intervention and findings that support the diagnosis but are not themselves immediately dangerous. The five selected findings represent the two priority problems: respiratory compromise and fluid-volume deficit.`
+PATHOPHYSIOLOGY
+RSV causes inflammation and obstruction of the small airways, producing tachypnea, retractions, hypoxemia, and increased work of breathing. Increased respiratory effort impairs coordinated feeding, leading to inadequate oral intake and fluid-volume deficit from the combination of poor feeding and increased insensible losses.
+
+CORRECT ANSWERS
+\u2022 RR 64/min with retractions — significantly increased work of breathing in a 4-month-old.
+\u2022 SpO\u2082 89% on room air — hypoxemia requiring intervention.
+\u2022 Intake decreased from 120 mL to ~30 mL per feeding — 75% reduction combined with insensible losses creates serious dehydration risk.
+\u2022 Two wet diapers in 12 hours — below expected minimum, confirms inadequate hydration.
+\u2022 Nasal flaring — sign of increased respiratory effort in an infant.
+
+INCORRECT ANSWER
+\u2022 Temperature 38.1\u00b0C — supports the diagnosis but is not immediately dangerous compared to hypoxemia, tachypnea, and dehydration.
+
+CLOSEST DISTRACTOR
+Fever — students may select it because it is abnormal, but NCLEX requires distinguishing findings that need urgent intervention from those that merely support the diagnosis. The five correct findings represent the two priority problems: respiratory compromise and fluid-volume deficit.`
   },
 
   // ── Q2: Analyze Cues — Matrix ──
@@ -108,9 +123,26 @@ Fever at 38.1\u00b0C is relevant to the overall clinical picture but is not the 
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial', 'layer2-rsv'],
     visibleSectionVersions: [],
-    rationale: `Bronchiolitis treatment is primarily supportive. The nurse should expect interventions that maintain airway patency, correct hypoxemia, ensure adequate hydration, and allow close monitoring. Gentle nasal saline and suctioning clears secretions that further narrow the infant's already compromised small airways. Supplemental oxygen is indicated for persistent hypoxemia. When oral intake is insufficient, enteral or IV hydration prevents dehydration from the combination of poor feeding and increased insensible losses. Ongoing monitoring of intake, output, respiratory effort, and oxygenation detects worsening or improvement.
+    rationale: `NCLEX KEYS REASONING
 
-RSV is a viral pathogen, so antibiotics do not treat the underlying infection and are not given routinely. Antibiotics may be considered if a secondary bacterial infection is identified, but their use is not routine. Corticosteroids are not recommended for uncomplicated bronchiolitis despite the presence of wheezing. Wheezing in bronchiolitis results from airway inflammation and obstruction from the viral infection itself, not from bronchospasm as in asthma. The closest distractor is corticosteroids because the infant is wheezing, but the nurse must distinguish between wheezing as a physical finding in bronchiolitis and wheezing as a manifestation of reactive airway disease.`
+MAJOR CONCEPT
+Bronchiolitis treatment is primarily supportive. Expect interventions that maintain airway patency, correct hypoxemia, ensure hydration, and allow close monitoring.
+
+CORRECT ANSWERS (Appropriate)
+\u2022 Gentle nasal saline and suctioning — clears secretions narrowing the infant's small airways.
+\u2022 Supplemental oxygen for persistent hypoxemia — corrects SpO\u2082 below acceptable range.
+\u2022 Enteral or IV hydration when oral intake is inadequate — prevents dehydration from poor feeding + increased insensible losses.
+\u2022 Monitor intake, urine output, respiratory effort, and oxygenation — detects worsening or improvement.
+
+INCORRECT ANSWERS (Not Routinely Appropriate)
+\u2022 Routine antibiotics for RSV — RSV is viral; antibiotics do not treat the underlying infection.
+\u2022 Routine corticosteroids for uncomplicated bronchiolitis — not recommended despite wheezing.
+
+PATHOPHYSIOLOGY
+Wheezing in bronchiolitis is from airway inflammation and obstruction from the viral infection itself, not from bronchospasm as in asthma. This is why steroids (which target inflammation in asthma) are not routinely effective.
+
+CLOSEST DISTRACTOR
+Corticosteroids — the infant is wheezing, so students may reflexively associate steroids with wheezing. NCLEX requires distinguishing bronchiolitis wheezing (inflammatory obstruction) from asthma wheezing (reversible bronchospasm).`
   },
 
   // ── Q3: Prioritize Hypotheses — Cloze Dropdown ──
@@ -159,9 +191,21 @@ RSV is a viral pathogen, so antibiotics do not treat the underlying infection an
     difficulty: 'hard',
     visibleSectionIds: ['layer2-rsv', 'layer3-worsening'],
     visibleSectionVersions: [],
-    rationale: `Worsening retractions, head bobbing, and tachypnea all indicate that the infant is working harder to move air through increasingly obstructed small airways. Head bobbing in particular is a sign of severe respiratory distress in infants and reflects the use of accessory muscles. However, the more subtle and dangerous finding is the change in breath sounds. Wheezing requires airflow through a narrowed airway to produce sound. As obstruction worsens and airflow diminishes, wheezing actually becomes quieter or disappears. This is sometimes called the "silent chest" and it signals critical airway obstruction, not improvement.
+    rationale: `NCLEX KEYS REASONING
 
-The critical NCLEX concept here is that louder is not always worse and quieter is not always better. Fainter breath sounds combined with increasing effort mean the infant is working harder but moving less air. If this progression continues, respiratory muscles fatigue, effort decreases, ventilation fails, and respiratory arrest follows. This is the same principle seen in asthma and obstructive airway disease: a falling respiratory rate with diminished breath sounds and worsening oxygenation in the setting of prior increased effort is a sign of exhaustion, not recovery.`
+MAJOR CONCEPT
+Worsening retractions, head bobbing, and tachypnea = increasing respiratory effort through more obstructed airways. The more dangerous finding is fainter breath sounds — wheezing requires airflow to produce sound. As obstruction worsens and airflow diminishes, wheezing becomes quieter ("silent chest"), signaling critical airway obstruction, NOT improvement.
+
+PATHOPHYSIOLOGY
+Louder is not always worse and quieter is not always better. Fainter breath sounds + increasing effort = working harder but moving less air. Continued progression leads to respiratory muscle fatigue, decreased effort, ventilation failure, and respiratory arrest. This principle applies to asthma, bronchiolitis, and any obstructive airway disease.
+
+CORRECT ANSWERS
+\u2022 Blank 1: Increasing respiratory effort — retractions, head bobbing, and tachypnea are all signs of increased work of breathing.
+\u2022 Blank 2: Decreasing air movement through severely narrowed airways — fainter sounds mean less airflow, not resolution.
+\u2022 Blank 3: Respiratory muscle fatigue and respiratory failure — the end result if obstruction and effort continue unchecked.
+
+TRAPS
+\u2022 A falling RR with shallow irregular respirations in the context of prior tachypnea = exhaustion, not recovery.`
   },
 
   // ── Q4: Take Action — MC ──
@@ -178,11 +222,24 @@ The critical NCLEX concept here is that louder is not always worse and quieter i
     difficulty: 'hard',
     visibleSectionIds: ['layer3-worsening', 'layer4-exhaustion'],
     visibleSectionVersions: [],
-    rationale: `This is the respiratory exhaustion trap. The infant's respiratory rate fell from 70/min to 42/min, but every other finding indicates deterioration. Respirations are now shallow and irregular, retractions persist with weaker effort, SpO\u2082 is 84% despite supplemental oxygen, the infant is difficult to arouse, the cry is weak, muscle tone is decreased, breath sounds are markedly diminished, and intermittent apnea is occurring. The infant is exhausted, not improving. A falling respiratory rate in the context of worsening oxygenation, decreasing level of consciousness, and apnea is a cardinal sign of respiratory muscle fatigue and impending respiratory failure.
+    rationale: `NCLEX KEYS REASONING
 
-The nurse must activate emergency respiratory support immediately, maintain the airway, provide assisted oxygenation and ventilation, and prepare for escalation. Documenting improvement (A) treats the number instead of the patient and would delay life-saving intervention. Attempting a feeding (B) is unsafe because the infant cannot safely coordinate sucking, swallowing, and breathing, and feeding during respiratory failure risks aspiration. Reducing oxygen (D) assumes the infant's somnolence is caused by oxygen rather than by hypercapnia and fatigue from failing ventilation.
+MAJOR CONCEPT
+This is the respiratory exhaustion trap. The infant's RR fell from 70/min to 42/min, but every other finding indicates deterioration: shallow irregular respirations, SpO\u2082 84% despite oxygen, difficult to arouse, weak cry, decreased tone, markedly diminished breath sounds, intermittent apnea. The infant is exhausted, not improving.
 
-The closest distractor is A. The number 42 looks better than 70, so a nurse who evaluates only the rate without synthesizing the full clinical picture may incorrectly conclude the infant is improving. The NCLEX requires pattern recognition: a decreasing respiratory rate accompanied by shallow irregular respirations, apnea, hypoxemia, decreased responsiveness, weak cry, and diminished breath sounds is a pattern of exhaustion, not recovery.`
+PATHOPHYSIOLOGY
+A falling RR in the context of worsening oxygenation, decreasing LOC, and apnea = cardinal sign of respiratory muscle fatigue and impending respiratory failure.
+
+CORRECT ANSWER
+\u2022 C — Activate emergency respiratory support, maintain airway, provide assisted oxygenation/ventilation, prepare for escalation.
+
+INCORRECT ANSWERS
+\u2022 A (Document improvement) — treats the number instead of the patient. Would delay life-saving intervention.
+\u2022 B (Attempt feeding) — unsafe; infant cannot coordinate sucking/swallowing/breathing, aspiration risk.
+\u2022 D (Reduce oxygen) — assumes somnolence is from oxygen, not from hypercapnia and fatigue from failing ventilation.
+
+CLOSEST DISTRACTOR
+A — the number 42 looks better than 70. A nurse who evaluates only the rate without synthesizing the full picture may incorrectly conclude improvement. NCLEX requires pattern recognition: falling RR + shallow irregular respirations + apnea + hypoxemia + decreased responsiveness + diminished breath sounds = exhaustion, not recovery.`
   },
 
   // ── Q5: Dosage Calculation — Fill Blank ──
@@ -194,7 +251,13 @@ The closest distractor is A. The number 42 looks better than 70, so a nurse who 
     difficulty: 'hard',
     visibleSectionIds: ['layer5-fluid'],
     visibleSectionVersions: [],
-    rationale: `20 mL/kg multiplied by 6.4 kg equals 128 mL. The question asks for the total volume of the prescribed bolus, not a pump rate or infusion time. The nurse should prepare 128 mL of 0.9% sodium chloride for IV administration as prescribed.`
+    rationale: `NCLEX KEYS REASONING
+
+CALCULATION
+20 mL/kg \u00d7 6.4 kg = 128 mL. The nurse should prepare 128 mL of 0.9% sodium chloride for the prescribed IV bolus.
+
+TRAPS
+\u2022 The question asks for total volume, not a pump rate or infusion time. Read the prescription carefully before calculating.`
   },
 
   // ── Q6: Evaluate Outcomes — Drag-Drop ──
@@ -213,7 +276,21 @@ The closest distractor is A. The number 42 looks better than 70, so a nurse who 
     difficulty: 'hard',
     visibleSectionIds: ['layer6-recovery'],
     visibleSectionVersions: [],
-    rationale: `Discharge teaching priorities follow the same framework used throughout clinical care: address the most dangerous possibility first. The parent must first know when to seek emergency care. Apnea, cyanosis, severe breathing difficulty, and inability to arouse the infant normally represent immediate, life-threatening deterioration that requires urgent intervention. Next, the parent should recognize earlier warning signs of worsening respiratory distress such as increasing retractions, nasal flaring, and head bobbing so that care can be sought before the infant reaches a crisis. Third, because RSV bronchiolitis impairs feeding and increases insensible fluid losses, the parent needs to monitor hydration through feeding ability and wet diaper output. Fourth, the parent should know how to manage secretions at home using gentle saline and suctioning. Fifth, the feeding strategy of smaller, more frequent feedings helps maintain intake while the infant recovers. Sixth, infection prevention through hand hygiene and reducing exposure to respiratory illness and tobacco smoke helps protect the infant from recurrence and further airway irritation.`
+    rationale: `NCLEX KEYS REASONING
+
+MAJOR CONCEPT
+Discharge teaching priorities follow the same framework as clinical care: address the most dangerous possibility first.
+
+CORRECT ORDER (most to least immediately life-threatening)
+1. Seek emergency care for apnea, cyanosis, severe breathing difficulty, or inability to arouse — immediate life-threatening deterioration requiring urgent intervention.
+2. Recognize warning signs (retractions, nasal flaring, head bobbing, worsening effort) — earlier signs so care is sought before crisis.
+3. Monitor feeding and wet diapers for hydration — RSV impairs feeding and increases insensible losses.
+4. Gentle nasal saline and suctioning — home secretions management.
+5. Smaller, more frequent feedings — maintains intake while recovering.
+6. Hand hygiene and reduce exposure to illness and smoke — infection prevention and airway protection.
+
+PEARLS
+\u2022 NCLEX prioritization for discharge teaching = same as clinical prioritization: life-threatening first, then early warning signs, then ongoing management, then prevention.`
   }
 ];
 
