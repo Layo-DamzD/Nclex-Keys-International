@@ -78,6 +78,7 @@ const userSchema = new mongoose.Schema({
     verifiedAt: { type: Date, default: Date.now },
     lastUsedAt: { type: Date, default: Date.now }
   }],
+  questionsUploaded: { type: Number, default: 0 },
   // Admin and super-admin login device records for security review.
   adminDeviceLogins: [{
     deviceId: { type: String },

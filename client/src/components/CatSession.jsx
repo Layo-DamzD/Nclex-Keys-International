@@ -1665,57 +1665,30 @@ const CatSession = () => {
     return (
       <div className="highlight-container">
         <p className="text-muted mb-3">
-          <i className="fas fa-mouse-pointer me-2"></i>
-          Click on the correct word in the sentence below:
+          <i className="fas fa-highlighter me-2"></i>
+          Tap the correct word(s) below:
         </p>
-        <div
-          className="highlight-clickable-text"
-          style={{
-            padding: '20px',
-            background: '#f8fafc',
-            borderRadius: '12px',
-            border: '1px solid #e2e8f0',
-            lineHeight: '2.2',
-            fontSize: '16px'
-          }}
-        >
+        <div className="hl-text-box">
           {words.map((word, idx) => {
             const isSelectable = selectableIndices.includes(idx);
             const isSelected = value === word || value === String(idx);
-            if (!isSelectable) {
-              return <span key={idx} style={{ marginRight: '8px' }}>{word}</span>;
-            }
+            if (!isSelectable) return <span key={idx}>{word} </span>;
+            let cls = 'hl-word hl-word-selectable';
+            if (isSelected) cls += ' hl-word-selected';
             return (
               <span
                 key={idx}
+                className={cls}
                 onClick={() => !loading && setter(word)}
-                style={{
-                  display: 'inline-block',
-                  padding: '6px 14px',
-                  margin: '4px',
-                  borderRadius: '8px',
-                  cursor: loading ? 'default' : 'pointer',
-                  border: isSelected ? '2px solid #22c55e' : '2px solid #3b82f6',
-                  background: isSelected ? '#dcfce7' : '#dbeafe',
-                  color: isSelected ? '#166534' : '#1e40af',
-                  fontWeight: 600,
-                  transition: 'all 0.15s',
-                  boxShadow: isSelected ? '0 2px 8px rgba(34, 197, 94, 0.3)' : 'none'
-                }}
-              >
-                {word}
-                {isSelected && <i className="fas fa-check ms-2"></i>}
-              </span>
+              >{word}</span>
             );
           })}
         </div>
         <p className="text-muted mt-3">
-          Your selection: <strong style={{ color: value ? '#22c55e' : '#94a3b8' }}>
+          Your selection: <strong style={{ color: value ? '#f59e0b' : '#94a3b8' }}>
             {value || 'none selected'}
           </strong>
         </p>
-      </div>
-    );
   };
 
   // ========================

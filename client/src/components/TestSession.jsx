@@ -2252,23 +2252,12 @@ const TestSession = () => {
               {subQ.type === 'highlight' && (
                 <div className="highlight-container">
                   <p className="text-muted mb-3">
-                    <i className="fas fa-mouse-pointer me-2"></i>
-                    Click on the correct word in the sentence below:
+                    <i className="fas fa-highlighter me-2"></i>
+                    Tap the correct word(s) below:
                   </p>
-                  <div 
-                    className="highlight-clickable-text"
-                    style={{ 
-                      padding: '20px', 
-                      background: '#f8fafc', 
-                      borderRadius: '12px', 
-                      border: '1px solid #e2e8f0',
-                      lineHeight: '2.2',
-                      fontSize: '16px'
-                    }}
-                  >
+                  <div className="hl-text-box">
                     {(() => {
                       const words = (subQ.questionText || '').split(/\s+/).filter(w => w.trim());
-                      // If highlightSelectableWords is empty/missing, use correctAnswer words as selectable
                       let selectableIndices = subQ.highlightSelectableWords || [];
                       if (!Array.isArray(selectableIndices) || selectableIndices.length === 0) {
                         if (subQ.correctAnswer) {
@@ -2282,42 +2271,24 @@ const TestSession = () => {
                         }
                       }
                       const currentAnswer = caseAnswers[subQId];
-                      
                       return words.map((word, idx) => {
                         const isSelectable = selectableIndices.includes(idx);
                         const isSelected = currentAnswer === word || currentAnswer === String(idx);
-                        
-                        if (!isSelectable) {
-                          return <span key={idx} style={{ marginRight: '8px' }}>{word}</span>;
-                        }
-                        
+                        if (!isSelectable) return <span key={idx}>{word} </span>;
+                        let cls = 'hl-word hl-word-selectable';
+                        if (isSelected) cls += ' hl-word-selected';
                         return (
                           <span
                             key={idx}
+                            className={cls}
                             onClick={() => !isPaused && handleCaseAnswer(subQId, word)}
-                            style={{
-                              display: 'inline-block',
-                              padding: '6px 14px',
-                              margin: '4px',
-                              borderRadius: '8px',
-                              cursor: isPaused ? 'not-allowed' : 'pointer',
-                              border: isSelected ? '2px solid #22c55e' : '2px solid #3b82f6',
-                              background: isSelected ? '#dcfce7' : '#dbeafe',
-                              color: isSelected ? '#166534' : '#1e40af',
-                              fontWeight: 600,
-                              transition: 'all 0.15s',
-                              boxShadow: isSelected ? '0 2px 8px rgba(34, 197, 94, 0.3)' : 'none'
-                            }}
-                          >
-                            {word}
-                            {isSelected && <i className="fas fa-check ms-2"></i>}
-                          </span>
+                          >{word}</span>
                         );
                       });
                     })()}
                   </div>
                   <p className="text-muted mt-3">
-                    Your selection: <strong style={{ color: caseAnswers[subQId] ? '#22c55e' : '#94a3b8' }}>
+                    Your selection: <strong style={{ color: caseAnswers[subQId] ? '#f59e0b' : '#94a3b8' }}>
                       {caseAnswers[subQId] || 'none selected'}
                     </strong>
                   </p>
@@ -2867,23 +2838,12 @@ const TestSession = () => {
         {currentQ.type === 'highlight' && (
           <div className="highlight-container">
             <p className="text-muted mb-3">
-              <i className="fas fa-mouse-pointer me-2"></i>
-              Click on the correct word in the sentence below:
+              <i className="fas fa-highlighter me-2"></i>
+              Tap the correct word(s) below:
             </p>
-            <div 
-              className="highlight-clickable-text"
-              style={{ 
-                padding: '20px', 
-                background: '#f8fafc', 
-                borderRadius: '12px', 
-                border: '1px solid #e2e8f0',
-                lineHeight: '2.2',
-                fontSize: '16px'
-              }}
-            >
+            <div className="hl-text-box">
               {(() => {
                 const words = (currentQ.questionText || '').split(/\s+/).filter(w => w.trim());
-                // If highlightSelectableWords is empty/missing, use correctAnswer words as selectable
                 let selectableIndices = currentQ.highlightSelectableWords || [];
                 if (!Array.isArray(selectableIndices) || selectableIndices.length === 0) {
                   if (currentQ.correctAnswer) {
@@ -2897,46 +2857,29 @@ const TestSession = () => {
                   }
                 }
                 const currentAnswer = answers[currentQ._id];
-                
                 return words.map((word, idx) => {
                   const isSelectable = selectableIndices.includes(idx);
                   const isSelected = currentAnswer === word || currentAnswer === String(idx);
-                  
-                  if (!isSelectable) {
-                    return <span key={idx} style={{ marginRight: '8px' }}>{word}</span>;
-                  }
-                  
+                  if (!isSelectable) return <span key={idx}>{word} </span>;
+                  let cls = 'hl-word hl-word-selectable';
+                  if (isSelected) cls += ' hl-word-selected';
                   return (
                     <span
                       key={idx}
+                      className={cls}
                       onClick={() => !isPaused && handleAnswer(currentQ._id, word)}
-                      style={{
-                        display: 'inline-block',
-                        padding: '6px 14px',
-                        margin: '4px',
-                        borderRadius: '8px',
-                        cursor: isPaused ? 'not-allowed' : 'pointer',
-                        border: isSelected ? '2px solid #22c55e' : '2px solid #3b82f6',
-                        background: isSelected ? '#dcfce7' : '#dbeafe',
-                        color: isSelected ? '#166534' : '#1e40af',
-                        fontWeight: 600,
-                        transition: 'all 0.15s',
-                        boxShadow: isSelected ? '0 2px 8px rgba(34, 197, 94, 0.3)' : 'none'
-                      }}
-                    >
-                      {word}
-                      {isSelected && <i className="fas fa-check ms-2"></i>}
-                    </span>
+                    >{word}</span>
                   );
                 });
               })()}
             </div>
             <p className="text-muted mt-3">
-              Your selection: <strong style={{ color: answers[currentQ._id] ? '#22c55e' : '#94a3b8' }}>
+              Your selection: <strong style={{ color: answers[currentQ._id] ? '#f59e0b' : '#94a3b8' }}>
                 {answers[currentQ._id] || 'none selected'}
               </strong>
             </p>
           </div>
+        )}
         )}
 
         {currentQ.type === 'drag-drop' && (

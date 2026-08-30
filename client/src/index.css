@@ -1935,6 +1935,74 @@ hr {
   border-color: var(--nclex-blue);
 }
 
+/* ── Highlight clickable words (student-facing) ── */
+.hl-text-box {
+  padding: 16px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  line-height: 2;
+  font-size: 15px;
+  max-height: 320px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  word-wrap: break-word;
+}
+.hl-word {
+  display: inline;
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 2px 1px;
+  margin: 0 1px;
+  transition: background 0.15s, color 0.15s;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hl-word-selectable {
+  border-bottom: 2px dashed #94a3b8;
+}
+.hl-word-selectable:hover {
+  background: #fef3c7;
+}
+.hl-word-selected {
+  background: #fbbf24 !important;
+  color: #78350f !important;
+  font-weight: 600;
+  border-bottom: 2px solid #f59e0b;
+}
+.hl-word-locked {
+  background: #fef9c3 !important;
+  color: #78350f !important;
+  border-bottom: 2px solid #facc15;
+}
+.hl-word-incorrect {
+  background: #fecaca !important;
+  color: #991b1b !important;
+  border-bottom: 2px solid #f87171;
+  text-decoration: line-through;
+}
+
+@media (max-width: 768px) {
+  .hl-text-box {
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.9;
+    max-height: 260px;
+  }
+  .hl-word {
+    padding: 1px 0;
+    margin: 0;
+  }
+}
+@media (max-width: 480px) {
+  .hl-text-box {
+    padding: 10px;
+    font-size: 13px;
+    line-height: 1.8;
+    max-height: 220px;
+  }
+}
+
 /* Drag & drop items */
 .drag-list {
   display: flex;
