@@ -104,9 +104,37 @@ const getAdminStats = async (req, res) => {
     // not from linked Question documents (many case studies lack linked docs).
     const caseStudyCount = await CaseStudy.countDocuments({ isActive: true });
 
+    // Pre-count sub-questions inside case-study Questions so each sub-question
+    // contributes to the total (not just +1 per case study document).
+    const csAgg = await Question.aggregate([
+      { $match: { isDraft: { $ne: true }, type: 'case-study' } },
+      { $group: {
+        _id: '$programType',
+        subCount: { $sum: { $size: { $ifNull: ['$questions', []] } } },
+        reviewedDocs: { $sum: { $cond: ['$reviewed', 1, 0] } },
+        docCount: { $sum: 1 }
+      }}
+    ]);
+    // Map: { 'NCLEX-RN': { subCount, reviewedDocs, docCount }, ... }
+    const csMap = {};
+    for (const r of csAgg) {
+      csMap[r._id || 'NCLEX-RN'] = r;
+    }
+
     for (const q of allQuestions) {
       const qId = String(q._id);
       const isPN = q.programType === 'NCLEX-PN';
+
+      // Case-study questions: count sub-questions via aggregation, not +1 here
+      if (q.type === 'case-study') {
+        if (isPN) pnCaseStudies++; else rnCaseStudies++;
+        // Count reviewed at doc level (whole case study reviewed, not per sub-Q)
+        if (q.reviewed) {
+          reviewedCount++;
+          if (isPN) pnReviewed++; else rnReviewed++;
+        }
+        continue;
+      }
 
       // Count reviewed questions (combined + per-program)
       if (q.reviewed) {
@@ -114,27 +142,27 @@ const getAdminStats = async (req, res) => {
         if (isPN) pnReviewed++; else rnReviewed++;
       }
 
-      // Per-program totals
+      // Per-program totals (standalone questions only; case-study added after loop)
       if (isPN) pnCount++; else rnCount++;
-
-      // Case-study-typed questions are tracked separately per program
-      if (q.type === 'case-study') {
-        if (isPN) pnCaseStudies++; else rnCaseStudies++;
-        continue;  // skip from clientNeedIds
-      }
 
       // Single clientNeed field — count if it's a valid canonical value
       const hasValidClientNeed = q.clientNeed && isValidClientNeed(q.clientNeed);
       if (hasValidClientNeed) {
         clientNeedIds.add(qId);
-        if (isPN) pnClientNeeds++; else rnClientNeeds++;
+        if (isPN) rnClientNeeds++; else rnClientNeeds++;
       } else {
         // Uncategorized = non-case-study question without a valid clientNeed
         if (isPN) pnUncategorized++; else rnUncategorized++;
       }
     }
 
-    const totalQuestions = allQuestions.length;
+    // Add case-study sub-question counts to program totals
+    const rnCS = csMap['NCLEX-RN'] || { subCount: 0, reviewedDocs: 0, docCount: 0 };
+    const pnCS = csMap['NCLEX-PN'] || { subCount: 0, reviewedDocs: 0, docCount: 0 };
+    rnCount += rnCS.subCount;
+    pnCount += pnCS.subCount;
+
+    const totalQuestions = rnCount + pnCount;
     const uncategorized = totalQuestions - clientNeedIds.size - caseStudyCount;
 
     const totalStudents = await User.countDocuments({ role: 'student' });
