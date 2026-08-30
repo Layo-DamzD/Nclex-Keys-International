@@ -1689,6 +1689,8 @@ const CatSession = () => {
             {value || 'none selected'}
           </strong>
         </p>
+      </div>
+    );
   };
 
   // ========================

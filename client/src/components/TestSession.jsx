@@ -2880,7 +2880,6 @@ const TestSession = () => {
             </p>
           </div>
         )}
-        )}
 
         {currentQ.type === 'drag-drop' && (
           <div className="drag-drop-two-box-container" style={{ display: 'flex', gap: '20px', marginTop: '16px' }}>
