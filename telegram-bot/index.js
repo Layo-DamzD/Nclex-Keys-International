@@ -1,9 +1,11 @@
 require('dotenv').config();
 
+const http = require('http');
 const TelegramBot = require('node-telegram-bot-api');
 const cron = require('node-cron');
 const { connectDB } = require('./services/db');
 const TelegramLink = require('./models/TelegramLink');
+const PendingMember = require('./models/PendingMember');
 const User = require('./models/User');
 const {
   morningMessages,
@@ -19,14 +21,26 @@ const MORNING_HOUR_WAT = parseInt(process.env.MORNING_HOUR_WAT, 10) || 8;
 const SYNC_INTERVAL_MINUTES = parseInt(process.env.SYNC_INTERVAL_MINUTES, 10) || 30;
 const ADMIN_TELEGRAM_ID = process.env.ADMIN_TELEGRAM_ID;
 const LINK_DEADLINE_HOURS = 24;
+const TZ = 'Africa/Lagos'; // pinned so crons never depend on the server's clock
 
 if (!BOT_TOKEN || !GROUP_CHAT_ID) {
-  console.error('[FATAL] BOT_TOKEN and GROUP_CHAT_ID are required. Check your .env file.');
+  console.error('[FATAL] BOT_TOKEN and GROUP_CHAT_ID are required. Check your environment variables.');
   process.exit(1);
 }
 
-// ── In-memory pending link tracker ──
+// ── Boot diagnostics (no secrets logged) ──
+console.log('[BOOT] Environment check:', {
+  BOT_TOKEN: 'set',
+  GROUP_CHAT_ID: GROUP_CHAT_ID,
+  MONGO_URI: process.env.MONGO_URI ? 'set' : 'MISSING',
+  ADMIN_TELEGRAM_ID: ADMIN_TELEGRAM_ID ? 'set' : 'not set (admin DMs disabled)',
+  NODE_ENV: process.env.NODE_ENV || 'not set',
+  PORT: process.env.PORT || 'default',
+});
+
+// ── In-memory pending link cache (mirrored to MongoDB) ──
 // { telegramUserId: { joinedAt: Date, warned: Boolean } }
+// Backed by the PendingMember collection so the 24h deadline survives restarts.
 const pendingMembers = new Map();
 
 // ── Helpers ──
@@ -43,14 +57,138 @@ async function notifyAdmin(bot, text) {
   }
 }
 
-// ── Initialize Bot ──
-const bot = new TelegramBot(BOT_TOKEN, { polling: true });
+async function persistPendingAdd(tgUser) {
+  pendingMembers.set(tgUser.id, { joinedAt: new Date(), warned: false });
+  try {
+    await PendingMember.updateOne(
+      { telegramUserId: tgUser.id },
+      { $setOnInsert: { telegramUserId: tgUser.id, joinedAt: new Date(), warned: false, telegramUsername: tgUser.username || null } },
+      { upsert: true }
+    );
+  } catch (e) {
+    console.error('[PENDING DB] Save failed:', e.message);
+  }
+}
 
+async function persistPendingRemove(tgUserId) {
+  pendingMembers.delete(tgUserId);
+  try {
+    await PendingMember.deleteOne({ telegramUserId: tgUserId });
+  } catch (e) {
+    console.error('[PENDING DB] Delete failed:', e.message);
+  }
+}
+
+function isMemberInGroup(chatMember) {
+  return ['creator', 'administrator', 'member', 'restricted'].includes(chatMember.status);
+}
+
+// ════════════════════════════════════════
+// Initialize Bot (polling disabled until stale webhooks are cleared)
+// ════════════════════════════════════════
+const bot = new TelegramBot(BOT_TOKEN, { polling: false });
+
+// 401 = the bot token is invalid or was revoked in BotFather. Fail LOUDLY so
+// Render shows a crashed deploy instead of a "live" service that ignores everyone.
+let polling401Seen = false;
 bot.on('polling_error', (err) => {
-  console.error('[POLLING ERROR]', err.message);
+  const is401 = err.response?.statusCode === 401 || /401 Unauthorized/.test(err.message || '');
+  if (is401) {
+    if (!polling401Seen) {
+      polling401Seen = true;
+      console.error('[FATAL] BOT TOKEN IS INVALID OR REVOKED (401 Unauthorized).');
+      console.error('[FATAL] Check BOT_TOKEN in Render environment variables — if you regenerated the token in BotFather, update it there too.');
+      setTimeout(() => process.exit(1), 1500); // let logs flush first
+    }
+    return;
+  }
+  console.error('[POLLING ERROR]', err.code, '-', err.message);
 });
 
-console.log('[BOT] Polling started...');
+// Never let an async error crash the process on Render
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason);
+});
+
+// ── Clear any stale webhook left over from earlier experiments.
+// A leftover webhook makes every getUpdates call fail with 409 Conflict —
+// the #1 cause of "the bot ignores /start". ──
+(async () => {
+  try {
+    const hook = await bot.getWebHookInfo();
+    if (hook.url && hook.url.length > 0) {
+      console.log('[BOT] Found stale webhook:', hook.url, '— deleting it...');
+    }
+    await bot.deleteWebHook({ drop_pending_updates: false });
+    console.log('[BOT] Webhook cleared. Polling mode ready.');
+  } catch (e) {
+    console.error('[BOT] Webhook cleanup failed:', e.message);
+  }
+  try {
+    await bot.startPolling();
+    console.log('[BOT] Polling started...');
+  } catch (e) {
+    console.error('[BOT] startPolling failed:', e.message);
+  }
+})();
+
+// ════════════════════════════════════════
+// Health server (required for Render Web Service)
+// Keeps the instance awake & passes health checks.
+// ════════════════════════════════════════
+const PORT = process.env.PORT || 10000;
+http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({
+    ok: true,
+    service: 'nclex-keys-telegram-bot',
+    uptimeSec: Math.round(process.uptime()),
+    dbReady: mongooseReady(),
+  }));
+}).listen(PORT, () => {
+  console.log(`[HEALTH] Health server listening on port ${PORT}`);
+});
+
+function mongooseReady() {
+  const mongoose = require('mongoose');
+  return mongoose.connection.readyState === 1;
+}
+
+// ── Self-ping so Render's free tier doesn't spin the service down ──
+const SELF_URL = process.env.RENDER_EXTERNAL_URL;
+if (SELF_URL) {
+  setInterval(() => {
+    const ping = http.get(SELF_URL, (r) => {
+      console.log(`[KEEP-ALIVE] Self-ping ${r.statusCode}`);
+    });
+    ping.on('error', (e) => console.error('[KEEP-ALIVE] Self-ping failed:', e.message));
+  }, 10 * 60 * 1000);
+  console.log(`[KEEP-ALIVE] Self-ping enabled → ${SELF_URL} every 10 min`);
+}
+
+// ════════════════════════════════════════
+// COMMANDS THAT DON'T NEED THE DATABASE
+// Registered immediately so the bot ALWAYS answers /start,
+// even if MongoDB is slow or down.
+// ════════════════════════════════════════
+bot.onText(/\/start/, async (msg) => {
+  if (msg.chat.type !== 'private') return;
+  await bot.sendMessage(msg.chat.id,
+    `Welcome to NCLEX Keys Bot! 👋\n\n` +
+    `Here's what I can do:\n\n` +
+    `🔗 /link your@email.com — Link your NCLEX Keys account\n` +
+    `📋 /status — Check your subscription & group access\n\n` +
+    `If you were just added to the NCLEX Keys group, you MUST link your account within ${LINK_DEADLINE_HOURS} hours using /link or you'll be removed.`
+  );
+});
+
+// /link without an argument — give usage help instead of silence
+bot.onText(/\/link$/, async (msg) => {
+  if (msg.chat.type !== 'private') return;
+  await bot.sendMessage(msg.chat.id,
+    `Please include your email, like this:\n\n/link your@email.com\n\nUse the same email you signed up with on nclexkeysintl.com.`
+  );
+});
 
 // ════════════════════════════════════════
 // Connect to DB then start all features
@@ -58,14 +196,21 @@ console.log('[BOT] Polling started...');
 connectDB().then(async () => {
   console.log('[BOT] Database connected. Starting features...');
 
+  // Restore pending members from DB (survives restarts!)
+  const pendingDocs = await PendingMember.find({}).lean();
+  for (const d of pendingDocs) {
+    pendingMembers.set(d.telegramUserId, { joinedAt: d.joinedAt, warned: d.warned });
+  }
+  if (pendingDocs.length > 0) {
+    console.log(`[PENDING] Restored ${pendingDocs.length} pending member(s) from DB`);
+  }
+
   // ════════════════════════════════════════
   // FEATURE 1: Morning Motivational Messages
   // ════════════════════════════════════════
-  // WAT is UTC+1. If MORNING_HOUR_WAT=8, that's 07:00 UTC.
-  const utcHour = MORNING_HOUR_WAT - 1;
-  const cronExpr = `0 ${utcHour} * * *`;
-
-  cron.schedule(cronExpr, async () => {
+  // Timezone is PINNED to Africa/Lagos — no more manual UTC math that breaks
+  // when the server's clock isn't UTC.
+  cron.schedule(`0 ${MORNING_HOUR_WAT} * * *`, async () => {
     try {
       const msg = pickRandom(morningMessages);
       await bot.sendMessage(GROUP_CHAT_ID, msg);
@@ -74,9 +219,9 @@ connectDB().then(async () => {
       console.error('[MORNING] Failed to send:', err.message);
       await notifyAdmin(bot, `Morning message failed: ${err.message}`);
     }
-  });
+  }, { scheduled: true, timezone: TZ });
 
-  console.log(`[MORNING] Scheduled daily at ${MORNING_HOUR_WAT}:00 WAT (${utcHour}:00 UTC)`);
+  console.log(`[MORNING] Scheduled daily at ${MORNING_HOUR_WAT}:00 ${TZ}`);
 
   // ════════════════════════════════════════
   // FEATURE 2: Welcome + Compulsory Linking
@@ -101,22 +246,46 @@ connectDB().then(async () => {
       // Check if already linked
       const existingLink = await TelegramLink.findOne({ telegramUserId: member.id });
       if (existingLink) {
-        // Already linked — check subscription status
         const user = await User.findById(existingLink.userId).select('name status role').lean();
+
+        // Admin or active student — welcome back quietly
         if (user && (user.status === 'active' || user.role === 'admin' || user.role === 'superadmin')) {
-          // All good, just welcome back quietly
           const welcomeBackFn = pickRandom(welcomeBackMessages);
           await bot.sendMessage(GROUP_CHAT_ID, welcomeBackFn(name));
           console.log(`[WELCOME] Already linked member rejoined: ${name}`);
           continue;
         }
-        // Linked but expired — let them stay for now, sync will handle
-        console.log(`[WELCOME] Linked but expired member rejoined: ${name}`);
+
+        // ── BUG FIX: linked but EXPIRED and they just re-joined the group.
+        // Old behavior: "let them stay, sync will handle" — but sync skipped
+        // them because wasRemoved was already true. Result: expired students
+        // who rejoined stayed forever. New behavior: remove immediately. ──
+        try {
+          await bot.banChatMember(GROUP_CHAT_ID, member.id);
+          await bot.unbanChatMember(GROUP_CHAT_ID, member.id);
+
+          existingLink.wasRemoved = true;
+          existingLink.removedAt = new Date();
+          existingLink.lastSyncAt = new Date();
+          await existingLink.save();
+
+          try {
+            await bot.sendMessage(member.id,
+              `Hi ${name}, your NCLEX Keys subscription is currently inactive.\n\n` +
+              `You've been removed from the group. Renew at nclexkeysintl.com and you'll be able to rejoin right away! 💪`
+            );
+          } catch (dmErr) { /* can't DM, fine */ }
+
+          await notifyAdmin(bot, `Removed re-joining expired member ${name} (${member.id}) — subscription inactive`);
+          console.log(`[WELCOME] Removed re-joining EXPIRED member: ${name}`);
+        } catch (err) {
+          console.error(`[WELCOME] Failed to remove expired re-joiner ${name}:`, err.message);
+        }
         continue;
       }
 
-      // NOT linked — DM them the welcome + compulsory link instructions
-      pendingMembers.set(member.id, { joinedAt: new Date(), warned: false });
+      // NOT linked — track them + DM the welcome + link instructions
+      await persistPendingAdd(member);
 
       // Send welcome in GROUP (short, just the greeting)
       try {
@@ -162,12 +331,12 @@ connectDB().then(async () => {
     let warned = 0;
 
     for (const [tgUserId, data] of pendingMembers.entries()) {
-      const hoursSinceJoin = (now - data.joinedAt) / (1000 * 60 * 60);
+      const hoursSinceJoin = (now - new Date(data.joinedAt)) / (1000 * 60 * 60);
 
       // Check if they linked in the meantime
       const link = await TelegramLink.findOne({ telegramUserId: tgUserId });
       if (link) {
-        pendingMembers.delete(tgUserId);
+        await persistPendingRemove(tgUserId);
         console.log(`[PENDING] ${tgUserId} linked their account — removed from pending list`);
         continue;
       }
@@ -193,7 +362,7 @@ connectDB().then(async () => {
             // Can't DM, that's fine
           }
 
-          pendingMembers.delete(tgUserId);
+          await persistPendingRemove(tgUserId);
           kicked++;
           console.log(`[PENDING] Kicked ${tgUserId} — didn't link within ${LINK_DEADLINE_HOURS}h`);
           await notifyAdmin(bot, `Kicked user ${tgUserId} from group — didn't link within ${LINK_DEADLINE_HOURS}h`);
@@ -212,6 +381,9 @@ connectDB().then(async () => {
             `If you don't link, you'll be removed from the group.`
           );
           data.warned = true;
+          try {
+            await PendingMember.updateOne({ telegramUserId: tgUserId }, { $set: { warned: true } });
+          } catch (e) { /* non-fatal */ }
           warned++;
         } catch (dmErr) {
           console.log(`[PENDING] Can't warn ${tgUserId} (bot not started)`);
@@ -222,9 +394,9 @@ connectDB().then(async () => {
     if (kicked > 0 || warned > 0) {
       console.log(`[PENDING] Check complete: ${warned} warned, ${kicked} kicked. Pending: ${pendingMembers.size}`);
     }
-  });
+  }, { scheduled: true, timezone: TZ });
 
-  console.log(`[PENDING] Deadline checker running every 5 min (${LINK_DEADLINE_HOURS}h deadline)`);
+  console.log(`[PENDING] Deadline checker running every 5 min (${LINK_DEADLINE_HOURS}h deadline, persisted in DB)`);
 
   // ════════════════════════════════════════
   // FEATURE 3 & 4: Subscription Sync
@@ -251,53 +423,90 @@ connectDB().then(async () => {
           const isActive = user.status === 'active';
 
           // ── EXPIRED: Remove from group ──
-          if (isExpired && !link.wasRemoved) {
+          if (isExpired) {
+            // BUG FIX: don't blindly trust the wasRemoved flag. Verify actual
+            // membership so expired students who rejoined (old invite link,
+            // manual add) get removed again. Also self-heals stale flags.
+            let inGroup = null;
             try {
-              await bot.banChatMember(GROUP_CHAT_ID, link.telegramUserId);
-              await bot.unbanChatMember(GROUP_CHAT_ID, link.telegramUserId);
+              const m = await bot.getChatMember(GROUP_CHAT_ID, link.telegramUserId);
+              inGroup = isMemberInGroup(m);
+            } catch (e) {
+              inGroup = null; // API hiccup — fall back to the flag below
+            }
 
+            const shouldKick = inGroup === true || (inGroup === null && !link.wasRemoved);
+            const flagNeedsSync = inGroup === false && !link.wasRemoved;
+
+            if (flagNeedsSync) {
+              // Not actually in the group anymore — just fix the flag quietly
               link.wasRemoved = true;
-              link.removedAt = new Date();
+              link.removedAt = link.removedAt || new Date();
               link.lastSyncAt = new Date();
               await link.save();
+            } else if (shouldKick) {
+              try {
+                await bot.banChatMember(GROUP_CHAT_ID, link.telegramUserId);
+                await bot.unbanChatMember(GROUP_CHAT_ID, link.telegramUserId);
 
-              const removeFn = pickRandom(removedMessages);
-              await bot.sendMessage(GROUP_CHAT_ID, removeFn(user.name || 'Student'));
+                link.wasRemoved = true;
+                link.removedAt = new Date();
+                link.lastSyncAt = new Date();
+                await link.save();
 
-              removedCount++;
-              console.log(`[SYNC] Removed ${user.name} (${user.email}) — expired`);
-            } catch (err) {
-              errors.push(`Remove ${user.name}: ${err.message}`);
+                const removeFn = pickRandom(removedMessages);
+                await bot.sendMessage(GROUP_CHAT_ID, removeFn(user.name || 'Student'));
+
+                removedCount++;
+                console.log(`[SYNC] Removed ${user.name} (${user.email}) — expired`);
+              } catch (err) {
+                errors.push(`Remove ${user.name}: ${err.message}`);
+              }
             }
           }
 
           // ── RENEWED: Add back to group ──
           if (isActive && link.wasRemoved) {
             try {
-              await bot.unbanChatMember(GROUP_CHAT_ID, link.telegramUserId);
-
-              link.wasRemoved = false;
-              link.removedAt = null;
-              link.lastSyncAt = new Date();
-              await link.save();
-
-              // Welcome back in group
-              const welcomeBackFn = pickRandom(welcomeBackMessages);
-              await bot.sendMessage(GROUP_CHAT_ID, welcomeBackFn(user.name || 'Student'));
-
-              // DM invite link
+              // If they already found their way back in, just clear the flag
+              let alreadyIn = false;
               try {
-                const invite = await bot.createChatInviteLink(GROUP_CHAT_ID, {
-                  member_limit: 1,
-                  expire_date: Math.floor(Date.now() / 1000) + 86400,
-                });
-                await bot.sendMessage(link.telegramUserId,
-                  `🎉 Your NCLEX Keys subscription has been renewed!\n\n` +
-                  `Welcome back! Click to rejoin the group:\n${invite.invite_link}\n\n` +
-                  `See you inside! 💪🩺`
-                );
-              } catch (dmErr) {
-                console.log(`[SYNC] Could not DM ${user.name}: ${dmErr.message}`);
+                const m = await bot.getChatMember(GROUP_CHAT_ID, link.telegramUserId);
+                alreadyIn = isMemberInGroup(m);
+              } catch (e) { /* treat as not-in-group */ }
+
+              if (alreadyIn) {
+                link.wasRemoved = false;
+                link.removedAt = null;
+                link.lastSyncAt = new Date();
+                await link.save();
+                console.log(`[SYNC] ${user.name} already back in group — flag cleared`);
+              } else {
+                await bot.unbanChatMember(GROUP_CHAT_ID, link.telegramUserId);
+
+                link.wasRemoved = false;
+                link.removedAt = null;
+                link.lastSyncAt = new Date();
+                await link.save();
+
+                // Welcome back in group
+                const welcomeBackFn = pickRandom(welcomeBackMessages);
+                await bot.sendMessage(GROUP_CHAT_ID, welcomeBackFn(user.name || 'Student'));
+
+                // DM invite link
+                try {
+                  const invite = await bot.createChatInviteLink(GROUP_CHAT_ID, {
+                    member_limit: 1,
+                    expire_date: Math.floor(Date.now() / 1000) + 86400,
+                  });
+                  await bot.sendMessage(link.telegramUserId,
+                    `🎉 Your NCLEX Keys subscription has been renewed!\n\n` +
+                    `Welcome back! Click to rejoin the group:\n${invite.invite_link}\n\n` +
+                    `See you inside! 💪🩺`
+                  );
+                } catch (dmErr) {
+                  console.log(`[SYNC] Could not DM ${user.name}: ${dmErr.message}`);
+                }
               }
 
               addedBackCount++;
@@ -333,7 +542,7 @@ connectDB().then(async () => {
   }
 
   await syncSubscriptions();
-  cron.schedule(`*/${SYNC_INTERVAL_MINUTES} * * * *`, async () => { await syncSubscriptions(); });
+  cron.schedule(`*/${SYNC_INTERVAL_MINUTES} * * * *`, async () => { await syncSubscriptions(); }, { scheduled: true, timezone: TZ });
   console.log(`[SYNC] Running every ${SYNC_INTERVAL_MINUTES} minutes`);
 
   // ════════════════════════════════════════
@@ -373,7 +582,7 @@ connectDB().then(async () => {
           { upsert: true, new: true }
         );
         // Remove from pending if they were there
-        pendingMembers.delete(tgUser.id);
+        await persistPendingRemove(tgUser.id);
         return bot.sendMessage(chatId,
           `Admin account linked successfully! Welcome, ${user.name}! 🛡️`,
           isPrivate ? {} : { reply_to_message_id: msg.message_id }
@@ -414,7 +623,7 @@ connectDB().then(async () => {
       );
 
       // Remove from pending list!
-      pendingMembers.delete(tgUser.id);
+      await persistPendingRemove(tgUser.id);
 
       bot.sendMessage(chatId,
         `Account linked successfully!\n\n` +
@@ -450,20 +659,6 @@ connectDB().then(async () => {
   });
 
   console.log('[CMD] /link registered');
-
-  // ════════════════════════════════════════
-  // COMMAND: /start — Handle bot start
-  // ════════════════════════════════════════
-  bot.onText(/\/start/, async (msg) => {
-    if (msg.chat.type !== 'private') return;
-    await bot.sendMessage(msg.chat.id,
-      `Welcome to NCLEX Keys Bot! 👋\n\n` +
-      `Here's what I can do:\n\n` +
-      `🔗 /link your@email.com — Link your NCLEX Keys account\n` +
-      `📋 /status — Check your subscription & group access\n\n` +
-      `If you were just added to the NCLEX Keys group, you MUST link your account within ${LINK_DEADLINE_HOURS} hours using /link or you'll be removed.`
-    );
-  });
 
   // ════════════════════════════════════════
   // COMMAND: /status
@@ -529,7 +724,7 @@ connectDB().then(async () => {
     let text = `Pending Members (${pendingMembers.size})\n\n`;
     const now = new Date();
     for (const [tgId, data] of pendingMembers.entries()) {
-      const hoursLeft = Math.max(0, LINK_DEADLINE_HOURS - (now - data.joinedAt) / (1000 * 60 * 60));
+      const hoursLeft = Math.max(0, LINK_DEADLINE_HOURS - (now - new Date(data.joinedAt)) / (1000 * 60 * 60));
       text += `TG User ${tgId}: ${hoursLeft.toFixed(1)}h remaining${data.warned ? ' (warned)' : ''}\n`;
     }
     await bot.sendMessage(msg.chat.id, text);
