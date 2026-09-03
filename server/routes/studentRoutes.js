@@ -46,6 +46,7 @@ const {
   exitCATSession,
   flagQuestion,
   getStudentFlags,
+  createTelegramLinkToken,
 } = require('../controllers/studentController');
 
 router.get('/dashboard/stats', protect, getDashboardStats);
@@ -100,5 +101,6 @@ router.post('/exit-test/:id', protect, exitTestSession);
 router.post('/cat/exit', protect, exitCATSession);
 router.post('/flag-question', protect, flagQuestion);
 router.get('/flags', protect, getStudentFlags);
+router.post('/telegram/link-token', protect, createTelegramLinkToken);
 
 module.exports = router;

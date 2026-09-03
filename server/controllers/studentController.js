@@ -1,4 +1,5 @@
 const { default: mongoose } = require('mongoose');
+const crypto = require('crypto');
 const User = require('../models/user');
 const TestResult = require('../models/testResult');
 const CatSession = require('../models/CatSession');
@@ -4287,6 +4288,44 @@ const getStudentFlags = async (req, res) => {
   }
 };
 
+// ─────────────────────────────────────────────────────────────────────
+// Telegram group linking — issue a one-time deep-link token.
+//
+// The logged-in student taps "Join Telegram Group" in the dashboard →
+// this creates a 15-minute single-use token in `telegramlinktokens` →
+// the website opens https://t.me/<bot>?start=tk_<token> → the bot (which
+// shares this database) verifies the token and links the account
+// automatically. No email typing, no confusion.
+// ─────────────────────────────────────────────────────────────────────
+const TelegramLinkToken = require('../models/TelegramLinkToken');
+
+const TELEGRAM_BOT_USERNAME = process.env.TELEGRAM_BOT_USERNAME || 'Nclex_keysintlbot';
+
+// @desc    Create one-time Telegram deep-link token for the logged-in user
+// @route   POST /api/student/telegram/link-token
+// @access  Private
+const createTelegramLinkToken = async (req, res) => {
+  try {
+    const user = req.user;
+    if (!user || !user._id) {
+      return res.status(401).json({ message: 'Not authorized' });
+    }
+
+    const token = crypto.randomBytes(24).toString('hex');
+    await TelegramLinkToken.create({
+      userId: user._id,
+      token,
+      expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes
+    });
+
+    const deepLink = `https://t.me/${TELEGRAM_BOT_USERNAME}?start=tk_${token}`;
+    return res.json({ success: true, deepLink, expiresInMinutes: 15 });
+  } catch (err) {
+    console.error('[TELEGRAM LINK TOKEN] Error:', err.message);
+    return res.status(500).json({ message: 'Could not create Telegram link. Please try again.' });
+  }
+};
+
 module.exports = {
   getDashboardStats,
   getRecentTests,
@@ -4333,4 +4372,5 @@ module.exports = {
   exitCATSession,
   flagQuestion,
   getStudentFlags,
+  createTelegramLinkToken,
 };

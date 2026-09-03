@@ -2281,3 +2281,39 @@ Stage Summary:
 - 22 non-MC/SATA questions (cloze-dropdown, matrix, fill-blank, drag-drop, highlight) — specialized formats that don't fit CORRECT/INCORRECT bulleted structure
 - All rationales now use consistent all-caps headers and the neat bulleted format the user wants
 - Pushed to GitHub main.
+
+---
+Task ID: 1
+Agent: Main Agent (Super Z)
+Task: Fix Telegram bot issues — DB connection bug, expired re-joiner hole, /start silence, Render deployment reliability
+
+Work Log:
+- Diagnosed 4 bugs + operational issues after user reported bot not replying on Render
+- FIXED db.js: replaced mongoose.createConnection() with mongoose.connect() — models were
+  registered on the default connection which never opened, causing every query to buffer
+  and time out after 10000ms
+- FIXED index.js: stale webhook cleanup at boot (deleteWebHook) — leftover webhook made
+  getUpdates fail with 409 Conflict, the likely cause of the bot ignoring /start
+- FIXED index.js: /start and /link-usage handlers now register BEFORE the DB connection
+  so the bot always replies in private chat even if MongoDB is slow/down
+- FIXED expired re-joiner hole: new_chat_members now immediately removes linked-but-expired
+  members who re-join; syncSubscriptions() verifies actual membership via getChatMember and
+  self-heals stale wasRemoved flags (previously expired re-joiners were never removed again)
+- FIXED pending list durability: new PendingMember model persists the 24h-link-deadline list
+  in MongoDB, restored at boot (old in-memory Map was wiped on every restart/deploy)
+- FIXED cron timezone: pinned to Africa/Lagos, removed manual WAT->UTC math
+- ADDED health HTTP server on PORT (Render requirement) + self-ping via RENDER_EXTERNAL_URL
+  every 10 min to prevent free-tier spin-down
+- ADDED 401 polling-error guard: dead/revoked bot token now crashes loudly instead of
+  silently retrying; added unhandledRejection guard and boot env diagnostics
+- Verified with node --check on all files + boot smoke test (health server, webhook cleanup,
+  and 401 fatal path all confirmed working)
+- Committed 67b6de61 and pushed to main (Render auto-deploy)
+
+Stage Summary:
+- telegram-bot/services/db.js — real DB connection fix (critical)
+- telegram-bot/models/PendingMember.js — new model for durable pending list
+- telegram-bot/index.js — webhook cleanup, pre-DB commands, expired re-join kick,
+  membership self-heal, timezone pin, health server, keep-alive, 401 guard
+- telegram-bot/package.json — engines: node >=18
+- telegram-bot/.env.example — cleaned placeholder URI + Render notes

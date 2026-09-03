@@ -5,6 +5,7 @@ import { useUser } from '../context/UserContext';
 import { enableStudentFcm } from '../services/firebaseMessaging';
 import StudentSidebar from '../components/StudentSidebar';
 import DashboardHeader from '../components/DashboardHeader';
+import TelegramConnectButton from '../components/TelegramConnectButton';
 import StatsCards from '../components/StatsCards';
 import RecentTests from '../components/RecentTests';
 import ActivityFeed from '../components/ActivityFeed';
@@ -623,6 +624,11 @@ const StudentDashboard = () => {
             }
           }}
         />
+
+        {/* One-tap Telegram group connect (auto-links via deep-link token) */}
+        <div style={{ padding: '0 22px' }}>
+          <TelegramConnectButton />
+        </div>
 
         {activeSection === 'dashboard' && (
           <div id="dashboard" className="content-section active">

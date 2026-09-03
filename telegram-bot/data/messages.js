@@ -43,7 +43,7 @@ const morningMessages = [
 
   '💡 Morning!\n\nThe NCLEX is a minimum competency exam — meaning you don\'t need to be perfect. You just need to be SAFE. Focus on safe, effective, caring care and you\'ll pass! 🎯',
 
-  '🌟 Good morning!\n\nYou\'re part of the NCLEX Keys family now, and families don\'t let each other quit. We\'re in this together. Now go make us proud today! 🤝',
+  '🌟 Good morning!\n\nYou\'re part of the NCLEX Keys International Institute family now, and families don\'t let each other quit. We\'re in this together. Now go make us proud today! 🤝',
 
   '🔥 Rise and shine!\n\nThink about it: in a few short weeks, this will all be behind you. The late nights, the practice questions, the anxiety — ALL of it. Keep your eyes on the prize! 🏅',
 
@@ -67,25 +67,37 @@ const morningMessages = [
 ];
 
 const welcomeMessages = [
-  (name) => `🎉 Welcome to NCLEX Keys, ${name}! 🎉\n\nYou just joined the most focused NCLEX prep community! Here you\'ll get daily motivation, tips, and the push you need to keep going.\n\n🔗 Link your NCLEX Keys account to get full access:\nSend: /link your@email.com\n\nYou\'re not alone in this journey. We\'ve got your back! 💪🩺`,
+  (name) => `🎉 Welcome, ${name}! You're ALMOST fully in! 🩺\n\n` +
+    `ONE last step to connect your account — it takes 10 seconds:\n\n` +
+    `1️⃣ Tap the blue button below ⬇️\n` +
+    `2️⃣ The website opens — log in like you normally do\n` +
+    `3️⃣ Tap the green "Join Telegram Group" button on your dashboard\n\n` +
+    `That's it — you'll jump right back here and you're DONE! ✅\n\n` +
+    `No typing. No stress. 😄`,
 
-  (name) => `✨ Hey ${name}, welcome aboard! ✨\n\nThis is your NCLEX Keys family — where future nurses come to win. We post daily motivation, study tips, and keep each other accountable.\n\n📌 First thing: link your account so we can verify your subscription!\nSend: /link your@email.com\n\nYour nursing journey is about to level up! 🚀`,
+  (name) => `👋 Hi ${name}! Great to have you here! 🩺\n\n` +
+    `To stay in the NCLEX Keys International Institute group, connect your student account:\n\n` +
+    `1️⃣ Tap the blue button below ⬇️\n` +
+    `2️⃣ Log in to the website like normal\n` +
+    `3️⃣ Tap "Join Telegram Group" on your dashboard — DONE! ✅\n\n` +
+    `Too easy, right? 😄`,
 
-  (name) => `👋 ${name} just landed! Welcome to NCLEX Keys! 👋\n\nYou\'re now part of a community of determined future nurses who are ALL working toward the same goal: PASSING THE NCLEX.\n\n🔗 Link your account to stay connected:\nSend: /link your@email.com\n\nThe only way out is through — and THROUGH is exactly where we\'re going! 💯🔥`,
-
-  (name) => `🌟 ${name}, welcome to the winning team! 🌟\n\nNCLEX Keys is where preparation meets motivation. Every morning you\'ll wake up to messages that remind you WHY you started this journey.\n\n📌 Quick setup — link your NCLEX Keys account:\nSend: /link your@email.com\n\nYou belong here. Now let\'s get to work! 📚💪`,
-
-  (name) => `🩺 ${name} just joined the NCLEX Keys family! 🩺\n\nWelcome! You\'re now surrounded by people who are just as determined as you are. No excuses, no shortcuts — just pure, focused NCLEX prep.\n\n🔗 Don\'t forget to link your account:\nSend: /link your@email.com\n\nLet\'s make that RN or PN happen! 🎯🏆`,
+  (name) => `✨ ${name}, welcome to the family! 🩺\n\n` +
+    `Quick one-time setup (10 seconds):\n\n` +
+    `1️⃣ Tap the blue button below ⬇️\n` +
+    `2️⃣ Log in to the website like normal\n` +
+    `3️⃣ Tap the green "Join Telegram Group" button\n\n` +
+    `ALL DONE! ✅ Your spot in the group is now locked in! 💪`,
 ];
 
 const removedMessages = [
-  (name) => `👋 ${name}, your NCLEX Keys subscription has expired.\n\nNo worries — you can renew anytime at nclexkeysintl.com and you\'ll be automatically added back to this group once your subscription is active again.\n\nWe\'ll be here waiting for you! 💪 Come back stronger! 🔥`,
+  (name) => `👋 ${name}, your NCLEX Keys International Institute subscription has expired.\n\nNo wahala 😄 — renew at nclexkeysintl.com and you\'ll be added right back to the group automatically!\n\nWe\'ll be here waiting. Come back stronger! 💪🔥`,
 ];
 
 const welcomeBackMessages = [
-  (name) => `🎉 Welcome BACK, ${name}! 🎉\n\nYour subscription has been renewed and you\'ve been automatically added back to NCLEX Keys! That\'s the energy we love to see!\n\nLet\'s pick up right where you left off. Your NCLEX journey continues NOW! 💪🩺🔥`,
+  (name) => `🎉 Welcome BACK, ${name}! 🎉\n\nYour NCLEX Keys International Institute subscription is active again and your group access is confirmed!\n\nLet\'s pick up right where you left off — your NCLEX journey continues NOW! 💪🩺🔥`,
 
-  (name) => `✨ ${name} is BACK in the building! ✨\n\nSubscription renewed — you\'re officially part of the NCLEX Keys family again! We missed you!\n\nTime to get back to grinding. Those practice questions aren\'t going to answer themselves! 📚🚀`,
+  (name) => `✨ ${name} is BACK in the building! ✨\n\nSubscription renewed — group access restored! We missed you!\n\nTime to get back to grinding. Those practice questions aren\'t going to answer themselves! 📚🚀`,
 ];
 
 module.exports = { morningMessages, welcomeMessages, removedMessages, welcomeBackMessages };

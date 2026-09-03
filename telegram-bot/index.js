@@ -6,6 +6,7 @@ const cron = require('node-cron');
 const { connectDB } = require('./services/db');
 const TelegramLink = require('./models/TelegramLink');
 const PendingMember = require('./models/PendingMember');
+const TelegramLinkToken = require('./models/TelegramLinkToken');
 const User = require('./models/User');
 const {
   morningMessages,
@@ -22,6 +23,28 @@ const SYNC_INTERVAL_MINUTES = parseInt(process.env.SYNC_INTERVAL_MINUTES, 10) ||
 const ADMIN_TELEGRAM_ID = process.env.ADMIN_TELEGRAM_ID;
 const LINK_DEADLINE_HOURS = 24;
 const TZ = 'Africa/Lagos'; // pinned so crons never depend on the server's clock
+const WEBSITE_URL = (process.env.WEBSITE_URL || 'https://nclexkeysintl.com').replace(/\/+$/, '');
+let botUsername = process.env.TELEGRAM_BOT_USERNAME || null; // resolved via getMe at boot
+
+// One-tap button that opens the bot with Start PRE-FIRED — the user never
+// types /start, never types /link, never even thinks "bot". One tap = bot started.
+const connectButton = () => ({
+  reply_markup: {
+    inline_keyboard: [[
+      { text: '✅ CONNECT MY ACCOUNT — TAP HERE', url: `https://t.me/${botUsername}?start=link` },
+    ]],
+  },
+});
+
+// Button that opens the website dashboard (where the green
+// "Join Telegram Group" button auto-links them with ZERO typing)
+const websiteButton = (text) => ({
+  reply_markup: {
+    inline_keyboard: [[
+      { text: text || '🔗 CONNECT MY ACCOUNT NOW', url: `${WEBSITE_URL}/dashboard` },
+    ]],
+  },
+});
 
 if (!BOT_TOKEN || !GROUP_CHAT_ID) {
   console.error('[FATAL] BOT_TOKEN and GROUP_CHAT_ID are required. Check your environment variables.');
@@ -115,6 +138,13 @@ process.on('unhandledRejection', (reason) => {
 // the #1 cause of "the bot ignores /start". ──
 (async () => {
   try {
+    const me = await bot.getMe();
+    botUsername = botUsername || me.username;
+    console.log(`[BOT] Connected as @${botUsername}`);
+  } catch (e) {
+    console.error('[BOT] getMe failed:', e.message);
+  }
+  try {
     const hook = await bot.getWebHookInfo();
     if (hook.url && hook.url.length > 0) {
       console.log('[BOT] Found stale webhook:', hook.url, '— deleting it...');
@@ -171,22 +201,122 @@ if (SELF_URL) {
 // Registered immediately so the bot ALWAYS answers /start,
 // even if MongoDB is slow or down.
 // ════════════════════════════════════════
-bot.onText(/\/start/, async (msg) => {
+bot.onText(/\/start(?:\s+(\S+))?/, async (msg, match) => {
   if (msg.chat.type !== 'private') return;
+  const payload = (match && match[1] ? match[1] : '').trim();
+
+  // ── Deep link from the website dashboard: /start tk_<token> ──
+  // Student tapped "Join Telegram Group" on the website — auto-link, ZERO typing.
+  if (payload.startsWith('tk_')) {
+    return handleWebsiteTokenLink(msg, payload.slice(3));
+  }
+
+  // ── Plain /start, or the one-tap button in the group (?start=link) ──
+  const name = msg.from.first_name || 'Friend';
   await bot.sendMessage(msg.chat.id,
-    `Welcome to NCLEX Keys Bot! 👋\n\n` +
-    `Here's what I can do:\n\n` +
-    `🔗 /link your@email.com — Link your NCLEX Keys account\n` +
-    `📋 /status — Check your subscription & group access\n\n` +
-    `If you were just added to the NCLEX Keys group, you MUST link your account within ${LINK_DEADLINE_HOURS} hours using /link or you'll be removed.`
+    `👋 Hi ${name}! Welcome to NCLEX Keys International Institute! 🩺\n\n` +
+    `Let's connect your student account — it takes 10 seconds:\n\n` +
+    `1️⃣ Tap the button below ⬇️\n` +
+    `2️⃣ The website opens — log in like you normally do\n` +
+    `3️⃣ Tap the green "Join Telegram Group" button on your dashboard\n` +
+    `4️⃣ You'll jump right back here — ALL DONE! ✅\n\n` +
+    `❓ Prefer to type instead? Send:\n` +
+    `/link the SAME email you signed up with on the website\n\n` +
+    `💡 Not sure which email? Check your payment receipt or welcome email. 📧`,
+    websiteButton('🔗 CONNECT MY ACCOUNT — TAP HERE')
   );
 });
+
+// ─────────────────────────────────────────────────────────────────
+// Auto-link via one-time website token (tk_<hex>). The student tapped
+// "Join Telegram Group" on nclexkeysintl.com — verify the token and
+// connect the account instantly. NO email typing, NO confusion.
+// ─────────────────────────────────────────────────────────────────
+async function handleWebsiteTokenLink(msg, token) {
+  const chatId = msg.chat.id;
+  try {
+    const tokenDoc = await TelegramLinkToken.findOne({ token, used: false, expiresAt: { $gt: new Date() } });
+    if (!tokenDoc) {
+      return bot.sendMessage(chatId,
+        `⌛ This connection link has expired or was already used.\n\n` +
+        `No wahala 😄 — open nclexkeysintl.com, log in, and tap the green "Join Telegram Group" button again to get a fresh one.`
+      );
+    }
+
+    const user = await User.findById(tokenDoc.userId).select('name email status role program').lean();
+    if (!user) {
+      return bot.sendMessage(chatId, '⚠️ Account not found. Please contact support.');
+    }
+
+    // Inactive students — renew first (admins bypass)
+    if (user.role !== 'admin' && user.role !== 'superadmin' && user.status !== 'active') {
+      return bot.sendMessage(chatId,
+        `Hi ${user.name}! Your subscription is currently inactive. 💙\n\n` +
+        `Please renew at nclexkeysintl.com — once active, tap the button again and you're in! 💪`
+      );
+    }
+
+    // Replace old link if the account was linked to a different Telegram account
+    const existingLink = await TelegramLink.findOne({ userId: user._id });
+    if (existingLink && existingLink.telegramUserId !== msg.from.id) {
+      await TelegramLink.deleteOne({ _id: existingLink._id });
+    }
+
+    await TelegramLink.findOneAndUpdate(
+      { telegramUserId: msg.from.id },
+      {
+        telegramUserId: msg.from.id,
+        telegramUsername: msg.from.username || null,
+        userId: user._id,
+        email: user.email,
+        name: user.name,
+        wasRemoved: false,
+        removedAt: null,
+        linkedAt: new Date(),
+        lastSyncAt: new Date(),
+      },
+      { upsert: true, new: true }
+    );
+
+    // Burn the token (one-time use)
+    await TelegramLinkToken.updateOne({ _id: tokenDoc._id }, { $set: { used: true } });
+    await persistPendingRemove(msg.from.id);
+
+    await bot.sendMessage(chatId,
+      `🎉 ALL DONE, ${user.name}! 🎉\n\n` +
+      `✅ Account connected: ${user.email}\n` +
+      `📚 Program: ${user.program || 'NCLEX'}\n` +
+      `👥 Group access: CONFIRMED\n\n` +
+      `Welcome to the NCLEX Keys International Institute family! 💪🩺\n\n` +
+      `Send /status anytime to check your subscription.`
+    );
+
+    // If they were previously removed from the group, send a fresh invite
+    if (existingLink && existingLink.wasRemoved) {
+      try {
+        const invite = await bot.createChatInviteLink(GROUP_CHAT_ID, {
+          member_limit: 1,
+          expire_date: Math.floor(Date.now() / 1000) + 86400,
+        });
+        await bot.sendMessage(chatId, `👉 You were removed earlier — tap to rejoin the group:\n${invite.invite_link}`);
+      } catch (e) { /* ignore */ }
+    }
+
+    console.log(`[LINK] Website token link: ${user.email} → TG ${msg.from.id}`);
+  } catch (err) {
+    console.error('[LINK TOKEN] Error:', err.message);
+    bot.sendMessage(chatId, 'Something went wrong. Please tap the "Join Telegram Group" button on the website again.');
+  }
+}
 
 // /link without an argument — give usage help instead of silence
 bot.onText(/\/link$/, async (msg) => {
   if (msg.chat.type !== 'private') return;
   await bot.sendMessage(msg.chat.id,
-    `Please include your email, like this:\n\n/link your@email.com\n\nUse the same email you signed up with on nclexkeysintl.com.`
+    `Please include your email, like this:\n\n/link your@email.com\n\n` +
+    `⚠️ Use the SAME email you signed up with on nclexkeysintl.com (check your payment receipt 📧)\n\n` +
+    `⭐ Too much stress? Tap the button below instead — no typing needed!`,
+    websiteButton()
   );
 });
 
@@ -233,10 +363,12 @@ connectDB().then(async () => {
     for (const member of newMembers) {
       if (member.id === bot.botId) {
         await bot.sendMessage(GROUP_CHAT_ID,
-          '🤖 NCLEX Keys Bot is now active!\n\n' +
-          'Daily motivation at ' + MORNING_HOUR_WAT + ':00 AM WAT\n' +
-          'Subscription management: auto-kick expired, auto-add renewed\n' +
-          'Students must link their account within ' + LINK_DEADLINE_HOURS + 'h or get removed.'
+          '🤖 NCLEX Keys International Institute Bot is now active! 🎉\n\n' +
+          '☀️ Daily motivation at ' + MORNING_HOUR_WAT + ':00 AM WAT\n' +
+          '👤 New here? Tap the CONNECT button below to link your student account (10 seconds, no typing!)\n' +
+          '⏰ Students must connect within ' + LINK_DEADLINE_HOURS + 'h of joining or get removed.\n' +
+          '🔄 Expired subscriptions are auto-removed; renewals are auto-added back.',
+          connectButton()
         );
         continue;
       }
@@ -271,7 +403,7 @@ connectDB().then(async () => {
 
           try {
             await bot.sendMessage(member.id,
-              `Hi ${name}, your NCLEX Keys subscription is currently inactive.\n\n` +
+              `Hi ${name}, your NCLEX Keys International Institute subscription is currently inactive.\n\n` +
               `You've been removed from the group. Renew at nclexkeysintl.com and you'll be able to rejoin right away! 💪`
             );
           } catch (dmErr) { /* can't DM, fine */ }
@@ -284,35 +416,39 @@ connectDB().then(async () => {
         continue;
       }
 
-      // NOT linked — track them + DM the welcome + link instructions
+      // NOT linked — track them + welcome them with a ONE-TAP connect button.
+      // (Telegram bots can't DM someone who never pressed Start — but pressing
+      // our button auto-starts the bot, so this works for EVERYONE, no typing.)
       await persistPendingAdd(member);
 
-      // Send welcome in GROUP (short, just the greeting)
+      // Group welcome — short, nurse-proof, with the one-tap button
       try {
         await bot.sendMessage(GROUP_CHAT_ID,
-          `🎉 Welcome to NCLEX Keys, ${name}!\n\n` +
-          `🤖 I just sent you a DM with important instructions — please check your Telegram inbox!`
+          `🎉 Welcome to NCLEX Keys International Institute, ${name}! 🩺🎓\n\n` +
+          `You're almost in — just ONE quick step:\n\n` +
+          `👇 TAP THE BUTTON BELOW to connect your student account.\n` +
+          `It takes 10 seconds — no typing, no stress! 😄\n\n` +
+          `⏰ You have ${LINK_DEADLINE_HOURS} hours to connect or you'll be removed.`,
+          connectButton()
         );
+        console.log(`[WELCOME] Group msg + one-tap button sent to ${name}`);
       } catch (err) {
         console.error(`[WELCOME] Group msg failed for ${name}:`, err.message);
       }
 
-      // Send full welcome + link instructions via DM
+      // Also DM the full instructions (only works if they've started the bot)
       const welcomeFn = pickRandom(welcomeMessages);
       try {
-        await bot.sendMessage(member.id, welcomeFn(name));
+        await bot.sendMessage(member.id, welcomeFn(name), websiteButton());
         console.log(`[WELCOME] DM sent to ${name} (@${member.username || 'no-username'})`);
       } catch (dmErr) {
-        // User hasn't started the bot — can't DM them
-        console.log(`[WELCOME] Can't DM ${name} (bot not started). Sending in group instead.`);
+        // User hasn't started the bot — the group button above handles them.
+        // Just drop a gentle nudge with ANOTHER button (tap = auto-start).
+        console.log(`[WELCOME] Can't DM ${name} (bot not started) — group button will handle it.`);
         try {
           await bot.sendMessage(GROUP_CHAT_ID,
-            `⚠️ ${name}, I couldn't DM you! Please:\n\n` +
-            `1️⃣ Click the bot name above this message\n` +
-            `2️⃣ Tap "Start" to activate the bot\n` +
-            `3️⃣ Then send: /link your@email.com\n\n` +
-            `⏰ You have ${LINK_DEADLINE_HOURS} hours to link your account or you'll be removed.`,
-            { reply_to_message_id: msg.message_id }
+            `👆 ${name}, tap the button above ☝️ (or this one below ⬇️) to connect your account — 10 seconds, no typing! 😄`,
+            connectButton()
           );
         } catch (e2) {
           console.error(`[WELCOME] Fallback group msg also failed:`, e2.message);
@@ -350,13 +486,14 @@ connectDB().then(async () => {
           // Try to DM them why
           try {
             await bot.sendMessage(tgUserId,
-              `⏰ Your ${LINK_DEADLINE_HOURS}-hour link deadline has expired.\n\n` +
-              `You've been removed from the NCLEX Keys group.\n\n` +
-              `To rejoin:\n` +
-              `1️⃣ Start this bot (tap Start)\n` +
-              `2️⃣ Send: /link your@email.com\n` +
-              `3️⃣ You'll get an invite link back\n\n` +
-              `nclexkeysintl.com 💪`
+              `⏰ Your ${LINK_DEADLINE_HOURS}-hour connection deadline has expired.\n\n` +
+              `You've been removed from the NCLEX Keys International Institute group.\n\n` +
+              `To rejoin (takes 10 seconds):\n` +
+              `1️⃣ Tap the CONNECT button below\n` +
+              `2️⃣ Log in on the website\n` +
+              `3️⃣ Tap "Join Telegram Group" — done! ✅\n\n` +
+              `nclexkeysintl.com 💪`,
+              websiteButton('✅ CONNECT ME — TAP HERE')
             );
           } catch (dmErr) {
             // Can't DM, that's fine
@@ -376,9 +513,10 @@ connectDB().then(async () => {
       if (hoursSinceJoin >= warningThreshold && !data.warned) {
         try {
           await bot.sendMessage(tgUserId,
-            `⏰ REMINDER: You have ${Math.ceil(LINK_DEADLINE_HOURS - hoursSinceJoin)} hours left to link your NCLEX Keys account!\n\n` +
-            `Send: /link your@email.com\n\n` +
-            `If you don't link, you'll be removed from the group.`
+            `⏰ REMINDER: You have ${Math.ceil(LINK_DEADLINE_HOURS - hoursSinceJoin)} hours left to connect your account!\n\n` +
+            `👉 EASIEST: tap the CONNECT button in the group (10 seconds, no typing)\n\n` +
+            `✍️ Or send here: /link the SAME email you signed up with on the website\n\n` +
+            `If you don't connect, you'll be removed from the group.`
           );
           data.warned = true;
           try {
@@ -500,7 +638,7 @@ connectDB().then(async () => {
                     expire_date: Math.floor(Date.now() / 1000) + 86400,
                   });
                   await bot.sendMessage(link.telegramUserId,
-                    `🎉 Your NCLEX Keys subscription has been renewed!\n\n` +
+                    `🎉 Your NCLEX Keys International Institute subscription has been renewed!\n\n` +
                     `Welcome back! Click to rejoin the group:\n${invite.invite_link}\n\n` +
                     `See you inside! 💪🩺`
                   );
@@ -558,9 +696,11 @@ connectDB().then(async () => {
       const user = await User.findOne({ email }).select('name email status role subscriptionEndDate program').lean();
       if (!user) {
         return bot.sendMessage(chatId,
-          `No NCLEX Keys account found with email: ${email}\n\n` +
-          `Make sure you're using the same email you signed up with on nclexkeysintl.com.`,
-          isPrivate ? {} : { reply_to_message_id: msg.message_id }
+          `❌ No account found with email: ${email}\n\n` +
+          `💡 IMPORTANT: use the SAME email you signed up with on nclexkeysintl.com\n` +
+          `(check your payment receipt or welcome email 📧)\n\n` +
+          `⭐ EASIER OPTION: open nclexkeysintl.com, log in, and tap the green "Join Telegram Group" button on your dashboard — no typing needed!`,
+          isPrivate ? websiteButton() : { reply_to_message_id: msg.message_id }
         );
       }
 
@@ -626,12 +766,12 @@ connectDB().then(async () => {
       await persistPendingRemove(tgUser.id);
 
       bot.sendMessage(chatId,
-        `Account linked successfully!\n\n` +
+        `Account connected successfully! 🎉\n\n` +
         `Name: ${user.name}\n` +
         `Email: ${user.email}\n` +
         `Program: ${user.program || 'N/A'}\n` +
         `Status: Active ✅\n\n` +
-        `Welcome to NCLEX Keys! Your group access is confirmed. 🎉💪`,
+        `Welcome to NCLEX Keys International Institute! Your group access is confirmed. 💪🩺`,
         isPrivate ? {} : { reply_to_message_id: msg.message_id }
       );
 
@@ -643,7 +783,7 @@ connectDB().then(async () => {
             expire_date: Math.floor(Date.now() / 1000) + 86400,
           });
           await bot.sendMessage(tgUser.id,
-            `You're back in! Click to rejoin the NCLEX Keys group:\n${invite.invite_link}`
+            `You're back in! Click to rejoin the NCLEX Keys International Institute group:\n${invite.invite_link}`
           );
         } catch (e) { /* ignore */ }
       }
@@ -671,8 +811,8 @@ connectDB().then(async () => {
       const link = await TelegramLink.findOne({ telegramUserId: tgUser.id });
       if (!link) {
         return bot.sendMessage(chatId,
-          'No account linked yet. Use /link your@email.com to connect.',
-          msg.chat.type === 'private' ? {} : { reply_to_message_id: msg.message_id }
+          'No account connected yet.\n\n👉 EASIEST: open nclexkeysintl.com, log in, tap "Join Telegram Group" — no typing!\n\n✍️ Or send: /link your@email.com',
+          msg.chat.type === 'private' ? websiteButton() : { reply_to_message_id: msg.message_id }
         );
       }
 
@@ -686,7 +826,7 @@ connectDB().then(async () => {
         : 'N/A';
 
       bot.sendMessage(chatId,
-        `Your NCLEX Keys Status\n\n` +
+        `Your NCLEX Keys International Institute Status\n\n` +
         `Name: ${user.name}\n` +
         `Email: ${user.email}\n` +
         `Program: ${user.program || 'N/A'}\n` +
