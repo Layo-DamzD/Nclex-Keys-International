@@ -11658,6 +11658,8 @@ html[data-app-theme='dark'] .brainiac-page .landing-public-page {
   line-height: 1.35;
   margin-bottom: 18px;
   color: #152238;
+  /* NGN stems carry vitals/lab lines on their own lines — preserve them */
+  white-space: pre-line;
 }
 
 .public-test-options {
