@@ -160,6 +160,15 @@ process.on('unhandledRejection', (reason) => {
   } catch (e) {
     console.error('[BOT] startPolling failed:', e.message);
   }
+  // Keep the command menu EMPTY so students never see "/start" or any other
+  // command in the bot's menu — the bot stays invisible. (If you ever want a
+  // visible menu, delete this block.)
+  try {
+    await bot.setMyCommands([]);
+    console.log('[BOT] Command menu kept empty (invisible-bot mode)');
+  } catch (e) {
+    console.error('[BOT] Could not clear command menu:', e.message);
+  }
 })();
 
 // ════════════════════════════════════════
@@ -213,6 +222,23 @@ bot.onText(/\/start(?:\s+(\S+))?/, async (msg, match) => {
 
   // ── Plain /start, or the one-tap button in the group (?start=link) ──
   const name = msg.from.first_name || 'Friend';
+
+  // Already connected? Confirm quietly instead of pitching the button again —
+  // tapping the group button a second time should feel like NOTHING happened.
+  try {
+    const mongoose = require('mongoose');
+    if (mongoose.connection.readyState === 1) {
+      const link = await TelegramLink.findOne({ telegramUserId: msg.from.id }).select('email').lean();
+      if (link) {
+        return bot.sendMessage(msg.chat.id,
+          `✅ You're all set, ${name}! Your account (${link.email}) is connected.\n\n` +
+          `Nothing else to do — see you in the group! 🩺💪\n\n` +
+          `Send /status anytime to check your subscription.`
+        );
+      }
+    }
+  } catch (e) { /* DB not ready — fall through to the normal welcome */ }
+
   await bot.sendMessage(msg.chat.id,
     `👋 Hi ${name}! Welcome to NCLEX Keys International Institute! 🩺\n\n` +
     `Let's connect your student account — it takes 10 seconds:\n\n` +
