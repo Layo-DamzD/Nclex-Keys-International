@@ -1982,6 +1982,54 @@ hr {
   text-decoration: line-through;
 }
 
+/* ── Phrase-based highlight (tap sentence / drag select) ── */
+.hl-phrase-box {
+  line-height: 2.1;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.hl-sentence {
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+.hl-sentence:hover {
+  background: #fef3c7;
+}
+.hl-sentence-selected {
+  background: #fde68a;
+  box-shadow: 0 0 0 2px #fde68a;
+}
+.hl-selected-panel {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.hl-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hl-chip {
+  display: inline-flex;
+  align-items: center;
+  background: #fbbf24;
+  color: #78350f;
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  max-width: 100%;
+  line-height: 1.35;
+}
+.hl-chip:hover {
+  background: #f59e0b;
+  color: #fff;
+}
+
 @media (max-width: 768px) {
   .hl-text-box {
     padding: 12px;
@@ -11505,6 +11553,44 @@ html[data-app-theme='dark'] .brainiac-page .landing-public-page {
   font-size: 0.92rem !important;
   color: #475569 !important;
   line-height: 1.75 !important;
+}
+
+/* ── Grey/dark-mode immunity for the Brainiac page ──
+   `.theme-grey .card` (global grey-mode rule) darkens the Bootstrap `.card`
+   used by tutor cards, while the rules above force DARK text — producing
+   unreadable dark-on-dark text. The Brainiac page is a light marketing page
+   (its background is force-white even in dark themes), so pin the cards and
+   text back to light values when grey mode is on. Higher specificity beats
+   both `.theme-grey .card` and the brainiac text rules. */
+.theme-grey .brainiac-page,
+.theme-grey .brainiac-page .card,
+.theme-grey .brainiac-page .brainiac-tutor-card,
+.theme-grey .brainiac-page .brainiac-tutor-card .card-body {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+.theme-grey .brainiac-page .brainiac-section-title {
+  color: #1e293b !important;
+}
+.theme-grey .brainiac-page .brainiac-section-subtitle,
+.theme-grey .brainiac-page .card .text-muted {
+  color: #64748b !important;
+}
+.theme-grey .brainiac-page .brainiac-tutor-name {
+  color: #1e293b !important;
+}
+.theme-grey .brainiac-page .brainiac-tutor-role {
+  color: #6f42c1 !important;
+}
+.theme-grey .brainiac-page .brainiac-tutor-bio {
+  color: #475569 !important;
+}
+.theme-grey .brainiac-page .card h5,
+.theme-grey .brainiac-page .card p {
+  color: #0f172a !important;
 }
 
 .brainiac-page .landing-block-text,

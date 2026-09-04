@@ -7,6 +7,7 @@ import ProctoringViolationBanner from './ProctoringViolationBanner';
 import { resolveMediaCandidates } from '../utils/imageUpload';
 import OptionContent from '../utils/OptionContent';
 import RationaleContent from '../utils/RationaleContent';
+import HighlightQuestionBox from './HighlightQuestionBox';
 
 const firstMediaUrl = (rawUrl) => resolveMediaCandidates(rawUrl)[0] || '';
 
@@ -313,7 +314,7 @@ const CatSession = () => {
   const [clozeAnswers, setClozeAnswers] = useState(restoredState?.clozeAnswers || {});
   const [hotspotAnswer, setHotspotAnswer] = useState(restoredState?.hotspotAnswer || '');
   const [bowtieAnswers, setBowtieAnswers] = useState(restoredState?.bowtieAnswers || {});
-  const [highlightAnswer, setHighlightAnswer] = useState(restoredState?.highlightAnswer || '');
+  const [highlightAnswer, setHighlightAnswer] = useState(Array.isArray(restoredState?.highlightAnswer) ? restoredState.highlightAnswer : (restoredState?.highlightAnswer ? [restoredState.highlightAnswer] : []));
 
   // Case study state
   const [caseIndex, setCaseIndex] = useState(restoredState?.caseIndex || 0);
@@ -658,7 +659,7 @@ const CatSession = () => {
       case 'bowtie':
         return (bowtieAnswers.actionLeft || bowtieAnswers.actionRight || bowtieAnswers.condition) ? bowtieAnswers : null;
       case 'highlight':
-        return highlightAnswer || null;
+        return Array.isArray(highlightAnswer) ? (highlightAnswer.length ? highlightAnswer : null) : (highlightAnswer || null);
       default:
         return answer;
     }
@@ -845,9 +846,17 @@ const CatSession = () => {
       }
       return false;
     } else if (subQ.type === 'highlight') {
-      const userAns = caseAnswers[subQ._id] || '';
-      const correctOptions = String(correctAnswer).split('|').map(a => a.trim().toLowerCase());
-      return correctOptions.includes(String(userAns).trim().toLowerCase());
+      const userAns = caseAnswers[subQ._id];
+      const normHl = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/^[^\p{L}\p{N}%]+|[^\p{L}\p{N}%]+$/gu, '');
+      const correctOptions = String(correctAnswer).split('|').map(normHl).filter(Boolean);
+      const userOpts = (Array.isArray(userAns) ? userAns : [userAns]).map(normHl).filter(Boolean);
+      const remaining = [...correctOptions];
+      let matched = 0;
+      for (const u of userOpts) {
+        const i = remaining.findIndex(c => c === u || c.includes(u) || u.includes(c));
+        if (i !== -1) { remaining.splice(i, 1); matched++; }
+      }
+      return userOpts.length > 0 && userOpts.length === correctOptions.length && matched === correctOptions.length;
     } else {
       // MCQ
       const userAns = caseAnswers[subQ._id] || '';
@@ -932,9 +941,17 @@ const CatSession = () => {
         );
       }
     } else if (question.type === 'highlight') {
-      const userAns = subQ ? (caseAnswers[subQ._id] || '') : highlightAnswer;
-      const correctOptions = String(correctAnswer).split('|').map(a => a.trim().toLowerCase());
-      wasCorrect = correctOptions.includes(String(userAns).trim().toLowerCase());
+      const userAns = subQ ? caseAnswers[subQ._id] : highlightAnswer;
+      const normHl = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/^[^\p{L}\p{N}%]+|[^\p{L}\p{N}%]+$/gu, '');
+      const correctOptions = String(correctAnswer).split('|').map(normHl).filter(Boolean);
+      const userOpts = (Array.isArray(userAns) ? userAns : [userAns]).map(normHl).filter(Boolean);
+      const remaining = [...correctOptions];
+      let matchedHl = 0;
+      for (const u of userOpts) {
+        const i = remaining.findIndex(c => c === u || c.includes(u) || u.includes(c));
+        if (i !== -1) { remaining.splice(i, 1); matchedHl++; }
+      }
+      wasCorrect = userOpts.length > 0 && userOpts.length === correctOptions.length && matchedHl === correctOptions.length;
     } else {
       // MCQ — use letter normalization like the server
       const userAns = subQ ? (caseAnswers[subQ._id] || '') : answer;
@@ -1648,48 +1665,17 @@ const CatSession = () => {
   // RENDER HIGHLIGHT
   // ========================
   const renderHighlight = (q, isCase) => {
-    const value = isCase ? (caseAnswers[q._id] || '') : highlightAnswer;
+    const value = isCase ? caseAnswers[q._id] : highlightAnswer;
     const setter = isCase
       ? (v) => handleCaseAnswer(q._id, v)
-      : (v) => setHighlightAnswer(v);
-    const words = (q.questionText || '').split(/\s+/).filter(w => w.trim());
-    let selectableIndices = q.highlightSelectableWords || [];
-    // If no selectable words specified, use correctAnswer words to determine which are clickable
-    if (selectableIndices.length === 0 && q.correctAnswer) {
-      const correctWords = String(q.correctAnswer).split('|').map(w => w.trim().toLowerCase());
-      selectableIndices = words
-        .map((w, idx) => ({ idx, word: w.trim().toLowerCase() }))
-        .filter(({ word }) => correctWords.some(cw => cw === word))
-        .map(({ idx }) => idx);
-    }
+      : (v) => setHighlightAnswer(Array.isArray(v) ? v : []);
     return (
-      <div className="highlight-container">
-        <p className="text-muted mb-3">
-          <i className="fas fa-highlighter me-2"></i>
-          Tap the correct word(s) below:
-        </p>
-        <div className="hl-text-box">
-          {words.map((word, idx) => {
-            const isSelectable = selectableIndices.includes(idx);
-            const isSelected = value === word || value === String(idx);
-            if (!isSelectable) return <span key={idx}>{word} </span>;
-            let cls = 'hl-word hl-word-selectable';
-            if (isSelected) cls += ' hl-word-selected';
-            return (
-              <span
-                key={idx}
-                className={cls}
-                onClick={() => !loading && setter(word)}
-              >{word}</span>
-            );
-          })}
-        </div>
-        <p className="text-muted mt-3">
-          Your selection: <strong style={{ color: value ? '#f59e0b' : '#94a3b8' }}>
-            {value || 'none selected'}
-          </strong>
-        </p>
-      </div>
+      <HighlightQuestionBox
+        text={q.questionText}
+        value={value}
+        onChange={setter}
+        disabled={loading}
+      />
     );
   };
 

@@ -15,6 +15,51 @@ const { NCLEX_CLIENT_NEEDS_CATEGORIES, SUBJECT_CATEGORIES, isValidClientNeed, is
 
 const MAX_FCM_TOKENS_PER_STUDENT = 8;
 
+// ── Highlight question evaluation (shared: regular tests + CAT) ──
+// Normalizes a phrase: collapse whitespace, lowercase, strip edge punctuation.
+const normalizeHighlightPhrase = (s) => {
+  let out = String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  out = out.replace(/^[^0-9a-z%]+/, '').replace(/[^0-9a-z%]+$/, '').trim();
+  return out;
+};
+
+/**
+ * Evaluate a highlight answer against correctAnswer's '|'-separated phrases.
+ * userAnswer: array of selected phrases (new UI) OR a single string (legacy).
+ * Matching is one-to-one with containment tolerance, so a user who selects a
+ * slightly larger span that CONTAINS a correct phrase still gets credit.
+ * All-or-nothing: every correct phrase must be matched and no extras.
+ */
+const evaluateHighlightAnswer = (userAnswer, correctAnswer) => {
+  const totalMarks = 1;
+  const correctOptions = String(correctAnswer ?? '').split('|').map(normalizeHighlightPhrase).filter(Boolean);
+  if (!correctOptions.length) return { isCorrect: false, earnedMarks: 0, totalMarks };
+
+  const userOpts = [...new Set(
+    (Array.isArray(userAnswer) ? userAnswer : [userAnswer])
+      .map(normalizeHighlightPhrase)
+      .filter(Boolean)
+  )];
+  if (!userOpts.length) return { isCorrect: false, earnedMarks: 0, totalMarks };
+
+  // Legacy single-phrase answer: any overlap counts (old behavior, improved)
+  if (!Array.isArray(userAnswer)) {
+    const u = userOpts[0];
+    const isCorrect = correctOptions.some(c => c === u || c.includes(u) || u.includes(c));
+    return { isCorrect, earnedMarks: isCorrect ? 1 : 0, totalMarks };
+  }
+
+  // Multi-phrase: greedy one-to-one matching (equality or containment)
+  const remaining = [...correctOptions];
+  let matched = 0;
+  for (const u of userOpts) {
+    const i = remaining.findIndex(c => c === u || c.includes(u) || u.includes(c));
+    if (i !== -1) { remaining.splice(i, 1); matched++; }
+  }
+  const isCorrect = userOpts.length === correctOptions.length && matched === correctOptions.length;
+  return { isCorrect, earnedMarks: isCorrect ? 1 : 0, totalMarks };
+};
+
 // @desc    Submit test results
 // @route   POST /api/student/submit-test
 // @access  Private
@@ -236,10 +281,7 @@ const submitTest = async (req, res) => {
       }
 
       if (type === 'highlight') {
-        if (!userAnswer || !correctAnswer) return { isCorrect: false, earnedMarks: 0, totalMarks: 1 };
-        const correctOptions = String(correctAnswer).split('|').map(a => a.trim().toLowerCase());
-        const isCorrect = correctOptions.includes(String(userAnswer).trim().toLowerCase());
-        return { isCorrect, earnedMarks: isCorrect ? 1 : 0, totalMarks: 1 };
+        return evaluateHighlightAnswer(userAnswer, correctAnswer);
       }
 
       if (type === 'drag-drop') {
@@ -1543,6 +1585,11 @@ const evaluateCATAnswer = (question, answer, scoringConfig = {}) => {
 
     const isCorrect = earnedMarks >= totalMarks ? true : false; // partial counts as incorrect (per user spec)
     return { isCorrect, earnedMarks, totalMarks };
+  }
+
+  // ── Highlight: phrase-based multi-select with containment tolerance ──
+  if (question.type === 'highlight') {
+    return evaluateHighlightAnswer(answer, expected);
   }
 
   // ── Array answers (non-SATA) ──

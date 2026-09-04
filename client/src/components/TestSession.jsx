@@ -6,6 +6,7 @@ import ProctoringStartModal from './ProctoringStartModal';
 import ProctoringViolationBanner from './ProctoringViolationBanner';
 import RationaleContent from '../utils/RationaleContent';
 import OptionContent from '../utils/OptionContent';
+import HighlightQuestionBox from './HighlightQuestionBox';
 import { Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { resolveMediaCandidates } from '../utils/imageUpload';
@@ -426,7 +427,21 @@ const TestSession = () => {
     if (!q || userAnswer === undefined || userAnswer === null) return null;
     const type = q.type;
     const correct = q.correctAnswer;
-    if (type === 'multiple-choice' || type === 'highlight' || type === 'hotspot' || type === 'drag-drop' || type === 'fill-blank') {
+    if (type === 'highlight') {
+      // Phrase-based matching (mirrors server evaluateHighlightAnswer)
+      const normPhrase = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/^[^\p{L}\p{N}%]+|[^\p{L}\p{N}%]+$/gu, '');
+      const correctOptions = String(correct ?? '').split('|').map(normPhrase).filter(Boolean);
+      const userOpts = (Array.isArray(userAnswer) ? userAnswer : [userAnswer]).map(normPhrase).filter(Boolean);
+      if (!userOpts.length || !correctOptions.length) return false;
+      const remaining = [...correctOptions];
+      let matched = 0;
+      for (const u of userOpts) {
+        const i = remaining.findIndex(c => c === u || c.includes(u) || u.includes(c));
+        if (i !== -1) { remaining.splice(i, 1); matched++; }
+      }
+      return userOpts.length === correctOptions.length && matched === correctOptions.length;
+    }
+    if (type === 'multiple-choice' || type === 'hotspot' || type === 'drag-drop' || type === 'fill-blank') {
       const normUser = normalizeToLetter(userAnswer);
       const normCorrect = normalizeToLetter(correct);
       if (type === 'fill-blank') {
@@ -1346,10 +1361,20 @@ const TestSession = () => {
   };
   const isHighlightCorrect = (userAnswer, correctAnswer) => {
     if (!userAnswer || !correctAnswer) return false;
-    // Support both old format (single text) and new format (pipe-separated words)
-    const user = userAnswer.trim().toLowerCase();
-    const correctOptions = correctAnswer.split('|').map(a => a.trim().toLowerCase());
-    return correctOptions.includes(user);
+    // Phrase-based multi-select with containment tolerance (mirrors server)
+    const normPhrase = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/^[^0-9a-z%]+/, '').replace(/[^0-9a-z%]+$/, '');
+    const correctOptions = String(correctAnswer).split('|').map(normPhrase).filter(Boolean);
+    const userOpts = [...new Set((Array.isArray(userAnswer) ? userAnswer : [userAnswer]).map(normPhrase).filter(Boolean))];
+    if (!userOpts.length || !correctOptions.length) return false;
+    const remaining = [...correctOptions];
+    let matched = 0;
+    for (const u of userOpts) {
+      const i = remaining.findIndex(c => c === u || c.includes(u) || u.includes(c));
+      if (i !== -1) { remaining.splice(i, 1); matched++; }
+    }
+    return Array.isArray(userAnswer)
+      ? (userOpts.length === correctOptions.length && matched === correctOptions.length)
+      : matched > 0;
   };
   const isDragDropCorrect = (userAnswer, correctAnswer) => {
     if (!userAnswer || !correctAnswer) return false;
@@ -2250,49 +2275,12 @@ const TestSession = () => {
               )}
 
               {subQ.type === 'highlight' && (
-                <div className="highlight-container">
-                  <p className="text-muted mb-3">
-                    <i className="fas fa-highlighter me-2"></i>
-                    Tap the correct word(s) below:
-                  </p>
-                  <div className="hl-text-box">
-                    {(() => {
-                      const words = (subQ.questionText || '').split(/\s+/).filter(w => w.trim());
-                      let selectableIndices = subQ.highlightSelectableWords || [];
-                      if (!Array.isArray(selectableIndices) || selectableIndices.length === 0) {
-                        if (subQ.correctAnswer) {
-                          const correctWords = String(subQ.correctAnswer).split('|').map(w => w.trim().toLowerCase());
-                          selectableIndices = words
-                            .map((w, idx) => ({ idx, word: w.trim().toLowerCase() }))
-                            .filter(({ word }) => correctWords.some(cw => cw === word))
-                            .map(({ idx }) => idx);
-                        } else {
-                          selectableIndices = words.map((_, idx) => idx);
-                        }
-                      }
-                      const currentAnswer = caseAnswers[subQId];
-                      return words.map((word, idx) => {
-                        const isSelectable = selectableIndices.includes(idx);
-                        const isSelected = currentAnswer === word || currentAnswer === String(idx);
-                        if (!isSelectable) return <span key={idx}>{word} </span>;
-                        let cls = 'hl-word hl-word-selectable';
-                        if (isSelected) cls += ' hl-word-selected';
-                        return (
-                          <span
-                            key={idx}
-                            className={cls}
-                            onClick={() => !isPaused && handleCaseAnswer(subQId, word)}
-                          >{word}</span>
-                        );
-                      });
-                    })()}
-                  </div>
-                  <p className="text-muted mt-3">
-                    Your selection: <strong style={{ color: caseAnswers[subQId] ? '#f59e0b' : '#94a3b8' }}>
-                      {caseAnswers[subQId] || 'none selected'}
-                    </strong>
-                  </p>
-                </div>
+                <HighlightQuestionBox
+                  text={subQ.questionText}
+                  value={caseAnswers[subQId]}
+                  onChange={(val) => handleCaseAnswer(subQId, val)}
+                  disabled={isPaused}
+                />
               )}
 
               {subQ.type === 'drag-drop' && (() => {
@@ -2836,49 +2824,12 @@ const TestSession = () => {
           </div>
         )}
         {currentQ.type === 'highlight' && (
-          <div className="highlight-container">
-            <p className="text-muted mb-3">
-              <i className="fas fa-highlighter me-2"></i>
-              Tap the correct word(s) below:
-            </p>
-            <div className="hl-text-box">
-              {(() => {
-                const words = (currentQ.questionText || '').split(/\s+/).filter(w => w.trim());
-                let selectableIndices = currentQ.highlightSelectableWords || [];
-                if (!Array.isArray(selectableIndices) || selectableIndices.length === 0) {
-                  if (currentQ.correctAnswer) {
-                    const correctWords = String(currentQ.correctAnswer).split('|').map(w => w.trim().toLowerCase());
-                    selectableIndices = words
-                      .map((w, idx) => ({ idx, word: w.trim().toLowerCase() }))
-                      .filter(({ word }) => correctWords.some(cw => cw === word))
-                      .map(({ idx }) => idx);
-                  } else {
-                    selectableIndices = words.map((_, idx) => idx);
-                  }
-                }
-                const currentAnswer = answers[currentQ._id];
-                return words.map((word, idx) => {
-                  const isSelectable = selectableIndices.includes(idx);
-                  const isSelected = currentAnswer === word || currentAnswer === String(idx);
-                  if (!isSelectable) return <span key={idx}>{word} </span>;
-                  let cls = 'hl-word hl-word-selectable';
-                  if (isSelected) cls += ' hl-word-selected';
-                  return (
-                    <span
-                      key={idx}
-                      className={cls}
-                      onClick={() => !isPaused && handleAnswer(currentQ._id, word)}
-                    >{word}</span>
-                  );
-                });
-              })()}
-            </div>
-            <p className="text-muted mt-3">
-              Your selection: <strong style={{ color: answers[currentQ._id] ? '#f59e0b' : '#94a3b8' }}>
-                {answers[currentQ._id] || 'none selected'}
-              </strong>
-            </p>
-          </div>
+          <HighlightQuestionBox
+            text={currentQ.questionText}
+            value={answers[currentQ._id]}
+            onChange={(val) => handleAnswer(currentQ._id, val)}
+            disabled={isPaused}
+          />
         )}
 
         {currentQ.type === 'drag-drop' && (

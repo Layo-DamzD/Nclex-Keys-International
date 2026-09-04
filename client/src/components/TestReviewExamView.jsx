@@ -234,6 +234,7 @@ const formatAnswerValue = (item, value) => {
   }
 
   if (item.type === 'highlight') {
+    if (Array.isArray(value)) return value.length ? value.map((v) => `"${String(v)}"`).join(' + ') : '""';
     return `"${String(value)}"`;
   }
 
@@ -262,6 +263,10 @@ const formatCorrectAnswer = (item) => {
     return item.correctAnswer.includes(';')
       ? item.correctAnswer.split(';').map((s) => s.trim()).join(' or ')
       : item.correctAnswer;
+  }
+
+  if (item.type === 'highlight' && typeof item.correctAnswer === 'string') {
+    return item.correctAnswer.split('|').map((s) => `"${s.trim()}"`).join(' + ');
   }
 
   if (item.type === 'cloze-dropdown' && item.correctAnswer && typeof item.correctAnswer === 'object') {
@@ -1141,23 +1146,35 @@ const TestReviewExamView = ({
                 <div className="label mb-1">Highlight Selection</div>
                 <div style={{ fontSize: '0.9em' }}>
                   <span style={{ color: '#6b7280' }}>Your answer: </span>
-                  <span style={{
-                    background: active.isCorrect ? '#dcfce7' : '#fee2e2',
-                    color: active.isCorrect ? '#166534' : '#dc2626',
-                    padding: '2px 8px',
-                    borderRadius: '4px',
-                    fontWeight: 500
-                  }}>{active.userAnswer || '(empty)'}</span>
+                  {(Array.isArray(active.userAnswer) ? active.userAnswer : active.userAnswer ? [active.userAnswer] : []).length === 0 ? (
+                    <span style={{ color: '#94a3b8' }}>(empty)</span>
+                  ) : (
+                    (Array.isArray(active.userAnswer) ? active.userAnswer : [active.userAnswer]).map((phrase, i) => (
+                      <span key={i} style={{
+                        background: active.isCorrect ? '#dcfce7' : '#fee2e2',
+                        color: active.isCorrect ? '#166534' : '#dc2626',
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        fontWeight: 500,
+                        display: 'inline-block',
+                        margin: '2px 4px 2px 0'
+                      }}>"{String(phrase)}"</span>
+                    ))
+                  )}
                   {!active.isCorrect && (
                     <><br />
                     <span style={{ color: '#6b7280' }}>Correct: </span>
-                    <span style={{
-                      background: '#dcfce7',
-                      color: '#166534',
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      fontWeight: 500
-                    }}>{active.correctAnswer}</span>
+                    {String(active.correctAnswer || '').split('|').filter(Boolean).map((phrase, i) => (
+                      <span key={i} style={{
+                        background: '#dcfce7',
+                        color: '#166534',
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        fontWeight: 500,
+                        display: 'inline-block',
+                        margin: '2px 4px 2px 0'
+                      }}>"{phrase.trim()}"</span>
+                    ))}
                     </>
                   )}
                 </div>
