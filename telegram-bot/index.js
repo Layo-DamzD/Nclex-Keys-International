@@ -10,6 +10,8 @@ const TelegramLinkToken = require('./models/TelegramLinkToken');
 const User = require('./models/User');
 const {
   morningMessages,
+  officialWelcome,
+  connectStep,
   welcomeMessages,
   removedMessages,
   welcomeBackMessages,
@@ -239,16 +241,9 @@ bot.onText(/\/start(?:\s+(\S+))?/, async (msg, match) => {
     }
   } catch (e) { /* DB not ready — fall through to the normal welcome */ }
 
-  await bot.sendMessage(msg.chat.id,
-    `👋 Hi ${name}! Welcome to NCLEX Keys International Institute! 🩺\n\n` +
-    `Let's connect your student account — it takes 10 seconds:\n\n` +
-    `1️⃣ Tap the button below ⬇️\n` +
-    `2️⃣ The website opens — log in like you normally do\n` +
-    `3️⃣ Tap the green "Join Telegram Group" button on your dashboard\n` +
-    `4️⃣ You'll jump right back here — ALL DONE! ✅\n\n` +
-    `❓ Prefer to type instead? Send:\n` +
-    `/link the SAME email you signed up with on the website\n\n` +
-    `💡 Not sure which email? Check your payment receipt or welcome email. 📧`,
+  await bot.sendMessage(
+    msg.chat.id,
+    `${officialWelcome}\n\n${connectStep}`,
     websiteButton('🔗 CONNECT MY ACCOUNT — TAP HERE')
   );
 });
@@ -462,10 +457,13 @@ connectDB().then(async () => {
         console.error(`[WELCOME] Group msg failed for ${name}:`, err.message);
       }
 
-      // Also DM the full instructions (only works if they've started the bot)
-      const welcomeFn = pickRandom(welcomeMessages);
+      // Also DM the official welcome + full instructions (only works if they've started the bot)
       try {
-        await bot.sendMessage(member.id, welcomeFn(name), websiteButton());
+        await bot.sendMessage(
+          member.id,
+          `${officialWelcome}\n\n${connectStep}`,
+          websiteButton('🔗 CONNECT MY ACCOUNT — TAP HERE')
+        );
         console.log(`[WELCOME] DM sent to ${name} (@${member.username || 'no-username'})`);
       } catch (dmErr) {
         // User hasn't started the bot — the group button above handles them.

@@ -11714,6 +11714,148 @@ html[data-app-theme='dark'] .brainiac-page .landing-public-page {
   min-height: 46px;
 }
 
+/* ── Layered NGN case study presentation ── */
+.public-test-case-banner {
+  border: 1px solid #cfe0f5;
+  background: linear-gradient(180deg, #f2f7ff, #e9f2ff);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.public-test-case-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.public-test-case-chip {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1d4ed8;
+  background: #dbe9ff;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.public-test-case-item {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #33507a;
+}
+
+.public-test-case-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #123265;
+  margin: 6px 0 0;
+}
+
+.public-test-case-overview {
+  border: 1px dashed #b9d0ee;
+  background: #f7faff;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.public-test-case-overview summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #1f3f75;
+  font-size: 0.9rem;
+}
+
+.public-test-case-overview-body {
+  margin-top: 8px;
+  color: #33475f;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.public-test-new-info {
+  border-left: 4px solid #f59e0b;
+  background: #fffbeb;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.public-test-new-info-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #92400e;
+  background: #fef3c7;
+  border-radius: 999px;
+  padding: 3px 9px;
+  margin-bottom: 6px;
+}
+
+.public-test-new-info p {
+  margin: 0;
+  color: #4b3a12;
+  font-size: 0.97rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+/* ── NGN bow-tie and cloze drop-down items ── */
+.public-test-bowtie-group {
+  border: 1px solid #d6e2f2;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.public-test-bowtie-head {
+  margin-bottom: 10px;
+}
+
+.public-test-bowtie-label {
+  display: block;
+  font-weight: 800;
+  color: #123265;
+}
+
+.public-test-bowtie-task {
+  display: block;
+  font-size: 0.85rem;
+  color: #51627d;
+}
+
+.public-test-cloze-instruction {
+  font-weight: 700;
+  color: #1f3f75;
+  margin-bottom: 8px;
+}
+
+.public-test-cloze-line {
+  color: #152238;
+  line-height: 2.2;
+}
+
+.public-test-cloze-select {
+  display: inline-block;
+  width: auto;
+  min-width: 220px;
+  max-width: 100%;
+  margin: 0 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid #b9d0ee;
+  background: #fff;
+  color: #1e293b;
+  font-weight: 600;
+}
+
 .public-test-actions {
   margin-top: 20px;
   display: flex;

@@ -1,6 +1,10 @@
 /**
- * Public knowledge test question bank — 60 questions (NCLEX Keys International Institute).
- * Generated from the Batch 1-3 content drop (questions 1-60).
+ * Public knowledge test question bank — 85 questions (NCLEX Keys International Institute).
+ * Generated from the full content drop (questions 1-85).
+ * Includes 5 LAYERED NGN CASE STUDIES (Q51-56, Q57-60, Q63-68, Q69-74, Q75-80):
+ *   - caseStudy { id, title, part, totalParts, intro } groups the items;
+ *     the UI keeps each case contiguous and shows the scenario overview.
+ *   - `newInformation` carries the NGN update text shown in its own box.
  * Rationales use the standard house structure and travel with each submission,
  * so users who sign up with the same email see them in Previous Tests.
  * Types: multiple-choice | sata (normalizeQuestions handles the rest).
@@ -8,7 +12,10 @@
 export const PUBLIC_TEST_QUESTIONS = [
   {
     "type": "multiple-choice",
+    "category": "Adult Health",
+    "subcategory": "Endocrine Disorders, Post-Thyroidectomy Complications",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "The nurse receives report on four clients. Which client should the nurse assess first?",
     "options": [
       "A client with heart failure who has bilateral ankle edema and gained 1 kg in 3 days",
@@ -21,7 +28,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Pharmacology",
+    "subcategory": "Anticoagulants, Unfractionated Heparin",
     "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "medium",
     "questionText": "A client receiving a continuous IV heparin infusion develops hematuria. The laboratory reports an aPTT markedly above the therapeutic target. Which action should the nurse take first?",
     "options": [
       "Stop the heparin infusion according to protocol",
@@ -34,7 +44,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Maternity",
+    "subcategory": "Hypertensive Disorders of Pregnancy, Magnesium Sulfate Therapy",
     "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "hard",
     "questionText": "A client at 35 weeks gestation with severe preeclampsia is receiving magnesium sulfate. Which finding requires immediate intervention?",
     "options": [
       "Deep tendon reflexes 1+",
@@ -47,7 +60,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Mental Health",
+    "subcategory": "Schizophrenia, Command Hallucinations",
     "clientNeed": "Psychosocial Integrity",
+    "difficulty": "hard",
     "questionText": "A client with schizophrenia says, \"The television is sending me instructions to hurt my roommate.\" Which response is most appropriate?",
     "options": [
       "\"The television cannot communicate directly with you.\"",
@@ -60,7 +76,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Pediatrics",
+    "subcategory": "Respiratory Disorders, Epiglottitis",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "A 4-year-old child with suspected epiglottitis is sitting upright, drooling, and leaning forward. Which action should the nurse avoid?",
     "options": [
       "Keeping emergency airway equipment available",
@@ -73,7 +92,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Endocrine",
+    "subcategory": "Diabetes Mellitus, Diabetic Ketoacidosis",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "A client with diabetic ketoacidosis has a glucose of 548 mg/dL and potassium of 5.6 mEq/L. Which prescription should the nurse anticipate implementing first?",
     "options": [
       "IV regular insulin before establishing IV fluids",
@@ -86,7 +108,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Leadership and Management",
+    "subcategory": "Delegation to Unlicensed Assistive Personnel",
     "clientNeed": "Management of Care",
+    "difficulty": "medium",
     "questionText": "Which task is appropriate for the RN to delegate to an experienced unlicensed assistive personnel?",
     "options": [
       "Reinforce teaching about incentive spirometry",
@@ -99,7 +124,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Pharmacology",
+    "subcategory": "Cardiac Glycosides, Digoxin Toxicity",
     "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "hard",
     "questionText": "A client taking digoxin and furosemide reports nausea, weakness, and seeing yellow halos. Which laboratory result should the nurse review first?",
     "options": [
       "Sodium",
@@ -112,7 +140,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Neurological",
+    "subcategory": "Acute Ischemic Stroke",
     "clientNeed": "Reduction of Risk Potential",
+    "difficulty": "hard",
     "questionText": "A client arrives with sudden right-sided weakness and aphasia that began 45 minutes ago. Which information is most important for the nurse to obtain immediately?",
     "options": [
       "Exact time the client was last known well",
@@ -125,7 +156,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Gastrointestinal",
+    "subcategory": "Acute Pancreatitis",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "medium",
     "questionText": "A client with acute pancreatitis reports severe epigastric pain radiating to the back. Which prescription should the nurse question?",
     "options": [
       "IV isotonic fluids",
@@ -138,7 +172,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Hematology",
+    "subcategory": "Blood Transfusion Reactions",
     "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "hard",
     "questionText": "A client receiving packed red blood cells develops chills, low back pain, and dyspnea 15 minutes after the transfusion begins. What should the nurse do first?",
     "options": [
       "Slow the transfusion",
@@ -151,7 +188,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Neurological",
+    "subcategory": "Parkinson Disease, Dysphagia and Aspiration Prevention",
     "clientNeed": "Basic Care and Comfort",
+    "difficulty": "medium",
     "questionText": "A client with Parkinson disease has difficulty swallowing. Which intervention best reduces aspiration risk during meals?",
     "options": [
       "Encourage thin liquids with every bite",
@@ -164,7 +204,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Endocrine",
+    "subcategory": "Adrenal Insufficiency, Addisonian Crisis",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "A client with chronic adrenal insufficiency develops vomiting, severe weakness, BP 78/46 mm Hg, sodium 126 mEq/L, and potassium 6.0 mEq/L. Which prescription has the highest priority?",
     "options": [
       "Restrict sodium",
@@ -177,7 +220,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Pharmacology",
+    "subcategory": "Anticoagulants, Warfarin",
     "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "easy",
     "questionText": "The nurse teaches a client taking warfarin. Which statement indicates correct understanding?",
     "options": [
       "\"I should completely eliminate foods containing vitamin K.\"",
@@ -190,7 +236,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Maternity",
+    "subcategory": "Postpartum Hemorrhage, Uterine Atony",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "Four hours after vaginal birth, a client's uterus is boggy and displaced to the right. Lochia is heavy. Which action should the nurse take first?",
     "options": [
       "Notify the provider",
@@ -203,7 +252,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Neurological",
+    "subcategory": "Increased Intracranial Pressure",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "medium",
     "questionText": "A client with increased intracranial pressure is being repositioned. Which position is most appropriate?",
     "options": [
       "Flat with hips flexed",
@@ -216,7 +268,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Oncology",
+    "subcategory": "Chemotherapy Complications, Febrile Neutropenia",
     "clientNeed": "Safety and Infection Control",
+    "difficulty": "hard",
     "questionText": "A client with neutropenia following chemotherapy has a temperature of 38.4°C. Which action is the priority?",
     "options": [
       "Administer a rectal antipyretic",
@@ -229,7 +284,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Respiratory",
+    "subcategory": "Chest Tubes and Pleural Drainage Systems",
     "clientNeed": "Reduction of Risk Potential",
+    "difficulty": "hard",
     "questionText": "A client with a chest tube for pneumothorax suddenly becomes dyspneic. The nurse notices that the tubing has disconnected from the drainage system. Which action should the nurse take?",
     "options": [
       "Clamp the chest tube close to the client and leave it clamped",
@@ -242,7 +300,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Mental Health",
+    "subcategory": "Mood Stabilizers, Lithium Toxicity",
     "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "hard",
     "questionText": "A client taking lithium reports vomiting and diarrhea for 2 days and now has coarse tremors and difficulty walking. Which action is most appropriate?",
     "options": [
       "Administer the scheduled lithium dose with food",
@@ -255,7 +316,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Pediatrics",
+    "subcategory": "Infant Respiratory Assessment",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "easy",
     "questionText": "Which finding in a 2-month-old infant requires immediate follow-up?",
     "options": [
       "Posterior fontanel is small",
@@ -268,7 +332,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Gastrointestinal",
+    "subcategory": "Cirrhosis and Hepatic Encephalopathy",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "medium",
     "questionText": "A client with cirrhosis becomes increasingly confused and develops asterixis. Which medication should the nurse anticipate?",
     "options": [
       "Lactulose",
@@ -281,7 +348,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Fundamentals",
+    "subcategory": "Fire Safety and Emergency Response",
     "clientNeed": "Safety and Infection Control",
+    "difficulty": "easy",
     "questionText": "The nurse discovers a small fire in a client's wastebasket. According to fire-safety principles, what should the nurse do first?",
     "options": [
       "Activate the fire alarm",
@@ -294,7 +364,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Pharmacology",
+    "subcategory": "Opioid Toxicity and Reversal Agents",
     "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "medium",
     "questionText": "A client receiving morphine through patient-controlled analgesia is difficult to arouse and has respirations of 7/min. Which medication should the nurse prepare to administer?",
     "options": [
       "Flumazenil",
@@ -307,7 +380,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Maternity",
+    "subcategory": "Antepartum Hemorrhage and Placenta Previa",
     "clientNeed": "Reduction of Risk Potential",
+    "difficulty": "hard",
     "questionText": "A client at 32 weeks gestation reports painless bright-red vaginal bleeding. Which action should the nurse avoid until placental location is known?",
     "options": [
       "Applying an external fetal monitor",
@@ -320,7 +396,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Renal",
+    "subcategory": "Acute Kidney Injury and Hyperkalemia",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "A client with acute kidney injury has potassium 6.7 mEq/L and peaked T waves. Which prescription should the nurse implement first when prescribed?",
     "options": [
       "IV calcium gluconate",
@@ -333,7 +412,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Neurological",
+    "subcategory": "Myasthenia Gravis and Respiratory Compromise",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "A client with myasthenia gravis develops increasing difficulty swallowing and a weak cough. Which assessment is the priority?",
     "options": [
       "Bowel sounds",
@@ -346,7 +428,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Pediatrics",
+    "subcategory": "Nephrotic Syndrome and Corticosteroid Therapy",
     "clientNeed": "Reduction of Risk Potential",
+    "difficulty": "hard",
     "questionText": "A child with nephrotic syndrome is receiving corticosteroid therapy. Which finding should the parent report promptly?",
     "options": [
       "Increased appetite",
@@ -359,7 +444,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Mental Health",
+    "subcategory": "Major Depressive Disorder and Suicide Risk",
     "clientNeed": "Psychosocial Integrity",
+    "difficulty": "hard",
     "questionText": "A client admitted for major depression says, \"Everyone would be better off if I didn't wake up tomorrow.\" Which response should the nurse make first?",
     "options": [
       "\"You have many reasons to live.\"",
@@ -372,7 +460,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Renal",
+    "subcategory": "Hemodialysis Vascular Access",
     "clientNeed": "Reduction of Risk Potential",
+    "difficulty": "medium",
     "questionText": "A client with a newly created arteriovenous fistula for hemodialysis has which finding requiring immediate action?",
     "options": [
       "Palpable thrill",
@@ -385,7 +476,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Pharmacology",
+    "subcategory": "Insulin Administration, Rapid-Acting Insulin",
     "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "medium",
     "questionText": "The nurse is preparing to administer insulin lispro before breakfast. The client's meal tray has not arrived. What should the nurse do?",
     "options": [
       "Administer the insulin now",
@@ -398,7 +492,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Adult Health",
+    "subcategory": "Postoperative Pulmonary Embolism",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "A client 1 day after total hip arthroplasty suddenly develops dyspnea, pleuritic chest pain, HR 126/min, and SpO2 84 percent. Which action is the priority?",
     "options": [
       "Encourage incentive spirometry and reassess in 1 hour",
@@ -411,7 +508,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Fundamentals",
+    "subcategory": "Transmission-Based Precautions, Bacterial Meningitis",
     "clientNeed": "Safety and Infection Control",
+    "difficulty": "easy",
     "questionText": "A client with suspected bacterial meningitis arrives in the emergency department. Which precaution should the nurse initiate?",
     "options": [
       "Contact",
@@ -424,7 +524,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Gastrointestinal",
+    "subcategory": "Ostomy Care, Ileostomy",
     "clientNeed": "Reduction of Risk Potential",
+    "difficulty": "medium",
     "questionText": "A client with a new ileostomy asks which finding should be reported immediately. Which response by the nurse is correct?",
     "options": [
       "Liquid stool in the pouch",
@@ -437,7 +540,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Pharmacology",
+    "subcategory": "ACE Inhibitors and Angioedema",
     "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "medium",
     "questionText": "A client taking an ACE inhibitor should report which finding immediately?",
     "options": [
       "Dry cough",
@@ -450,7 +556,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Maternity",
+    "subcategory": "Intrapartum Fetal Monitoring, Late Decelerations",
     "clientNeed": "Reduction of Risk Potential",
+    "difficulty": "hard",
     "questionText": "A laboring client has recurrent late fetal heart-rate decelerations. Which action should the nurse take first?",
     "options": [
       "Reposition the client laterally",
@@ -463,7 +572,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Integumentary",
+    "subcategory": "Major Burns and Fluid Resuscitation",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "A client with extensive burns has urine output of 15 mL/hr during initial fluid resuscitation. Which interpretation is most appropriate?",
     "options": [
       "Renal perfusion may be inadequate",
@@ -476,7 +588,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Leadership and Management",
+    "subcategory": "Assignment to LPN/LVN",
     "clientNeed": "Management of Care",
+    "difficulty": "hard",
     "questionText": "Which client is most appropriate for assignment to an LPN/LVN?",
     "options": [
       "Newly admitted client with chest pain awaiting initial assessment",
@@ -489,7 +604,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Endocrine",
+    "subcategory": "Cushing Syndrome",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "medium",
     "questionText": "A client with Cushing syndrome is at greatest risk for which complication?",
     "options": [
       "Hypoglycemia",
@@ -502,7 +620,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Emergency and Critical Care",
+    "subcategory": "Spinal Cord Injury and Neurogenic Shock",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "A client with a cervical spinal cord injury has BP 76/40 mm Hg, HR 44/min, and warm dry skin. Which complication should the nurse suspect?",
     "options": [
       "Hypovolemic shock",
@@ -515,7 +636,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Pediatrics",
+    "subcategory": "Infant Safe Sleep and Sudden Unexpected Infant Death Risk Reduction",
     "clientNeed": "Health Promotion and Maintenance",
+    "difficulty": "easy",
     "questionText": "The nurse is teaching parents about reducing the risk of sudden unexpected infant death. Which statement indicates correct understanding?",
     "options": [
       "\"I will place my baby prone after feeding.\"",
@@ -528,7 +652,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "sata",
+    "category": "Endocrine",
+    "subcategory": "Diabetes Mellitus, Hypoglycemia",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "medium",
     "questionText": "A client is experiencing severe hypoglycemia but is awake and able to swallow. Which findings may occur?\nSelect all that apply.",
     "options": [
       "Diaphoresis",
@@ -543,7 +670,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "sata",
+    "category": "Cardiovascular",
+    "subcategory": "Heart Failure, Home Monitoring",
     "clientNeed": "Health Promotion and Maintenance",
+    "difficulty": "medium",
     "questionText": "The nurse is teaching a client with heart failure about findings that should be reported. Which findings should the nurse include?\nSelect all that apply.",
     "options": [
       "Rapid unexplained weight gain",
@@ -558,7 +688,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "sata",
+    "category": "Neurological",
+    "subcategory": "Increased Intracranial Pressure",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "Which findings are consistent with increased intracranial pressure?\nSelect all that apply.",
     "options": [
       "Decreasing level of consciousness",
@@ -573,7 +706,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "sata",
+    "category": "Respiratory",
+    "subcategory": "Mechanical Ventilation, Ventilator-Associated Pneumonia Prevention",
     "clientNeed": "Safety and Infection Control",
+    "difficulty": "hard",
     "questionText": "Which interventions help prevent ventilator-associated pneumonia?\nSelect all that apply.",
     "options": [
       "Perform regular oral care according to protocol",
@@ -588,7 +724,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "sata",
+    "category": "Mental Health",
+    "subcategory": "Antipsychotics, Clozapine Adverse Effects",
     "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "hard",
     "questionText": "A client taking clozapine should immediately report which findings?\nSelect all that apply.",
     "options": [
       "Fever",
@@ -603,7 +742,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "sata",
+    "category": "Fundamentals",
+    "subcategory": "Aspiration Risk",
     "clientNeed": "Reduction of Risk Potential",
+    "difficulty": "medium",
     "questionText": "Which clients are at increased risk for aspiration?\nSelect all that apply.",
     "options": [
       "Client with acute stroke and dysphagia",
@@ -618,7 +760,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "sata",
+    "category": "Maternity",
+    "subcategory": "Postpartum Hemorrhage",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "Which findings may indicate postpartum hemorrhage?\nSelect all that apply.",
     "options": [
       "Boggy uterus",
@@ -633,7 +778,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "sata",
+    "category": "Pharmacology",
+    "subcategory": "Antiseizure Medications, Phenytoin",
     "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "medium",
     "questionText": "The nurse teaches a client taking phenytoin. Which instructions are appropriate?\nSelect all that apply.",
     "options": [
       "Maintain good oral hygiene",
@@ -648,7 +796,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "sata",
+    "category": "Pediatrics",
+    "subcategory": "Dehydration and Fluid Volume Deficit",
     "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
     "questionText": "Which findings in a child with severe dehydration require prompt intervention?\nSelect all that apply.",
     "options": [
       "Delayed capillary refill",
@@ -663,7 +814,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "sata",
+    "category": "Fundamentals",
+    "subcategory": "Seizure Precautions",
     "clientNeed": "Safety and Infection Control",
+    "difficulty": "medium",
     "questionText": "Which interventions are appropriate seizure precautions for a hospitalized client?\nSelect all that apply.",
     "options": [
       "Keep suction equipment available",
@@ -678,8 +832,10 @@ export const PUBLIC_TEST_QUESTIONS = [
   },
   {
     "type": "multiple-choice",
+    "category": "Cardiovascular",
+    "subcategory": "Acute Coronary Syndrome, STEMI",
     "clientNeed": "Physiological Adaptation",
-    "questionText": "A 59-year-old client reports crushing substernal chest pressure radiating to the left arm for 30 minutes. The client is diaphoretic and nauseated.\nHR 112/min\nBP 154/92 mm Hg\nRR 24/min\nSpO2 94 percent room air\nWhich finding is most concerning?",
+    "difficulty": "hard",
     "options": [
       "Nausea",
       "Diaphoresis",
@@ -689,12 +845,22 @@ export const PUBLIC_TEST_QUESTIONS = [
       "RR 24/min"
     ],
     "rationale": "**MAJOR CONCEPT**\nPersistent substernal pressure radiating to the arm is a classic ischemic symptom and strongly suggests acute myocardial infarction when prolonged.\nThe duration of 30 minutes further increases concern for acute coronary occlusion rather than brief stable angina.\n\n**CORRECT OPTION: C**\nThis is the strongest cue because it directly represents myocardial ischemia and possible infarction.\nImmediate ECG evaluation and acute coronary syndrome management are required.\n\n**INCORRECT OPTIONS**\nA. Nausea\nCan occur with myocardial infarction but is nonspecific.\n\nB. Diaphoresis\nAlso commonly occurs during acute MI but is a secondary autonomic response.\n\nD. BP 154/92\nElevated but does not identify the acute life-threatening problem.\n\nE. HR 112\nTachycardia reflects stress or sympathetic activation but is less specific.\n\nF. RR 24\nTachypnea indicates physiologic stress but is not the primary diagnostic cue.\n\n**CLOSEST DISTRACTOR**\nB. Diaphoresis\nDiaphoresis is a classic MI cue, but persistent crushing radiating chest pressure is more directly indicative of ongoing myocardial ischemia.\n\n**NCLEX KEYS REASONING**\n• When several cues support MI, choose the one most specific to coronary ischemia.\n• Crushing substernal pressure\n• Radiation to arm\n• Persistent for 30 minutes\n• That is the anchor cue.",
-    "correctAnswer": "Persistent crushing chest pressure radiating to the arm"
+    "questionText": "A 59-year-old client reports crushing substernal chest pressure radiating to the left arm for 30 minutes. The client is diaphoretic and nauseated.\nHR 112/min\nBP 154/92 mm Hg\nRR 24/min\nSpO2 94 percent room air\nWhich finding is most concerning?",
+    "correctAnswer": "Persistent crushing chest pressure radiating to the arm",
+    "caseStudy": {
+      "id": "case-1",
+      "title": "Acute Coronary Syndrome",
+      "part": 1,
+      "totalParts": 6,
+      "intro": "A 59-year-old client reports crushing substernal chest pressure radiating to the left arm for 30 minutes. The client is diaphoretic and nauseated.\nHR 112/min\nBP 154/92 mm Hg\nRR 24/min\nSpO2 94 percent room air"
+    }
   },
   {
     "type": "multiple-choice",
+    "category": "Cardiovascular",
+    "subcategory": "Acute Coronary Syndrome, ECG Localization",
     "clientNeed": "Reduction of Risk Potential",
-    "questionText": "New Information\nA 12-lead ECG shows ST-segment elevation in leads II, III, and aVF.\nWhich condition is most likely?",
+    "difficulty": "hard",
     "options": [
       "Inferior STEMI",
       "Anterior STEMI",
@@ -704,12 +870,23 @@ export const PUBLIC_TEST_QUESTIONS = [
       "First-degree AV block"
     ],
     "rationale": "**MAJOR CONCEPT**\nST elevation in leads II, III, and aVF localizes myocardial injury to the inferior wall of the heart.\n\n**CORRECT OPTION: A**\nThe inferior leads are II, III, and aVF.\nThis pattern strongly supports an acute inferior-wall STEMI.\n\n**INCORRECT OPTIONS**\nB. Anterior STEMI\nAnterior STEMI typically produces ST changes in the precordial leads, especially V1 through V4 depending on extent.\n\nC. Pericarditis\nPericarditis more commonly produces diffuse ST-segment elevation across multiple leads rather than a localized inferior pattern.\n\nD. Stable angina\nStable angina does not produce persistent ST-segment elevation from acute transmural injury.\n\nE. LVH\nLVH produces voltage and repolarization abnormalities but not this classic localized acute STEMI pattern.\n\nF. First-degree AV block\nThis is defined by PR prolongation, not ST elevation.\n\n**CLOSEST DISTRACTOR**\nC. Acute pericarditis\nBoth conditions can involve ST elevation.\nThe key distinction is distribution.\nLocalized II, III, aVF points to inferior myocardial injury.\nDiffuse elevation points more toward pericarditis.\n\n**NCLEX KEYS REASONING**\n• Memorize the territory.\n• II, III, aVF equals inferior.\n• Then connect inferior MI with possible right ventricular involvement and conduction abnormalities.",
-    "correctAnswer": "Inferior STEMI"
+    "newInformation": "A 12-lead ECG shows ST-segment elevation in leads II, III, and aVF.",
+    "questionText": "Which condition is most likely?",
+    "correctAnswer": "Inferior STEMI",
+    "caseStudy": {
+      "id": "case-1",
+      "title": "Acute Coronary Syndrome",
+      "part": 2,
+      "totalParts": 6,
+      "intro": "A 59-year-old client reports crushing substernal chest pressure radiating to the left arm for 30 minutes. The client is diaphoretic and nauseated.\nHR 112/min\nBP 154/92 mm Hg\nRR 24/min\nSpO2 94 percent room air"
+    }
   },
   {
     "type": "multiple-choice",
+    "category": "Cardiovascular",
+    "subcategory": "Inferior MI and Right Ventricular Involvement",
     "clientNeed": "Physiological Adaptation",
-    "questionText": "New Information\nThe client receives prescribed nitroglycerin. Five minutes later:\nBP 82/50 mm Hg\nHR 58/min\nIncreasing dizziness\nWhich explanation should the nurse consider?",
+    "difficulty": "hard",
     "options": [
       "Right ventricular involvement causing preload dependence",
       "Hyperthyroidism",
@@ -719,12 +896,23 @@ export const PUBLIC_TEST_QUESTIONS = [
       "Pulmonary fibrosis"
     ],
     "rationale": "**MAJOR CONCEPT**\nInferior STEMI may involve the right ventricle.\nThe right ventricle is highly dependent on adequate preload.\nNitroglycerin reduces venous return. In right ventricular infarction, this can cause a major fall in cardiac output and blood pressure.\n\n**CORRECT OPTION: A**\nThe dramatic hypotension after nitroglycerin in an inferior MI should raise concern for right ventricular infarction and preload dependence.\nThe associated bradycardia is also compatible with inferior-wall ischemia affecting conduction pathways.\n\n**INCORRECT OPTIONS**\nB. Hyperthyroidism\nWould more commonly produce tachycardia, not this sudden nitroglycerin-associated hypotension and bradycardia.\n\nC. Asthma\nDoes not explain the hemodynamic collapse after nitroglycerin.\n\nD. Increased ICP\nMay cause bradycardia with hypertension in a Cushing response, not acute hypotension following nitroglycerin.\n\nE. DKA\nWould not explain this immediate relationship to inferior STEMI and nitroglycerin.\n\nF. Pulmonary fibrosis\nDoes not fit the acute hemodynamic change.\n\n**CLOSEST DISTRACTOR**\nD. Increased intracranial pressure\nBradycardia can appear in increased ICP, but the BP pattern and clinical context are wrong.\nThis client became hypotensive immediately after a preload-reducing medication during an inferior STEMI.\n\n**NCLEX KEYS REASONING**\n• Inferior STEMI\n• Then nitroglycerin\n• Then BP crashes\n• Think right ventricular involvement.\n• Nitroglycerin lowers preload.\n• A damaged right ventricle may not tolerate that reduction.",
-    "correctAnswer": "Right ventricular involvement causing preload dependence"
+    "newInformation": "The client receives prescribed nitroglycerin. Five minutes later:\nBP 82/50 mm Hg\nHR 58/min\nIncreasing dizziness",
+    "questionText": "Which explanation should the nurse consider?",
+    "correctAnswer": "Right ventricular involvement causing preload dependence",
+    "caseStudy": {
+      "id": "case-1",
+      "title": "Acute Coronary Syndrome",
+      "part": 3,
+      "totalParts": 6,
+      "intro": "A 59-year-old client reports crushing substernal chest pressure radiating to the left arm for 30 minutes. The client is diaphoretic and nauseated.\nHR 112/min\nBP 154/92 mm Hg\nRR 24/min\nSpO2 94 percent room air"
+    }
   },
   {
     "type": "multiple-choice",
+    "category": "Cardiovascular",
+    "subcategory": "Acute Coronary Syndrome, Hemodynamic Complications",
     "clientNeed": "Physiological Adaptation",
-    "questionText": "Which action is most appropriate?",
+    "difficulty": "hard",
     "options": [
       "Give another nitroglycerin dose",
       "Hold additional nitroglycerin and notify the provider rapidly",
@@ -734,12 +922,22 @@ export const PUBLIC_TEST_QUESTIONS = [
       "Administer a loop diuretic without further assessment"
     ],
     "rationale": "**MAJOR CONCEPT**\nA medication that has caused or contributed to severe hypotension should not be repeated without reassessment.\nThe client may have right ventricular infarction and requires urgent hemodynamic management.\n\n**CORRECT OPTION: B**\nThe BP is 82/50 with dizziness.\nFurther nitroglycerin could worsen preload reduction and hypotension.\nThe nurse should rapidly communicate the deterioration and prepare for appropriate support based on the clinical plan.\n\n**INCORRECT OPTIONS**\nA. Another nitroglycerin dose\nPotentially dangerous because the client is already severely hypotensive.\n\nC. Ambulate\nUnsafe in a dizzy, hypotensive client with acute MI.\n\nD. Restrict IV fluids automatically\nIf right ventricular infarction is present, cautious volume support may actually be needed. Automatic fluid restriction is inappropriate.\n\nE. Trendelenburg for several hours\nThis is not definitive management and can create additional complications.\n\nF. Loop diuretic without assessment\nDiuresis could reduce preload further and worsen hypotension.\n\n**CLOSEST DISTRACTOR**\nD. Restrict IV fluids\nMany cardiac clients are taught to avoid excess fluid, which makes this tempting.\nBut right ventricular infarction is a special situation in which preload support may be important.\n\n**NCLEX KEYS REASONING**\n• Do not treat all MIs exactly the same.\n• This client is hypotensive after a medication that lowers preload.\n• First stop more preload reduction.\n• Then reassess and support circulation.",
-    "correctAnswer": "Hold additional nitroglycerin and notify the provider rapidly"
+    "questionText": "Which action is most appropriate?",
+    "correctAnswer": "Hold additional nitroglycerin and notify the provider rapidly",
+    "caseStudy": {
+      "id": "case-1",
+      "title": "Acute Coronary Syndrome",
+      "part": 4,
+      "totalParts": 6,
+      "intro": "A 59-year-old client reports crushing substernal chest pressure radiating to the left arm for 30 minutes. The client is diaphoretic and nauseated.\nHR 112/min\nBP 154/92 mm Hg\nRR 24/min\nSpO2 94 percent room air"
+    }
   },
   {
     "type": "multiple-choice",
+    "category": "Cardiovascular",
+    "subcategory": "Dysrhythmias, Complete Heart Block",
     "clientNeed": "Physiological Adaptation",
-    "questionText": "The cardiac monitor now shows complete heart block with a ventricular rate of 34/min. The client is pale, hypotensive, and confused.\nWhich intervention should the nurse anticipate urgently?",
+    "difficulty": "hard",
     "options": [
       "Defibrillation for all complete heart block",
       "Transcutaneous pacing",
@@ -749,12 +947,22 @@ export const PUBLIC_TEST_QUESTIONS = [
       "Oral beta blocker"
     ],
     "rationale": "**MAJOR CONCEPT**\nComplete heart block with severe bradycardia and signs of poor perfusion is an unstable bradyarrhythmia.\nThe immediate goal is to restore an adequate ventricular rate and cardiac output.\n\n**CORRECT OPTION: B**\nThe client has a ventricular rate of 34/min with hypotension and altered mentation.\nThis represents hemodynamic instability.\nTranscutaneous pacing provides temporary electrical stimulation while further definitive management is arranged.\n\n**INCORRECT OPTIONS**\nA. Defibrillation\nDefibrillation is used for pulseless ventricular fibrillation or pulseless ventricular tachycardia, not complete heart block with a pulse.\n\nC. Vagal stimulation\nWould further slow conduction and is inappropriate.\n\nD. Adenosine\nUsed for selected supraventricular tachyarrhythmias, not complete heart block.\n\nE. Ambulation\nDangerous in an unstable, poorly perfused client.\n\nF. Beta blocker\nWould further slow the heart rate and worsen instability.\n\n**CLOSEST DISTRACTOR**\nA. Defibrillation\nBoth are electrical therapies, but they have different indications.\nComplete heart block with a pulse and severe bradycardia requires pacing, not defibrillation.\n\n**NCLEX KEYS REASONING**\n• Look at the rhythm and the perfusion.\n• Complete block\n• Ventricular rate 34\n• Hypotension\n• Confusion\n• This is unstable symptomatic bradycardia.\n• The ventricle needs a faster effective rate.\n• Pace it.",
-    "correctAnswer": "Transcutaneous pacing"
+    "questionText": "The cardiac monitor now shows complete heart block with a ventricular rate of 34/min. The client is pale, hypotensive, and confused.\nWhich intervention should the nurse anticipate urgently?",
+    "correctAnswer": "Transcutaneous pacing",
+    "caseStudy": {
+      "id": "case-1",
+      "title": "Acute Coronary Syndrome",
+      "part": 5,
+      "totalParts": 6,
+      "intro": "A 59-year-old client reports crushing substernal chest pressure radiating to the left arm for 30 minutes. The client is diaphoretic and nauseated.\nHR 112/min\nBP 154/92 mm Hg\nRR 24/min\nSpO2 94 percent room air"
+    }
   },
   {
     "type": "multiple-choice",
+    "category": "Cardiovascular",
+    "subcategory": "Acute Coronary Syndrome, Evaluation of Perfusion",
     "clientNeed": "Physiological Adaptation",
-    "questionText": "Which finding best indicates improved perfusion following intervention?",
+    "difficulty": "medium",
     "options": [
       "BP 108/68 mm Hg with improved mentation",
       "Persistent confusion with BP 80/46 mm Hg",
@@ -764,12 +972,22 @@ export const PUBLIC_TEST_QUESTIONS = [
       "Increasing lactate"
     ],
     "rationale": "**MAJOR CONCEPT**\nImproved perfusion should be reflected by better hemodynamics and improved organ function.\nThe brain is especially useful as a bedside marker through changes in level of consciousness.\n\n**CORRECT OPTION: A**\nThe blood pressure has recovered and the client's neurologic status has improved.\nTogether, these indicate better cardiac output and cerebral perfusion.\n\n**INCORRECT OPTIONS**\nB. Persistent hypotension and confusion\nIndicates continuing poor perfusion.\n\nC. Urine output 10 mL/hr\nSuggests inadequate renal perfusion.\n\nD. Cool mottled extremities\nSuggests poor peripheral perfusion.\n\nE. Recurrent syncope\nSuggests episodic cerebral hypoperfusion.\n\nF. Increasing lactate\nSuggests worsening tissue hypoperfusion and anaerobic metabolism.\n\n**CLOSEST DISTRACTOR**\nC. Urine output\nUrine output is an excellent perfusion marker, but 10 mL/hr is severely inadequate and therefore indicates failure, not improvement.\n\n**NCLEX KEYS REASONING**\n• Evaluate resuscitation by organs.\n• Brain better\n• Kidneys better\n• Skin warmer\n• BP improved\n• Lactate falling.\n• In this item, BP plus improved mentation gives the clearest evidence of restored perfusion.",
-    "correctAnswer": "BP 108/68 mm Hg with improved mentation"
+    "questionText": "Which finding best indicates improved perfusion following intervention?",
+    "correctAnswer": "BP 108/68 mm Hg with improved mentation",
+    "caseStudy": {
+      "id": "case-1",
+      "title": "Acute Coronary Syndrome",
+      "part": 6,
+      "totalParts": 6,
+      "intro": "A 59-year-old client reports crushing substernal chest pressure radiating to the left arm for 30 minutes. The client is diaphoretic and nauseated.\nHR 112/min\nBP 154/92 mm Hg\nRR 24/min\nSpO2 94 percent room air"
+    }
   },
   {
     "type": "multiple-choice",
+    "category": "Pediatrics",
+    "subcategory": "Endocrine Disorders, Diabetic Ketoacidosis",
     "clientNeed": "Physiological Adaptation",
-    "questionText": "A 13-year-old has polyuria, polydipsia, weight loss, abdominal pain, and vomiting.\nGlucose 486 mg/dL\npH 7.19\nHCO3 12 mEq/L\nPositive serum ketones\nWhich condition is most likely?",
+    "difficulty": "medium",
     "options": [
       "DKA",
       "SIADH",
@@ -779,12 +997,22 @@ export const PUBLIC_TEST_QUESTIONS = [
       "Hyperaldosteronism"
     ],
     "rationale": "**MAJOR CONCEPT**\nDKA is characterized by hyperglycemia, ketosis, and metabolic acidosis due to insufficient effective insulin.\nThe clinical manifestations include osmotic diuresis, dehydration, weight loss, nausea, vomiting, abdominal pain, and potentially altered mental status.\n\n**CORRECT OPTION: A**\nThe combination of glucose 486 mg/dL, metabolic acidosis with pH 7.19 and bicarbonate 12 mEq/L, and positive ketones establishes the classic DKA pattern.\n\n**INCORRECT OPTIONS**\nB. SIADH\nCauses water retention and hyponatremia, not severe hyperglycemia and ketosis.\n\nC. Diabetes insipidus\nCan cause polyuria and polydipsia but does not cause hyperglycemia, ketoacidosis, or positive serum ketones.\n\nD. Appendicitis alone\nCould cause abdominal pain and vomiting but does not explain the metabolic findings.\n\nE. Nephrotic syndrome\nProduces proteinuria, edema, and hypoalbuminemia rather than ketoacidosis.\n\nF. Hyperaldosteronism\nDoes not produce this hyperglycemic ketotic pattern.\n\n**CLOSEST DISTRACTOR**\nC. Diabetes insipidus\nBoth conditions can cause polyuria and polydipsia.\nThe glucose, ketones, and metabolic acidosis separate DKA immediately.\n\n**NCLEX KEYS REASONING**\n• Do not diagnose from symptoms alone.\n• Polyuria and polydipsia have multiple causes.\n• Add the labs.\n• Hyperglycemia\n• Ketones\n• Acidosis\n• That triad is DKA.",
-    "correctAnswer": "DKA"
+    "questionText": "A 13-year-old has polyuria, polydipsia, weight loss, abdominal pain, and vomiting.\nGlucose 486 mg/dL\npH 7.19\nHCO3 12 mEq/L\nPositive serum ketones\nWhich condition is most likely?",
+    "correctAnswer": "DKA",
+    "caseStudy": {
+      "id": "case-2",
+      "title": "Pediatric DKA",
+      "part": 1,
+      "totalParts": 4,
+      "intro": "A 13-year-old has polyuria, polydipsia, weight loss, abdominal pain, and vomiting.\nGlucose 486 mg/dL\npH 7.19\nHCO3 12 mEq/L\nPositive serum ketones"
+    }
   },
   {
     "type": "multiple-choice",
+    "category": "Pediatrics",
+    "subcategory": "Diabetic Ketoacidosis, Initial Fluid Resuscitation",
     "clientNeed": "Physiological Adaptation",
-    "questionText": "New Information\nThe child has dry mucous membranes, HR 128/min, and delayed capillary refill.\nWhich intervention has priority during initial management?",
+    "difficulty": "hard",
     "options": [
       "Begin prescribed isotonic IV fluid replacement",
       "Give long-acting insulin IM",
@@ -794,12 +1022,23 @@ export const PUBLIC_TEST_QUESTIONS = [
       "Encourage vigorous exercise"
     ],
     "rationale": "**MAJOR CONCEPT**\nChildren with DKA are significantly dehydrated from osmotic diuresis.\nInitial management prioritizes restoration of circulating volume and tissue perfusion before and alongside careful correction of metabolic abnormalities.\n\n**CORRECT OPTION: A**\nDry mucous membranes, tachycardia, and delayed capillary refill indicate volume depletion affecting perfusion.\nPrescribed isotonic fluid replacement begins restoring effective circulating volume.\n\n**INCORRECT OPTIONS**\nB. Long-acting insulin IM\nDKA requires a carefully controlled treatment strategy, generally involving IV regular insulin after initial fluid therapy has begun.\n\nC. Fluid restriction\nThe child is dehydrated and poorly perfused.\n\nD. Routine bicarbonate\nBicarbonate is not routinely used in pediatric DKA and may carry risks. It is reserved for selected severe situations.\n\nE. Oral glucose\nThe child is hyperglycemic and vomiting. Oral glucose is inappropriate.\n\nF. Exercise\nUnsafe in a dehydrated, acidotic child.\n\n**CLOSEST DISTRACTOR**\nB. Insulin\nInsulin is essential, but restoring perfusion is the immediate first priority in a dehydrated child.\n\n**NCLEX KEYS REASONING**\n• DKA is not only a glucose problem.\n• The child has lost large amounts of water through osmotic diuresis.\n• Poor capillary refill means perfusion is already affected.\n• Restore circulation first.",
-    "correctAnswer": "Begin prescribed isotonic IV fluid replacement"
+    "newInformation": "The child has dry mucous membranes, HR 128/min, and delayed capillary refill.",
+    "questionText": "Which intervention has priority during initial management?",
+    "correctAnswer": "Begin prescribed isotonic IV fluid replacement",
+    "caseStudy": {
+      "id": "case-2",
+      "title": "Pediatric DKA",
+      "part": 2,
+      "totalParts": 4,
+      "intro": "A 13-year-old has polyuria, polydipsia, weight loss, abdominal pain, and vomiting.\nGlucose 486 mg/dL\npH 7.19\nHCO3 12 mEq/L\nPositive serum ketones"
+    }
   },
   {
     "type": "multiple-choice",
+    "category": "Pediatrics",
+    "subcategory": "DKA, Potassium Shifts",
     "clientNeed": "Reduction of Risk Potential",
-    "questionText": "New Information\nInitial potassium is 5.4 mEq/L.\nWhich explanation is most accurate?",
+    "difficulty": "hard",
     "options": [
       "Total-body potassium may still be depleted despite an elevated serum value",
       "The child has excessive total-body potassium stores",
@@ -809,12 +1048,23 @@ export const PUBLIC_TEST_QUESTIONS = [
       "Potassium replacement will never be required"
     ],
     "rationale": "**MAJOR CONCEPT**\nDKA creates a major distinction between serum potassium concentration and total-body potassium stores.\nInsulin deficiency and acidosis shift potassium out of cells, which can make the serum potassium appear normal or high.\nMeanwhile, osmotic diuresis causes major urinary potassium losses.\n\n**CORRECT OPTION: A**\nEven with a serum potassium of 5.4 mEq/L, the child may have substantial total-body potassium deficit.\nOnce insulin is administered and acidosis improves, potassium moves back into cells and the serum concentration can fall rapidly.\n\n**INCORRECT OPTIONS**\nB. Excess total-body potassium\nThe serum value does not prove total-body excess in DKA.\n\nC. Potassium unrelated to insulin\nInsulin is one of the major regulators of potassium movement into cells.\n\nD. Potassium cannot change\nPotassium can change rapidly during DKA treatment.\n\nE. Proves renal failure\nA single elevated potassium in DKA does not establish renal failure.\n\nF. Replacement never required\nPotassium replacement is often required once serum levels decline and renal output is adequate.\n\n**CLOSEST DISTRACTOR**\nB. Excessive total-body potassium\nStudents may assume serum concentration equals total body amount.\nIn DKA, this assumption is dangerous.\n\n**NCLEX KEYS REASONING**\n• Think location, not just amount.\n• Potassium has moved from inside cells into blood.\n• At the same time, the child has lost potassium in urine.\n• So serum can be high while total-body stores are low.",
-    "correctAnswer": "Total-body potassium may still be depleted despite an elevated serum value"
+    "newInformation": "Initial potassium is 5.4 mEq/L.",
+    "questionText": "Which explanation is most accurate?",
+    "correctAnswer": "Total-body potassium may still be depleted despite an elevated serum value",
+    "caseStudy": {
+      "id": "case-2",
+      "title": "Pediatric DKA",
+      "part": 3,
+      "totalParts": 4,
+      "intro": "A 13-year-old has polyuria, polydipsia, weight loss, abdominal pain, and vomiting.\nGlucose 486 mg/dL\npH 7.19\nHCO3 12 mEq/L\nPositive serum ketones"
+    }
   },
   {
     "type": "multiple-choice",
+    "category": "Pediatrics",
+    "subcategory": "DKA Complications, Cerebral Edema",
     "clientNeed": "Physiological Adaptation",
-    "questionText": "New Information\nFour hours after treatment begins, the child develops severe headache, decreasing level of consciousness, and vomiting.\nWhich complication is most concerning?",
+    "difficulty": "hard",
     "options": [
       "Cerebral edema",
       "Appendicitis",
@@ -824,6 +1074,664 @@ export const PUBLIC_TEST_QUESTIONS = [
       "Iron deficiency"
     ],
     "rationale": "**MAJOR CONCEPT**\nCerebral edema is a rare but life-threatening complication of pediatric DKA.\nNew neurologic deterioration during treatment requires immediate recognition.\n\n**CORRECT OPTION: A**\nThe warning signs include severe headache, worsening vomiting, declining consciousness, behavior change, bradycardia, cranial nerve abnormalities, or other neurologic changes.\nThe timing during DKA treatment makes cerebral edema the priority hypothesis.\n\n**INCORRECT OPTIONS**\nB. Appendicitis\nCould cause vomiting and pain but does not explain the acute neurologic deterioration during DKA therapy.\n\nC. Hyperthyroidism\nDoes not fit the treatment timeline or neurologic pattern.\n\nD. Nephrotic syndrome\nWould not cause this abrupt cerebral deterioration.\n\nE. Otitis media\nCannot explain severe neurologic decline.\n\nF. Iron deficiency\nDoes not produce this acute presentation.\n\n**CLOSEST DISTRACTOR**\nB. Appendicitis\nAbdominal pain and vomiting can occur in DKA and appendicitis, but severe headache plus decreasing consciousness during treatment is a neurologic emergency.\n\n**NCLEX KEYS REASONING**\n• Pediatric DKA\n• Then treatment begins\n• Then severe headache\n• Then vomiting\n• Then consciousness worsens\n• Think cerebral edema immediately.\n• Do not explain away new neurologic symptoms as fatigue or continued DKA nausea.",
-    "correctAnswer": "Cerebral edema"
+    "newInformation": "Four hours after treatment begins, the child develops severe headache, decreasing level of consciousness, and vomiting.",
+    "questionText": "Which complication is most concerning?",
+    "correctAnswer": "Cerebral edema",
+    "caseStudy": {
+      "id": "case-2",
+      "title": "Pediatric DKA",
+      "part": 4,
+      "totalParts": 4,
+      "intro": "A 13-year-old has polyuria, polydipsia, weight loss, abdominal pain, and vomiting.\nGlucose 486 mg/dL\npH 7.19\nHCO3 12 mEq/L\nPositive serum ketones"
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Pediatrics",
+    "subcategory": "Diabetic Ketoacidosis, Cerebral Edema",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "options": [
+      "Notify the provider or emergency team immediately and prepare for treatment of cerebral edema",
+      "Encourage ambulation",
+      "Rapidly increase hypotonic fluid administration",
+      "Give the child a large meal",
+      "Place the child flat without reassessment",
+      "Discontinue all monitoring"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nNew neurologic deterioration during treatment of pediatric DKA is a medical emergency because it may indicate cerebral edema.\nSevere headache, vomiting, and declining consciousness require immediate escalation rather than routine reassessment.\n\n**CORRECT OPTION: A**\nThe child is demonstrating acute neurologic deterioration consistent with suspected cerebral edema.\nThe nurse should immediately escalate care, maintain close neurologic and cardiorespiratory monitoring, and prepare to implement prescribed emergency treatment.\n\n**INCORRECT OPTIONS**\nB. Encourage ambulation\nAmbulation is unsafe in a child with declining consciousness and does not address increased intracranial pressure.\n\nC. Rapidly increase hypotonic fluid administration\nThis could worsen cerebral swelling and is inappropriate.\n\nD. Give the child a large meal\nThe child has an acute neurologic emergency and may have impaired airway protection.\n\nE. Place the child flat without reassessment\nThis does not treat the underlying emergency and may be inappropriate when increased intracranial pressure is suspected.\n\nF. Discontinue all monitoring\nThe child requires intensified, not reduced, monitoring.\n\n**CLOSEST DISTRACTOR**\nE. Place the child flat without reassessment\nPositioning may appear to be an immediate nursing intervention, but it does not address the suspected cerebral edema. Rapid escalation and preparation for treatment are required.\n\n**NCLEX KEYS REASONING**\n• Follow the change in condition.\n• DKA treatment\n• Then severe headache\n• Then vomiting\n• Then decreasing consciousness\n• This is no longer routine DKA management.\n• Suspect cerebral edema and escalate immediately.",
+    "questionText": "The child being treated for diabetic ketoacidosis develops severe headache, decreasing level of consciousness, and vomiting.\nWhich action is the priority?",
+    "correctAnswer": "Notify the provider or emergency team immediately and prepare for treatment of cerebral edema"
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Pediatrics",
+    "subcategory": "Diabetic Ketoacidosis, Evaluation of Treatment",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "options": [
+      "Correction of metabolic acidosis and closure of the anion gap",
+      "Glucose decreases to 250 mg/dL while acidosis persists",
+      "Urine remains strongly positive for ketones with worsening acidosis",
+      "Potassium increases to 6.5 mEq/L",
+      "Mental status deteriorates",
+      "Respirations become increasingly deep and rapid"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nDKA is not considered resolved simply because the serum glucose has decreased.\nThe underlying ketoacidosis must resolve.\n\n**CORRECT OPTION: A**\nClosure of the anion gap and correction of acidosis indicate that ketoacid production has resolved and metabolic recovery is occurring.\n\n**INCORRECT OPTIONS**\nB. Glucose 250 mg/dL with persistent acidosis\nGlucose often improves before ketoacidosis resolves. Insulin therapy must continue as prescribed until metabolic resolution occurs.\n\nC. Persistent ketones with worsening acidosis\nIndicates ongoing DKA.\n\nD. Potassium 6.5 mEq/L\nSevere hyperkalemia is dangerous and does not indicate resolution.\n\nE. Mental status deterioration\nIndicates worsening neurologic status.\n\nF. Increasingly deep and rapid respirations\nKussmaul respirations reflect compensation for metabolic acidosis.\n\n**CLOSEST DISTRACTOR**\nB. Glucose decreases to 250 mg/dL\nThis is highly plausible because students may use glucose as the primary treatment endpoint.\nThe metabolic acidosis is the key.\nNormalizing glucose alone does not mean DKA has resolved.\n\n**NCLEX KEYS REASONING**\n• DKA has three major components.\n• Hyperglycemia\n• Ketosis\n• Metabolic acidosis\n• Therefore, glucose improvement alone is insufficient.\n• Look for resolution of the acidosis and closure of the anion gap.",
+    "questionText": "Which finding best indicates resolution of DKA?",
+    "correctAnswer": "Correction of metabolic acidosis and closure of the anion gap"
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Maternity",
+    "subcategory": "Postpartum Hemorrhage, Uterine Atony",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "medium",
+    "options": [
+      "Uterine atony",
+      "Placenta previa",
+      "Ectopic pregnancy",
+      "Hyperemesis gravidarum",
+      "Amniotic fluid embolism",
+      "Gestational diabetes"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nAfter placental separation, contraction of the uterine muscle compresses blood vessels at the placental site.\nWhen the uterus fails to contract effectively, substantial hemorrhage can occur.\n\n**CORRECT OPTION: A**\nHeavy postpartum bleeding combined with a boggy enlarged uterus strongly indicates inadequate uterine contraction.\nUterine atony is a major cause of early postpartum hemorrhage.\n\n**INCORRECT OPTIONS**\nB. Placenta previa\nPlacenta previa causes antepartum bleeding and does not explain a boggy postpartum uterus.\n\nC. Ectopic pregnancy\nOccurs outside the uterine cavity during early pregnancy.\n\nD. Hyperemesis gravidarum\nCauses severe nausea and vomiting during pregnancy.\n\nE. Amniotic fluid embolism\nTypically produces sudden respiratory and cardiovascular collapse and potentially disseminated intravascular coagulation.\n\nF. Gestational diabetes\nDoes not directly explain acute postpartum hemorrhage.\n\n**CLOSEST DISTRACTOR**\nE. Amniotic fluid embolism\nBoth are serious obstetric emergencies that can occur around delivery, but a boggy uterus with heavy vaginal bleeding specifically points toward uterine atony.\n\n**NCLEX KEYS REASONING**\n• Heavy postpartum bleeding\n• Then assess the uterus.\n• Boggy uterus\n• Think Tone.\n• Tone is one of the major causes of postpartum hemorrhage.\n• A uterus that does not contract cannot effectively compress the vessels at the placental site.",
+    "questionText": "One hour after vaginal birth, a client has heavy vaginal bleeding. The fundus is boggy and above the umbilicus.\nWhich complication is most likely?",
+    "correctAnswer": "Uterine atony",
+    "caseStudy": {
+      "id": "case-3",
+      "title": "Postpartum Emergency",
+      "part": 1,
+      "totalParts": 6,
+      "intro": "One hour after vaginal birth, a client has heavy vaginal bleeding. The fundus is boggy and above the umbilicus."
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Maternity",
+    "subcategory": "Postpartum Hemorrhage, Immediate Nursing Management",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "medium",
+    "options": [
+      "Massage the fundus",
+      "Offer oral fluids",
+      "Encourage sleep",
+      "Apply an ice pack to the perineum only",
+      "Place the newborn at the bedside and reassess later",
+      "Begin discharge teaching"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nWhen postpartum hemorrhage is associated with a boggy uterus, the immediate nursing intervention is fundal massage to stimulate uterine contraction.\n\n**CORRECT OPTION: A**\nFundal massage promotes contraction of the uterine muscle and can reduce bleeding caused by uterine atony.\nThe nurse should simultaneously continue assessment and prepare for additional hemorrhage interventions as indicated.\n\n**INCORRECT OPTIONS**\nB. Offer oral fluids\nOral fluids do not rapidly restore circulating volume in active hemorrhage.\n\nC. Encourage sleep\nDelays treatment.\n\nD. Ice pack to perineum\nMay reduce swelling and discomfort but does not correct uterine atony.\n\nE. Reassess later\nActive postpartum hemorrhage requires immediate intervention.\n\nF. Discharge teaching\nNot appropriate during an acute emergency.\n\n**CLOSEST DISTRACTOR**\nD. Apply an ice pack\nThis is a legitimate postpartum intervention for perineal discomfort, which makes it plausible.\nHowever, it does nothing to correct the client's boggy uterus and active hemorrhage.\n\n**NCLEX KEYS REASONING**\n• Find the cause you can immediately correct.\n• Boggy uterus equals inadequate contraction.\n• Fundal massage stimulates contraction.\n• Do not delay a direct intervention while performing lower-priority postpartum care.",
+    "questionText": "Which action should the nurse take first?",
+    "correctAnswer": "Massage the fundus",
+    "caseStudy": {
+      "id": "case-3",
+      "title": "Postpartum Emergency",
+      "part": 2,
+      "totalParts": 6,
+      "intro": "One hour after vaginal birth, a client has heavy vaginal bleeding. The fundus is boggy and above the umbilicus."
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Maternity",
+    "subcategory": "Postpartum Hemorrhage, Bladder Distention",
+    "clientNeed": "Basic Care and Comfort",
+    "difficulty": "medium",
+    "options": [
+      "Assist the client to empty the bladder",
+      "Administer magnesium sulfate",
+      "Place the client prone",
+      "Restrict fluids",
+      "Encourage Valsalva maneuver",
+      "Administer terbutaline"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nA distended bladder can displace the postpartum uterus, commonly upward and to one side, and interfere with effective uterine contraction.\n\n**CORRECT OPTION: A**\nThe uterus has responded to massage and become firm, but rightward displacement suggests bladder distention.\nEmptying the bladder allows the uterus to return toward the midline and supports effective contraction.\n\n**INCORRECT OPTIONS**\nB. Magnesium sulfate\nUsed for indications such as seizure prophylaxis in severe preeclampsia, not bladder-related uterine displacement.\n\nC. Prone positioning\nDoes not correct bladder distention.\n\nD. Fluid restriction\nDoes not immediately empty the bladder.\n\nE. Valsalva maneuver\nNot an appropriate treatment.\n\nF. Terbutaline\nRelaxes uterine smooth muscle and would be inappropriate in a client at risk for postpartum hemorrhage.\n\n**CLOSEST DISTRACTOR**\nD. Restrict fluids\nThe bladder is likely full, but preventing additional intake does not correct the existing distention.\nThe bladder needs to be emptied.\n\n**NCLEX KEYS REASONING**\n• Postpartum uterus displaced to the right\n• Think bladder.\n• A full bladder pushes the uterus away from midline.\n• Empty bladder\n• Reassess fundus\n• Reassess bleeding.",
+    "newInformation": "The uterus becomes firm after massage but is displaced to the right.",
+    "questionText": "Which intervention should the nurse implement?",
+    "correctAnswer": "Assist the client to empty the bladder",
+    "caseStudy": {
+      "id": "case-3",
+      "title": "Postpartum Emergency",
+      "part": 3,
+      "totalParts": 6,
+      "intro": "One hour after vaginal birth, a client has heavy vaginal bleeding. The fundus is boggy and above the umbilicus."
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Maternity",
+    "subcategory": "Postpartum Hemorrhage, Hypovolemic Shock",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "options": [
+      "Hypovolemic shock",
+      "Acute hypertension",
+      "Fluid overload",
+      "Hyperglycemia",
+      "Respiratory alkalosis",
+      "Constipation"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nContinued hemorrhage can decrease circulating blood volume enough to compromise cardiac output and tissue perfusion.\nTachycardia, hypotension, cool clammy skin, and dizziness are classic findings of circulatory compromise.\n\n**CORRECT OPTION: A**\nThe client has active blood loss with severe hypotension and compensatory tachycardia.\nCool clammy skin reflects peripheral vasoconstriction, while dizziness suggests reduced cerebral perfusion.\n\n**INCORRECT OPTIONS**\nB. Acute hypertension\nThe client is profoundly hypotensive.\n\nC. Fluid overload\nThe clinical pattern indicates volume loss.\n\nD. Hyperglycemia\nDoes not explain the hemodynamic deterioration.\n\nE. Respiratory alkalosis\nCould occur secondarily with hyperventilation but is not the priority problem.\n\nF. Constipation\nUnrelated to the acute emergency.\n\n**CLOSEST DISTRACTOR**\nE. Respiratory alkalosis\nA shocked client may become tachypneic and develop acid-base abnormalities, but these are secondary to the primary circulation problem.\n\n**NCLEX KEYS REASONING**\n• Active bleeding\n• Then tachycardia\n• Then falling BP\n• Then cool skin and dizziness\n• The problem has progressed from hemorrhage to shock.\n• Prioritize circulation and perfusion.",
+    "newInformation": "Despite interventions, bleeding continues.\nHR 132/min\nBP 82/48 mm Hg\nSkin cool and clammy\nClient reports dizziness",
+    "questionText": "Which problem is the priority?",
+    "correctAnswer": "Hypovolemic shock",
+    "caseStudy": {
+      "id": "case-3",
+      "title": "Postpartum Emergency",
+      "part": 4,
+      "totalParts": 6,
+      "intro": "One hour after vaginal birth, a client has heavy vaginal bleeding. The fundus is boggy and above the umbilicus."
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Maternity",
+    "subcategory": "Postpartum Hemorrhage, Resuscitation",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "options": [
+      "Rapid IV isotonic fluid and blood-product resuscitation as indicated",
+      "Fluid restriction",
+      "Routine ambulation",
+      "Antihypertensive medication as the first priority",
+      "Oral iron as the sole immediate treatment",
+      "Delay treatment until laboratory results return"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nHemorrhagic shock requires rapid restoration of circulating volume while the source of bleeding is controlled.\n\n**CORRECT OPTION: A**\nThe client is hypotensive and actively bleeding.\nRapid vascular access, fluid resuscitation, blood products when indicated, hemorrhage control, and continuous reassessment are central priorities.\n\n**INCORRECT OPTIONS**\nB. Fluid restriction\nWould worsen intravascular volume depletion.\n\nC. Ambulation\nUnsafe in an unstable client.\n\nD. Antihypertensive medication\nThe client is hypotensive, not hypertensive.\n\nE. Oral iron alone\nIron may later help replenish iron stores but cannot treat acute hemorrhagic shock.\n\nF. Delay until labs return\nResuscitation should not be delayed when clinical evidence of shock is present.\n\n**CLOSEST DISTRACTOR**\nE. Oral iron\nIron may eventually be prescribed following significant blood loss, but it does not replace circulating volume or oxygen-carrying capacity during acute shock.\n\n**NCLEX KEYS REASONING**\n• Separate long-term recovery from emergency resuscitation.\n• Acute hemorrhage with shock requires volume and blood replacement plus bleeding control.\n• Oral iron belongs later.",
+    "questionText": "Which prescribed intervention should the nurse anticipate?",
+    "correctAnswer": "Rapid IV isotonic fluid and blood-product resuscitation as indicated",
+    "caseStudy": {
+      "id": "case-3",
+      "title": "Postpartum Emergency",
+      "part": 5,
+      "totalParts": 6,
+      "intro": "One hour after vaginal birth, a client has heavy vaginal bleeding. The fundus is boggy and above the umbilicus."
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Maternity",
+    "subcategory": "Postpartum Hemorrhage, Evaluation of Resuscitation",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "medium",
+    "options": [
+      "Improving BP, mental status, and urine output",
+      "Increasing HR with decreasing BP",
+      "New confusion",
+      "Urine output 10 mL/hr",
+      "Cool mottled skin",
+      "Increasing lactate"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nSuccessful shock resuscitation restores perfusion to vital organs.\nNo single number should be evaluated in isolation.\n\n**CORRECT OPTION: A**\nImproved blood pressure reflects better circulatory support.\nImproved mentation suggests better cerebral perfusion.\nImproved urine output suggests restoration of renal perfusion.\nTogether these provide strong evidence of successful resuscitation.\n\n**INCORRECT OPTIONS**\nB. Rising HR and falling BP\nIndicates worsening shock.\n\nC. New confusion\nSuggests impaired cerebral perfusion.\n\nD. Urine output 10 mL/hr\nSuggests inadequate renal perfusion.\n\nE. Cool mottled skin\nSuggests continued peripheral hypoperfusion.\n\nF. Increasing lactate\nSuggests persistent tissue hypoxia and anaerobic metabolism.\n\n**CLOSEST DISTRACTOR**\nD. Urine output 10 mL/hr\nUrine output is an excellent marker of resuscitation, but this value is abnormally low.\n\n**NCLEX KEYS REASONING**\n• Successful resuscitation should make organs work better.\n• Brain becomes clearer.\n• Kidneys produce urine.\n• Blood pressure recovers.\n• Skin perfusion improves.\n• Lactate trends downward.",
+    "questionText": "Which finding best indicates successful resuscitation?",
+    "correctAnswer": "Improving BP, mental status, and urine output",
+    "caseStudy": {
+      "id": "case-3",
+      "title": "Postpartum Emergency",
+      "part": 6,
+      "totalParts": 6,
+      "intro": "One hour after vaginal birth, a client has heavy vaginal bleeding. The fundus is boggy and above the umbilicus."
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Emergency and Critical Care",
+    "subcategory": "Sepsis, Organ Dysfunction",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "options": [
+      "New confusion",
+      "Fever",
+      "Dysuria",
+      "Urinary frequency",
+      "Chills",
+      "Cloudy urine"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nSepsis involves life-threatening organ dysfunction resulting from a dysregulated response to infection.\nThe nurse must distinguish evidence of infection from evidence that organs are beginning to malfunction.\n\n**CORRECT OPTION: A**\nAcute alteration in mental status can indicate cerebral dysfunction associated with systemic infection and impaired perfusion.\nIn an older adult with infection and hemodynamic instability, new confusion is particularly concerning.\n\n**INCORRECT OPTIONS**\nB. Fever\nSupports infection but does not independently demonstrate organ dysfunction.\n\nC. Dysuria\nSuggests a urinary source of infection.\n\nD. Urinary frequency\nSupports urinary tract involvement.\n\nE. Chills\nSupports systemic inflammatory response but is not as specific for organ dysfunction.\n\nF. Cloudy urine\nMay support urinary infection but does not demonstrate acute organ dysfunction.\n\n**CLOSEST DISTRACTOR**\nB. Fever\nFever strongly supports infection, but the question asks specifically for organ dysfunction.\nNew confusion represents a change in neurologic function.\n\n**NCLEX KEYS REASONING**\n• Separate two concepts.\n• Evidence of infection\n• Fever\n• Dysuria\n• Cloudy urine\n• Then evidence of organ dysfunction\n• New confusion\n• Hypotension\n• Oliguria\n• Rising creatinine.\n• That distinction is central to recognizing sepsis severity.",
+    "questionText": "A 72-year-old client with dysuria and fever becomes confused.\nTemperature 39.1 degrees Celsius\nHR 122/min\nRR 28/min\nBP 92/54 mm Hg\nWhich finding most strongly suggests acute organ dysfunction?",
+    "correctAnswer": "New confusion",
+    "caseStudy": {
+      "id": "case-4",
+      "title": "Sepsis",
+      "part": 1,
+      "totalParts": 6,
+      "intro": "A 72-year-old client with dysuria and fever becomes confused.\nTemperature 39.1 degrees Celsius\nHR 122/min\nRR 28/min\nBP 92/54 mm Hg"
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Emergency and Critical Care",
+    "subcategory": "Sepsis, Tissue Hypoperfusion",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "options": [
+      "Evidence of impaired tissue perfusion and organ dysfunction",
+      "Uncomplicated cystitis",
+      "Expected aging changes",
+      "Isolated dehydration with no systemic concern",
+      "Stable chronic kidney disease",
+      "Therapeutic response"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nElevated lactate, acute kidney injury, and oliguria in a client with suspected infection indicate significant systemic illness and impaired perfusion.\n\n**CORRECT OPTION: A**\nA lactate of 4.2 mmol/L raises concern for significant tissue hypoperfusion.\nCreatinine has more than doubled from baseline, demonstrating acute renal dysfunction.\nUrine output of 15 mL/hr provides additional evidence of inadequate renal perfusion.\n\n**INCORRECT OPTIONS**\nB. Uncomplicated cystitis\nThe client has systemic and organ dysfunction findings.\n\nC. Expected aging\nAcute creatinine elevation and oliguria are not normal aging changes.\n\nD. Isolated dehydration without systemic concern\nThe infection context and organ dysfunction make this interpretation unsafe.\n\nE. Stable CKD\nThe creatinine has acutely increased from a known baseline.\n\nF. Therapeutic response\nThese findings indicate deterioration rather than improvement.\n\n**CLOSEST DISTRACTOR**\nD. Isolated dehydration\nDehydration can cause tachycardia, oliguria, and renal dysfunction.\nHowever, this client also has infection, hypotension, altered mental status, and elevated lactate.\nThe entire pattern must be analyzed.\n\n**NCLEX KEYS REASONING**\n• Do not isolate the lactate.\n• Combine it with\n• Infection\n• Hypotension\n• Confusion\n• Rising creatinine\n• Oliguria.\n• This is systemic perfusion failure with organ dysfunction.",
+    "newInformation": "Lactate 4.2 mmol/L\nCreatinine 2.0 mg/dL, baseline 0.9 mg/dL\nUrine output 15 mL/hr",
+    "questionText": "Which interpretation is most appropriate?",
+    "correctAnswer": "Evidence of impaired tissue perfusion and organ dysfunction",
+    "caseStudy": {
+      "id": "case-4",
+      "title": "Sepsis",
+      "part": 2,
+      "totalParts": 6,
+      "intro": "A 72-year-old client with dysuria and fever becomes confused.\nTemperature 39.1 degrees Celsius\nHR 122/min\nRR 28/min\nBP 92/54 mm Hg"
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Emergency and Critical Care",
+    "subcategory": "Sepsis, Fluid Resuscitation",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "options": [
+      "Prescribed IV isotonic crystalloid resuscitation",
+      "Fluid restriction",
+      "Routine discharge teaching",
+      "Delay treatment until fever resolves",
+      "Encourage ambulation",
+      "Administer a sedative for confusion"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nA septic client with hypotension and evidence of hypoperfusion requires prompt circulatory support.\n\n**CORRECT OPTION: A**\nThe client's hypotension, elevated lactate, oliguria, and altered mentation indicate impaired perfusion.\nPrescribed IV crystalloid resuscitation helps restore effective circulating volume and tissue perfusion.\n\n**INCORRECT OPTIONS**\nB. Fluid restriction\nWould generally worsen hypoperfusion in this presentation unless a specific contraindication alters management.\n\nC. Discharge teaching\nThe client is critically ill.\n\nD. Delay treatment\nSepsis requires time-sensitive intervention.\n\nE. Ambulation\nUnsafe with hypotension and altered mental status.\n\nF. Sedative\nCould worsen neurologic assessment and does not treat the cause of confusion.\n\n**CLOSEST DISTRACTOR**\nF. Sedative\nThe client's confusion may appear to require behavioral control.\nHowever, confusion is a manifestation of physiologic deterioration.\nTreat the underlying perfusion and infection problem.\n\n**NCLEX KEYS REASONING**\n• When sepsis affects circulation, think perfusion first.\n• Low BP\n• High lactate\n• Low urine output\n• Confusion\n• Support circulation promptly while treating the infection.",
+    "questionText": "Which prescription should the nurse implement promptly?",
+    "correctAnswer": "Prescribed IV isotonic crystalloid resuscitation",
+    "caseStudy": {
+      "id": "case-4",
+      "title": "Sepsis",
+      "part": 3,
+      "totalParts": 6,
+      "intro": "A 72-year-old client with dysuria and fever becomes confused.\nTemperature 39.1 degrees Celsius\nHR 122/min\nRR 28/min\nBP 92/54 mm Hg"
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Emergency and Critical Care",
+    "subcategory": "Sepsis, Antimicrobial Therapy",
+    "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "hard",
+    "options": [
+      "Obtain prescribed cultures promptly and administer antibiotics without unnecessary delay",
+      "Wait 24 hours for culture results before antibiotics",
+      "Give oral antibiotics instead",
+      "Obtain cultures after several antibiotic doses",
+      "Delay treatment until urine output normalizes",
+      "Restrict all fluids"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nSepsis treatment is time-sensitive.\nCultures help identify the causative organism, but obtaining them should not create an unnecessary delay in antimicrobial therapy.\n\n**CORRECT OPTION: A**\nWhen feasible, cultures are collected before antimicrobial administration to improve diagnostic yield.\nHowever, antibiotics should not be unnecessarily delayed in a critically ill septic client.\n\n**INCORRECT OPTIONS**\nB. Wait for culture results\nDangerously delays treatment.\n\nC. Oral antibiotics\nIn this critically ill client, prescribed IV therapy is appropriate.\n\nD. Cultures after several doses\nAntibiotics can reduce culture yield.\n\nE. Wait for urine output\nOliguria is evidence of organ dysfunction, not a reason to delay treatment.\n\nF. Restrict fluids\nDoes not address the antimicrobial prescription and may worsen perfusion.\n\n**CLOSEST DISTRACTOR**\nD. Obtain cultures after antibiotics\nCultures are important, but their timing matters.\nWhen possible, obtain them before the first antimicrobial dose without creating a harmful treatment delay.\n\n**NCLEX KEYS REASONING**\n• The sequence is straightforward.\n• Recognize sepsis.\n• Obtain ordered cultures promptly.\n• Start prescribed antibiotics without unnecessary delay.\n• Do not wait for culture results.",
+    "questionText": "Blood cultures and IV broad-spectrum antibiotics are prescribed.\nWhich action is appropriate?",
+    "correctAnswer": "Obtain prescribed cultures promptly and administer antibiotics without unnecessary delay",
+    "caseStudy": {
+      "id": "case-4",
+      "title": "Sepsis",
+      "part": 4,
+      "totalParts": 6,
+      "intro": "A 72-year-old client with dysuria and fever becomes confused.\nTemperature 39.1 degrees Celsius\nHR 122/min\nRR 28/min\nBP 92/54 mm Hg"
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Emergency and Critical Care",
+    "subcategory": "Septic Shock, Vasopressors",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "options": [
+      "Vasopressor therapy",
+      "Insulin infusion for all clients",
+      "Loop diuretic as first-line treatment",
+      "Fluid restriction",
+      "Immediate discharge",
+      "Antihistamine therapy"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nPersistent hypotension despite appropriate fluid resuscitation in septic shock requires additional support of vascular tone and perfusion.\n\n**CORRECT OPTION: A**\nThe blood pressure remains critically low after fluid resuscitation.\nA vasopressor, commonly norepinephrine according to the prescribed treatment plan, may be required to support mean arterial pressure and organ perfusion.\n\n**INCORRECT OPTIONS**\nB. Insulin infusion for all clients\nNot a treatment for persistent septic hypotension.\n\nC. Loop diuretic first\nCould worsen intravascular volume and hypotension.\n\nD. Fluid restriction\nDoes not address persistent shock.\n\nE. Discharge\nThe client remains critically unstable.\n\nF. Antihistamine\nWould be relevant to certain allergic reactions, not septic vasodilatory shock.\n\n**CLOSEST DISTRACTOR**\nC. Loop diuretic\nCritically ill clients may later develop fluid-related complications, but a client with BP 78/42 after initial resuscitation requires support of perfusion, not routine diuresis.\n\n**NCLEX KEYS REASONING**\n• Ask what happened after fluids.\n• If BP improves, continue evaluating perfusion.\n• If severe hypotension persists, the vascular system still cannot maintain adequate pressure.\n• That is when vasopressor support becomes central.",
+    "newInformation": "After fluid resuscitation, BP remains 78/42 mm Hg.",
+    "questionText": "Which intervention should the nurse anticipate?",
+    "correctAnswer": "Vasopressor therapy",
+    "caseStudy": {
+      "id": "case-4",
+      "title": "Sepsis",
+      "part": 5,
+      "totalParts": 6,
+      "intro": "A 72-year-old client with dysuria and fever becomes confused.\nTemperature 39.1 degrees Celsius\nHR 122/min\nRR 28/min\nBP 92/54 mm Hg"
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Emergency and Critical Care",
+    "subcategory": "Sepsis, Evaluation of Treatment",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "medium",
+    "options": [
+      "Lactate decreases and urine output increases",
+      "Creatinine rises further",
+      "Mental status deteriorates",
+      "BP continues to fall",
+      "Capillary refill becomes longer",
+      "Urine output falls to 5 mL/hr"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nImprovement in sepsis is reflected by restoration of tissue and organ perfusion.\nTrends are more useful than isolated values.\n\n**CORRECT OPTION: A**\nA falling lactate suggests improving tissue perfusion and reduced anaerobic metabolism.\nIncreasing urine output indicates improved renal perfusion.\nTogether, these provide strong evidence that resuscitation is working.\n\n**INCORRECT OPTIONS**\nB. Rising creatinine\nIndicates worsening renal dysfunction.\n\nC. Deteriorating mental status\nMay indicate worsening cerebral dysfunction or perfusion.\n\nD. Falling BP\nIndicates worsening hemodynamic instability.\n\nE. Longer capillary refill\nSuggests poorer peripheral perfusion.\n\nF. Urine output 5 mL/hr\nRepresents severe oliguria.\n\n**CLOSEST DISTRACTOR**\nB. Creatinine rises further\nCreatinine is an important organ-function marker, but a rising value represents deterioration rather than improvement.\n\n**NCLEX KEYS REASONING**\n• For sepsis evaluation, watch trends.\n• Lactate down\n• Urine output up\n• Mentation better\n• BP better\n• Capillary refill better.\n• Improvement should point toward restored perfusion.",
+    "questionText": "Which trend most strongly indicates improvement?",
+    "correctAnswer": "Lactate decreases and urine output increases",
+    "caseStudy": {
+      "id": "case-4",
+      "title": "Sepsis",
+      "part": 6,
+      "totalParts": 6,
+      "intro": "A 72-year-old client with dysuria and fever becomes confused.\nTemperature 39.1 degrees Celsius\nHR 122/min\nRR 28/min\nBP 92/54 mm Hg"
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Hematology",
+    "subcategory": "Sickle Cell Disease, Vaso-Occlusive Episode",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "medium",
+    "options": [
+      "Vaso-occlusive episode",
+      "Myasthenic crisis",
+      "Thyroid storm",
+      "Addisonian crisis",
+      "Nephrotic syndrome",
+      "Acute glaucoma"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nA vaso-occlusive episode occurs when sickled erythrocytes obstruct microvascular blood flow, producing ischemia and severe pain.\nDehydration can promote sickling and precipitate a crisis.\n\n**CORRECT OPTION: A**\nThe client has known sickle cell disease, poor fluid intake, and severe characteristic musculoskeletal pain.\nThe presentation strongly supports acute vaso-occlusion.\n\n**INCORRECT OPTIONS**\nB. Myasthenic crisis\nCharacterized by severe muscle weakness and respiratory compromise.\n\nC. Thyroid storm\nProduces severe hypermetabolic manifestations such as high fever and marked tachycardia.\n\nD. Addisonian crisis\nTypically involves hypotension, electrolyte abnormalities, and adrenal insufficiency manifestations.\n\nE. Nephrotic syndrome\nPrimarily presents with proteinuria and edema.\n\nF. Acute glaucoma\nProduces severe ocular pain and visual manifestations.\n\n**CLOSEST DISTRACTOR**\nD. Addisonian crisis\nDehydration and systemic illness may occur in adrenal crisis, but the severe bilateral extremity and back pain in a client with sickle cell disease is far more characteristic of vaso-occlusion.\n\n**NCLEX KEYS REASONING**\n• Known sickle cell disease\n• Then dehydration\n• Then severe bone and musculoskeletal pain\n• Connect the trigger to the pathophysiology.\n• Dehydration promotes sickling.\n• Sickled cells obstruct microcirculation.\n• Ischemia produces pain.",
+    "questionText": "A 22-year-old client with sickle cell disease presents with severe bilateral leg and back pain after several days of poor fluid intake.\nWhich problem is most likely?",
+    "correctAnswer": "Vaso-occlusive episode",
+    "caseStudy": {
+      "id": "case-5",
+      "title": "Sickle Cell Emergency",
+      "part": 1,
+      "totalParts": 6,
+      "intro": "A 22-year-old client with sickle cell disease presents with severe bilateral leg and back pain after several days of poor fluid intake."
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Hematology",
+    "subcategory": "Sickle Cell Disease, Acute Pain Management",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "medium",
+    "options": [
+      "Prescribed analgesia and hydration while assessing for complications",
+      "Apply ice directly to painful extremities",
+      "Restrict fluids",
+      "Encourage strenuous exercise",
+      "Delay analgesia until all diagnostic testing is completed",
+      "Massage painful extremities vigorously"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nManagement of vaso-occlusive pain focuses on rapid pain control, hydration when indicated, treatment of precipitating factors, and surveillance for serious complications.\n\n**CORRECT OPTION: A**\nSevere vaso-occlusive pain should be treated promptly.\nHydration addresses volume deficit when present, while ongoing assessment is essential because complications such as acute chest syndrome can develop.\n\n**INCORRECT OPTIONS**\nB. Ice\nCold causes vasoconstriction and may worsen sickling and ischemia.\n\nC. Fluid restriction\nInappropriate in a dehydrated client unless another specific condition requires it.\n\nD. Strenuous exercise\nIncreases oxygen demand and can worsen physiologic stress.\n\nE. Delay analgesia\nPain treatment should not be unnecessarily withheld.\n\nF. Vigorous massage\nMay increase discomfort and is not treatment for microvascular occlusion.\n\n**CLOSEST DISTRACTOR**\nF. Massage\nMassage may sound comforting for musculoskeletal pain, but sickle cell pain results from tissue ischemia caused by microvascular obstruction.\nVigorous massage does not correct the cause.\n\n**NCLEX KEYS REASONING**\n• Treat what worsens sickling.\n• Dehydration needs correction.\n• Severe pain needs prompt management.\n• Then continue watching for fever, respiratory changes, neurologic changes, or other complications.",
+    "questionText": "Which intervention is appropriate during initial management?",
+    "correctAnswer": "Prescribed analgesia and hydration while assessing for complications",
+    "caseStudy": {
+      "id": "case-5",
+      "title": "Sickle Cell Emergency",
+      "part": 2,
+      "totalParts": 6,
+      "intro": "A 22-year-old client with sickle cell disease presents with severe bilateral leg and back pain after several days of poor fluid intake."
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Hematology",
+    "subcategory": "Sickle Cell Disease, Acute Chest Syndrome",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "options": [
+      "Acute chest syndrome",
+      "Stable chronic anemia",
+      "Simple musculoskeletal pain",
+      "Nephrotic syndrome",
+      "Appendicitis",
+      "Migraine"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nAcute chest syndrome is a life-threatening pulmonary complication of sickle cell disease characterized by a new pulmonary infiltrate accompanied by respiratory manifestations such as chest pain, fever, hypoxemia, cough, or tachypnea.\n\n**CORRECT OPTION: A**\nThe client has fever, tachypnea, hypoxemia, new chest pain, and a new pulmonary infiltrate.\nThis is a classic high-risk pattern for acute chest syndrome.\n\n**INCORRECT OPTIONS**\nB. Stable chronic anemia\nDoes not explain acute pulmonary deterioration.\n\nC. Musculoskeletal pain\nDoes not account for hypoxemia and a pulmonary infiltrate.\n\nD. Nephrotic syndrome\nPrimarily affects renal function.\n\nE. Appendicitis\nDoes not fit the pulmonary findings.\n\nF. Migraine\nDoes not explain the respiratory abnormalities.\n\n**CLOSEST DISTRACTOR**\nC. Simple musculoskeletal pain\nChest pain can occur during vaso-occlusive episodes, but new hypoxemia, fever, tachypnea, and a pulmonary infiltrate indicate a pulmonary complication rather than uncomplicated pain.\n\n**NCLEX KEYS REASONING**\n• In sickle cell disease, new chest symptoms are dangerous.\n• Chest pain\n• Fever\n• Hypoxemia\n• Tachypnea\n• New infiltrate\n• Do not label this as another routine pain crisis.\n• Think acute chest syndrome.",
+    "newInformation": "Six hours later:\nTemperature 38.6 degrees Celsius\nRR 30/min\nSpO2 87 percent room air\nNew chest pain\nNew pulmonary infiltrate",
+    "questionText": "Which complication should the nurse suspect?",
+    "correctAnswer": "Acute chest syndrome",
+    "caseStudy": {
+      "id": "case-5",
+      "title": "Sickle Cell Emergency",
+      "part": 3,
+      "totalParts": 6,
+      "intro": "A 22-year-old client with sickle cell disease presents with severe bilateral leg and back pain after several days of poor fluid intake."
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Hematology",
+    "subcategory": "Acute Chest Syndrome, Priority Assessment",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "options": [
+      "SpO2 87 percent on room air",
+      "Hemoglobin 8.2 g/dL with baseline 8 to 9 g/dL",
+      "Chronic scleral icterus",
+      "Leg pain rated 7 out of 10",
+      "Reticulocytosis",
+      "History of previous pain crises"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nHypoxemia is an immediate threat to tissue oxygenation and can further promote sickling.\nAirway and breathing take priority over chronic or expected findings.\n\n**CORRECT OPTION: A**\nThis represents significant hypoxemia.\nIn acute chest syndrome, worsening oxygenation can rapidly progress to respiratory failure and can intensify the sickling process.\n\n**INCORRECT OPTIONS**\nB. Hemoglobin 8.2 g/dL\nThis is close to the client's stated baseline and is less immediately concerning than severe hypoxemia.\n\nC. Chronic scleral icterus\nCan occur from chronic hemolysis.\n\nD. Leg pain 7 out of 10\nRequires treatment but does not supersede significant hypoxemia.\n\nE. Reticulocytosis\nOften reflects bone marrow response to chronic hemolysis.\n\nF. Previous pain crises\nProvides history but does not represent current instability.\n\n**CLOSEST DISTRACTOR**\nD. Leg pain rated 7 out of 10\nSevere pain requires timely treatment, but oxygenation takes immediate priority when SpO2 is 87 percent.\n\n**NCLEX KEYS REASONING**\n• Use ABC priority.\n• Pain matters.\n• Anemia matters.\n• But oxygenation at 87 percent represents an immediate breathing problem.\n• Treat the threat to oxygen delivery first.",
+    "questionText": "Which finding requires the most immediate attention?",
+    "correctAnswer": "SpO2 87 percent on room air",
+    "caseStudy": {
+      "id": "case-5",
+      "title": "Sickle Cell Emergency",
+      "part": 4,
+      "totalParts": 6,
+      "intro": "A 22-year-old client with sickle cell disease presents with severe bilateral leg and back pain after several days of poor fluid intake."
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Hematology",
+    "subcategory": "Acute Chest Syndrome, Emergency Management",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "options": [
+      "Supplemental oxygen and rapid treatment of acute chest syndrome",
+      "Fluid restriction for every client",
+      "High-altitude exposure",
+      "Application of ice packs to the chest",
+      "Discontinuation of all analgesia",
+      "Immediate discharge when pain improves slightly"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nAcute chest syndrome is a potentially fatal complication requiring prompt treatment of hypoxemia and the underlying pulmonary process.\n\n**CORRECT OPTION: A**\nThe client is hypoxemic and has clinical findings consistent with acute chest syndrome.\nOxygen support and rapid implementation of prescribed treatment are required, with escalation if respiratory status worsens.\n\n**INCORRECT OPTIONS**\nB. Fluid restriction for every client\nFluid management must be individualized. Universal restriction is inappropriate.\n\nC. High-altitude exposure\nLower oxygen availability can promote sickling.\n\nD. Ice packs\nCold causes vasoconstriction and is inappropriate.\n\nE. Stop all analgesia\nAdequate pain control remains important because splinting and poor ventilation can worsen pulmonary complications.\n\nF. Immediate discharge\nAcute chest syndrome requires close treatment and monitoring.\n\n**CLOSEST DISTRACTOR**\nE. Discontinue analgesia\nOpioids require careful respiratory monitoring, but completely stopping necessary pain control can worsen splinting and ventilation.\nPain management should be balanced with respiratory safety.\n\n**NCLEX KEYS REASONING**\n• Acute chest syndrome threatens oxygenation.\n• Support oxygen.\n• Treat the pulmonary complication.\n• Control pain appropriately.\n• Monitor closely for deterioration.\n• Do not expose the client to hypoxic or vasoconstrictive conditions.",
+    "questionText": "Which intervention should the nurse anticipate?",
+    "correctAnswer": "Supplemental oxygen and rapid treatment of acute chest syndrome",
+    "caseStudy": {
+      "id": "case-5",
+      "title": "Sickle Cell Emergency",
+      "part": 5,
+      "totalParts": 6,
+      "intro": "A 22-year-old client with sickle cell disease presents with severe bilateral leg and back pain after several days of poor fluid intake."
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Hematology",
+    "subcategory": "Acute Chest Syndrome, Evaluation of Outcomes",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "medium",
+    "options": [
+      "SpO2 increases and respiratory distress decreases",
+      "New confusion develops",
+      "Oxygen requirement increases",
+      "Chest pain becomes more severe",
+      "RR increases to 38/min",
+      "New cyanosis appears"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nImprovement in acute chest syndrome should be reflected by better gas exchange and reduced work of breathing.\n\n**CORRECT OPTION: A**\nBoth findings demonstrate improved oxygenation and respiratory function.\n\n**INCORRECT OPTIONS**\nB. New confusion\nMay indicate worsening hypoxemia.\n\nC. Increasing oxygen requirement\nSuggests deteriorating gas exchange.\n\nD. Worsening chest pain\nDoes not indicate improvement.\n\nE. RR 38/min\nIncreasing tachypnea suggests respiratory distress.\n\nF. Cyanosis\nIndicates severe oxygenation impairment.\n\n**CLOSEST DISTRACTOR**\nC. Oxygen requirement increases\nAn oxygen saturation might temporarily remain acceptable because more oxygen is being administered.\nAn increasing oxygen requirement actually suggests worsening respiratory function.\n\n**NCLEX KEYS REASONING**\n• Evaluate the lungs, not just the monitor.\n• Improvement means\n• Better oxygen saturation\n• Less respiratory distress\n• Less work of breathing\n• Stable or decreasing oxygen requirement.\n• The trend should demonstrate that gas exchange is recovering.",
+    "questionText": "Which finding best indicates improvement?",
+    "correctAnswer": "SpO2 increases and respiratory distress decreases",
+    "caseStudy": {
+      "id": "case-5",
+      "title": "Sickle Cell Emergency",
+      "part": 6,
+      "totalParts": 6,
+      "intro": "A 22-year-old client with sickle cell disease presents with severe bilateral leg and back pain after several days of poor fluid intake."
+    }
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Management of Care",
+    "subcategory": "Priority Setting, Respiratory Emergencies",
+    "clientNeed": "Management of Care",
+    "difficulty": "hard",
+    "options": [
+      "Client with COPD, SpO2 90 percent on prescribed oxygen, baseline 89 to 92 percent",
+      "Client with pneumonia, temperature 38.3 degrees Celsius and productive yellow sputum",
+      "Client with asthma who has become drowsy with markedly diminished breath sounds after prolonged wheezing",
+      "Client with pleural effusion awaiting scheduled thoracentesis who reports unchanged dyspnea",
+      "Client with tuberculosis who needs discharge teaching",
+      "Client with chronic bronchitis requesting a PRN cough medication"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nIn severe asthma, decreasing wheezing is not necessarily improvement.\nWhen wheezing becomes markedly diminished while the client becomes drowsy, airflow may be critically reduced because respiratory muscles are failing.\n\n**CORRECT OPTION: C**\nThis client may be progressing toward impending respiratory failure.\nDrowsiness suggests hypercapnia, hypoxemia, exhaustion, or all three.\nMarkedly diminished breath sounds may indicate minimal air movement.\nThis client requires immediate assessment and escalation.\n\n**INCORRECT OPTIONS**\nA. COPD with SpO2 90 percent\nThe value is within the client's stated baseline range.\n\nB. Pneumonia with fever and sputum\nRequires treatment but does not indicate the same immediate threat as impending respiratory failure.\n\nD. Pleural effusion with unchanged dyspnea\nThe condition is stable relative to baseline.\n\nE. Tuberculosis discharge teaching\nImportant but not urgent.\n\nF. PRN cough medication\nLowest priority among these options.\n\n**CLOSEST DISTRACTOR**\nB. Pneumonia\nFever and productive sputum indicate active infection, but the asthma client's declining consciousness and reduced air movement indicate immediate respiratory deterioration.\n\n**NCLEX KEYS REASONING**\n• Do not equate quieter lungs with better asthma.\n• Wheezing requires airflow.\n• When airflow becomes critically low, wheezing can disappear.\n• Drowsy plus nearly silent chest equals respiratory emergency.",
+    "questionText": "The nurse receives handoff on six clients.\nWhich client should the nurse assess first?",
+    "correctAnswer": "Client with asthma who has become drowsy with markedly diminished breath sounds after prolonged wheezing"
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Management of Care",
+    "subcategory": "Delegation and Assignment",
+    "clientNeed": "Management of Care",
+    "difficulty": "hard",
+    "options": [
+      "Newly admitted client with suspected stroke",
+      "Client with unstable angina reporting new chest pressure",
+      "Stable client with COPD requiring routine medications and reinforcement of established inhaler teaching",
+      "Client with DKA receiving a titrated IV insulin infusion",
+      "Client immediately after thyroidectomy reporting difficulty breathing",
+      "Client with septic shock receiving vasopressors"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nAssignment decisions depend on client stability, predictability, complexity, and whether the care requires initial assessment, clinical judgment, or titration of high-risk therapy.\n\n**CORRECT OPTION: C**\nThis client's condition is stable and predictable.\nRoutine medication administration and reinforcement of previously established teaching are generally appropriate functions for an experienced LPN or LVN within applicable scope and facility policy.\n\n**INCORRECT OPTIONS**\nA. Suspected stroke\nRequires immediate comprehensive RN assessment and rapid clinical judgment.\n\nB. Unstable angina with new pain\nRepresents acute instability requiring RN assessment.\n\nD. DKA with titrated IV insulin\nRequires frequent assessment and titration of high-risk therapy.\n\nE. Post-thyroidectomy breathing difficulty\nCould indicate airway compromise and requires immediate RN assessment.\n\nF. Septic shock with vasopressors\nCritically unstable and requires intensive RN management.\n\n**CLOSEST DISTRACTOR**\nD. DKA receiving insulin\nMedication administration may fall within LPN or LVN scope in some settings, but a titrated IV insulin infusion in an unstable metabolic emergency requires ongoing assessment and clinical judgment.\n\n**NCLEX KEYS REASONING**\n• For LPN or LVN assignment, look for\n• Stable\n• Predictable\n• Established plan\n• Routine medications\n• Reinforcement rather than initial teaching.\n• Avoid\n• New admissions\n• Unstable clients\n• Fresh postoperative complications\n• Titrated high-risk infusions\n• Emergencies.",
+    "questionText": "The charge nurse is assigning clients to an experienced LPN or LVN. Which client is most appropriate?",
+    "correctAnswer": "Stable client with COPD requiring routine medications and reinforcement of established inhaler teaching"
+  },
+  {
+    "type": "multiple-choice",
+    "category": "Pediatrics",
+    "subcategory": "Respiratory Emergencies, Croup",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "options": [
+      "Pregnant client at 10 weeks with morning nausea and one episode of vomiting",
+      "Postpartum client with a firm fundus and moderate lochia rubra",
+      "Newborn 12 hours old with acrocyanosis while centrally pink",
+      "Child with croup who now has stridor at rest and increasing retractions",
+      "Toddler with otitis media who is crying from ear pain",
+      "Adolescent with type 1 diabetes whose premeal glucose is 178 mg/dL"
+    ],
+    "rationale": "**MAJOR CONCEPT**\nStridor at rest indicates significant upper airway narrowing.\nIncreasing retractions show escalating respiratory effort.\nBecause airway obstruction can progress rapidly in a child, this client has the highest priority.\n\n**CORRECT OPTION: D**\nStridor at rest is more concerning than stridor occurring only with agitation.\nIncreasing retractions indicate worsening work of breathing and possible progression toward respiratory failure.\n\n**INCORRECT OPTIONS**\nA. Morning nausea\nCommon during early pregnancy unless severe or associated with dehydration.\n\nB. Firm fundus with moderate lochia\nExpected postpartum finding.\n\nC. Acrocyanosis with central pinkness\nCan be an expected transitional newborn finding.\n\nE. Otitis media pain\nRequires comfort measures but does not threaten airway or circulation.\n\nF. Glucose 178 mg/dL\nMild elevation does not represent the most urgent problem presented.\n\n**CLOSEST DISTRACTOR**\nC. Newborn with acrocyanosis\nCyanosis-related terminology may immediately attract attention.\nHowever, peripheral acrocyanosis with a centrally pink newborn can be expected during early transition.\nStridor at rest represents an airway emergency.\n\n**NCLEX KEYS REASONING**\n• Use airway first.\n• Stridor means narrowed upper airway.\n• Stridor at rest means the obstruction is significant even without exertion or crying.\n• Add increasing retractions and the child requires immediate assessment.",
+    "questionText": "Which client should the nurse assess first?",
+    "correctAnswer": "Child with croup who now has stridor at rest and increasing retractions"
+  },
+  {
+    "type": "bow-tie",
+    "category": "Pharmacology",
+    "subcategory": "Warfarin, Anticoagulant-Associated Bleeding",
+    "clientNeed": "Pharmacological and Parenteral Therapies",
+    "difficulty": "hard",
+    "questionText": "A client taking warfarin reports black tarry stools, dizziness, and weakness.\nLaboratory Results\nINR 6.8\nHemoglobin 7.6 g/dL\nBP 88/54 mm Hg\nHR 124/min",
+    "bowtieGroups": [
+      {
+        "label": "Potential Condition",
+        "task": "Select the most likely condition.",
+        "select": "single",
+        "options": [
+          "Significant anticoagulant-associated gastrointestinal bleeding",
+          "Ischemic stroke",
+          "DKA",
+          "Pulmonary edema",
+          "Digoxin toxicity",
+          "Acute pancreatitis"
+        ]
+      },
+      {
+        "label": "Actions to Anticipate",
+        "task": "Select two actions the nurse should anticipate.",
+        "select": "multi",
+        "options": [
+          "Hold warfarin",
+          "Prepare to administer prescribed reversal therapy",
+          "Administer the next warfarin dose",
+          "Encourage ambulation",
+          "Administer IM injections",
+          "Delay intervention until the next INR"
+        ]
+      },
+      {
+        "label": "Parameters to Monitor",
+        "task": "Select two parameters to monitor most closely.",
+        "select": "multi",
+        "options": [
+          "Hemodynamic status",
+          "Hemoglobin, hematocrit, and evidence of continued bleeding",
+          "Visual acuity",
+          "Bowel sounds only",
+          "Pupil accommodation",
+          "Deep tendon reflexes"
+        ]
+      }
+    ],
+    "correctAnswer": {
+      "Potential Condition": [
+        "Significant anticoagulant-associated gastrointestinal bleeding"
+      ],
+      "Actions to Anticipate": [
+        "Hold warfarin",
+        "Prepare to administer prescribed reversal therapy"
+      ],
+      "Parameters to Monitor": [
+        "Hemodynamic status",
+        "Hemoglobin, hematocrit, and evidence of continued bleeding"
+      ]
+    },
+    "rationale": "**MAJOR CONCEPT**\nWarfarin-associated major bleeding requires rapid recognition and intervention.\nThe combination of melena, markedly elevated INR, anemia, hypotension, and tachycardia indicates clinically significant blood loss with hemodynamic compromise.\n\n**CORRECT CONDITION: A**\nBlack tarry stools indicate melena, commonly associated with gastrointestinal bleeding.\nAn INR of 6.8 indicates excessive anticoagulant effect.\nHemoglobin of 7.6 g/dL supports significant blood loss.\nHypotension and tachycardia indicate circulatory compromise.\n\n**INCORRECT CONDITIONS**\nB. Ischemic stroke\nDoes not explain melena, anemia, and hemorrhagic shock findings.\n\nC. DKA\nWould involve hyperglycemia, ketosis, and metabolic acidosis.\n\nD. Pulmonary edema\nWould primarily cause respiratory findings such as dyspnea, crackles, and hypoxemia.\n\nE. Digoxin toxicity\nMay cause nausea, dysrhythmias, bradycardia, or visual disturbances but does not explain this bleeding pattern.\n\nF. Acute pancreatitis\nDoes not explain the markedly elevated INR with melena.\n\n**CORRECT ACTIONS: A, B**\nA. Hold warfarin\nContinuing anticoagulation would worsen active bleeding.\n\nB. Prepare to administer prescribed reversal therapy\nMajor warfarin-associated bleeding may require urgent reversal according to the prescribed treatment plan while simultaneous resuscitation and hemorrhage management occur.\n\n**INCORRECT ACTIONS**\nC. Give warfarin\nWould worsen anticoagulation.\n\nD. Encourage ambulation\nThe client is hypotensive and dizzy and is at risk for collapse.\n\nE. IM injections\nShould generally be avoided in significantly anticoagulated clients because of hematoma and bleeding risk.\n\nF. Delay intervention\nThe client is hemodynamically unstable and requires immediate treatment.\n\n**CORRECT PARAMETERS: A, B**\nA. Hemodynamic status\nBlood pressure, heart rate, mental status, peripheral perfusion, and other circulatory indicators help determine the severity of blood loss and response to treatment.\n\nB. Hemoglobin, hematocrit, and continued bleeding\nSerial blood counts and assessment for ongoing bleeding help determine whether hemorrhage continues and whether treatment is effective.\n\n**INCORRECT PARAMETERS**\nC. Visual acuity\nNot a primary parameter for GI hemorrhage.\n\nD. Bowel sounds only\nBowel sounds do not adequately evaluate hemorrhage severity.\n\nE. Pupil accommodation\nNot relevant to the primary problem.\n\nF. Deep tendon reflexes\nNot a primary indicator of anticoagulant-associated bleeding.\n\n**CLOSEST DISTRACTOR**\nE. Digoxin toxicity\nWeakness and dizziness can occur with digoxin toxicity, but melena, INR 6.8, hemoglobin 7.6 g/dL, hypotension, and tachycardia establish a bleeding emergency.\n\n**NCLEX KEYS REASONING**\n• Build the bow-tie from cause to consequence.\n• Warfarin\n• Then INR markedly elevated\n• Then melena\n• Then hemoglobin low\n• Then hypotension and tachycardia\n• This is significant anticoagulant-associated bleeding with compromised circulation.\n• Therefore\n• Stop further anticoagulation.\n• Prepare for prescribed reversal.\n• Monitor bleeding and perfusion."
+  },
+  {
+    "type": "cloze-dropdown",
+    "category": "Endocrine",
+    "subcategory": "SIADH, Severe Hyponatremia",
+    "clientNeed": "Physiological Adaptation",
+    "difficulty": "hard",
+    "questionText": "A client with SIADH has:\nSodium 118 mEq/L\nSerum osmolality decreased\nUrine concentrated\nHeadache\nIncreasing confusion",
+    "clozeInstruction": "Complete the statement.",
+    "clozeTemplate": "The client's neurological manifestations are most likely related to {blank1}, and the nurse's priority is to institute {blank2} while implementing prescribed treatment.",
+    "clozeBlanks": [
+      {
+        "key": "blank1",
+        "label": "First Blank",
+        "options": [
+          "Severe hyponatremia",
+          "Hypercalcemia",
+          "Hypernatremia",
+          "Hypokalemia",
+          "Hypermagnesemia",
+          "Hyperglycemia"
+        ]
+      },
+      {
+        "key": "blank2",
+        "label": "Second Blank",
+        "options": [
+          "Seizure precautions",
+          "Contact precautions",
+          "Neutropenic precautions",
+          "Aspiration of the knee joint",
+          "Routine discharge teaching",
+          "Unlimited free-water intake"
+        ]
+      }
+    ],
+    "correctAnswer": {
+      "blank1": "Severe hyponatremia",
+      "blank2": "Seizure precautions"
+    },
+    "rationale": "**MAJOR CONCEPT**\nSIADH causes excessive water retention relative to sodium, producing dilutional hyponatremia and decreased serum osmolality.\nSevere hyponatremia can cause water to shift into brain cells, producing cerebral edema and neurologic manifestations.\nA sodium level of 118 mEq/L accompanied by headache and increasing confusion represents a significant neurologic risk.\n\n**FIRST BLANK — CORRECT OPTION: A**\nThe sodium concentration is profoundly decreased.\nNeurologic manifestations can include headache, confusion, lethargy, seizures, and potentially coma as hyponatremia becomes severe.\n\n**INCORRECT OPTIONS**\nB. Hypercalcemia\nNot supported by the provided laboratory data.\n\nC. Hypernatremia\nThe client's sodium is low, not high.\n\nD. Hypokalemia\nNo potassium abnormality is provided, and it would not explain the classic SIADH pattern.\n\nE. Hypermagnesemia\nNot supported by the case.\n\nF. Hyperglycemia\nNo glucose abnormality is provided.\n\n**SECOND BLANK — CORRECT OPTION: A**\nSevere symptomatic hyponatremia increases the risk of seizures.\nThe nurse should institute appropriate safety precautions while prescribed therapy corrects the underlying electrolyte disturbance.\n\n**INCORRECT OPTIONS**\nB. Contact precautions\nNo contact-transmitted infection is identified.\n\nC. Neutropenic precautions\nNo evidence of severe neutropenia is provided.\n\nD. Aspiration of the knee\nUnrelated.\n\nE. Routine discharge teaching\nThe client currently has symptomatic severe hyponatremia and requires acute management.\n\nF. Unlimited free-water intake\nSIADH already involves excessive water retention. Additional unrestricted free water could worsen dilutional hyponatremia.\n\n**CLOSEST DISTRACTOR**\nF. Unlimited free-water intake\nStudents may associate electrolyte abnormalities with a need for hydration.\nSIADH is different.\nThe problem is excessive water relative to sodium.\nAdding unrestricted free water can worsen the sodium concentration and neurologic manifestations.\n\n**NCLEX KEYS REASONING**\n• SIADH means excess antidiuretic effect.\n• Water retained\n• Serum becomes diluted\n• Sodium falls\n• Serum osmolality falls\n• Urine remains concentrated.\n• Then ask what severe hyponatremia does to the brain.\n• Water shifts into brain cells.\n• Neurologic symptoms develop.\n• Seizure risk increases.\n• Therefore, protect the client neurologically while prescribed therapy corrects the sodium abnormality."
   }
 ];

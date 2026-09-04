@@ -19,7 +19,9 @@ const normalizeQuestions = (rows) =>
             .split(';')
             .map((v) => v.trim())
             .filter(Boolean)
-        : String(row.correctAnswer || '').trim(),
+        : row.type === 'bow-tie' || row.type === 'cloze-dropdown'
+          ? row.correctAnswer || {}
+          : String(row.correctAnswer || '').trim(),
   }));
 
 const shuffleArray = (items) => {
@@ -67,7 +69,36 @@ const scatterByType = (items) => {
 
 const isAnswered = (question, answerValue) => {
   if (question.type === 'sata') return Array.isArray(answerValue) && answerValue.length > 0;
+  if (question.type === 'bow-tie') {
+    if (!answerValue || typeof answerValue !== 'object') return false;
+    return question.bowtieGroups.every((group) =>
+      group.select === 'multi'
+        ? Array.isArray(answerValue[group.label]) && answerValue[group.label].length > 0
+        : String(answerValue[group.label] || '').trim() !== ''
+    );
+  }
+  if (question.type === 'cloze-dropdown') {
+    if (!answerValue || typeof answerValue !== 'object') return false;
+    return (question.clozeBlanks || []).every((blank) =>
+      String(answerValue[blank.key] || '').trim() !== ''
+    );
+  }
   return String(answerValue || '').trim() !== '';
+};
+
+const bowtieGroupIsCorrect = (group, userValue, correctValue) => {
+  if (group.select === 'multi') {
+    const expected = (Array.isArray(correctValue) ? correctValue : [])
+      .map((v) => String(v).trim().toLowerCase())
+      .sort();
+    const actual = (Array.isArray(userValue) ? userValue : [])
+      .map((v) => String(v).trim().toLowerCase())
+      .sort();
+    if (expected.length !== actual.length) return false;
+    return expected.every((value, idx) => value === actual[idx]);
+  }
+  const correctFirst = Array.isArray(correctValue) ? correctValue[0] : correctValue;
+  return String(userValue || '').trim().toLowerCase() === String(correctFirst || '').trim().toLowerCase();
 };
 
 const isCorrectAnswer = (question, answerValue) => {
@@ -82,12 +113,124 @@ const isCorrectAnswer = (question, answerValue) => {
     if (expected.length !== submitted.length) return false;
     return expected.every((value, idx) => value === submitted[idx]);
   }
+  if (question.type === 'bow-tie') {
+    if (!answerValue || typeof answerValue !== 'object') return false;
+    return question.bowtieGroups.every((group) =>
+      bowtieGroupIsCorrect(group, answerValue[group.label], question.correctAnswer[group.label])
+    );
+  }
+  if (question.type === 'cloze-dropdown') {
+    if (!answerValue || typeof answerValue !== 'object') return false;
+    return question.clozeBlanks.every(
+      (blank) =>
+        String(answerValue[blank.key] || '').trim().toLowerCase() ===
+        String(question.correctAnswer[blank.key] || '').trim().toLowerCase()
+    );
+  }
   return String(answerValue || '').trim().toLowerCase() === String(question.correctAnswer || '').trim().toLowerCase();
 };
 
+// Keep LAYERED NGN case studies contiguous and in order; scatter standalone
+// questions by type as before, then place whole case groups into evenly
+// spaced, collision-free slots.
+const buildSession = (rows) => {
+  const questions = normalizeQuestions(rows);
+  const standalone = questions.filter((q) => !(q.caseStudy && q.caseStudy.id));
+  const caseMap = new Map();
+  questions.forEach((q) => {
+    if (q.caseStudy && q.caseStudy.id) {
+      if (!caseMap.has(q.caseStudy.id)) caseMap.set(q.caseStudy.id, []);
+      caseMap.get(q.caseStudy.id).push(q);
+    }
+  });
+  const groups = Array.from(caseMap.values()).map((list) =>
+    list.sort((a, b) => (a.caseStudy.part || 0) - (b.caseStudy.part || 0))
+  );
+  const scattered = scatterByType(standalone);
+  if (!groups.length) return scattered;
+
+  const totalLen = scattered.length + groups.reduce((n, g) => n + g.length, 0);
+  const shuffledGroups = shuffleArray(groups);
+  const count = shuffledGroups.length;
+
+  // Evenly spaced start slots (with jitter), then repaired so no two cases
+  // ever overlap and at least two standalones sit between consecutive cases.
+  const slots = shuffledGroups
+    .map(
+      (_, i) =>
+        Math.round(((i + 1) * totalLen) / (count + 1)) +
+        Math.floor(Math.random() * 5) -
+        2
+    )
+    .sort((a, b) => a - b);
+  for (let i = 1; i < count; i += 1) {
+    if (slots[i] < slots[i - 1] + shuffledGroups[i - 1].length + 2) {
+      slots[i] = slots[i - 1] + shuffledGroups[i - 1].length + 2;
+    }
+  }
+  if (slots[count - 1] + shuffledGroups[count - 1].length > totalLen) {
+    slots[count - 1] = Math.max(0, totalLen - shuffledGroups[count - 1].length);
+    for (let i = count - 2; i >= 0; i -= 1) {
+      if (slots[i] + shuffledGroups[i].length + 2 > slots[i + 1]) {
+        slots[i] = Math.max(0, slots[i + 1] - shuffledGroups[i].length - 2);
+      }
+    }
+  }
+
+  // Place cases first, then fill every remaining slot with standalones.
+  const session = new Array(totalLen).fill(null);
+  shuffledGroups.forEach((group, i) => {
+    for (let j = 0; j < group.length; j += 1) session[slots[i] + j] = group[j];
+  });
+  let next = 0;
+  for (let i = 0; i < totalLen; i += 1) {
+    if (session[i] === null) {
+      session[i] = scattered[next];
+      next += 1;
+    }
+  }
+  return session;
+};
+
+// Review-friendly stem so case-study items keep their context in Previous Tests
+const reviewStem = (question) => {
+  if (!(question.caseStudy && question.caseStudy.id)) return question.questionText;
+  const bits = [`[Case Study: ${question.caseStudy.title} — Item ${question.caseStudy.part} of ${question.caseStudy.totalParts}]`];
+  if (question.newInformation) bits.push(`New Information: ${String(question.newInformation).replace(/\n/g, ' ')}`);
+  bits.push(question.questionText);
+  return bits.join(' ');
+};
+
+// Bow-tie / cloze answers as readable letter summaries for the result review
+const bowtieAnswerSummary = (question, answerValue) =>
+  question.bowtieGroups
+    .map((group) => {
+      const value = answerValue ? answerValue[group.label] : undefined;
+      if (group.select === 'multi') {
+        const letters = (Array.isArray(value) ? value : [])
+          .map((text) => String.fromCharCode(65 + group.options.indexOf(text)))
+          .filter((letter, idx, arr) => letter && arr.indexOf(letter) === idx);
+        return `${group.label}: ${letters.length ? letters.join(', ') : '—'}`;
+      }
+      const first = Array.isArray(value) ? value[0] : value;
+      const idx = first ? group.options.indexOf(first) : -1;
+      return `${group.label}: ${idx >= 0 ? String.fromCharCode(65 + idx) : '—'}`;
+    })
+    .join(' | ');
+
+const clozeAnswerSummary = (question, answerValue) =>
+  question.clozeBlanks
+    .map((blank) => {
+      const value = answerValue ? answerValue[blank.key] : undefined;
+      const first = Array.isArray(value) ? value[0] : value;
+      const idx = first ? blank.options.indexOf(first) : -1;
+      return `${blank.label}: ${idx >= 0 ? String.fromCharCode(65 + idx) : '—'}`;
+    })
+    .join(' | ');
+
 const PublicKnowledgeTest = () => {
   const { config, hasSavedConfig, loading } = useLandingPageContent('home');
-  const questions = useMemo(() => scatterByType(normalizeQuestions(RAW_QUESTIONS)), []);
+  const questions = useMemo(() => buildSession(RAW_QUESTIONS), []);
   const [answers, setAnswers] = useState({});
   const [currentIndex, setCurrentIndex] = useState(0);
   const [submitted, setSubmitted] = useState(false);
@@ -135,7 +278,7 @@ const PublicKnowledgeTest = () => {
         const asLetter = (idx) => (idx >= 0 ? String.fromCharCode(65 + idx) : '');
 
         return {
-          questionText: question.questionText,
+          questionText: reviewStem(question),
           options: Array.isArray(question.options) ? question.options : [],
           type: question.type,
           clientNeed: question.clientNeed,
@@ -149,7 +292,11 @@ const PublicKnowledgeTest = () => {
                         .map((answerText) => asLetter(question.options.findIndex((opt) => opt === answerText)))
                         .filter(Boolean)
                     : [])
-                : question.correctAnswer,
+                : question.type === 'bow-tie'
+                  ? bowtieAnswerSummary(question, question.correctAnswer)
+                  : question.type === 'cloze-dropdown'
+                    ? clozeAnswerSummary(question, question.correctAnswer)
+                    : question.correctAnswer,
           userAnswer:
             question.type === 'multiple-choice'
               ? asLetter(normalizedUserAnswer)
@@ -159,7 +306,11 @@ const PublicKnowledgeTest = () => {
                         .map((answerText) => asLetter(question.options.findIndex((opt) => opt === answerText)))
                         .filter(Boolean)
                     : [])
-                : userAnswer ?? '',
+                : question.type === 'bow-tie'
+                  ? bowtieAnswerSummary(question, userAnswer)
+                  : question.type === 'cloze-dropdown'
+                    ? clozeAnswerSummary(question, userAnswer)
+                    : userAnswer ?? '',
           isCorrect: isCorrectAnswer(question, userAnswer),
         };
       }),
@@ -182,6 +333,56 @@ const PublicKnowledgeTest = () => {
   const onFillBlank = (question, value) => {
     if (submitted) return;
     setAnswers((prev) => ({ ...prev, [question.id]: value }));
+  };
+
+  const onPickBowtie = (question, group, option) => {
+    if (submitted) return;
+    setAnswers((prev) => {
+      const currentAnswer = prev[question.id] || {};
+      if (group.select === 'multi') {
+        const existing = Array.isArray(currentAnswer[group.label]) ? currentAnswer[group.label] : [];
+        const next = existing.includes(option)
+          ? existing.filter((item) => item !== option)
+          : [...existing, option];
+        return { ...prev, [question.id]: { ...currentAnswer, [group.label]: next } };
+      }
+      return { ...prev, [question.id]: { ...currentAnswer, [group.label]: option } };
+    });
+  };
+
+  const onPickCloze = (question, key, value) => {
+    if (submitted) return;
+    setAnswers((prev) => ({
+      ...prev,
+      [question.id]: { ...(prev[question.id] || {}), [key]: value },
+    }));
+  };
+
+  const renderClozeTemplate = (question) => {
+    const parts = String(question.clozeTemplate || '').split(/(\{blank\d+\})/g);
+    return parts.map((part, idx) => {
+      const match = part.match(/^\{blank(\d+)\}$/);
+      if (match) {
+        const blank = question.clozeBlanks[Number(match[1]) - 1];
+        const key = blank ? blank.key : `blank${match[1]}`;
+        const blankOptions = blank ? blank.options : [];
+        return (
+          <select
+            key={`blank-${idx}`}
+            className="form-control public-test-cloze-select"
+            value={(answers[current.id] || {})[key] || ''}
+            onChange={(e) => onPickCloze(question, key, e.target.value)}
+            disabled={submitted}
+          >
+            <option value="">Select...</option>
+            {blankOptions.map((opt) => (
+              <option key={opt} value={opt}>{opt}</option>
+            ))}
+          </select>
+        );
+      }
+      return <span key={`text-${idx}`}>{part}</span>;
+    });
   };
 
   const completeSubmit = () => {
@@ -331,11 +532,75 @@ const PublicKnowledgeTest = () => {
                 <span>
                   Question {currentIndex + 1} of {questions.length}
                 </span>
-                <span>{current.clientNeed}</span>
+                <span>{current.clientNeed}{current.category ? ` · ${current.category}` : ''}</span>
                 <span>Answered: {answeredCount}/{questions.length}</span>
               </div>
 
+              {current.caseStudy && (
+                <div className="public-test-case-banner">
+                  <div className="public-test-case-top">
+                    <span className="public-test-case-chip">Layered NGN Case Study</span>
+                    <span className="public-test-case-item">
+                      Case Study Item {current.caseStudy.part} of {current.caseStudy.totalParts}
+                    </span>
+                  </div>
+                  <h3 className="public-test-case-title">{current.caseStudy.title}</h3>
+                </div>
+              )}
+
+              {current.caseStudy && current.caseStudy.part > 1 && current.caseStudy.intro && (
+                <details className="public-test-case-overview" open>
+                  <summary>Case Overview</summary>
+                  <div className="public-test-case-overview-body">{current.caseStudy.intro}</div>
+                </details>
+              )}
+
+              {current.newInformation && (
+                <div className="public-test-new-info">
+                  <span className="public-test-new-info-tag">New Information</span>
+                  <p>{current.newInformation}</p>
+                </div>
+              )}
+
               <h2 className="public-test-question">{current.questionText}</h2>
+
+              {current.type === 'bow-tie' && (
+                <div className="public-test-options">
+                  {current.bowtieGroups.map((group) => (
+                    <div className="public-test-bowtie-group" key={group.label}>
+                      <div className="public-test-bowtie-head">
+                        <span className="public-test-bowtie-label">{group.label}</span>
+                        <span className="public-test-bowtie-task">{group.task}</span>
+                      </div>
+                      {group.options.map((opt, idx) => {
+                        const letter = String.fromCharCode(65 + idx);
+                        const groupAnswer = (answers[current.id] || {})[group.label];
+                        const selected = group.select === 'multi'
+                          ? Array.isArray(groupAnswer) && groupAnswer.includes(opt)
+                          : groupAnswer === opt;
+                        return (
+                          <button
+                            type="button"
+                            key={`${current.id}-${group.label}-${letter}`}
+                            className={`public-test-option ${selected ? 'selected' : ''}`}
+                            onClick={() => onPickBowtie(current, group, opt)}
+                          >
+                            <span className="public-test-option-letter">{letter}</span>
+                            <span>{opt}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {current.type === 'cloze-dropdown' && (
+                <div className="public-test-cloze">
+                  <p className="public-test-cloze-instruction">{current.clozeInstruction}</p>
+                  <p className="public-test-cloze-line">{renderClozeTemplate(current)}</p>
+                </div>
+              )}
 
               {(current.type === 'multiple-choice' || current.type === 'sata') && (
                 <div className="public-test-options">

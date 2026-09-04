@@ -100,4 +100,33 @@ const welcomeBackMessages = [
   (name) => `✨ ${name} is BACK in the building! ✨\n\nSubscription renewed — group access restored! We missed you!\n\nTime to get back to grinding. Those practice questions aren\'t going to answer themselves! 📚🚀`,
 ];
 
-module.exports = { morningMessages, welcomeMessages, removedMessages, welcomeBackMessages };
+// OFFICIAL welcome message (written by the Institute) — sent by the bot
+// when a student starts the bot / joins. Keep the text VERBATIM.
+const officialWelcome =
+  `🌟 WELCOME TO NCLEX KEYS 🌟\n\n` +
+  `You are humbly and warmly welcome to the NCLEX KEYS family.\n\n` +
+  `We truly appreciate you choosing to study with us on your journey toward NCLEX success. By the grace of God, with adequate preparation, consistent practice, and focused drilling, it will end in a PASS!\n\n` +
+  `At NCLEX KEYS, we are committed to giving you the knowledge, strategies, confidence, and essential keys you need to prepare effectively and pass your NCLEX exam, even at your first sitting.\n\n` +
+  `Be confident in the grace of God at work throughout this journey. Stay focused, remain committed, trust the process, and keep believing.\n\n` +
+  `Very soon, your testimony of success will be heard globally. Amen! 🙏\n\n` +
+  `You are valued.\n` +
+  `You are supported.\n` +
+  `You are cherished. ❤️\n\n` +
+  `Welcome once again to NCLEX KEYS.\n\n` +
+  `🔑 NCLEX KEYS: UNLOCK YOUR NURSING LICENSE.`;
+
+// Short connect instruction appended below the official welcome where the
+// student still needs to link their account (functional step).
+const connectStep =
+  `━━━━━━━━━━━━━━━\n` +
+  `👇 ONE QUICK STEP TO FINISH YOUR SETUP:\n\n` +
+  `Connect your student account — it takes 10 seconds:\n\n` +
+  `1️⃣ Tap the button below ⬇️\n` +
+  `2️⃣ The website opens — log in like you normally do\n` +
+  `3️⃣ Tap the green "Join Telegram Group" button on your dashboard\n` +
+  `4️⃣ You'll jump right back here — ALL DONE! ✅\n\n` +
+  `❓ Prefer to type instead? Send:\n` +
+  `/link the SAME email you signed up with on the website\n\n` +
+  `💡 Not sure which email? Check your payment receipt or welcome email. 📧`;
+
+module.exports = { morningMessages, officialWelcome, connectStep, welcomeMessages, removedMessages, welcomeBackMessages };

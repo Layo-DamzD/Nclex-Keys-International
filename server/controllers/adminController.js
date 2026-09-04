@@ -3287,6 +3287,7 @@ const sendExamSupportMessageAdmin = async (req, res) => {
 const getUploadCounts = async (req, res) => {
   try {
     const Question = require('../models/Question');
+    const PublicTestQuestion = require('../models/PublicTestQuestion');
     const now = new Date();
 
     // Start of today (midnight)
@@ -3303,7 +3304,7 @@ const getUploadCounts = async (req, res) => {
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29);
     thirtyDaysAgo.setHours(0, 0, 0, 0);
 
-    const [todayCount, monthCount, yearCount, totalDrafts, totalPublished, last30Days, adminBreakdown] = await Promise.all([
+    const [todayCountConst, monthCountConst, yearCountConst, totalDrafts, totalPublishedConst, last30Days, adminBreakdown] = await Promise.all([
       // Today (published only)
       Question.countDocuments({
         createdAt: { $gte: startOfDay },
@@ -3370,10 +3371,79 @@ const getUploadCounts = async (req, res) => {
     ]);
 
     // Build daily map for easy lookup
+    let todayCount = todayCountConst;
+    let monthCount = monthCountConst;
+    let yearCount = yearCountConst;
+    let totalPublished = totalPublishedConst;
     const dailyMap = {};
     last30Days.forEach((d) => {
       dailyMap[d._id] = d.count;
     });
+
+    // Public-test uploads live in the dedicated PublicTestQuestion collection
+    // (never in the student question bank). Fold them into the counters so
+    // per-admin upload stats reflect public-test work too.
+    const [ptToday, ptMonth, ptYear, ptTotal, ptDaily, ptPerAdmin] = await Promise.all([
+      PublicTestQuestion.countDocuments({ createdAt: { $gte: startOfDay } }),
+      PublicTestQuestion.countDocuments({ createdAt: { $gte: startOfMonth } }),
+      PublicTestQuestion.countDocuments({ createdAt: { $gte: startOfYear } }),
+      PublicTestQuestion.countDocuments({}),
+      PublicTestQuestion.aggregate([
+        {
+          $match: { createdAt: { $gte: thirtyDaysAgo } },
+        },
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+      PublicTestQuestion.aggregate([
+        {
+          $facet: {
+            today: [
+              { $match: { createdAt: { $gte: startOfDay } } },
+              { $group: { _id: '$uploadedBy', count: { $sum: 1 } } },
+            ],
+            thisMonth: [
+              { $match: { createdAt: { $gte: startOfMonth } } },
+              { $group: { _id: '$uploadedBy', count: { $sum: 1 } } },
+            ],
+            thisYear: [
+              { $match: { createdAt: { $gte: startOfYear } } },
+              { $group: { _id: '$uploadedBy', count: { $sum: 1 } } },
+            ],
+            total: [
+              { $group: { _id: '$uploadedBy', count: { $sum: 1 } } },
+            ],
+          },
+        },
+      ]),
+    ]);
+
+    todayCount += ptToday;
+    monthCount += ptMonth;
+    yearCount += ptYear;
+    totalPublished += ptTotal;
+    ptDaily.forEach((d) => {
+      dailyMap[d._id] = (dailyMap[d._id] || 0) + d.count;
+    });
+    if (ptPerAdmin && ptPerAdmin.length > 0) {
+      const ptFacet = ptPerAdmin[0];
+      const mergeAdd = (arr, key) => {
+        (arr || []).forEach((entry) => {
+          if (!entry || entry._id == null) return;
+          const id = String(entry._id);
+          if (!perAdminStats[id]) perAdminStats[id] = { today: 0, thisMonth: 0, thisYear: 0, total: 0 };
+          perAdminStats[id][key] += entry.count;
+        });
+      };
+      mergeAdd(ptFacet.today, 'today');
+      mergeAdd(ptFacet.thisMonth, 'thisMonth');
+      mergeAdd(ptFacet.thisYear, 'thisYear');
+      mergeAdd(ptFacet.total, 'total');
+    }
 
     // Fill in missing days with 0
     const dailyBreakdown = [];
