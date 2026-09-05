@@ -991,9 +991,9 @@ const forgotAdminAccessCode = async (req, res) => {
 // @access  Public
 const sendStudentSignupOtp = async (req, res) => {
   try {
-    const { email, accessCode } = req.body;
+    const { email, accessCode, txRef } = req.body;
     
-    console.log('[SEND OTP] Request received:', { email, accessCode });
+    console.log('[SEND OTP] Request received:', { email, accessCode, hasTxRef: !!txRef });
     
     if (!email) {
       return res.status(400).json({ message: 'Email is required' });
@@ -1004,19 +1004,47 @@ const sendStudentSignupOtp = async (req, res) => {
       email: exactRegex(email), 
       role: 'student' 
     });
-    if (existingStudent) {
+
+    // Paid-but-unverified records (Flutterwave flow): the webhook created a
+    // "Pending Verification" account and emailed an OTP that may have expired
+    // before the student entered it. Blocking them with "already exists"
+    // strands paying students in a permanent dead-end (can't sign up again,
+    // can't log in — the temp password is random). They MUST be able to
+    // request a fresh OTP and finish registration.
+    const isPaidPending = existingStudent
+      && existingStudent.emailVerified === false
+      && existingStudent.country === 'pending';
+
+    if (existingStudent && !isPaidPending) {
       return res.status(400).json({ message: 'User with this email already exists' });
     }
 
     // VALIDATE ACCESS CODE FIRST
-    console.log('[SEND OTP] Access code check:', { 
+    // A captured Flutterwave payment for this email (verified via txRef) is a
+    // valid alternative to the access code — payment IS the new signup gate.
+    let accessOK = normalizeAccessCode(accessCode) === normalizeAccessCode(STUDENT_SIGNUP_ACCESS_CODE);
+    if (!accessOK && isPaidPending && txRef) {
+      try {
+        const paidPayment = await Payment.findOne({ txRef: String(txRef).trim() });
+        if (paidPayment
+          && paidPayment.status === 'captured'
+          && String(paidPayment.email || '').toLowerCase() === String(email).toLowerCase()) {
+          accessOK = true;
+          console.log('[SEND OTP] Access granted via captured payment txRef:', txRef);
+        }
+      } catch (payErr) {
+        console.log('[SEND OTP] txRef payment lookup failed:', payErr.message);
+      }
+    }
+
+    console.log('[SEND OTP] Access check:', { 
       provided: normalizeAccessCode(accessCode), 
       expected: normalizeAccessCode(STUDENT_SIGNUP_ACCESS_CODE),
-      match: normalizeAccessCode(accessCode) === normalizeAccessCode(STUDENT_SIGNUP_ACCESS_CODE)
+      match: accessOK
     });
     
-    if (normalizeAccessCode(accessCode) !== normalizeAccessCode(STUDENT_SIGNUP_ACCESS_CODE)) {
-      console.log('[SEND OTP] Access code MISMATCH');
+    if (!accessOK) {
+      console.log('[SEND OTP] Access MISMATCH');
       return res.status(403).json({
         message: `Message ${SIGNUP_ACCESS_HELP_NUMBER} on WhatsApp to get your access code.`
       });
@@ -1050,16 +1078,15 @@ const sendStudentSignupOtp = async (req, res) => {
 
     // Try to find or create a pending verification record
     // Use findOneAndUpdate with upsert to avoid enum validation issues
+    // NOTE: the verified-vs-pending decision already happened at the top of
+    // this handler. Paid-but-unverified records reach this point on purpose
+    // (fresh OTP gets stamped onto the existing pending record below).
     let pendingUser = await User.findOne({ email: exactRegex(email) });
-    
-    if (pendingUser && pendingUser.role === 'student') {
-      return res.status(400).json({ message: 'User with this email already exists' });
-    }
 
     if (pendingUser) {
       // Update existing record with new OTP
       pendingUser.emailVerificationCode = hashedOtp;
-      pendingUser.emailVerificationExpire = Date.now() + 10 * 60 * 1000;
+      pendingUser.emailVerificationExpire = Date.now() + 30 * 60 * 1000;
       await pendingUser.save();
     } else {
       // Create new pending record - use 'student' role but mark as unverified
@@ -1067,7 +1094,7 @@ const sendStudentSignupOtp = async (req, res) => {
       pendingUser = await User.create({
         email,
         emailVerificationCode: hashedOtp,
-        emailVerificationExpire: Date.now() + 10 * 60 * 1000, // 10 minutes
+        emailVerificationExpire: Date.now() + 30 * 60 * 1000, // 30 minutes
         role: 'student',
         name: req.body?.name || 'Pending Verification',
         password: await hashValue(crypto.randomBytes(32).toString('hex')), // Random temp password

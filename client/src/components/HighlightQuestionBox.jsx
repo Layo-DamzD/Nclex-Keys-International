@@ -4,16 +4,22 @@ import React, { useMemo, useRef, useState } from 'react';
  * HighlightQuestionBox — NGN-style highlight interaction used by
  * TestSession (standalone + case-study sub-questions) and CatSession.
  *
- * Two ways to select (both always available, mobile & desktop):
- *   1. Tap any sentence to highlight the whole sentence (tap again to remove).
- *   2. Press & drag (swipe) across any words — across lines, sentences or
- *      paragraphs — to highlight an exact custom phrase.
+ * ONLY the relevant regions of the stem are highlightable — NOT the whole
+ * text. A paragraph/block that contains one of the correctAnswer phrases
+ * (e.g. the "ASSESSMENT FINDINGS" / chart section) is marked selectable and
+ * shown with a dashed underline; narrative/background text is static and
+ * ignores taps and drags. Within a selectable block, both interactions work:
+ *   1. Tap any sentence to highlight it (tap again to remove).
+ *   2. Press & drag (swipe) across words to highlight an exact phrase.
  *
  * Selection is a CUSTOM pointer-based implementation, NOT native browser
  * selection. Native selection is deliberately disabled (user-select: none):
  * on touch devices, native selection never engages on a swipe (the page just
  * scrolls), which is exactly why dragging appeared "broken" before. Pointer
  * capture keeps the drag alive even when the finger/cursor leaves the box.
+ *
+ * If no block contains any correct phrase (unexpected data), every sentence
+ * falls back to selectable so the question can never become unanswerable.
  *
  * The answer is an ARRAY of selected phrase strings. Grading (server) does
  * normalized one-to-one containment matching against correctAnswer's
@@ -57,7 +63,7 @@ const splitSegments = (text) => {
 // Movement (px) before a press becomes a drag instead of a tap
 const DRAG_THRESHOLD = 6;
 
-const HighlightQuestionBox = ({ text, value, onChange, disabled = false }) => {
+const HighlightQuestionBox = ({ text, value, onChange, correctAnswer, disabled = false }) => {
   // value: array (current format) or string (legacy in-progress restore)
   const selected = useMemo(() => {
     if (Array.isArray(value)) return value.map(norm).filter(Boolean);
@@ -65,24 +71,63 @@ const HighlightQuestionBox = ({ text, value, onChange, disabled = false }) => {
     return s ? [s] : [];
   }, [value]);
 
-  const segments = useMemo(() => splitSegments(text), [text]);
+  // Normalized correct phrases ('|'-separated string or array)
+  const phrases = useMemo(() => {
+    const raw = Array.isArray(correctAnswer)
+      ? correctAnswer
+      : String(correctAnswer || '').split('|');
+    return raw.map(norm).filter(Boolean).map((p) => p.toLowerCase());
+  }, [correctAnswer]);
 
-  // Flat word-token model: every word in the box gets a global index, so a
-  // drag can span words, lines, sentences and paragraphs seamlessly.
-  // sentenceWordRanges[sentIdx] = [firstTokenIdx, lastTokenIdx] | null
-  const { tokens, sentenceWordRanges } = useMemo(() => {
-    const list = [];
-    const ranges = [];
-    segments.forEach((seg) => {
-      if (seg.type !== 'sentence') { ranges.push(null); return; }
-      const words = String(seg.text).split(/\s+/).filter(Boolean);
-      if (!words.length) { ranges.push(null); return; }
-      const start = list.length;
-      words.forEach((w) => list.push({ word: w, sentIdx: ranges.length }));
-      ranges.push([start, list.length - 1]);
+  // Stem split into blocks (paragraph/section chunks separated by blank lines)
+  const blocks = useMemo(
+    () => String(text || '').split(/\n{2,}/).map((part) => splitSegments(part)),
+    [text]
+  );
+
+  // eligibility[bi][si] = true when that sentence is interactive. A block is
+  // selectable as a whole when ANY correct phrase occurs inside it — the
+  // correct findings AND their distractor neighbours become tappable, while
+  // pure narrative blocks stay static.
+  const eligibility = useMemo(() => {
+    const anchorBlocks = new Set();
+    const anchorMatrix = blocks.map((block) =>
+      block.map((seg) => {
+        if (seg.type !== 'sentence') return false;
+        const t = norm(seg.text).toLowerCase();
+        if (!t) return false;
+        return phrases.some((p) => t.includes(p) || (p.includes(t) && t.length >= 8));
+      })
+    );
+    anchorMatrix.forEach((row, bi) => {
+      if (row.some(Boolean)) anchorBlocks.add(bi);
     });
-    return { tokens: list, sentenceWordRanges: ranges };
-  }, [segments]);
+    // Fallback: no phrase found anywhere → all sentences selectable
+    if (anchorBlocks.size === 0) {
+      return blocks.map((block) => block.map((seg) => seg.type === 'sentence'));
+    }
+    return anchorMatrix.map((row, bi) =>
+      anchorBlocks.has(bi) ? row.map(() => true) : row
+    );
+  }, [blocks, phrases]);
+
+  // Token model for SELECTABLE sentences only: flat word list with global
+  // indices so a drag can span words, lines and sentences within the
+  // selectable regions. rangeMap[bi][si] = { start, end, text } | null
+  const { tokens, rangeMap } = useMemo(() => {
+    const list = [];
+    const map = blocks.map((block, bi) =>
+      block.map((seg, si) => {
+        if (seg.type !== 'sentence' || !eligibility[bi]?.[si]) return null;
+        const words = String(seg.text).split(/\s+/).filter(Boolean);
+        if (!words.length) return null;
+        const start = list.length;
+        words.forEach((w) => list.push({ word: w, sentence: norm(seg.text) }));
+        return { start, end: list.length - 1, text: norm(seg.text) };
+      })
+    );
+    return { tokens: list, rangeMap: map };
+  }, [blocks, eligibility]);
 
   // drag: { anchor, current, moved } | null (idle)
   const [drag, setDrag] = useState(null);
@@ -121,7 +166,7 @@ const HighlightQuestionBox = ({ text, value, onChange, disabled = false }) => {
   const handlePointerDown = (e) => {
     if (disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const idx = tokenFromPoint(e.clientX, e.clientY);
-    if (idx == null) return;
+    if (idx == null) return; // pressed on static text — ignore
     // Keep receiving move/up events even if the pointer leaves the box.
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
     dragRef.current = { anchor: idx, current: idx, startX: e.clientX, startY: e.clientY, moved: false };
@@ -144,9 +189,8 @@ const HighlightQuestionBox = ({ text, value, onChange, disabled = false }) => {
     setDrag(null);
     if (!d || !commit || disabled) return;
     if (!d.moved) {
-      // TAP → toggle the whole sentence that contains the tapped word
-      const sentIdx = tokens[d.anchor]?.sentIdx;
-      const sentence = norm(segments[sentIdx]?.text || '');
+      // TAP → toggle the whole selectable sentence that contains the word
+      const sentence = tokens[d.anchor]?.sentence;
       if (!sentence) return;
       emit(
         isSelected(sentence)
@@ -171,8 +215,9 @@ const HighlightQuestionBox = ({ text, value, onChange, disabled = false }) => {
     <div className="highlight-container">
       <p className="text-muted mb-2">
         <i className="fas fa-highlighter me-2"></i>
-        <strong>How to highlight:</strong> tap a sentence to highlight it, or press &amp; drag across exact
-        words (every word can be highlighted). Tap a highlight or a chip below to remove it.
+        <strong>How to highlight:</strong> tap a dashed sentence to highlight it, or press &amp; drag
+        across words inside the dashed sections for an exact phrase. Plain text is not selectable.
+        Tap a highlight or a chip below to remove it.
       </p>
       <div
         ref={boxRef}
@@ -182,35 +227,45 @@ const HighlightQuestionBox = ({ text, value, onChange, disabled = false }) => {
         onPointerUp={() => commitDrag(true)}
         onPointerCancel={() => commitDrag(false)}
       >
-        {segments.map((seg, segIdx) => {
-          if (seg.type === 'gap') {
-            return <span key={segIdx} style={{ whiteSpace: 'pre-wrap' }}>{seg.text}</span>;
-          }
-          const range = sentenceWordRanges[segIdx];
-          if (!range) {
-            return <span key={segIdx} style={{ whiteSpace: 'pre-wrap' }}>{seg.text}</span>;
-          }
-          const sentenceSel = isSelected(seg.text);
-          return (
-            <span
-              key={segIdx}
-              className={`hl-sentence${sentenceSel ? ' hl-sentence-selected' : ''}`}
-            >
-              {tokens.slice(range[0], range[1] + 1).map((t, wi) => {
-                const gi = range[0] + wi;
-                const inDrag = dragRange && gi >= dragRange[0] && gi <= dragRange[1];
+        {blocks.map((block, bi) => (
+          <React.Fragment key={bi}>
+            {bi > 0 && <span style={{ whiteSpace: 'pre-wrap' }}>{'\n\n'}</span>}
+            {block.map((seg, si) => {
+              if (seg.type === 'gap') {
+                return <span key={si} style={{ whiteSpace: 'pre-wrap' }}>{seg.text}</span>;
+              }
+              const range = rangeMap[bi]?.[si];
+              if (!range) {
+                // Static (non-highlightable) narrative text
                 return (
-                  <React.Fragment key={gi}>
-                    {wi > 0 && ' '}
-                    <span data-widx={gi} className={`hl-word${inDrag ? ' hl-word-drag' : ''}`}>
-                      {t.word}
-                    </span>
-                  </React.Fragment>
+                  <span key={si} className="hl-sentence-static" style={{ whiteSpace: 'pre-wrap' }}>
+                    {seg.text}
+                  </span>
                 );
-              })}
-            </span>
-          );
-        })}
+              }
+              const sentenceSel = isSelected(range.text);
+              return (
+                <span
+                  key={si}
+                  className={`hl-sentence hl-sentence-selectable${sentenceSel ? ' hl-sentence-selected' : ''}`}
+                >
+                  {tokens.slice(range.start, range.end + 1).map((t, wi) => {
+                    const gi = range.start + wi;
+                    const inDrag = dragRange && gi >= dragRange[0] && gi <= dragRange[1];
+                    return (
+                      <React.Fragment key={gi}>
+                        {wi > 0 && ' '}
+                        <span data-widx={gi} className={`hl-word${inDrag ? ' hl-word-drag' : ''}`}>
+                          {t.word}
+                        </span>
+                      </React.Fragment>
+                    );
+                  })}
+                </span>
+              );
+            })}
+          </React.Fragment>
+        ))}
       </div>
 
       <div className="hl-selected-panel mt-3">

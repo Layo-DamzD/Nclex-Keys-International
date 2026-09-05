@@ -2000,6 +2000,15 @@ hr {
   background: #fcd34d !important;
   border-radius: 3px;
 }
+/* Dashed underline = this sentence IS highlightable (selectable region) */
+.hl-sentence-selectable {
+  cursor: pointer;
+  border-bottom: 2px dashed #94a3b8;
+}
+/* Static narrative text — not highlightable, no hover/tap response */
+.hl-sentence-static {
+  cursor: default;
+}
 .hl-sentence {
   cursor: pointer;
   border-radius: 4px;

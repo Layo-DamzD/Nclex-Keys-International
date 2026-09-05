@@ -49,6 +49,17 @@ const SignupVerify = () => {
   const [loading, setLoading] = useState(false);
   const [signupComplete, setSignupComplete] = useState(false); // shows "rep will reach out" screen when true
 
+  // ── OTP resend + missing-stash recovery state ──
+  const [hasStash, setHasStash] = useState(true); // stashed signup form present on this device?
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendMsg, setResendMsg] = useState('');
+  const [resending, setResending] = useState(false);
+  // Recovery form fields (used only when the stashed form data is missing)
+  const [recName, setRecName] = useState('');
+  const [recPassword, setRecPassword] = useState('');
+  const [recConfirm, setRecConfirm] = useState('');
+  const [recCountry, setRecCountry] = useState('');
+
   const pollStartRef = useRef(Date.now());
   const failedPollAttemptsRef = useRef(0);
   const intervalRef = useRef(null);
@@ -129,15 +140,15 @@ const SignupVerify = () => {
     setLoading(true);
     setError('');
     try {
-      // Restore stashed form data
-      const stashedRaw = localStorage.getItem(SIGNUP_FORM_STORAGE_KEY);
-      if (!stashedRaw) {
-        setError('Could not find your signup form data. Please return to the signup page and try again.');
-        setLoading(false);
-        return;
-      }
-      const stashed = JSON.parse(stashedRaw);
-      const deviceId = stashed.deviceId || (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      // Restore stashed form data — or fall back to the recovery form
+      // (the stash disappears if the student switched device or browser)
+      let stashed = null;
+      try {
+        const stashedRaw = localStorage.getItem(SIGNUP_FORM_STORAGE_KEY);
+        stashed = stashedRaw ? JSON.parse(stashedRaw) : null;
+      } catch { stashed = null; }
+
+      const deviceId = (stashed && stashed.deviceId) || (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
         ? crypto.randomUUID() : `dev-${Date.now()}-${Math.random().toString(16).slice(2)}`);
       const ua = navigator?.userAgent || '';
       const platform = navigator?.platform || 'Unknown';
@@ -146,16 +157,39 @@ const SignupVerify = () => {
       else if (/chrome/i.test(ua)) browser = 'Chrome';
       else if (/safari/i.test(ua) && !/chrome/i.test(ua)) browser = 'Safari';
       else if (/firefox/i.test(ua)) browser = 'Firefox';
-      const deviceLabel = stashed.deviceLabel || `${browser} on ${platform}`.slice(0, 160);
+      const deviceLabel = (stashed && stashed.deviceLabel) || `${browser} on ${platform}`.slice(0, 160);
+
+      const name = stashed ? `${stashed.firstName || ''} ${stashed.lastName || ''}`.trim() : recName.trim();
+      const password = stashed ? stashed.password : recPassword;
+      const country = stashed ? stashed.country : recCountry.trim();
+      const email = stashed ? stashed.email : (paymentRecord?.email || '');
+
+      if (!stashed) {
+        if (!name || !password || password.length < 6 || !country) {
+          setError('Please fill in your full name, a password (at least 6 characters) and your country.');
+          setLoading(false);
+          return;
+        }
+        if (recPassword !== recConfirm) {
+          setError('Passwords do not match.');
+          setLoading(false);
+          return;
+        }
+      }
+      if (!email) {
+        setError('We could not determine the email you paid with. Please contact support.');
+        setLoading(false);
+        return;
+      }
 
       const payload = {
-        name: `${stashed.firstName || ''} ${stashed.lastName || ''}`.trim(),
-        email: stashed.email,
-        password: stashed.password,
-        program: stashed.program,
-        phone: stashed.phone || '',
-        country: stashed.country,
-        examDate: stashed.examDate || null,
+        name,
+        email,
+        password,
+        program: stashed?.program,
+        phone: stashed?.phone || '',
+        country,
+        examDate: stashed?.examDate || null,
         txRef,
         otp,
         deviceId,
@@ -179,6 +213,56 @@ const SignupVerify = () => {
       setLoading(false);
     }
   };
+
+  // ── Resend OTP ──
+  // The webhook only emails the code once with a short validity window, so a
+  // student who misses it used to be stranded. This re-sends a fresh code to
+  // the email on the payment record; the server accepts the txRef in place
+  // of the access code for paid-but-unverified accounts.
+  const onResendOtp = async () => {
+    if (resending || resendCooldown > 0) return;
+    let stashed = {};
+    try { stashed = JSON.parse(localStorage.getItem(SIGNUP_FORM_STORAGE_KEY) || '{}'); } catch { stashed = {}; }
+    const email = paymentRecord?.email || stashed.email;
+    if (!email) {
+      setResendMsg('We could not determine your email. Please contact support.');
+      return;
+    }
+    setResending(true);
+    setResendMsg('');
+    try {
+      await axios.post('/api/auth/student/send-otp', {
+        email,
+        name: stashed.firstName ? `${stashed.firstName} ${stashed.lastName || ''}`.trim() : undefined,
+        txRef
+      });
+      setResendCooldown(60);
+      setResendMsg(`A fresh code was sent to ${email}. Check your spam folder too.`);
+    } catch (err) {
+      setResendMsg(err.response?.data?.message || 'Could not resend the code. Please try again.');
+    } finally {
+      setResending(false);
+    }
+  };
+
+  // ── Detect missing stash once payment is confirmed ──
+  // The signup form is stashed in localStorage before the Flutterwave
+  // redirect. If the student switched device/browser (or cleared storage),
+  // the stash is gone — the recovery form below lets them re-enter their
+  // details instead of hitting a dead end after already paying.
+  useEffect(() => {
+    if (paymentStatus !== 'captured') return;
+    let stashed = null;
+    try { stashed = localStorage.getItem(SIGNUP_FORM_STORAGE_KEY); } catch { stashed = null; }
+    setHasStash(Boolean(stashed));
+  }, [paymentStatus]);
+
+  // ── Resend cooldown countdown ──
+  useEffect(() => {
+    if (resendCooldown <= 0) return undefined;
+    const t = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendCooldown]);
 
   // Auto-redirect to /login 8 seconds after the success screen appears,
   // OR keep them on the success screen until they click "Continue to Login".
@@ -263,7 +347,63 @@ const SignupVerify = () => {
               <strong>{paymentRecord?.email}</strong>
             </p>
           </div>
+
+          {!hasStash && (
+            <div className="alert alert-warning" style={{ fontSize: '0.9rem' }}>
+              <strong>One more step:</strong> we couldn't find your signup form data on this device.
+              Please re-enter your details below to finish creating your account — you will NOT be charged again.
+            </div>
+          )}
+
           <form onSubmit={onVerify}>
+            {!hasStash && (
+              <>
+                <div className="mb-3">
+                  <label className="form-label fw-bold">Full name</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={recName}
+                    onChange={(e) => setRecName(e.target.value)}
+                    placeholder="First and last name"
+                    required
+                  />
+                </div>
+                <div className="mb-3">
+                  <label className="form-label fw-bold">Create password</label>
+                  <input
+                    type="password"
+                    className="form-control"
+                    value={recPassword}
+                    onChange={(e) => setRecPassword(e.target.value)}
+                    placeholder="At least 6 characters"
+                    minLength={6}
+                    required
+                  />
+                </div>
+                <div className="mb-3">
+                  <label className="form-label fw-bold">Confirm password</label>
+                  <input
+                    type="password"
+                    className="form-control"
+                    value={recConfirm}
+                    onChange={(e) => setRecConfirm(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="mb-3">
+                  <label className="form-label fw-bold">Country</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={recCountry}
+                    onChange={(e) => setRecCountry(e.target.value)}
+                    placeholder="e.g. Nigeria"
+                    required
+                  />
+                </div>
+              </>
+            )}
             <div className="mb-4">
               <label className="form-label fw-bold">Enter OTP</label>
               <input
@@ -290,6 +430,23 @@ const SignupVerify = () => {
               )}
             </button>
           </form>
+
+          <div className="text-center mt-3">
+            <button
+              type="button"
+              className="btn btn-link"
+              style={{ textDecoration: 'none' }}
+              onClick={onResendOtp}
+              disabled={resending || resendCooldown > 0}
+            >
+              {resending
+                ? 'Sending…'
+                : resendCooldown > 0
+                  ? `Resend code in ${resendCooldown}s`
+                  : "Didn't get the code? Resend it"}
+            </button>
+            {resendMsg && <div className="small text-muted mt-1">{resendMsg}</div>}
+          </div>
         </>
       );
     }

@@ -45,7 +45,7 @@ const PRICE_MATRIX = {
 };
 
 const SUBSCRIPTION_DURATION_DAYS = 30;
-const OTP_EXPIRY_MINUTES = 10;
+const OTP_EXPIRY_MINUTES = 30;
 
 function isValidPackage(pkg) {
   return Object.prototype.hasOwnProperty.call(PACKAGES, pkg);

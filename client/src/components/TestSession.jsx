@@ -2277,6 +2277,7 @@ const TestSession = () => {
               {subQ.type === 'highlight' && (
                 <HighlightQuestionBox
                   text={subQ.questionText}
+                  correctAnswer={subQ.correctAnswer}
                   value={caseAnswers[subQId]}
                   onChange={(val) => handleCaseAnswer(subQId, val)}
                   disabled={isPaused}
@@ -2826,6 +2827,7 @@ const TestSession = () => {
         {currentQ.type === 'highlight' && (
           <HighlightQuestionBox
             text={currentQ.questionText}
+            correctAnswer={currentQ.correctAnswer}
             value={answers[currentQ._id]}
             onChange={(val) => handleAnswer(currentQ._id, val)}
             disabled={isPaused}

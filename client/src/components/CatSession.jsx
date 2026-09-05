@@ -1672,6 +1672,7 @@ const CatSession = () => {
     return (
       <HighlightQuestionBox
         text={q.questionText}
+        correctAnswer={q.correctAnswer}
         value={value}
         onChange={setter}
         disabled={loading}
