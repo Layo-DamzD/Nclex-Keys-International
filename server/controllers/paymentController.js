@@ -343,7 +343,8 @@ exports.initRenewalPayment = async (req, res) => {
         email,
         customerName: student.name,
         packageLabel: PACKAGES[pkg].label,
-        bucketLabel: BUCKETS[bucket].label
+        bucketLabel: BUCKETS[bucket].label,
+        paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account'
       });
     } catch (flwErr) {
       payment.status = 'failed';
@@ -460,7 +461,8 @@ exports.initPayment = async (req, res) => {
         email,
         customerName: name,
         packageLabel: PACKAGES[pkg].label,
-        bucketLabel: BUCKETS[bucket].label
+        bucketLabel: BUCKETS[bucket].label,
+        paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account'
       });
     } catch (flwErr) {
       payment.status = 'failed';

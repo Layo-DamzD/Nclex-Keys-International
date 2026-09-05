@@ -97,6 +97,12 @@ async function persistPendingAdd(tgUser) {
       { $setOnInsert: { telegramUserId: tgUser.id, joinedAt: new Date(), warned: false, telegramUsername: tgUser.username || null } },
       { upsert: true }
     );
+    // If an announcement is pinned in the main group, remember that new
+    // members still have to connect — enables the auto-unpin later.
+    await AnnounceState.updateOne(
+      { chatId: String(GROUP_CHAT_ID), pinnedMessageId: { $ne: null } },
+      { hadPendingSinceAnnounce: true }
+    );
   } catch (e) {
     console.error('[PENDING DB] Save failed:', e.message);
   }
@@ -185,9 +191,17 @@ async function announceBotArrival(chat, { force = false } = {}) {
   // can't both pass the cooldown check and double-post.
   await markAnnounced(chatId);
   try {
-    // 1. Post in the group itself
-    await bot.sendMessage(chatId, groupAddedAnnouncement(LINK_DEADLINE_HOURS), connectButton());
+    // 1. Post in the group itself — and PIN it until everyone has connected
+    const sent = await bot.sendMessage(chatId, groupAddedAnnouncement(LINK_DEADLINE_HOURS), connectButton());
     console.log(`[ANNOUNCE] Group post sent to chat ${chatId} (${chat.title || 'group'})`);
+    try {
+      await bot.pinChatMessage(chatId, sent.message_id, { disable_notification: false });
+      await AnnounceState.findOneAndUpdate({ chatId: String(chatId) }, { pinnedMessageId: sent.message_id });
+      console.log(`[ANNOUNCE] Announcement pinned in chat ${chatId} (message ${sent.message_id})`);
+    } catch (pinErr) {
+      console.error('[ANNOUNCE] Could not pin (bot needs can_pin_messages admin right):', pinErr.message);
+      await notifyAdmin(bot, `⚠️ Could not pin the announcement in "${chat.title || chatId}" — make the bot an ADMIN with the "Pin Messages" right, then run /unpin + re-add it, or just ask me to pin manually.`);
+    }
 
     // 2. DM blast to every known student — ONLY for the configured main group,
     //    not for random test groups the bot may get added to.
@@ -671,6 +685,27 @@ connectDB().then(async () => {
     if (kicked > 0 || warned > 0) {
       console.log(`[PENDING] Check complete: ${warned} warned, ${kicked} kicked. Pending: ${pendingMembers.size}`);
     }
+
+    // ── Auto-unpin: “everyone has attended to it” ──
+    // Only unpin when NEW members actually went through the pending flow since
+    // the announcement was pinned (hadPendingSinceAnnounce) and none remain.
+    // NOTE: members who were ALREADY in the group before the bot was added
+    // never enter the pending list — the admin /announce command nudges them.
+    if (pendingMembers.size === 0) {
+      try {
+        const state = await AnnounceState.findOne({ chatId: String(GROUP_CHAT_ID), pinnedMessageId: { $ne: null } });
+        if (state && state.hadPendingSinceAnnounce) {
+          try { await bot.unpinChatMessage(GROUP_CHAT_ID, state.pinnedMessageId); } catch (e) { /* maybe already unpinned */ }
+          state.pinnedMessageId = null;
+          state.hadPendingSinceAnnounce = false;
+          await state.save();
+          await notifyAdmin(bot, '📌 Everyone who joined since the announcement has connected — announcement unpinned.');
+          console.log('[PENDING] All pending connected — announcement unpinned');
+        }
+      } catch (e) {
+        console.error('[PENDING] Auto-unpin check failed:', e.message);
+      }
+    }
   }, { scheduled: true, timezone: TZ });
 
   console.log(`[PENDING] Deadline checker running every 5 min (${LINK_DEADLINE_HOURS}h deadline, persisted in DB)`);
@@ -1068,6 +1103,51 @@ connectDB().then(async () => {
   });
 
   console.log('[CMD] /announce registered (admin only)');
+
+  // ════════════════════════════════════════
+  // COMMAND: /id — Admin: get the chat ID of any chat the bot is in.
+  // Type /id INSIDE the main group → bot replies with its -100... ID
+  // (copy it into Render GROUP_CHAT_ID). In private chat → shows the
+  // currently configured GROUP_CHAT_ID.
+  // ════════════════════════════════════════
+  bot.onText(/\/id$/, async (msg) => {
+    if (!ADMIN_TELEGRAM_ID || msg.from.id !== Number(ADMIN_TELEGRAM_ID)) return;
+    if (msg.chat.type === 'private') {
+      return bot.sendMessage(msg.chat.id,
+        `🔍 Current GROUP_CHAT_ID on this bot:\n${GROUP_CHAT_ID}\n\n` +
+        `To switch groups: type /id inside the new group to get its ID, then set GROUP_CHAT_ID in Render and redeploy.`
+      );
+    }
+    await bot.sendMessage(msg.chat.id,
+      `🔍 This chat's ID:\n${msg.chat.id}\n\n` +
+      `Title: ${msg.chat.title || 'unnamed'}\n\n` +
+      `If this is your MAIN student group: put the ID above into GROUP_CHAT_ID on Render, then redeploy the bot.`,
+      { reply_to_message_id: msg.message_id }
+    );
+  });
+
+  // ════════════════════════════════════════
+  // COMMAND: /unpin — Admin: manually unpin the arrival announcement
+  // (auto-unpin also happens once every pending member has connected)
+  // ════════════════════════════════════════
+  bot.onText(/\/unpin$/, async (msg) => {
+    if (!ADMIN_TELEGRAM_ID || msg.from.id !== Number(ADMIN_TELEGRAM_ID)) return;
+    try {
+      const state = await AnnounceState.findOne({ chatId: String(GROUP_CHAT_ID), pinnedMessageId: { $ne: null } });
+      if (!state) {
+        return bot.sendMessage(msg.chat.id, '📌 No announcement of mine is currently pinned in the main group.');
+      }
+      try { await bot.unpinChatMessage(GROUP_CHAT_ID, state.pinnedMessageId); } catch (e) { /* ignore */ }
+      state.pinnedMessageId = null;
+      state.hadPendingSinceAnnounce = false;
+      await state.save();
+      await bot.sendMessage(msg.chat.id, '📌 Announcement unpinned.');
+    } catch (e) {
+      await bot.sendMessage(msg.chat.id, `Unpin failed: ${e.message}`);
+    }
+  });
+
+  console.log('[CMD] /id and /unpin registered (admin only)');
 
 }).catch((err) => {
   console.error('[FATAL] Failed to start:', err.message);

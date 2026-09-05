@@ -14,6 +14,18 @@ const announceStateSchema = new mongoose.Schema({
     type: Date,
     default: null,
   },
+  // The arrival announcement is PINNED in the group until every pending
+  // member has connected their account (then auto-unpinned).
+  pinnedMessageId: {
+    type: Number,
+    default: null,
+  },
+  // True once at least one new member joined while the announcement was
+  // pinned — the auto-unpin only fires if pending existed AND now all cleared.
+  hadPendingSinceAnnounce: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 module.exports = mongoose.model('AnnounceState', announceStateSchema);

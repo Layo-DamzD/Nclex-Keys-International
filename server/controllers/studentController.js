@@ -4373,6 +4373,40 @@ const createTelegramLinkToken = async (req, res) => {
   }
 };
 
+// @desc    Has the logged-in student already connected their Telegram?
+// @route   GET /api/student/telegram/link-status
+// @access  Private
+// Used by the dashboard button: once connected, "Join Our Telegram Group"
+// flips to "View Our Telegram Group" (opens the group instead of linking).
+// The group URL comes from TELEGRAM_GROUP_URL (public link or a permanent
+// invite link created in Telegram group settings). Falls back to the bot's
+// chat when not configured.
+const TelegramLink = require('../models/TelegramLink');
+
+const getTelegramLinkStatus = async (req, res) => {
+  try {
+    const user = req.user;
+    if (!user || !user._id) {
+      return res.status(401).json({ message: 'Not authorized' });
+    }
+
+    const link = await TelegramLink.findOne({ userId: user._id }).select('telegramUsername linkedAt wasRemoved').lean();
+    const groupUrl = (process.env.TELEGRAM_GROUP_URL || `https://t.me/${TELEGRAM_BOT_USERNAME}`).replace(/\/+$/, '');
+
+    return res.json({
+      success: true,
+      linked: Boolean(link),
+      telegramUsername: link?.telegramUsername || null,
+      linkedAt: link?.linkedAt || null,
+      groupUrl,
+    });
+  } catch (err) {
+    console.error('[TELEGRAM LINK STATUS] Error:', err.message);
+    // Fail soft: treat as not linked so the dashboard still shows the join button
+    return res.json({ success: false, linked: false, groupUrl: null });
+  }
+};
+
 module.exports = {
   getDashboardStats,
   getRecentTests,
@@ -4420,4 +4454,5 @@ module.exports = {
   flagQuestion,
   getStudentFlags,
   createTelegramLinkToken,
+  getTelegramLinkStatus,
 };

@@ -53,7 +53,7 @@ function getFrontendUrl() {
  *
  * @returns {Promise<{paymentLink: string, txRef: string}>}
  */
-async function initPayment({ txRef, amount, currency, email, customerName, packageLabel, bucketLabel }) {
+async function initPayment({ txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions }) {
   const payload = {
     tx_ref: txRef,
     amount: String(amount),
@@ -63,9 +63,14 @@ async function initPayment({ txRef, amount, currency, email, customerName, packa
       phonenumber: '',
       name: customerName || email
     },
-    // User spec: card-only payment options (Flutterwave supports card, banktransfer,
-    // account, mobilemoney, ussd, etc., but we lock to "card" per user instruction.)
-    payment_options: 'card',
+    // Payment methods the hosted checkout may show. Flutterwave automatically
+    // filters this list down to the methods VALID for the currency + country,
+    // so listing more here never breaks anything — it just lets Flutterwave
+    // offer whatever actually works for that buyer (e.g. bank transfer worked
+    // for a student whose card route failed; US-issued cards often get
+    // declined on NG-registered Flutterwave accounts, so card-only is too
+    // restrictive there).
+    payment_options: paymentOptions || 'card,banktransfer,account',
     redirect_url: `${getFrontendUrl()}/signup/verify?ref=${encodeURIComponent(txRef)}`,
     customizations: {
       title: 'NCLEX KEYS International',
