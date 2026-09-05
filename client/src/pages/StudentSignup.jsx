@@ -178,6 +178,14 @@ const StudentSignup = () => {
   const [priceQuote, setPriceQuote] = useState(null);
   const [priceQuoteLoading, setPriceQuoteLoading] = useState(false);
   const [priceQuoteError, setPriceQuoteError] = useState('');
+  // ── Payment gateway selection ──
+  // Flutterwave declines many US-issued cards, so users in the US (IP-detected)
+  // are auto-routed to Paystack; everyone else defaults to Flutterwave.
+  // The user can always override below (Paystack hidden for GBP — unsupported).
+  const [payMethodOverride, setPayMethodOverride] = useState(null); // null = auto
+  const paystackAvailable = priceQuote && priceQuote.currency !== 'GBP';
+  const effectivePayMethod = payMethodOverride
+    || (priceQuote?.ipCountry === 'US' && paystackAvailable ? 'paystack' : 'flutterwave');
   const navigate = useNavigate();
   const deviceId = useMemo(() => getOrCreateDeviceId(), []);
   const deviceLabel = useMemo(() => getDeviceLabel(), []);
@@ -326,7 +334,7 @@ const StudentSignup = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Initiate Flutterwave payment after user selects a package
+  // Initiate payment after user selects a package (gateway = Flutterwave or Paystack)
   const handlePackagePayment = async () => {
     if (!selectedPackage || !formDataRef.current) return;
     setLoading(true);
@@ -341,7 +349,8 @@ const StudentSignup = () => {
         name: `${data.firstName} ${data.lastName}`,
         package: selectedPackage,
         country: data.country,
-        detected_country: clientCountryRef.current || undefined
+        detected_country: clientCountryRef.current || undefined,
+        method: effectivePayMethod
       });
 
       const { paymentLink, txRef } = response.data;
@@ -587,7 +596,7 @@ const StudentSignup = () => {
                     </p>
                   </div>
 
-                  {/* ── Price Display & Pay Button ── */}
+                  {/* ── Price Display, Gateway Choice & Pay Button ── */}
                   {selectedPackage && (
                     <div>
                       {priceQuoteLoading ? (
@@ -601,6 +610,49 @@ const StudentSignup = () => {
                         </div>
                       ) : null}
 
+                      {paystackAvailable && (
+                        <div className="mb-3">
+                          <div className="text-center mb-2" style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                            Choose payment method:
+                          </div>
+                          <div className="d-flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setPayMethodOverride('flutterwave')}
+                              className="btn flex-fill py-2"
+                              style={{
+                                fontSize: '0.82rem', fontWeight: 600,
+                                border: effectivePayMethod === 'flutterwave' ? '2px solid #4f46e5' : '2px solid #e2e8f0',
+                                background: effectivePayMethod === 'flutterwave' ? '#eef2ff' : '#ffffff',
+                                color: effectivePayMethod === 'flutterwave' ? '#4f46e5' : '#475569',
+                                borderRadius: '8px'
+                              }}
+                            >
+                              Flutterwave
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPayMethodOverride('paystack')}
+                              className="btn flex-fill py-2"
+                              style={{
+                                fontSize: '0.82rem', fontWeight: 600,
+                                border: effectivePayMethod === 'paystack' ? '2px solid #0ea5e9' : '2px solid #e2e8f0',
+                                background: effectivePayMethod === 'paystack' ? '#e0f2fe' : '#ffffff',
+                                color: effectivePayMethod === 'paystack' ? '#0369a1' : '#475569',
+                                borderRadius: '8px'
+                              }}
+                            >
+                              Paystack{priceQuote?.ipCountry === 'US' ? ' (US cards \u2713)' : ''}
+                            </button>
+                          </div>
+                          {effectivePayMethod === 'paystack' && (
+                            <div className="text-center mt-2" style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                              Accepts international &amp; US-issued cards.
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       <button
                         type="button"
                         className="btn btn-primary w-100 py-3 fw-bold signup-clean-submit"
@@ -610,7 +662,7 @@ const StudentSignup = () => {
                         {loading ? (
                           <><i className="fas fa-spinner fa-spin me-2" /> Processing payment\u2026</>
                         ) : (
-                          <><i className="fas fa-lock me-2" /> Pay {priceQuote?.formattedPrice || ''}</>
+                          <><i className="fas fa-lock me-2" /> Pay {priceQuote?.formattedPrice || ''} {effectivePayMethod === 'paystack' ? 'with Paystack' : ''}</>
                         )}
                       </button>
                     </div>

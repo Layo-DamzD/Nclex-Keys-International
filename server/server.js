@@ -31,7 +31,13 @@ app.use((req, res, next) => {
 // Middleware
 app.use(cors());
 // Allow very large request payloads so long rationales and rich uploads are not truncated.
-app.use(express.json({ limit: '500mb' }));
+// verify callback: keep the RAW body on req.rawBody — required by the Paystack
+// webhook which signs the untouched payload with HMAC-SHA512 (Paystack's own
+// secret key is the signing key). Normalised req.body is unaffected.
+app.use(express.json({
+  limit: '500mb',
+  verify: (req, res, buf) => { req.rawBody = buf; }
+}));
 app.use(express.urlencoded({ extended: true, limit: '500mb' }));
 app.use(express.json({ limit: '500mb' }));
 app.use(express.urlencoded({ extended: true, limit: '500mb' }));

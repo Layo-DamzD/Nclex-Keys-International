@@ -69,6 +69,19 @@ const paymentSchema = new mongoose.Schema({
   flutterwaveTxId:        { type: String, default: null, index: true },
   flutterwavePaymentLink: { type: String, default: null },
 
+  // Payment gateway used for THIS transaction ("flutterwave" | "paystack").
+  // Paystack was added because Flutterwave declines US-issued cards.
+  method: {
+    type: String,
+    enum: ['flutterwave', 'paystack'],
+    default: 'flutterwave',
+    index: true
+  },
+
+  // Paystack-side data (method === 'paystack')
+  paystackAuthUrl: { type: String, default: null },  // hosted-checkout URL
+  paystackTxId:    { type: String, default: null, index: true },  // Paystack numeric tx id
+
   // Lifecycle
   status: {
     type: String,

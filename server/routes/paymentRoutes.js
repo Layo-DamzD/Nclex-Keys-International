@@ -4,6 +4,7 @@ const {
   initPayment,
   initRenewalPayment,
   flutterwaveWebhook,
+  paystackWebhook,
   getPaymentStatus,
   getQuote,
   debugIp,
@@ -31,6 +32,12 @@ router.post('/renew', initRenewalPayment);
 
 // Flutterwave webhook — called by Flutterwave after payment completes
 router.post('/flutterwave-webhook', flutterwaveWebhook);
+
+// Paystack webhook — called by Paystack after payment completes.
+// Signature = HMAC-SHA512 of the RAW body with PAYSTACK_SECRET_KEY
+// (server.js keeps the raw body on req.rawBody via the json verify callback).
+// Set this URL in the Paystack dashboard: https://<server>/api/payment/paystack-webhook
+router.post('/paystack-webhook', paystackWebhook);
 
 // Get payment status — polled by /signup/verify page after Flutterwave redirect
 router.get('/status/:txRef', getPaymentStatus);

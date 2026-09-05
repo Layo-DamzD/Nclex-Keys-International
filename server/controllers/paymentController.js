@@ -28,6 +28,7 @@ const {
 } = require('../config/pricing');
 const { mapCountryToBucket } = require('../config/countryBuckets');
 const flutterwaveService = require('../services/flutterwaveService');
+const paystackService = require('../services/paystackService');
 const { sendStudentOtpEmail, sendRenewalPaymentAdminEmail, isEmailConfigured } = require('../services/emailService');
 
 // In-memory guard: track which txRefs we've already attempted proactive
@@ -177,6 +178,14 @@ exports.health = async (req, res) => {
       isPlaceholder: process.env.FLW_WEBHOOK_HASH?.includes('REPLACE_WITH'),
       length: process.env.FLW_WEBHOOK_HASH?.length
     },
+    PAYSTACK_SECRET_KEY: {
+      set: !!process.env.PAYSTACK_SECRET_KEY,
+      isPlaceholder: process.env.PAYSTACK_SECRET_KEY?.includes('REPLACE_WITH'),
+      preview: process.env.PAYSTACK_SECRET_KEY ? `${process.env.PAYSTACK_SECRET_KEY.slice(0, 10)}...${process.env.PAYSTACK_SECRET_KEY.slice(-4)}` : null,
+      isTestKey: process.env.PAYSTACK_SECRET_KEY?.startsWith('sk_test-') || process.env.PAYSTACK_SECRET_KEY?.startsWith('sk_test_'),
+      isLiveKey: (process.env.PAYSTACK_SECRET_KEY?.startsWith('sk_live-') || process.env.PAYSTACK_SECRET_KEY?.startsWith('sk_live_')),
+      note: 'Optional — enables the Paystack gateway (US cards). Webhook URL: <server>/api/payment/paystack-webhook'
+    },
     FRONTEND_URL: {
       set: !!process.env.FRONTEND_URL,
       value: process.env.FRONTEND_URL || null,
@@ -266,6 +275,154 @@ function emailExactRegex(emailStr) {
   return new RegExp(`^${escaped}$`, 'i');
 }
 
+/**
+ * Gateways that can be requested by the client for a transaction.
+ * Paystack was added because Flutterwave (NG-registered) declines US cards.
+ */
+function normalizeMethod(requested, currency) {
+  let method = requested === 'paystack' ? 'paystack' : 'flutterwave';
+  // Paystack cannot charge GBP (not one of its charge currencies) — fall back.
+  if (method === 'paystack' && String(currency).toUpperCase() === 'GBP') {
+    console.log('[INIT] Paystack requested but currency is GBP — falling back to Flutterwave');
+    method = 'flutterwave';
+  }
+  return method;
+}
+
+/**
+ * Shared fulfillment for a VERIFIED-SUCCESSFUL payment (either gateway).
+ *
+ * Marks the Payment captured, then:
+ *   - Verified student  → renewal: reactivate + extend 30 days + admin email
+ *   - Pending / new     → signup: (re)send OTP email for account completion
+ *
+ * Extracted from the Flutterwave webhook so Flutterwave, Paystack (webhook
+ * AND proactive status verification) all share ONE implementation.
+ *
+ * @param {Payment} payment       — mongoose doc, still pending
+ * @param {string}  providerTxId  — gateway transaction id (FLW id or Paystack id)
+ */
+async function fulfillCapturedPayment(payment, providerTxId) {
+  // ── Mark captured ──
+  payment.status = 'captured';
+  payment.flutterwaveTxId = String(providerTxId || payment.flutterwaveTxId || ''); // legacy audit field — holds provider tx id for BOTH gateways
+  if (payment.method === 'paystack') payment.paystackTxId = String(providerTxId || '');
+  payment.capturedAt = new Date();
+  await payment.save();
+
+  console.log(
+    `[FULFILL] Payment captured (${payment.method}): txRef=${payment.txRef} | email=${payment.email} | ` +
+    `${payment.amount} ${payment.currency} | providerTxId=${payment.flutterwaveTxId}`
+  );
+
+  // ── Send OTP email ──
+  if (!isEmailConfigured()) {
+    console.warn('[FULFILL] Email not configured — OTP not sent. Payment is captured but user cannot complete verification.');
+    return;
+  }
+
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  const hashedOtp = await bcrypt.hash(otp, 10);
+  const otpExpiry = Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000;
+
+  // Find or create pending verification user
+  let pendingUser = await User.findOne({ email: emailExactRegex(payment.email) });
+  if (pendingUser && pendingUser.role === 'student' && pendingUser.emailVerified) {
+    // Already verified — treat as renewal
+    console.log(`[FULFILL] User ${payment.email} already verified — treating as renewal`);
+    pendingUser.paymentStatus = 'captured';
+    pendingUser.paymentRefCode = payment.txRef;
+    pendingUser.paymentConfirmedAt = new Date();
+    pendingUser.flutterwaveTxId = payment.flutterwaveTxId; // legacy field — provider tx id
+    // Reactivate + extend subscription
+    pendingUser.status = 'active';
+    pendingUser.subscriptionStartDate = new Date();
+    pendingUser.subscriptionEndDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    pendingUser.subscriptionExpiredAt = null;
+    // Update package if they upgraded/downgraded
+    pendingUser.package = payment.package;
+    pendingUser.countryBucket = payment.bucket;
+    await pendingUser.save();
+    payment.userId = pendingUser._id;
+    await payment.save();
+
+    // Send admin notification for renewal payment
+    if (isEmailConfigured()) {
+      try {
+        const packageLabel = payment.package === 'general_plus_one'
+          ? 'General Class Plus a Personal Tutor'
+          : 'General Class';
+        await sendRenewalPaymentAdminEmail({
+          to: process.env.NCLEX_KEYS_ADMIN_EMAIL || process.env.MAIL_FROM || 'admin@nclexkeysintl.com',
+          studentName: pendingUser.name,
+          studentEmail: pendingUser.email,
+          studentPhone: pendingUser.phone,
+          package: payment.package,
+          packageLabel,
+          amount: payment.amount,
+          currency: payment.currency,
+          bucketLabel: payment.bucket,
+          txRef: payment.txRef,
+          flutterwaveTxId: payment.flutterwaveTxId,
+          subscriptionEndDate: pendingUser.subscriptionEndDate
+        });
+        console.log(`[FULFILL] Renewal admin notification sent for ${payment.email}`);
+      } catch (emailErr) {
+        console.error(`[FULFILL] Failed to send renewal admin notification for ${payment.email}:`, emailErr.message);
+      }
+    }
+
+    return;
+  }
+
+  if (pendingUser) {
+    // Update existing pending record with fresh OTP
+    pendingUser.emailVerificationCode = hashedOtp;
+    pendingUser.emailVerificationExpire = otpExpiry;
+    pendingUser.emailVerified = false;
+    // Stash payment + IP info for when OTP verifies
+    pendingUser.paymentStatus = 'captured';
+    pendingUser.paymentRefCode = payment.txRef;
+    pendingUser.paymentConfirmedAt = new Date();
+    pendingUser.flutterwaveTxId = payment.flutterwaveTxId; // legacy field — provider tx id
+    pendingUser.ipCountry = payment.ipCountry;
+    pendingUser.countryBucket = payment.bucket;
+    pendingUser.package = payment.package;
+    await pendingUser.save();
+  } else {
+    // Create new pending record with random temp password
+    pendingUser = await User.create({
+      email: payment.email,
+      emailVerificationCode: hashedOtp,
+      emailVerificationExpire: otpExpiry,
+      role: 'student',
+      name: 'Pending Verification',
+      password: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10),
+      emailVerified: false,
+      country: 'pending',
+      paymentStatus: 'captured',
+      paymentRefCode: payment.txRef,
+      paymentConfirmedAt: new Date(),
+      flutterwaveTxId: payment.flutterwaveTxId, // legacy field — provider tx id
+      ipCountry: payment.ipCountry,
+      countryBucket: payment.bucket,
+      package: payment.package
+    });
+  }
+
+  // Send OTP email
+  const emailResult = await sendStudentOtpEmail({
+    to: payment.email,
+    name: 'there',
+    otp
+  });
+  if (!emailResult.sent) {
+    console.error(`[FULFILL] Failed to send OTP email to ${payment.email}:`, emailResult);
+  } else {
+    console.log(`[FULFILL] OTP sent to ${payment.email} for txRef ${payment.txRef}`);
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────
 // POST /api/payment/renew
 // ─────────────────────────────────────────────────────────────────────
@@ -318,6 +475,9 @@ exports.initRenewalPayment = async (req, res) => {
       return res.status(500).json({ message: 'Failed to generate unique transaction reference. Please try again.' });
     }
 
+    // Gateway: client may request 'paystack' (US cards) — default flutterwave.
+    const method = normalizeMethod(req.body.method, price.currency);
+
     // Persist Payment record with isRenewal flag
     const payment = await Payment.create({
       txRef,
@@ -330,49 +490,64 @@ exports.initRenewalPayment = async (req, res) => {
       ipBucket: bucket,
       ipAddress: ip,
       status: 'pending',
-      isRenewal: true
+      isRenewal: true,
+      method
     });
 
-    // Call Flutterwave
-    let flutterwaveResult;
+    // Call the chosen gateway
+    let paymentLinkResult;
     try {
-      flutterwaveResult = await flutterwaveService.initPayment({
-        txRef,
-        amount: price.amount,
-        currency: price.currency,
-        email,
-        customerName: student.name,
-        packageLabel: PACKAGES[pkg].label,
-        bucketLabel: BUCKETS[bucket].label,
-        paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account'
-      });
-    } catch (flwErr) {
+      if (method === 'paystack') {
+        paymentLinkResult = await paystackService.initPayment({
+          reference: txRef,
+          amount: price.amount,
+          currency: price.currency,
+          email,
+          customerName: student.name,
+          packageLabel: PACKAGES[pkg].label,
+          bucketLabel: BUCKETS[bucket].label
+        });
+        payment.paystackAuthUrl = paymentLinkResult.paymentLink;
+      } else {
+        paymentLinkResult = await flutterwaveService.initPayment({
+          txRef,
+          amount: price.amount,
+          currency: price.currency,
+          email,
+          customerName: student.name,
+          packageLabel: PACKAGES[pkg].label,
+          bucketLabel: BUCKETS[bucket].label,
+          paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account'
+        });
+        payment.flutterwavePaymentLink = paymentLinkResult.paymentLink;
+      }
+    } catch (gwErr) {
       payment.status = 'failed';
       payment.failedAt = new Date();
       payment.webhookPayloads = payment.webhookPayloads || [];
       payment.webhookPayloads.push({
         receivedAt: new Date(),
-        payload: { error: flwErr.message }
+        payload: { error: gwErr.message, method }
       });
       await payment.save();
-      console.error('[RENEWAL INIT] Flutterwave call failed:', flwErr.message);
+      console.error(`[RENEWAL INIT] ${method} call failed:`, gwErr.message);
       return res.status(502).json({
-        message: 'Failed to initialize payment with Flutterwave.',
-        hint: 'Ensure FLW_SECRET_KEY env var is set on the server.',
-        error: flwErr.message
+        message: `Failed to initialize payment with ${method === 'paystack' ? 'Paystack' : 'Flutterwave'}.`,
+        hint: method === 'paystack' ? 'Ensure PAYSTACK_SECRET_KEY env var is set on the server.' : 'Ensure FLW_SECRET_KEY env var is set on the server.',
+        error: gwErr.message
       });
     }
 
-    payment.flutterwavePaymentLink = flutterwaveResult.paymentLink;
     await payment.save();
 
     console.log(
-      `[RENEWAL INIT] email=${email} | bucket=${bucket} | pkg=${pkg} | ` +
+      `[RENEWAL INIT] email=${email} | bucket=${bucket} | pkg=${pkg} | method=${method} | ` +
       `amount=${formatPrice(price)} | txRef=${txRef} | ipCountry=${ipCountry || 'unknown'} (${ipSource})`
     );
 
     res.json({
-      paymentLink: flutterwaveResult.paymentLink,
+      paymentLink: paymentLinkResult.paymentLink,
+      method,
       txRef,
       amount: price.amount,
       currency: price.currency,
@@ -437,6 +612,9 @@ exports.initPayment = async (req, res) => {
       return res.status(500).json({ message: 'Failed to generate unique transaction reference. Please try again.' });
     }
 
+    // Gateway: client may request 'paystack' (US cards) — default flutterwave.
+    const method = normalizeMethod(req.body.method, price.currency);
+
     // Persist Payment record (status=pending)
     const payment = await Payment.create({
       txRef,
@@ -448,49 +626,64 @@ exports.initPayment = async (req, res) => {
       ipCountry,
       ipBucket: bucket,
       ipAddress: ip,
-      status: 'pending'
+      status: 'pending',
+      method
     });
 
-    // Call Flutterwave
-    let flutterwaveResult;
+    // Call the chosen gateway
+    let paymentLinkResult;
     try {
-      flutterwaveResult = await flutterwaveService.initPayment({
-        txRef,
-        amount: price.amount,
-        currency: price.currency,
-        email,
-        customerName: name,
-        packageLabel: PACKAGES[pkg].label,
-        bucketLabel: BUCKETS[bucket].label,
-        paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account'
-      });
-    } catch (flwErr) {
+      if (method === 'paystack') {
+        paymentLinkResult = await paystackService.initPayment({
+          reference: txRef,
+          amount: price.amount,
+          currency: price.currency,
+          email,
+          customerName: name,
+          packageLabel: PACKAGES[pkg].label,
+          bucketLabel: BUCKETS[bucket].label
+        });
+        payment.paystackAuthUrl = paymentLinkResult.paymentLink;
+      } else {
+        paymentLinkResult = await flutterwaveService.initPayment({
+          txRef,
+          amount: price.amount,
+          currency: price.currency,
+          email,
+          customerName: name,
+          packageLabel: PACKAGES[pkg].label,
+          bucketLabel: BUCKETS[bucket].label,
+          paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account'
+        });
+        payment.flutterwavePaymentLink = paymentLinkResult.paymentLink;
+      }
+    } catch (gwErr) {
       payment.status = 'failed';
       payment.failedAt = new Date();
       payment.webhookPayloads = payment.webhookPayloads || [];
       payment.webhookPayloads.push({
         receivedAt: new Date(),
-        payload: { error: flwErr.message }
+        payload: { error: gwErr.message, method }
       });
       await payment.save();
-      console.error('[PAYMENT INIT] Flutterwave call failed:', flwErr.message);
+      console.error(`[PAYMENT INIT] ${method} call failed:`, gwErr.message);
       return res.status(502).json({
-        message: 'Failed to initialize payment with Flutterwave.',
-        hint: 'Ensure FLW_SECRET_KEY env var is set on the server.',
-        error: flwErr.message
+        message: `Failed to initialize payment with ${method === 'paystack' ? 'Paystack' : 'Flutterwave'}.`,
+        hint: method === 'paystack' ? 'Ensure PAYSTACK_SECRET_KEY env var is set on the server.' : 'Ensure FLW_SECRET_KEY env var is set on the server.',
+        error: gwErr.message
       });
     }
 
-    payment.flutterwavePaymentLink = flutterwaveResult.paymentLink;
     await payment.save();
 
     console.log(
-      `[PAYMENT INIT] email=${email} | bucket=${bucket} | pkg=${pkg} | ` +
+      `[PAYMENT INIT] email=${email} | bucket=${bucket} | pkg=${pkg} | method=${method} | ` +
       `amount=${formatPrice(price)} | txRef=${txRef} | ipCountry=${ipCountry || 'unknown'} (${ipSource})`
     );
 
     res.json({
-      paymentLink: flutterwaveResult.paymentLink,
+      paymentLink: paymentLinkResult.paymentLink,
+      method,
       txRef,
       amount: price.amount,
       currency: price.currency,
@@ -598,123 +791,8 @@ exports.flutterwaveWebhook = async (req, res) => {
         return;
       }
 
-      // ── Mark captured ──
-      payment.status = 'captured';
-      payment.flutterwaveTxId = String(verifiedTxId || txId);
-      payment.capturedAt = new Date();
-      await payment.save();
-
-      console.log(
-        `[WEBHOOK] Payment captured: txRef=${payment.txRef} | email=${payment.email} | ` +
-        `${payment.amount} ${payment.currency} | flwTxId=${payment.flutterwaveTxId}`
-      );
-
-      // ── Send OTP email ──
-      if (!isEmailConfigured()) {
-        console.warn('[WEBHOOK] Email not configured — OTP not sent. Payment is captured but user cannot complete verification.');
-        return;
-      }
-
-      const otp = String(Math.floor(100000 + Math.random() * 900000));
-      const hashedOtp = await bcrypt.hash(otp, 10);
-      const otpExpiry = Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000;
-
-      // Find or create pending verification user
-      let pendingUser = await User.findOne({ email: emailExactRegex(payment.email) });
-      if (pendingUser && pendingUser.role === 'student' && pendingUser.emailVerified) {
-        // Already verified — treat as renewal
-        console.warn(`[WEBHOOK] User ${payment.email} already verified — treating as renewal`);
-        pendingUser.paymentStatus = 'captured';
-        pendingUser.paymentRefCode = payment.txRef;
-        pendingUser.paymentConfirmedAt = new Date();
-        pendingUser.flutterwaveTxId = payment.flutterwaveTxId;
-        // Reactivate + extend subscription
-        pendingUser.status = 'active';
-        pendingUser.subscriptionStartDate = new Date();
-        pendingUser.subscriptionEndDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-        pendingUser.subscriptionExpiredAt = null;
-        // Update package if they upgraded/downgraded
-        pendingUser.package = payment.package;
-        pendingUser.countryBucket = payment.bucket;
-        await pendingUser.save();
-        payment.userId = pendingUser._id;
-        await payment.save();
-
-        // Send admin notification for renewal payment
-        if (isEmailConfigured()) {
-          try {
-            const packageLabel = payment.package === 'general_plus_one'
-              ? 'General Class Plus a Personal Tutor'
-              : 'General Class';
-            await sendRenewalPaymentAdminEmail({
-              to: process.env.NCLEX_KEYS_ADMIN_EMAIL || process.env.MAIL_FROM || 'admin@nclexkeysintl.com',
-              studentName: pendingUser.name,
-              studentEmail: pendingUser.email,
-              studentPhone: pendingUser.phone,
-              package: payment.package,
-              packageLabel,
-              amount: payment.amount,
-              currency: payment.currency,
-              bucketLabel: payment.bucket,
-              txRef: payment.txRef,
-              flutterwaveTxId: payment.flutterwaveTxId,
-              subscriptionEndDate: pendingUser.subscriptionEndDate
-            });
-            console.log(`[WEBHOOK] Renewal admin notification sent for ${payment.email}`);
-          } catch (emailErr) {
-            console.error(`[WEBHOOK] Failed to send renewal admin notification for ${payment.email}:`, emailErr.message);
-          }
-        }
-
-        return;
-      }
-
-      if (pendingUser) {
-        // Update existing pending record with fresh OTP
-        pendingUser.emailVerificationCode = hashedOtp;
-        pendingUser.emailVerificationExpire = otpExpiry;
-        pendingUser.emailVerified = false;
-        // Stash payment + IP info for when OTP verifies
-        pendingUser.paymentStatus = 'captured';
-        pendingUser.paymentRefCode = payment.txRef;
-        pendingUser.paymentConfirmedAt = new Date();
-        pendingUser.flutterwaveTxId = payment.flutterwaveTxId;
-        pendingUser.ipCountry = payment.ipCountry;
-        pendingUser.countryBucket = payment.bucket;
-        pendingUser.package = payment.package;
-        await pendingUser.save();
-      } else {
-        // Create new pending record with random temp password
-        pendingUser = await User.create({
-          email: payment.email,
-          emailVerificationCode: hashedOtp,
-          emailVerificationExpire: otpExpiry,
-          role: 'student',
-          name: 'Pending Verification',
-          password: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10),
-          emailVerified: false,
-          country: 'pending',
-          paymentStatus: 'captured',
-          paymentRefCode: payment.txRef,
-          paymentConfirmedAt: new Date(),
-          flutterwaveTxId: payment.flutterwaveTxId,
-          ipCountry: payment.ipCountry,
-          countryBucket: payment.bucket,
-          package: payment.package
-        });
-      }
-
-      // Send OTP email
-      const emailResult = await sendStudentOtpEmail({
-        to: payment.email,
-        name: 'there',
-        otp
-      });
-      if (!emailResult.sent) {
-        console.error(`[WEBHOOK] Failed to send OTP email to ${payment.email}:`, emailResult);
-      } else {
-        console.log(`[WEBHOOK] OTP sent to ${payment.email} for txRef ${txRef}`);
-      }
+      // ── Captured + fulfillment (renewal / signup OTP) — shared with Paystack ──
+      await fulfillCapturedPayment(payment, verifiedTxId || txId);
     } else {
       // Cancelled or failed
       payment.status = status === 'cancelled' ? 'cancelled' : 'failed';
@@ -724,6 +802,116 @@ exports.flutterwaveWebhook = async (req, res) => {
     }
   } catch (error) {
     console.error('[WEBHOOK] Processing error:', error);
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────
+// POST /api/payment/paystack-webhook
+// ---------------------------------------------------------------------
+// Paystack → server. Signed with HMAC-SHA512 over the RAW body using
+// PAYSTACK_SECRET_KEY (header: x-paystack-signature) — see
+// paystackService.verifyWebhookSignature. server.js stores the raw body
+// on req.rawBody via the express.json verify callback.
+//
+// Flow mirrors flutterwaveWebhook: ack fast → process async →
+// re-verify via API (anti-spoof) → amount/currency sanity → shared
+// fulfillCapturedPayment (renewal activation / signup OTP email).
+// ─────────────────────────────────────────────────────────────────────
+exports.paystackWebhook = async (req, res) => {
+  // Step 1: verify the webhook signature (HMAC-SHA512 of raw body)
+  let signatureValid = false;
+  try {
+    signatureValid = paystackService.verifyWebhookSignature(
+      req.rawBody,
+      req.headers['x-paystack-signature']
+    );
+  } catch (e) {
+    console.error('[PS-WEBHOOK] Signature verify error:', e.message);
+  }
+
+  if (!signatureValid) {
+    console.warn('[PS-WEBHOOK] Invalid signature — rejecting (x-paystack-signature mismatch)');
+    return res.status(401).json({ message: 'Invalid signature' });
+  }
+
+  // Acknowledge to Paystack immediately so they don't retry
+  res.status(200).json({ status: 'ok' });
+
+  // Process the event asynchronously (after acknowledging)
+  try {
+    const { event, data } = req.body || {};
+
+    if (event !== 'charge.success') {
+      // charge.success is the only event we act on; others are informational
+      console.log(`[PS-WEBHOOK] Ignoring event: ${event}`);
+      return;
+    }
+
+    const reference = data?.reference; // === our txRef (we passed it at initialize)
+    const psTxId = data?.id;
+
+    if (!reference) {
+      console.warn('[PS-WEBHOOK] No reference in payload');
+      return;
+    }
+
+    const payment = await Payment.findOne({ txRef: reference });
+    if (!payment) {
+      console.warn(`[PS-WEBHOOK] No payment found for reference=${reference}`);
+      return;
+    }
+
+    // Idempotency: Paystack may re-deliver — never double-fulfill
+    if (payment.status === 'captured') {
+      console.log(`[PS-WEBHOOK] Payment ${reference} already captured — skipping`);
+      return;
+    }
+
+    // Append webhook payload for audit (saved immediately so even a failed
+    // verify leaves the payload on record)
+    payment.webhookPayloads = payment.webhookPayloads || [];
+    payment.webhookPayloads.push({ receivedAt: new Date(), payload: req.body });
+    await payment.save();
+
+    // Re-verify via /transaction/verify (Paystack's recommended anti-spoof step)
+    let verified;
+    try {
+      verified = await paystackService.verifyTransaction(reference);
+    } catch (verifyErr) {
+      console.error('[PS-WEBHOOK] Verify call failed:', verifyErr.message);
+      // Fail-closed — don't mark captured (Paystack will retry the webhook)
+      return;
+    }
+
+    if (!verified || verified.status !== 'successful') {
+      console.warn(
+        `[PS-WEBHOOK] Verify returned status=${verified ? verified.status : 'not-found'} (webhook said success) — NOT marking captured`
+      );
+      payment.status = 'failed';
+      payment.failedAt = new Date();
+      await payment.save();
+      return;
+    }
+
+    // Sanity check: amount + currency must match what we initiated
+    if (
+      Number(verified.amount) !== Number(payment.amount) ||
+      String(verified.currency).toUpperCase() !== String(payment.currency).toUpperCase()
+    ) {
+      console.error(
+        `[PS-WEBHOOK] Amount/currency mismatch! Initiated ${payment.amount} ${payment.currency}, ` +
+        `received ${verified.amount} ${verified.currency}`
+      );
+      payment.status = 'failed';
+      payment.failedAt = new Date();
+      await payment.save();
+      return;
+    }
+
+    // ── Captured + fulfillment (renewal / signup OTP) — shared with Flutterwave ──
+    await fulfillCapturedPayment(payment, verified.txId || psTxId);
+  } catch (error) {
+    console.error('[PS-WEBHOOK] Processing error:', error);
   }
 };
 
@@ -755,6 +943,59 @@ exports.getPaymentStatus = async (req, res) => {
 
     if (shouldVerifyNow) {
       _proactiveVerifyAttempted.add(txRef);
+
+      // ═══ Paystack branch: verify by reference (reference === txRef) ═══
+      if (payment.method === 'paystack') {
+        console.log(`[STATUS] Proactively verifying ${txRef} via Paystack (reference lookup)`);
+        try {
+          const lookup = await paystackService.verifyTransaction(txRef);
+
+          if (lookup && lookup.status === 'successful' &&
+              Number(lookup.amount) === Number(payment.amount) &&
+              String(lookup.currency).toUpperCase() === String(payment.currency).toUpperCase()) {
+            // Mark captured atomically (webhook may also race to do this)
+            const claim = await Payment.updateOne(
+              { txRef, status: 'pending' },
+              {
+                $set: {
+                  status: 'captured',
+                  paystackTxId: String(lookup.txId || ''),
+                  flutterwaveTxId: String(lookup.txId || ''), // legacy audit field — provider tx id
+                  capturedAt: new Date()
+                }
+              }
+            );
+            if (claim.nModified > 0 || claim.modifiedCount > 0) {
+              console.log(`[STATUS] Proactively captured Paystack payment ${txRef}`);
+              // Shared fulfillment (renewal / signup OTP) — needs the live doc
+              const doc = await Payment.findOne({ txRef });
+              await fulfillCapturedPayment(doc, lookup.txId);
+            }
+          } else if (lookup && lookup.status === 'failed') {
+            await Payment.updateOne(
+              { txRef, status: 'pending' },
+              { $set: { status: 'failed', failedAt: new Date() } }
+            );
+          }
+          // lookup null / abandoned / ongoing → still pending, keep polling
+        } catch (verifyErr) {
+          console.warn(`[STATUS] Paystack proactive verify failed for ${txRef}:`, verifyErr.message);
+        }
+        const updatedPs = await Payment.findOne({ txRef }).lean();
+        return res.json({
+          txRef: updatedPs.txRef,
+          status: updatedPs.status,
+          email: updatedPs.email,
+          amount: updatedPs.amount,
+          currency: updatedPs.currency,
+          bucket: updatedPs.bucket,
+          package: updatedPs.package,
+          method: updatedPs.method,
+          capturedAt: updatedPs.capturedAt
+        });
+      }
+
+      // ═══ Flutterwave branch (existing behavior) ═══
       const txIdToVerify = clientFlwTxId || payment.flutterwaveTxId;
       console.log(
         `[STATUS] Proactively verifying ${txRef}` +

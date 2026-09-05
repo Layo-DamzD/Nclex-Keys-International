@@ -21,6 +21,13 @@ const StudentRenewal = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const clientCountryRef = useRef(null);
+  // ── Payment gateway selection ──
+  // US-detected users are auto-routed to Paystack (Flutterwave declines US cards);
+  // everyone else defaults to Flutterwave. User can override below.
+  const [payMethodOverride, setPayMethodOverride] = useState(null); // null = auto
+  const paystackAvailable = priceQuote && priceQuote.currency !== 'GBP';
+  const effectivePayMethod = payMethodOverride
+    || (priceQuote?.ipCountry === 'US' && paystackAvailable ? 'paystack' : 'flutterwave');
 
   // Detect user's country via ipinfo.io (same approach as signup)
   useEffect(() => {
@@ -71,7 +78,8 @@ const StudentRenewal = () => {
       const response = await axios.post('/api/payment/renew', {
         email,
         package: selectedPackage,
-        detected_country: clientCountryRef.current || undefined
+        detected_country: clientCountryRef.current || undefined,
+        method: effectivePayMethod
       });
 
       const { paymentLink } = response.data;
@@ -174,6 +182,48 @@ const StudentRenewal = () => {
               </div>
             ) : null}
 
+            {/* Gateway choice */}
+            {priceQuote && paystackAvailable && (
+              <div className="mb-3">
+                <div className="text-center mb-2 small text-muted">Choose payment method:</div>
+                <div className="d-flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPayMethodOverride('flutterwave')}
+                    className="btn flex-fill py-2"
+                    style={{
+                      fontSize: '0.82rem', fontWeight: 600,
+                      border: effectivePayMethod === 'flutterwave' ? '2px solid #4f46e5' : '2px solid #e2e8f0',
+                      background: effectivePayMethod === 'flutterwave' ? '#eef2ff' : '#ffffff',
+                      color: effectivePayMethod === 'flutterwave' ? '#4f46e5' : '#475569',
+                      borderRadius: '8px'
+                    }}
+                  >
+                    Flutterwave
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPayMethodOverride('paystack')}
+                    className="btn flex-fill py-2"
+                    style={{
+                      fontSize: '0.82rem', fontWeight: 600,
+                      border: effectivePayMethod === 'paystack' ? '2px solid #0ea5e9' : '2px solid #e2e8f0',
+                      background: effectivePayMethod === 'paystack' ? '#e0f2fe' : '#ffffff',
+                      color: effectivePayMethod === 'paystack' ? '#0369a1' : '#475569',
+                      borderRadius: '8px'
+                    }}
+                  >
+                    Paystack{priceQuote?.ipCountry === 'US' ? ' (US cards \u2713)' : ''}
+                  </button>
+                </div>
+                {effectivePayMethod === 'paystack' && (
+                  <div className="text-center mt-2" style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                    Accepts international &amp; US-issued cards.
+                  </div>
+                )}
+              </div>
+            )}
+
             <button
               type="submit"
               className="btn lamp-login-submit-btn w-100 py-3 fw-bold mt-3"
@@ -183,7 +233,7 @@ const StudentRenewal = () => {
                 {loading ? (
                   <><i className="fas fa-spinner fa-spin me-2" /> Processing payment...</>
                 ) : (
-                  <><i className="fas fa-lock me-2" /> Pay {priceQuote?.formattedPrice || ''}</>
+                  <><i className="fas fa-lock me-2" /> Pay {priceQuote?.formattedPrice || ''} {effectivePayMethod === 'paystack' ? 'with Paystack' : ''}</>
                 )}
               </span>
             </button>

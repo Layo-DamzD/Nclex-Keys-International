@@ -769,10 +769,23 @@ connectDB().then(async () => {
                 const removeFn = pickRandom(removedMessages);
                 await bot.sendMessage(GROUP_CHAT_ID, removeFn(user.name || 'Student'));
 
+                // DM the student so they KNOW they were removed (group posts
+                // scroll away fast; the DM is the reliable notification).
+                try {
+                  await bot.sendMessage(link.telegramUserId,
+                    `Hi ${user.name || 'there'}, your NCLEX Keys International Institute subscription is currently inactive.\n\n` +
+                    `You've been removed from the group. Renew at nclexkeysintl.com and you'll be re-added automatically right away! 💪`
+                  );
+                } catch (dmErr) { /* can't DM — fine */ }
+
                 removedCount++;
                 console.log(`[SYNC] Removed ${user.name} (${user.email}) — expired`);
               } catch (err) {
                 errors.push(`Remove ${user.name}: ${err.message}`);
+                // Tell the admin when a kick fails (e.g. missing ban rights in
+                // the group) — otherwise this fails silently and "the bot did
+                // not remove me" confusion follows.
+                await notifyAdmin(bot, `⚠️ Could not remove ${user.name} (${user.email}) from the group:\n${err.message}\n\nCheck that the bot is an ADMIN with "Ban users" rights in GROUP_CHAT_ID.`);
               }
             }
           }
