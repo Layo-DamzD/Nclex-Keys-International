@@ -7,6 +7,7 @@ const { connectDB } = require('./services/db');
 const TelegramLink = require('./models/TelegramLink');
 const PendingMember = require('./models/PendingMember');
 const TelegramLinkToken = require('./models/TelegramLinkToken');
+const AnnounceState = require('./models/AnnounceState');
 const User = require('./models/User');
 const {
   morningMessages,
@@ -15,13 +16,19 @@ const {
   welcomeMessages,
   removedMessages,
   welcomeBackMessages,
+  groupAddedAnnouncement,
+  announceConnectedDM,
+  announceNotConnectedDM,
 } = require('./data/messages');
 
 // ── Config ──
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const GROUP_CHAT_ID = process.env.GROUP_CHAT_ID;
 const MORNING_HOUR_WAT = parseInt(process.env.MORNING_HOUR_WAT, 10) || 8;
-const SYNC_INTERVAL_MINUTES = parseInt(process.env.SYNC_INTERVAL_MINUTES, 10) || 30;
+// Status watcher: how often the bot re-checks every linked student's DB status.
+// Kicks deactivated/expired accounts and re-adds reactivated ones at this pace.
+const STATUS_WATCH_SECONDS = parseInt(process.env.STATUS_WATCH_SECONDS, 10) || 60;
+const ANNOUNCE_COOLDOWN_HOURS = parseInt(process.env.ANNOUNCE_COOLDOWN_HOURS, 10) || 12;
 const ADMIN_TELEGRAM_ID = process.env.ADMIN_TELEGRAM_ID;
 const LINK_DEADLINE_HOURS = 24;
 const TZ = 'Africa/Lagos'; // pinned so crons never depend on the server's clock
@@ -106,6 +113,100 @@ async function persistPendingRemove(tgUserId) {
 
 function isMemberInGroup(chatMember) {
   return ['creator', 'administrator', 'member', 'restricted'].includes(chatMember.status);
+}
+
+// ════════════════════════════════════════
+// GROUP ARRIVAL ANNOUNCEMENT — when the bot is added to the main group it
+// tells EVERYONE what they must do: a post in the group + a DM blast to
+// every student the bot knows (connected → "all set", not connected →
+// "kindly connect NOW" with a one-tap button). DB-backed cooldown so
+// re-adding the bot or redeploying never spams the group or the DMs.
+// ════════════════════════════════════════
+async function shouldAnnounce(chatId) {
+  try {
+    const state = await AnnounceState.findOne({ chatId: String(chatId) }).lean();
+    if (!state || !state.lastAnnouncedAt) return true;
+    return (Date.now() - new Date(state.lastAnnouncedAt).getTime()) > ANNOUNCE_COOLDOWN_HOURS * 60 * 60 * 1000;
+  } catch (e) {
+    console.error('[ANNOUNCE] Cooldown check failed:', e.message);
+    return true; // fail open — better to announce than stay silent
+  }
+}
+
+async function markAnnounced(chatId) {
+  try {
+    await AnnounceState.findOneAndUpdate(
+      { chatId: String(chatId) },
+      { lastAnnouncedAt: new Date() },
+      { upsert: true }
+    );
+  } catch (e) {
+    console.error('[ANNOUNCE] Failed to save cooldown:', e.message);
+  }
+}
+
+// DMs every student the bot knows. Returns a human summary for the admin.
+async function dmBlast(textForConnected, textForPending, pendingButton) {
+  let connected = 0, connectedSent = 0, pending = 0, pendingSent = 0, failed = 0;
+
+  const links = await TelegramLink.find({}).select('telegramUserId name').lean();
+  for (const l of links) {
+    connected++;
+    try {
+      await bot.sendMessage(l.telegramUserId, textForConnected(l.name || 'Student'));
+      connectedSent++;
+    } catch (e) { failed++; }
+  }
+
+  const pend = await PendingMember.find({}).select('telegramUserId telegramUsername').lean();
+  for (const p of pend) {
+    // They may have linked between snapshot and blast — skip those
+    const alreadyLinked = await TelegramLink.exists({ telegramUserId: p.telegramUserId });
+    if (alreadyLinked) continue;
+    pending++;
+    try {
+      await bot.sendMessage(p.telegramUserId, textForPending(p.telegramUsername || 'Student'), pendingButton);
+      pendingSent++;
+    } catch (e) { failed++; }
+  }
+
+  return `connected students: ${connectedSent}/${connected} delivered, ` +
+    `not-yet-connected: ${pendingSent}/${pending} delivered, ` +
+    `undeliverable: ${failed} (never pressed Start or blocked the bot — the group post covers them).`;
+}
+
+async function announceBotArrival(chat, { force = false } = {}) {
+  const chatId = chat.id;
+  if (!force && !(await shouldAnnounce(chatId))) {
+    console.log(`[ANNOUNCE] Cooldown active for chat ${chatId} — skipped`);
+    return;
+  }
+  // Mark FIRST so two simultaneous events (my_chat_member + new_chat_members)
+  // can't both pass the cooldown check and double-post.
+  await markAnnounced(chatId);
+  try {
+    // 1. Post in the group itself
+    await bot.sendMessage(chatId, groupAddedAnnouncement(LINK_DEADLINE_HOURS), connectButton());
+    console.log(`[ANNOUNCE] Group post sent to chat ${chatId} (${chat.title || 'group'})`);
+
+    // 2. DM blast to every known student — ONLY for the configured main group,
+    //    not for random test groups the bot may get added to.
+    if (String(chatId) === String(GROUP_CHAT_ID)) {
+      const summary = await dmBlast(
+        (n) => announceConnectedDM(n),
+        (n) => announceNotConnectedDM(n, LINK_DEADLINE_HOURS),
+        connectButton()
+      );
+      console.log('[ANNOUNCE]', summary);
+      await notifyAdmin(bot, `📢 Bot announced in the MAIN group (${chat.title || chatId}).\n${summary}`);
+    } else {
+      await notifyAdmin(bot, `🤖 Bot was added to group "${chat.title || 'unnamed'}" (${chatId}).\n` +
+        `If this is your new MAIN student group: set GROUP_CHAT_ID to ${chatId} in Render and redeploy — the arrival announcement + student DM blast will follow automatically.`);
+    }
+  } catch (e) {
+    console.error('[ANNOUNCE] Failed:', e.message);
+    await notifyAdmin(bot, `Announcement in chat ${chatId} failed: ${e.message}`);
+  }
 }
 
 // ════════════════════════════════════════
@@ -383,14 +484,8 @@ connectDB().then(async () => {
     const newMembers = msg.new_chat_members;
     for (const member of newMembers) {
       if (member.id === bot.botId) {
-        await bot.sendMessage(GROUP_CHAT_ID,
-          '🤖 NCLEX Keys International Institute Bot is now active! 🎉\n\n' +
-          '☀️ Daily motivation at ' + MORNING_HOUR_WAT + ':00 AM WAT\n' +
-          '👤 New here? Tap the CONNECT button below to link your student account (10 seconds, no typing!)\n' +
-          '⏰ Students must connect within ' + LINK_DEADLINE_HOURS + 'h of joining or get removed.\n' +
-          '🔄 Expired subscriptions are auto-removed; renewals are auto-added back.',
-          connectButton()
-        );
+        // Bot itself was just added — announce to the whole group + DM blast
+        await announceBotArrival(msg.chat);
         continue;
       }
 
@@ -483,6 +578,26 @@ connectDB().then(async () => {
 
   console.log('[WELCOME] Listening for new members (compulsory linking enabled)...');
 
+  // ── my_chat_member: fires when the BOT'S OWN membership changes. More
+  // reliable than new_chat_members (which needs a visible service message).
+  // Covers: bot added to a group → full arrival announcement. ──
+  bot.on('my_chat_member', async (upd) => {
+    try {
+      const chat = upd.my_chat_member.chat;
+      if (!['group', 'supergroup'].includes(chat.type)) return;
+      const oldStatus = upd.my_chat_member.old_chat_member.status;
+      const newStatus = upd.my_chat_member.new_chat_member.status;
+      const becameMember = ['member', 'administrator'].includes(newStatus) && ['left', 'kicked'].includes(oldStatus);
+      if (!becameMember) return;
+      console.log(`[ANNOUNCE] Bot became ${newStatus} in chat ${chat.id} (${chat.title || 'group'})`);
+      await announceBotArrival(chat);
+    } catch (e) {
+      console.error('[ANNOUNCE] my_chat_member handler failed:', e.message);
+    }
+  });
+
+  console.log('[ANNOUNCE] Listening for bot-added-to-group events...');
+
   // ── Pending member deadline checker (every 5 minutes) ──
   cron.schedule('*/5 * * * *', async () => {
     const now = new Date();
@@ -563,8 +678,8 @@ connectDB().then(async () => {
   // ════════════════════════════════════════
   // FEATURE 3 & 4: Subscription Sync
   // ════════════════════════════════════════
-  async function syncSubscriptions() {
-    console.log('[SYNC] Starting subscription sync...');
+  async function syncSubscriptions(fast = false) {
+    console.log(`[SYNC] Starting subscription sync${fast ? ' (fast watch)' : ''}...`);
     let removedCount = 0;
     let addedBackCount = 0;
     let errors = [];
@@ -679,7 +794,9 @@ connectDB().then(async () => {
           }
 
           // Update sync timestamp
-          if (!isExpired && !link.wasRemoved) {
+          // (skipped in fast mode — the watcher runs every minute and this
+          // would mean a DB write for every active student every minute)
+          if (!fast && !isExpired && !link.wasRemoved) {
             link.lastSyncAt = new Date();
             await link.save();
           }
@@ -704,8 +821,30 @@ connectDB().then(async () => {
   }
 
   await syncSubscriptions();
-  cron.schedule(`*/${SYNC_INTERVAL_MINUTES} * * * *`, async () => { await syncSubscriptions(); }, { scheduled: true, timezone: TZ });
-  console.log(`[SYNC] Running every ${SYNC_INTERVAL_MINUTES} minutes`);
+
+  // ── FAST STATUS WATCHER ──
+  // Admin deactivations used to wait up to SYNC_INTERVAL (30 min) before the
+  // sync noticed — it looked like "the bot didn't kick them". Now the sync
+  // runs every minute (fast mode: no per-link bookkeeping writes, DB-cheap),
+  // so deactivated/expired students are removed in ~1 minute, and reactivated
+  // students are unbanned + invited back in ~1 minute too.
+  const WATCH_MINUTES = Math.max(1, Math.ceil(STATUS_WATCH_SECONDS / 60));
+  cron.schedule(`*/${WATCH_MINUTES} * * * *`, async () => { await syncSubscriptions(true); }, { scheduled: true, timezone: TZ });
+  console.log(`[SYNC] Status watcher running every ${WATCH_MINUTES} minute(s) — deactivations kick, reactivations re-add`);
+
+  // ── Boot-time arrival check ──
+  // If the bot is ALREADY inside the configured group (e.g. GROUP_CHAT_ID was
+  // switched to the main group after the bot was added), make sure everyone
+  // still gets the arrival announcement. The DB cooldown stops spam.
+  setTimeout(async () => {
+    try {
+      const me = await bot.getMe();
+      const m = await bot.getChatMember(GROUP_CHAT_ID, me.id);
+      if (isMemberInGroup(m)) {
+        await announceBotArrival({ id: GROUP_CHAT_ID, title: 'main group' });
+      }
+    } catch (e) { /* bot not in the group (yet) — nothing to announce */ }
+  }, 15000);
 
   // ════════════════════════════════════════
   // COMMAND: /link — Link Telegram to NCLEX account
@@ -895,6 +1034,40 @@ connectDB().then(async () => {
   });
 
   console.log('[CMD] /sync and /pending registered (admin only)');
+
+  // ════════════════════════════════════════
+  // COMMAND: /announce — Admin broadcast to ALL known students + group
+  // Usage: /announce <message>  (send to the bot, private chat recommended)
+  // ════════════════════════════════════════
+  bot.onText(/\/announce(?:\s+([\s\S]+))?/, async (msg, match) => {
+    if (!ADMIN_TELEGRAM_ID || msg.from.id !== Number(ADMIN_TELEGRAM_ID)) return;
+    const text = (match && match[1] ? match[1] : '').trim();
+    if (!text) {
+      return bot.sendMessage(msg.chat.id,
+        '📣 Usage:\n\n/announce Kindly link your account before Friday\n\n' +
+        'It DMs EVERY student the bot knows (connected + not-yet-connected) and posts the message in the main group.'
+      );
+    }
+    await bot.sendMessage(msg.chat.id, '📣 Broadcasting to all known students...');
+    let summary;
+    try {
+      summary = await dmBlast(
+        (n) => `📢 ANNOUNCEMENT — NCLEX Keys International Institute\n\n${text}\n\n(You're receiving this because your account is connected. Send /status anytime.)`,
+        (n) => `📢 ANNOUNCEMENT — NCLEX Keys International Institute\n\n${text}\n\n⚠️ Your account is NOT connected yet — kindly connect it now (button below).`,
+        connectButton()
+      );
+    } catch (e) {
+      summary = `Blast failed: ${e.message}`;
+    }
+    try {
+      await bot.sendMessage(GROUP_CHAT_ID, `📢 ANNOUNCEMENT\n\n${text}`);
+    } catch (e) {
+      summary += ' (group post failed — check GROUP_CHAT_ID/bot rights)';
+    }
+    await bot.sendMessage(msg.chat.id, `✅ Broadcast complete. ${summary}`);
+  });
+
+  console.log('[CMD] /announce registered (admin only)');
 
 }).catch((err) => {
   console.error('[FATAL] Failed to start:', err.message);

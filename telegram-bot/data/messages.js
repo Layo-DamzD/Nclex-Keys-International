@@ -129,4 +129,37 @@ const connectStep =
   `/link the SAME email you signed up with on the website\n\n` +
   `💡 Not sure which email? Check your payment receipt or welcome email. 📧`;
 
-module.exports = { morningMessages, officialWelcome, connectStep, welcomeMessages, removedMessages, welcomeBackMessages };
+// Announced IN THE GROUP when the bot is (re)added to it — tells everyone
+// exactly what they must do, per the Institute's request.
+const groupAddedAnnouncement = (deadlineHours) =>
+  `🤖 THE NCLEX KEYS BOT IS NOW ACTIVE IN THIS GROUP! 🎉\n\n` +
+  `📌 WHAT EVERY STUDENT MUST DO NOW:\n\n` +
+  `Connect your student account to this Telegram — it is COMPULSORY.\n\n` +
+  `1️⃣ Tap the button below ⬇️\n` +
+  `2️⃣ The website opens — log in like you normally do\n` +
+  `3️⃣ Tap the green "Join Telegram Group" button on your dashboard\n` +
+  `4️⃣ You're DONE — group access locked in! ✅\n\n` +
+  `⏰ You have ${deadlineHours} hours to connect, or you'll be removed from the group.\n\n` +
+  `❓ Prefer typing? Send /link to this bot with the SAME email you used to sign up on nclexkeysintl.com\n\n` +
+  `☀️ Daily motivation drops every morning.\n🔄 Expired subscriptions are removed automatically — renewals are added right back.\n\n` +
+  `🔑 NCLEX KEYS: UNLOCK YOUR NURSING LICENSE.`;
+
+// DM sent to students ALREADY connected when the bot joins the main group
+const announceConnectedDM = (name) =>
+  `Hi ${name}! 👋\n\n` +
+  `The NCLEX Keys bot is now live in the main group. 🎉\n\n` +
+  `✅ Your account is already connected — nothing to do. You're all set!\n\n` +
+  `See you in the group! 💪🩺`;
+
+// DM sent to students NOT YET connected when the bot joins the main group
+const announceNotConnectedDM = (name, deadlineHours) =>
+  `Hi ${name}! 👋\n\n` +
+  `The NCLEX Keys bot is now live in the main group, and connecting your student account is COMPULSORY.\n\n` +
+  `👇 KINDLY CONNECT YOUR ACCOUNT NOW (10 seconds, no typing):\n\n` +
+  `1️⃣ Tap the button below ⬇️\n` +
+  `2️⃣ Log in on the website\n` +
+  `3️⃣ Tap "Join Telegram Group" — DONE! ✅\n\n` +
+  `⏰ If you were added to the group and don't connect within ${deadlineHours} hours, you'll be removed.\n\n` +
+  `nclexkeysintl.com 💪`;
+
+module.exports = { morningMessages, officialWelcome, connectStep, welcomeMessages, removedMessages, welcomeBackMessages, groupAddedAnnouncement, announceConnectedDM, announceNotConnectedDM };
