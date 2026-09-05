@@ -1983,11 +1983,22 @@ hr {
 }
 
 /* ── Phrase-based highlight (tap sentence / drag select) ── */
+/* Native text selection is DISABLED on purpose: on touch devices a swipe
+   with native selection enabled just scrolls the page and never selects.
+   HighlightQuestionBox implements its own pointer-based drag selection. */
 .hl-phrase-box {
   line-height: 2.1;
-  cursor: text;
-  user-select: text;
-  -webkit-user-select: text;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* vertical scroll still works inside the box; horizontal/diagonal drags
+     come to us as pointer events for word selection */
+  touch-action: pan-y;
+}
+.hl-word-drag {
+  background: #fcd34d !important;
+  border-radius: 3px;
 }
 .hl-sentence {
   cursor: pointer;

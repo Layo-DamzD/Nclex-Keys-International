@@ -3429,14 +3429,23 @@ const getUploadCounts = async (req, res) => {
     ptDaily.forEach((d) => {
       dailyMap[d._id] = (dailyMap[d._id] || 0) + d.count;
     });
+
+    // Per-admin stats map MUST exist before the public-test merge below.
+    // (It was previously declared after this block -> ReferenceError on every
+    // call -> /api/admin/upload-counts 500'd -> Upload Summary + 30-day bar
+    // chart disappeared from Admin Approval.)
+    const perAdminStats = {};
+    const ensureAdminStat = (id) => {
+      if (!perAdminStats[id]) perAdminStats[id] = { today: 0, thisMonth: 0, thisYear: 0, total: 0 };
+      return perAdminStats[id];
+    };
+
     if (ptPerAdmin && ptPerAdmin.length > 0) {
       const ptFacet = ptPerAdmin[0];
       const mergeAdd = (arr, key) => {
         (arr || []).forEach((entry) => {
           if (!entry || entry._id == null) return;
-          const id = String(entry._id);
-          if (!perAdminStats[id]) perAdminStats[id] = { today: 0, thisMonth: 0, thisYear: 0, total: 0 };
-          perAdminStats[id][key] += entry.count;
+          ensureAdminStat(String(entry._id))[key] += entry.count;
         });
       };
       mergeAdd(ptFacet.today, 'today');
@@ -3458,14 +3467,15 @@ const getUploadCounts = async (req, res) => {
       });
     }
 
-    // Build per-admin stats map: { adminId: { today, thisMonth, thisYear, total } }
-    const perAdminStats = {};
+    // Fold the question-bank facet into per-admin stats ON TOP of the
+    // public-test numbers (+= not =, otherwise bank counts would overwrite
+    // the public-test contribution instead of adding to it).
     if (adminBreakdown && adminBreakdown.length > 0) {
       const facet = adminBreakdown[0];
       const mergeFacet = (arr) => {
         (arr || []).forEach((entry) => {
-          const id = String(entry._id);
-          if (!perAdminStats[id]) perAdminStats[id] = { today: 0, thisMonth: 0, thisYear: 0, total: 0 };
+          if (!entry || entry._id == null) return;
+          ensureAdminStat(String(entry._id));
         });
       };
       // Pre-create all entries
@@ -3473,11 +3483,11 @@ const getUploadCounts = async (req, res) => {
       mergeFacet(facet.thisMonth);
       mergeFacet(facet.thisYear);
       mergeFacet(facet.total);
-      // Fill counts
-      (facet.today || []).forEach((e) => { perAdminStats[String(e._id)].today = e.count; });
-      (facet.thisMonth || []).forEach((e) => { perAdminStats[String(e._id)].thisMonth = e.count; });
-      (facet.thisYear || []).forEach((e) => { perAdminStats[String(e._id)].thisYear = e.count; });
-      (facet.total || []).forEach((e) => { perAdminStats[String(e._id)].total = e.count; });
+      // Add counts
+      (facet.today || []).forEach((e) => { if (e && e._id != null) ensureAdminStat(String(e._id)).today += e.count; });
+      (facet.thisMonth || []).forEach((e) => { if (e && e._id != null) ensureAdminStat(String(e._id)).thisMonth += e.count; });
+      (facet.thisYear || []).forEach((e) => { if (e && e._id != null) ensureAdminStat(String(e._id)).thisYear += e.count; });
+      (facet.total || []).forEach((e) => { if (e && e._id != null) ensureAdminStat(String(e._id)).total += e.count; });
     }
 
     res.json({
