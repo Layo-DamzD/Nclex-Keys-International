@@ -133,7 +133,14 @@ const UploadQuestion = () => {
     // Load highlight clickable words data
     setHighlightSelectableWords(Array.isArray(editingQuestion.highlightSelectableWords) ? editingQuestion.highlightSelectableWords : []);
     setHighlightCorrectWords(Array.isArray(editingQuestion.highlightCorrectWords) ? editingQuestion.highlightCorrectWords : []);
-  }, [editingQuestion]);
+
+    // Consume the router state now that the form is populated. Without this,
+    // location.state keeps carrying the question — so if the admin edits a
+    // draft, leaves, and later opens "Upload Question" from the sidebar, the
+    // stale question would silently reopen in edit mode.
+    // (Same-pathname replace, so the unsaved-changes blocker stays quiet.)
+    navigate(location.pathname + location.search, { replace: true, state: null });
+  }, [editingQuestion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (type === 'cloze-dropdown') return;

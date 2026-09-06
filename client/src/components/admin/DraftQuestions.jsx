@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import RationaleContent from '../../utils/RationaleContent';
@@ -10,6 +10,23 @@ const DraftQuestions = () => {
   const [error, setError] = useState('');
   const [previewQuestion, setPreviewQuestion] = useState(null);
   const [previewLoading, setPreviewLoading] = useState(false);
+  // Telegram-style row removal: the card slides out + collapses, then the
+  // list closes the gap — NO full-list reload (the old code refetched every
+  // draft and flashed "Loading draft questions..." after every delete).
+  const [deletingId, setDeletingId] = useState(null);
+  const [publishingId, setPublishingId] = useState(null);
+  const [toast, setToast] = useState(null); // { msg, icon }
+  const toastTimerRef = useRef(null);
+
+  const showToast = (msg, icon = 'fa-check-circle') => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ msg, icon });
+    toastTimerRef.current = setTimeout(() => setToast(null), 2600);
+  };
+
+  useEffect(() => () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+  }, []);
 
   useEffect(() => {
     fetchDrafts();
@@ -67,27 +84,42 @@ const DraftQuestions = () => {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this draft?')) return;
+    // Start the slide-out animation IMMEDIATELY so the row feels responsive,
+    // then remove it locally once the delete confirms — the rest of the list
+    // never unmounts or reloads.
+    setDeletingId(id);
     try {
       const token = sessionStorage.getItem('adminToken');
       await axios.delete(`/api/admin/questions/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      fetchDrafts();
+      setTimeout(() => {
+        setDrafts(prev => prev.filter(d => d._id !== id));
+        setDeletingId(null);
+        showToast('Draft deleted', 'fa-trash-alt');
+      }, 340);
     } catch (err) {
+      setDeletingId(null);
       alert('Failed to delete draft');
     }
   };
 
   const handlePublish = async (question) => {
+    setPublishingId(question._id);
     try {
       const token = sessionStorage.getItem('adminToken');
       const questionData = { ...question, isDraft: false };
       await axios.put(`/api/admin/questions/${question._id}`, questionData, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      alert('Question published successfully!');
-      fetchDrafts();
+      // Published = no longer a draft: animate the row out, no reload
+      setTimeout(() => {
+        setDrafts(prev => prev.filter(d => d._id !== question._id));
+        setPublishingId(null);
+        showToast('Question published', 'fa-paper-plane');
+      }, 340);
     } catch (err) {
+      setPublishingId(null);
       alert('Failed to publish question');
     }
   };
@@ -354,8 +386,33 @@ const DraftQuestions = () => {
         </div>
       ) : (
         <div className="draft-list">
-          {drafts.map((draft) => (
-            <div key={draft._id} className="card mb-3" style={{ border: '1px solid #fcd34d', borderRadius: '12px', background: '#fffbeb' }}>
+          {drafts.map((draft) => {
+            const leaving = deletingId === draft._id || publishingId === draft._id;
+            return (
+            /* Collapse wrapper: animates the row's height to 0 (grid 1fr->0fr)
+               while the card itself slides right + fades — Telegram-style, and
+               the list below closes the gap smoothly instead of reloading. */
+            <div
+              key={draft._id}
+              style={{
+                display: 'grid',
+                gridTemplateRows: leaving ? '0fr' : '1fr',
+                opacity: leaving ? 0 : 1,
+                transition: 'grid-template-rows .32s ease, opacity .26s ease',
+                pointerEvents: leaving ? 'none' : 'auto',
+              }}
+            >
+              <div style={{ overflow: 'hidden', minHeight: 0 }}>
+            <div
+              className="card mb-3"
+              style={{
+                border: '1px solid #fcd34d',
+                borderRadius: '12px',
+                background: '#fffbeb',
+                transform: leaving ? 'translateX(90px)' : 'none',
+                transition: 'transform .3s ease',
+              }}
+            >
               <div className="card-body" style={{ padding: '20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <div style={{ flex: 1 }}>
@@ -392,9 +449,35 @@ const DraftQuestions = () => {
                 </div>
               </div>
             </div>
-          ))}
+              </div>
+            </div>
+            );
+          })}
         </div>
       )}
+
+      {/* Telegram-style action toast */}
+      {toast && (
+        <div
+          style={{
+            position: 'fixed', bottom: '28px', left: '50%', transform: 'translateX(-50%)',
+            background: '#0f172a', color: '#fff', padding: '10px 22px', borderRadius: '999px',
+            display: 'flex', alignItems: 'center', gap: '9px', zIndex: 2000,
+            boxShadow: '0 8px 24px rgba(2,6,23,0.35)', fontSize: '0.9rem', fontWeight: 500,
+            animation: 'draftToastIn .24s ease',
+          }}
+        >
+          <i className={`fas ${toast.icon}`} style={{ color: '#4ade80' }}></i>
+          {toast.msg}
+        </div>
+      )}
+
+      <style>{`
+        @keyframes draftToastIn {
+          from { opacity: 0; transform: translateX(-50%) translateY(14px); }
+          to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+      `}</style>
 
       {/* Preview Modal */}
       {previewQuestion && (

@@ -84,7 +84,13 @@ const AdminDashboard = () => {
     [isMobileViewport]
   );
 
-  // Listen for URL changes to handle case study editing
+  // Listen for URL changes and keep activeSection in sync with ?section=
+  // BUGFIX (draft Edit button dead): this effect used to handle ONLY
+  // case-studies* params, so navigations like DraftQuestions' Edit ->
+  // /admin/dashboard?section=upload updated the URL but the dashboard stayed
+  // on the old section and nothing visibly happened. Now every ?section=
+  // change switches the active section (case-studies keeps its special
+  // edit-id handling).
   useEffect(() => {
     const sectionParam = searchParams.get('section') || 'dashboard';
     if (sectionParam.startsWith('case-studies/edit/')) {
@@ -94,8 +100,11 @@ const AdminDashboard = () => {
     } else if (sectionParam.startsWith('case-studies')) {
       setActiveSection('case-studies');
       setCaseStudyEditId(location?.state?.caseStudyId || null);
+    } else {
+      setActiveSection(sectionParam);
+      setCaseStudyEditId(null);
     }
-  }, [searchParams, location?.state?.caseStudyId]);
+  }, [searchParams, location.state]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60000);
