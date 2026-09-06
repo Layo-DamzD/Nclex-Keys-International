@@ -55,6 +55,34 @@ function classifyPart(part) {
   return { type: 'text', value: part };
 }
 
+// Standard rationale section headings, matched even WITHOUT ** markers
+// (e.g. admin types "Correct option" or "NCLEX KEYS REASONING" as plain text)
+const KNOWN_SECTION_HEADINGS = /^(major concept|correct options?|incorrect options?|correct answer|closest distractor|nclex keys (?:reasoning|rationale)|nclex reasoning|key concepts?|correct|incorrect|rationale|explanation)\s*:?\s*$/i;
+
+/**
+ * isBareSectionHeading — "MAJOR CONCEPT", "Correct option:", "NCLEX KEYS
+ * REASONING" typed on their own line WITHOUT ** markers. Rendered as a bold
+ * heading so the preview keeps the standard section structure.
+ */
+function isBareSectionHeading(text) {
+  const t = String(text || '').trim();
+  if (!t || t.length > 70 || t.includes('**')) return false;
+  if (/^[-*•#>|]/.test(t)) return false; // bullets / numbered / table / heading markers
+  if (KNOWN_SECTION_HEADINGS.test(t)) return true;
+  // ALL-CAPS multi-word lines (e.g. "CLOSEST DISTRACTOR") count as headings too
+  if (/[a-z]/.test(t) || !/[A-Z]/.test(t)) return false;
+  if (!/^[A-Z0-9][A-Z0-9 &:',.\-/()]*$/.test(t)) return false;
+  return t.split(/\s+/).length >= 2;
+}
+
+/**
+ * isOptionLine — "A. text", "b) text", "(C) text". Bolded inside the option
+ * sections (Correct / Incorrect / Closest distractor) per the standard format.
+ */
+function isOptionLine(text) {
+  return /^\(?\s*[A-Fa-f]\s*[.)]\s+\S/.test(String(text || '').trim());
+}
+
 /**
  * renderBlock — splits text into blocks (paragraphs, tables, lists, headings, hr)
  * and renders each with appropriate JSX.
@@ -65,6 +93,12 @@ function renderBlock(text) {
   const lines = text.split('\n');
   const blocks = [];
   let i = 0;
+  // Section context: the text of the last heading seen. Used so option lines
+  // are only bolded inside Correct/Incorrect/Closest-distractor sections
+  // (avoids false-positives like "C. diff" in the concept explanation).
+  let lastHeadingText = '';
+  const inOptionSection = () =>
+    !lastHeadingText || /option|correct|incorrect|answer|distractor/i.test(lastHeadingText);
 
   while (i < lines.length) {
     const line = lines[i];
@@ -76,12 +110,20 @@ function renderBlock(text) {
       continue;
     }
 
+    // Stray artifact: a lone "*" or "**" on its own line (broken bold marker
+    // leftover) — render nothing instead of literal asterisks.
+    if (/^\*{1,2}\s*$/.test(line)) {
+      i++;
+      continue;
+    }
+
     // Heading: ## Heading
     const headingMatch = line.match(/^(#{1,3})\s+(.+)/);
     if (headingMatch) {
       const level = headingMatch[1].length;
       const content = headingMatch[2].trim();
       blocks.push({ type: 'heading', level, content });
+      lastHeadingText = content;
       i++;
       continue;
     }
@@ -89,7 +131,18 @@ function renderBlock(text) {
     // Bold-only heading: **Major Concept** (on its own line, no other text)
     const boldHeadingMatch = line.match(/^\*\*(.+?)\*\*\s*$/);
     if (boldHeadingMatch) {
-      blocks.push({ type: 'heading', level: 2, content: boldHeadingMatch[1].trim() });
+      const content = boldHeadingMatch[1].trim();
+      blocks.push({ type: 'heading', level: 2, content });
+      lastHeadingText = content;
+      i++;
+      continue;
+    }
+
+    // Bare section heading: "MAJOR CONCEPT", "Correct option:", etc. (no markers)
+    if (isBareSectionHeading(line)) {
+      const content = line.trim().replace(/:\s*$/, '');
+      blocks.push({ type: 'heading', level: 2, content });
+      lastHeadingText = content;
       i++;
       continue;
     }
@@ -110,11 +163,16 @@ function renderBlock(text) {
     // Bullet list: - item, * item, or • item (Unicode bullet)
     if (/^[\s]*[-*•]\s+/.test(line)) {
       const items = [];
+      const optionFlags = [];
+      const optionCtx = inOptionSection();
       while (i < lines.length && /^[\s]*[-*•]\s+/.test(lines[i])) {
-        items.push(lines[i].replace(/^[\s]*[-*•]\s+/, ''));
+        const item = lines[i].replace(/^[\s]*[-*•]\s+/, '');
+        items.push(item);
+        // "- A. text" without ** markers → bold the whole item (option line)
+        optionFlags.push(optionCtx && isOptionLine(item) && !item.includes('**'));
         i++;
       }
-      blocks.push({ type: 'ul', items });
+      blocks.push({ type: 'ul', items, optionFlags });
       continue;
     }
 
@@ -135,9 +193,16 @@ function renderBlock(text) {
       continue;
     }
 
+    // Plain option line ("A. text") in an option section → bold block
+    if (inOptionSection() && isOptionLine(line)) {
+      blocks.push({ type: 'option', content: line.trim() });
+      i++;
+      continue;
+    }
+
     // Regular paragraph — each non-empty, non-special line becomes its own paragraph
     // This preserves line breaks (e.g., multi-line correct answers)
-    while (i < lines.length && lines[i].trim() !== '' && !/^#{1,3}\s/.test(lines[i]) && !/^\*\*.+?\*\*\s*$/.test(lines[i]) && !/^[-*•]\s/.test(lines[i]) && !/^\d+\.\s/.test(lines[i]) && !/^\|/.test(lines[i]) && !/^(-{3,}|\*{3,})\s*$/.test(lines[i])) {
+    while (i < lines.length && lines[i].trim() !== '' && !/^#{1,3}\s/.test(lines[i]) && !/^\*\*.+?\*\*\s*$/.test(lines[i]) && !/^\*{1,2}\s*$/.test(lines[i]) && !/^[-*•]\s/.test(lines[i]) && !/^\d+\.\s/.test(lines[i]) && !/^\|/.test(lines[i]) && !/^(-{3,}|\*{3,})\s*$/.test(lines[i]) && !isBareSectionHeading(lines[i]) && !(inOptionSection() && isOptionLine(lines[i]))) {
       blocks.push({ type: 'p', content: lines[i] });
       i++;
     }
@@ -222,7 +287,9 @@ function renderBlockElement(block, key) {
         }}>
           {block.items.map((item, ii) => (
             <li key={ii} style={{ marginBottom: '6px', lineHeight: 1.65 }}>
-              {renderMarkdownInline(item)}
+              {block.optionFlags?.[ii]
+                ? <strong style={{ fontWeight: 700, color: '#1e293b' }}>{renderMarkdownInline(item)}</strong>
+                : renderMarkdownInline(item)}
             </li>
           ))}
         </ul>
@@ -241,6 +308,14 @@ function renderBlockElement(block, key) {
             </li>
           ))}
         </ol>
+      );
+
+    // Plain option line ("A. Heart failure with ankle edema…") — bolded
+    case 'option':
+      return (
+        <p key={key} style={{ margin: '6px 0 2px', fontWeight: 700, color: '#1e293b' }}>
+          {renderMarkdownInline(block.content)}
+        </p>
       );
 
     case 'br':

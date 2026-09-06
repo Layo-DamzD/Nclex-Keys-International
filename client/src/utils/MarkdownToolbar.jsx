@@ -1,5 +1,28 @@
 import React, { useRef, useState } from 'react';
 
+// Standard NCLEX Keys rationale structure inserted by the "Rationale template"
+// toolbar button. Headings are **bold** so the preview renders them bold, and
+// each option is a bold bullet with its explanation outside the ** markers.
+const RATIONALE_TEMPLATE = [
+  '**MAJOR CONCEPT**',
+  '',
+  'The key concept this question tests and why it matters...',
+  '',
+  '**CORRECT OPTION**',
+  '- **A. correct option text** — why it is correct',
+  '',
+  '**INCORRECT OPTIONS**',
+  '- **B. incorrect option text** — why it is wrong',
+  '- **C. incorrect option text** — why it is wrong',
+  '- **D. incorrect option text** — why it is wrong',
+  '',
+  '**CLOSEST DISTRACTOR**',
+  'The wrong option that tempts students the most, and why it is still wrong...',
+  '',
+  '**NCLEX KEYS REASONING**',
+  'The NCLEX Keys test-taking insight for this question...',
+].join('\n');
+
 /**
  * MarkdownToolbar — formatting toolbar that inserts markdown syntax at cursor
  * position in a paired <textarea>.
@@ -71,6 +94,17 @@ const MarkdownToolbar = ({ textareaRef, onChange, style }) => {
     const row2 = Array.from({ length: cols }, (_, i) => ` Cell ${cols + i + 1} `).join('|');
     const table = `\n|${header}|\n|${separator}|\n|${row1}|\n|${row2}|\n`;
     insert(table, '', '');
+  };
+
+  // Insert the rationale template at the cursor (replaces the selection if any)
+  const insertTemplate = (template) => {
+    const ta = textareaRef?.current;
+    if (!ta) return;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    ta.focus();
+    ta.setRangeText(template, start, end, 'end');
+    if (onChange) onChange(ta.value);
   };
 
   // Close table menu when clicking outside
@@ -235,6 +269,19 @@ const MarkdownToolbar = ({ textareaRef, onChange, style }) => {
       {/* Code Block */}
       <button type="button" style={btnStyle()} onClick={() => insert('`', '`', 'code')} title="Inline code">
         <span style={{ fontFamily: 'monospace', fontSize: '0.8rem', fontWeight: 700 }}>&lt;/&gt;</span>
+      </button>
+
+      <div style={separatorStyle} />
+
+      {/* NCLEX Keys rationale template — standard section structure */}
+      <button
+        type="button"
+        style={{ ...btnStyle(), width: 'auto', padding: '0 10px', gap: '5px' }}
+        onClick={() => insertTemplate(RATIONALE_TEMPLATE)}
+        title="Insert the standard rationale structure (Major Concept / Correct Option / Incorrect Options / Closest Distractor / NCLEX Keys Reasoning)"
+      >
+        <i className="fas fa-clipboard-list" style={{ fontSize: '0.78rem' }}></i>
+        <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>Rationale template</span>
       </button>
 
       {/* Help tooltip */}
