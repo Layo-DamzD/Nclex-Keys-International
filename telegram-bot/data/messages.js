@@ -162,4 +162,59 @@ const announceNotConnectedDM = (name, deadlineHours) =>
   `⏰ If you were added to the group and don't connect within ${deadlineHours} hours, you'll be removed.\n\n` +
   `nclexkeysintl.com 💪`;
 
-module.exports = { morningMessages, officialWelcome, connectStep, welcomeMessages, removedMessages, welcomeBackMessages, groupAddedAnnouncement, announceConnectedDM, announceNotConnectedDM };
+// Persistent "connect your account" reminders — sent BEFORE a student is
+// kicked for not linking. Delivered by DM when the bot can DM them; when it
+// can't (bot never started), a targeted group nudge with a Connect button is
+// posted instead (the button deep-links to the bot, so tapping it STARTS the
+// bot — after that all further reminders arrive by DM).
+const connectReminderMessages = [
+  (name, hoursLeft, deadlineHours) => `⏰ Gentle reminder, ${name}!
+
+Your student account isn't connected yet — you have ~${hoursLeft} of ${deadlineHours} hours left to connect before removal from the group.
+
+It takes 10 seconds: tap the button below, log in on the website, then tap "Join Telegram Group". Done! ✅`,
+
+  (name, hoursLeft, deadlineHours) => `👋 ${name}, your account is still NOT connected.
+
+⏳ ~${hoursLeft}h left of your ${deadlineHours}-hour window — after that, removal from the group is automatic.
+
+Connect NOW (10 seconds, no typing): tap the button below → log in → tap "Join Telegram Group" ✅`,
+
+  (name, hoursLeft, deadlineHours) => `📌 ${name}, a friendly PERSISTENT reminder 😄
+
+Connect your student account before the ${deadlineHours}-hour window closes (~${hoursLeft}h left) or you'll be removed from the group.
+
+Tap the button below — log in — "Join Telegram Group". ALL DONE! 💪`,
+];
+
+// Final-hours warnings (last stretch before the 24h deadline)
+const finalWarningMessages = [
+  (name, hoursLeft) => `🚨 FINAL REMINDER, ${name}!
+
+Only ~${hoursLeft} hour(s) left before you're REMOVED from the group for not connecting your account!
+
+Tap the button below → log in on the website → tap "Join Telegram Group". 10 seconds — GO NOW! ⏳💪`,
+
+  (name, hoursLeft) => `⏳ ${name}, ~${hoursLeft} hour(s) to go!
+
+After that, removal from the group is AUTOMATIC — don't let your studying get interrupted!
+
+Connect RIGHT NOW: button below → log in → "Join Telegram Group" ✅`,
+];
+
+// Renewal nudge — DM'd once a day when an ACTIVE subscription is about to
+// expire, so renewal happens BEFORE the kick, not after.
+const renewNudgeMessage = (name, daysLeft, expiryStr) =>
+  `⏳ Hi ${name}! Your NCLEX Keys International Institute subscription expires ${daysLeft <= 1 ? 'TODAY' : `in ~${daysLeft} day(s)`} (${expiryStr}).
+
+` +
+  `Renew now so your group access and practice tests don't stop:
+` +
+  `1️⃣ Tap the button below
+2️⃣ Log in on nclexkeysintl.com
+3️⃣ Renew — you'll stay in the group uninterrupted! ✅
+
+` +
+  `If you've already renewed, ignore this message. 💪`;
+
+module.exports = { morningMessages, officialWelcome, connectStep, welcomeMessages, removedMessages, welcomeBackMessages, connectReminderMessages, finalWarningMessages, renewNudgeMessage, groupAddedAnnouncement, announceConnectedDM, announceNotConnectedDM };

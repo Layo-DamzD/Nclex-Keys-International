@@ -22,12 +22,15 @@ const StudentRenewal = () => {
   const [error, setError] = useState('');
   const clientCountryRef = useRef(null);
   // ── Payment gateway selection ──
-  // US-detected users are auto-routed to Paystack (Flutterwave declines US cards);
-  // everyone else defaults to Flutterwave. User can override below.
+  // US-detected users are auto-routed to Paystack (Flutterwave declines US
+  // cards); Europe (EUR) is routed to Paystack too — the server silently
+  // falls back to Flutterwave if the merchant's Paystack can't charge EUR.
+  // Nigeria (₦) and Other Africa ($) default to Flutterwave.
   const [payMethodOverride, setPayMethodOverride] = useState(null); // null = auto
-  const paystackAvailable = priceQuote && priceQuote.currency !== 'GBP';
+  const paystackAvailable = Boolean(priceQuote);
+  const wantsPaystack = priceQuote && (priceQuote.ipCountry === 'US' || priceQuote.currency === 'EUR');
   const effectivePayMethod = payMethodOverride
-    || (priceQuote?.ipCountry === 'US' && paystackAvailable ? 'paystack' : 'flutterwave');
+    || (wantsPaystack && paystackAvailable ? 'paystack' : 'flutterwave');
 
   // Detect user's country via ipinfo.io (same approach as signup)
   useEffect(() => {
@@ -213,7 +216,7 @@ const StudentRenewal = () => {
                       borderRadius: '8px'
                     }}
                   >
-                    Paystack{priceQuote?.ipCountry === 'US' ? ' (US cards \u2713)' : ''}
+                    Paystack{wantsPaystack ? ' (US & Europe cards \u2713)' : ''}
                   </button>
                 </div>
                 {effectivePayMethod === 'paystack' && (

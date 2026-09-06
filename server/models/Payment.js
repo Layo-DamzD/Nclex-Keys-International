@@ -55,8 +55,9 @@ const paymentSchema = new mongoose.Schema({
   // Price charged (driven by bucket + package, NEVER by user-selected country)
   amount:   { type: Number, required: true },
   currency: {
+    // GBP kept for historical records — the Europe tier was switched to EUR
     type: String,
-    enum: ['NGN', 'USD', 'GBP'],
+    enum: ['NGN', 'USD', 'GBP', 'EUR'],
     required: true
   },
 

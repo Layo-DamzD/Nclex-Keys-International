@@ -18,9 +18,9 @@
  *   separate webhook hash env var — the secret key itself is the signing key.
  *
  * Amount semantics:
- *   Paystack works in SUBUNITS (kobo for NGN, cents for USD). We pass
- *   amount*100 at initialize and divide by 100 on verify so the rest of
- *   the codebase keeps comparing plain main-unit amounts (₦30000 / $60).
+ *   Paystack works in SUBUNITS (kobo for NGN, cents for USD/EUR, pence for
+ *   GBP). We pass amount*100 at initialize and divide by 100 on verify so the
+ *   rest of the codebase keeps comparing plain main-unit amounts (₦30000 / $60).
  *
  * Env vars required:
  *   PAYSTACK_SECRET_KEY — sk_test_... / sk_live_... (also signs webhooks)
@@ -116,7 +116,7 @@ function normalizeStatus(psStatus) {
  * @param {Object} args
  * @param {string} args.reference      — NCX-XXXXXX (same code as txRef; we keep ONE reference across gateways)
  * @param {number} args.amount          — MAIN units (e.g. 60 for $60, 30000 for ₦30000) — converted to subunits here
- * @param {string} args.currency        — NGN | USD  (GBP is NOT a Paystack charge currency — caller falls back to Flutterwave)
+ * @param {string} args.currency        — NGN | USD | EUR | GBP (availability varies per merchant account — if Paystack rejects the init, the controller auto-falls back to Flutterwave)
  * @param {string} args.email           — student's email
  * @param {string} [args.customerName]  — student's name
  * @param {string} args.packageLabel    — "General Class" / "General Class + One"

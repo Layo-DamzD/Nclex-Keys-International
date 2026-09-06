@@ -42,6 +42,12 @@ const telegramLinkSchema = new mongoose.Schema({
     type: Date,
     default: null,
   },
+  // Last time we DM'd a "your subscription expires soon, renew" nudge —
+  // throttles renewal reminders to at most one per student per day.
+  lastRenewNudgeAt: {
+    type: Date,
+    default: null,
+  },
 });
 
 module.exports = mongoose.model('TelegramLink', telegramLinkSchema);

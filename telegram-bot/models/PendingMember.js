@@ -25,6 +25,27 @@ const pendingMemberSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  firstName: {
+    type: String,
+    default: null,
+  },
+  // ── Persistent connect-reminder bookkeeping ──
+  // reminderCount drives the cadence (reminder #N fires at (N+1) ×
+  // REMINDER_EVERY_HOURS). groupReminderMessageId remembers the targeted
+  // group nudge we posted for this user so the NEXT reminder replaces it
+  // (delete + repost) and linking removes it entirely.
+  reminderCount: {
+    type: Number,
+    default: 0,
+  },
+  lastRemindedAt: {
+    type: Date,
+    default: null,
+  },
+  groupReminderMessageId: {
+    type: Number,
+    default: null,
+  },
 });
 
 module.exports = mongoose.model('PendingMember', pendingMemberSchema);

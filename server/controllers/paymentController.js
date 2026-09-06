@@ -184,7 +184,7 @@ exports.health = async (req, res) => {
       preview: process.env.PAYSTACK_SECRET_KEY ? `${process.env.PAYSTACK_SECRET_KEY.slice(0, 10)}...${process.env.PAYSTACK_SECRET_KEY.slice(-4)}` : null,
       isTestKey: process.env.PAYSTACK_SECRET_KEY?.startsWith('sk_test-') || process.env.PAYSTACK_SECRET_KEY?.startsWith('sk_test_'),
       isLiveKey: (process.env.PAYSTACK_SECRET_KEY?.startsWith('sk_live-') || process.env.PAYSTACK_SECRET_KEY?.startsWith('sk_live_')),
-      note: 'Optional — enables the Paystack gateway (US cards). Webhook URL: <server>/api/payment/paystack-webhook'
+      note: 'Optional — enables the Paystack gateway (US / Europe cards). Webhook URL: <server>/api/payment/paystack-webhook'
     },
     FRONTEND_URL: {
       set: !!process.env.FRONTEND_URL,
@@ -278,15 +278,59 @@ function emailExactRegex(emailStr) {
 /**
  * Gateways that can be requested by the client for a transaction.
  * Paystack was added because Flutterwave (NG-registered) declines US cards.
+ *
+ * NOTE (currency availability): Paystack CAN charge USD and EUR for Nigerian
+ * merchants with International Payments enabled, but availability varies per
+ * merchant account. We therefore ATTEMPT the requested gateway and — if the
+ * initialize call is rejected — transparently fall back to the other one
+ * (see initGatewayWithFallback). The student always gets a working checkout.
  */
-function normalizeMethod(requested, currency) {
-  let method = requested === 'paystack' ? 'paystack' : 'flutterwave';
-  // Paystack cannot charge GBP (not one of its charge currencies) — fall back.
-  if (method === 'paystack' && String(currency).toUpperCase() === 'GBP') {
-    console.log('[INIT] Paystack requested but currency is GBP — falling back to Flutterwave');
-    method = 'flutterwave';
+function normalizeMethod(requested) {
+  return requested === 'paystack' ? 'paystack' : 'flutterwave';
+}
+
+/**
+ * Initialize the requested gateway with an automatic safety net.
+ *
+ * If Paystack is requested but its initialize call fails for ANY reason
+ * (secret key not set yet, merchant account can't charge this currency,
+ * transient API error), we log it and initialize Flutterwave instead so the
+ * student is never left without a checkout. The Payment record's `method`
+ * is flipped to the gateway that was actually used, which keeps webhook
+ * routing and proactive verification correct.
+ *
+ * @returns {Promise<{paymentLinkResult: Object, method: string, fellBack: boolean}>}
+ */
+async function initGatewayWithFallback({ method, payment, txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions }) {
+  if (method !== 'paystack') {
+    const paymentLinkResult = await flutterwaveService.initPayment({
+      txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions
+    });
+    payment.flutterwavePaymentLink = paymentLinkResult.paymentLink;
+    return { paymentLinkResult, method, fellBack: false };
   }
-  return method;
+
+  try {
+    const paymentLinkResult = await paystackService.initPayment({
+      reference: txRef, amount, currency, email, customerName, packageLabel, bucketLabel
+    });
+    payment.paystackAuthUrl = paymentLinkResult.paymentLink;
+    return { paymentLinkResult, method, fellBack: false };
+  } catch (psErr) {
+    console.error(`[INIT] Paystack init failed (currency=${currency}) — falling back to Flutterwave: ${psErr.message}`);
+    payment.webhookPayloads = payment.webhookPayloads || [];
+    payment.webhookPayloads.push({
+      receivedAt: new Date(),
+      payload: { error: psErr.message, method: 'paystack', fallback: 'flutterwave' }
+    });
+
+    const paymentLinkResult = await flutterwaveService.initPayment({
+      txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions
+    });
+    payment.method = 'flutterwave'; // align record + webhook routing with the gateway actually used
+    payment.flutterwavePaymentLink = paymentLinkResult.paymentLink;
+    return { paymentLinkResult, method: 'flutterwave', fellBack: true };
+  }
 }
 
 /**
@@ -475,8 +519,8 @@ exports.initRenewalPayment = async (req, res) => {
       return res.status(500).json({ message: 'Failed to generate unique transaction reference. Please try again.' });
     }
 
-    // Gateway: client may request 'paystack' (US cards) — default flutterwave.
-    const method = normalizeMethod(req.body.method, price.currency);
+    // Gateway: client may request 'paystack' (US / Europe cards) — default flutterwave.
+    const requestedMethod = normalizeMethod(req.body.method);
 
     // Persist Payment record with isRenewal flag
     const payment = await Payment.create({
@@ -491,49 +535,39 @@ exports.initRenewalPayment = async (req, res) => {
       ipAddress: ip,
       status: 'pending',
       isRenewal: true,
-      method
+      method: requestedMethod
     });
 
-    // Call the chosen gateway
+    // Call the chosen gateway (Paystack failures auto-fall back to Flutterwave)
     let paymentLinkResult;
+    let method;
+    let fellBack = false;
     try {
-      if (method === 'paystack') {
-        paymentLinkResult = await paystackService.initPayment({
-          reference: txRef,
-          amount: price.amount,
-          currency: price.currency,
-          email,
-          customerName: student.name,
-          packageLabel: PACKAGES[pkg].label,
-          bucketLabel: BUCKETS[bucket].label
-        });
-        payment.paystackAuthUrl = paymentLinkResult.paymentLink;
-      } else {
-        paymentLinkResult = await flutterwaveService.initPayment({
-          txRef,
-          amount: price.amount,
-          currency: price.currency,
-          email,
-          customerName: student.name,
-          packageLabel: PACKAGES[pkg].label,
-          bucketLabel: BUCKETS[bucket].label,
-          paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account'
-        });
-        payment.flutterwavePaymentLink = paymentLinkResult.paymentLink;
-      }
+      ({ paymentLinkResult, method, fellBack } = await initGatewayWithFallback({
+        method: requestedMethod,
+        payment,
+        txRef,
+        amount: price.amount,
+        currency: price.currency,
+        email,
+        customerName: student.name,
+        packageLabel: PACKAGES[pkg].label,
+        bucketLabel: BUCKETS[bucket].label,
+        paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account'
+      }));
     } catch (gwErr) {
       payment.status = 'failed';
       payment.failedAt = new Date();
       payment.webhookPayloads = payment.webhookPayloads || [];
       payment.webhookPayloads.push({
         receivedAt: new Date(),
-        payload: { error: gwErr.message, method }
+        payload: { error: gwErr.message, method: requestedMethod }
       });
       await payment.save();
-      console.error(`[RENEWAL INIT] ${method} call failed:`, gwErr.message);
+      console.error(`[RENEWAL INIT] ${requestedMethod} call failed (after fallback attempt):`, gwErr.message);
       return res.status(502).json({
-        message: `Failed to initialize payment with ${method === 'paystack' ? 'Paystack' : 'Flutterwave'}.`,
-        hint: method === 'paystack' ? 'Ensure PAYSTACK_SECRET_KEY env var is set on the server.' : 'Ensure FLW_SECRET_KEY env var is set on the server.',
+        message: 'Failed to initialize payment. Please try again in a moment.',
+        hint: 'Both gateways were attempted — check FLW_SECRET_KEY / PAYSTACK_SECRET_KEY on the server.',
         error: gwErr.message
       });
     }
@@ -541,13 +575,14 @@ exports.initRenewalPayment = async (req, res) => {
     await payment.save();
 
     console.log(
-      `[RENEWAL INIT] email=${email} | bucket=${bucket} | pkg=${pkg} | method=${method} | ` +
+      `[RENEWAL INIT] email=${email} | bucket=${bucket} | pkg=${pkg} | method=${method}${fellBack ? ' (FELL BACK from paystack)' : ''} | ` +
       `amount=${formatPrice(price)} | txRef=${txRef} | ipCountry=${ipCountry || 'unknown'} (${ipSource})`
     );
 
     res.json({
       paymentLink: paymentLinkResult.paymentLink,
       method,
+      gatewayNote: fellBack ? 'Paystack unavailable for this transaction — Flutterwave checkout used' : undefined,
       txRef,
       amount: price.amount,
       currency: price.currency,
@@ -612,8 +647,8 @@ exports.initPayment = async (req, res) => {
       return res.status(500).json({ message: 'Failed to generate unique transaction reference. Please try again.' });
     }
 
-    // Gateway: client may request 'paystack' (US cards) — default flutterwave.
-    const method = normalizeMethod(req.body.method, price.currency);
+    // Gateway: client may request 'paystack' (US / Europe cards) — default flutterwave.
+    const requestedMethod = normalizeMethod(req.body.method);
 
     // Persist Payment record (status=pending)
     const payment = await Payment.create({
@@ -627,49 +662,39 @@ exports.initPayment = async (req, res) => {
       ipBucket: bucket,
       ipAddress: ip,
       status: 'pending',
-      method
+      method: requestedMethod
     });
 
-    // Call the chosen gateway
+    // Call the chosen gateway (Paystack failures auto-fall back to Flutterwave)
     let paymentLinkResult;
+    let method;
+    let fellBack = false;
     try {
-      if (method === 'paystack') {
-        paymentLinkResult = await paystackService.initPayment({
-          reference: txRef,
-          amount: price.amount,
-          currency: price.currency,
-          email,
-          customerName: name,
-          packageLabel: PACKAGES[pkg].label,
-          bucketLabel: BUCKETS[bucket].label
-        });
-        payment.paystackAuthUrl = paymentLinkResult.paymentLink;
-      } else {
-        paymentLinkResult = await flutterwaveService.initPayment({
-          txRef,
-          amount: price.amount,
-          currency: price.currency,
-          email,
-          customerName: name,
-          packageLabel: PACKAGES[pkg].label,
-          bucketLabel: BUCKETS[bucket].label,
-          paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account'
-        });
-        payment.flutterwavePaymentLink = paymentLinkResult.paymentLink;
-      }
+      ({ paymentLinkResult, method, fellBack } = await initGatewayWithFallback({
+        method: requestedMethod,
+        payment,
+        txRef,
+        amount: price.amount,
+        currency: price.currency,
+        email,
+        customerName: name,
+        packageLabel: PACKAGES[pkg].label,
+        bucketLabel: BUCKETS[bucket].label,
+        paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account'
+      }));
     } catch (gwErr) {
       payment.status = 'failed';
       payment.failedAt = new Date();
       payment.webhookPayloads = payment.webhookPayloads || [];
       payment.webhookPayloads.push({
         receivedAt: new Date(),
-        payload: { error: gwErr.message, method }
+        payload: { error: gwErr.message, method: requestedMethod }
       });
       await payment.save();
-      console.error(`[PAYMENT INIT] ${method} call failed:`, gwErr.message);
+      console.error(`[PAYMENT INIT] ${requestedMethod} call failed (after fallback attempt):`, gwErr.message);
       return res.status(502).json({
-        message: `Failed to initialize payment with ${method === 'paystack' ? 'Paystack' : 'Flutterwave'}.`,
-        hint: method === 'paystack' ? 'Ensure PAYSTACK_SECRET_KEY env var is set on the server.' : 'Ensure FLW_SECRET_KEY env var is set on the server.',
+        message: 'Failed to initialize payment. Please try again in a moment.',
+        hint: 'Both gateways were attempted — check FLW_SECRET_KEY / PAYSTACK_SECRET_KEY on the server.',
         error: gwErr.message
       });
     }
@@ -677,13 +702,14 @@ exports.initPayment = async (req, res) => {
     await payment.save();
 
     console.log(
-      `[PAYMENT INIT] email=${email} | bucket=${bucket} | pkg=${pkg} | method=${method} | ` +
+      `[PAYMENT INIT] email=${email} | bucket=${bucket} | pkg=${pkg} | method=${method}${fellBack ? ' (FELL BACK from paystack)' : ''} | ` +
       `amount=${formatPrice(price)} | txRef=${txRef} | ipCountry=${ipCountry || 'unknown'} (${ipSource})`
     );
 
     res.json({
       paymentLink: paymentLinkResult.paymentLink,
       method,
+      gatewayNote: fellBack ? 'Paystack unavailable for this transaction — Flutterwave checkout used' : undefined,
       txRef,
       amount: price.amount,
       currency: price.currency,

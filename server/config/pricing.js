@@ -4,7 +4,7 @@
  * Buckets (4):
  *   - nigeria       → pays in NGN (₦30,000 / ₦60,000)
  *   - other_africa  → pays in USD ($50 / $80)
- *   - europe        → pays in GBP (£35 / £60)
+ *   - europe        → pays in EUR (€35 / €60)
  *   - dollar        → pays in USD ($60 / $100)  ← DEFAULT for everything else
  *
  * Buckets are resolved from the user's IP-detected country (CF-IPCountry
@@ -33,14 +33,14 @@ const PACKAGES = {
 const BUCKETS = {
   nigeria:       { label: 'Nigeria',         currency: 'NGN' },
   other_africa:  { label: 'Other Africa',    currency: 'USD' },
-  europe:        { label: 'Europe',          currency: 'GBP' },
+  europe:        { label: 'Europe',          currency: 'EUR' },
   dollar:        { label: 'Rest of World',   currency: 'USD' }
 };
 
 const PRICE_MATRIX = {
   nigeria:       { general: { amount: 30000, currency: 'NGN' }, general_plus_one: { amount: 60000, currency: 'NGN' } },
   other_africa:  { general: { amount: 50,    currency: 'USD' }, general_plus_one: { amount: 80,    currency: 'USD' } },
-  europe:        { general: { amount: 35,    currency: 'GBP' }, general_plus_one: { amount: 60,    currency: 'GBP' } },
+  europe:        { general: { amount: 35,    currency: 'EUR' }, general_plus_one: { amount: 60,    currency: 'EUR' } },
   dollar:        { general: { amount: 60,    currency: 'USD' }, general_plus_one: { amount: 100,   currency: 'USD' } }
 };
 
@@ -67,7 +67,8 @@ function getPrice(bucket, pkg) {
 
 function formatPrice({ amount, currency }) {
   const symbol = currency === 'NGN' ? '₦' :
-                  currency === 'GBP' ? '£' :
+                  currency === 'GBP' ? '£' : // legacy — historical payments were priced in GBP
+                  currency === 'EUR' ? '€' :
                   currency === 'USD' ? '$' : '';
   const formatted = Number(amount).toLocaleString('en-US');
   return `${symbol}${formatted} ${currency}`;

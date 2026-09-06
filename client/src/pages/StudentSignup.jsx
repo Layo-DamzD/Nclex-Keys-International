@@ -179,13 +179,16 @@ const StudentSignup = () => {
   const [priceQuoteLoading, setPriceQuoteLoading] = useState(false);
   const [priceQuoteError, setPriceQuoteError] = useState('');
   // ── Payment gateway selection ──
-  // Flutterwave declines many US-issued cards, so users in the US (IP-detected)
-  // are auto-routed to Paystack; everyone else defaults to Flutterwave.
-  // The user can always override below (Paystack hidden for GBP — unsupported).
+  // Flutterwave declines many US-issued cards, so US-detected users are
+  // auto-routed to Paystack. Europe (EUR) is routed to Paystack too — if the
+  // merchant's Paystack can't charge EUR, the SERVER silently falls back to
+  // Flutterwave. Nigeria (₦) and Other Africa ($) default to Flutterwave.
+  // The user can always override below.
   const [payMethodOverride, setPayMethodOverride] = useState(null); // null = auto
-  const paystackAvailable = priceQuote && priceQuote.currency !== 'GBP';
+  const paystackAvailable = Boolean(priceQuote);
+  const wantsPaystack = priceQuote && (priceQuote.ipCountry === 'US' || priceQuote.currency === 'EUR');
   const effectivePayMethod = payMethodOverride
-    || (priceQuote?.ipCountry === 'US' && paystackAvailable ? 'paystack' : 'flutterwave');
+    || (wantsPaystack && paystackAvailable ? 'paystack' : 'flutterwave');
   const navigate = useNavigate();
   const deviceId = useMemo(() => getOrCreateDeviceId(), []);
   const deviceLabel = useMemo(() => getDeviceLabel(), []);
@@ -226,10 +229,10 @@ const StudentSignup = () => {
   const CLIENT_PRICE_MATRIX = {
     nigeria:       { general: { amount: 30000, currency: 'NGN' }, general_plus_one: { amount: 60000, currency: 'NGN' } },
     other_africa:  { general: { amount: 50,    currency: 'USD' }, general_plus_one: { amount: 80,    currency: 'USD' } },
-    europe:        { general: { amount: 35,    currency: 'GBP' }, general_plus_one: { amount: 60,    currency: 'GBP' } },
+    europe:        { general: { amount: 35,    currency: 'EUR' }, general_plus_one: { amount: 60,    currency: 'EUR' } },
     dollar:        { general: { amount: 60,    currency: 'USD' }, general_plus_one: { amount: 100,   currency: 'USD' } }
   };
-  const CURRENCY_SYMBOLS = { NGN: '₦', GBP: '£', USD: '$' };
+  const CURRENCY_SYMBOLS = { NGN: '₦', EUR: '€', GBP: '£', USD: '$' }; // GBP kept for legacy receipts
 
   function formatClientPrice(amount, currency) {
     const sym = CURRENCY_SYMBOLS[currency] || '';
@@ -642,7 +645,7 @@ const StudentSignup = () => {
                                 borderRadius: '8px'
                               }}
                             >
-                              Paystack{priceQuote?.ipCountry === 'US' ? ' (US cards \u2713)' : ''}
+                              Paystack{wantsPaystack ? ' (US & Europe cards \u2713)' : ''}
                             </button>
                           </div>
                           {effectivePayMethod === 'paystack' && (
