@@ -330,14 +330,16 @@ const getQuestions = async (req, res) => {
     const total = await Question.countDocuments(filter).maxTimeMS(15000);
     let query = Question.find(filter)
       .sort({ createdAt: -1 })
-      .select('questionText type clientNeed difficulty timesUsed correctAttempts incorrectAttempts caseStudyId isDraft reviewed programType')
+      .select('questionText type clientNeed difficulty timesUsed correctAttempts incorrectAttempts caseStudyId isDraft reviewed programType createdAt updatedAt')
       .maxTimeMS(30000);
 
     if (!includeAll) {
       query = query.limit(limit).skip((page - 1) * limit);
     } else {
-      // Cap at 500 to prevent memory/response issues on large collections
-      query = query.limit(500);
+      // Cap high enough that the admin Drafts page (limit=all) loads EVERY
+      // draft in one request (871+ drafts); admin-only endpoint and the
+      // projection keeps each doc small, so this is safe.
+      query = query.limit(5000);
     }
 
     const questions = await query;

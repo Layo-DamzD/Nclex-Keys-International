@@ -10,6 +10,9 @@ const DraftQuestions = () => {
   const [error, setError] = useState('');
   const [previewQuestion, setPreviewQuestion] = useState(null);
   const [previewLoading, setPreviewLoading] = useState(false);
+  // Position of the previewed draft within the CURRENT list — drives the
+  // Back/Next buttons and the "x of y" counter in the preview modal.
+  const [previewIndex, setPreviewIndex] = useState(null);
   // Telegram-style row removal: the card slides out + collapses, then the
   // list closes the gap — NO full-list reload (the old code refetched every
   // draft and flashed "Loading draft questions..." after every delete).
@@ -37,7 +40,10 @@ const DraftQuestions = () => {
     setError('');
     try {
       const token = sessionStorage.getItem('adminToken');
-      const response = await axios.get('/api/admin/questions?isDraft=true', {
+      // limit=all → single request returns EVERY draft (server caps at 5000);
+      // without it the API defaulted to page size 10, so the page only ever
+      // displayed the first 10 drafts no matter how many existed.
+      const response = await axios.get('/api/admin/questions?isDraft=true&limit=all', {
         headers: { Authorization: `Bearer ${token}` }
       });
       const allQuestions = response.data?.questions || response.data || [];
@@ -51,11 +57,16 @@ const DraftQuestions = () => {
     }
   };
 
-  const handlePreview = async (question) => {
+  // Preview navigation: the modal walks the CURRENT drafts list in place —
+  // index-driven, so Back/Next/Delete advance without reloading the list.
+  const loadPreviewFor = async (list, index) => {
+    const target = list[index];
+    if (!target) return;
+    setPreviewIndex(index);
     try {
       setPreviewLoading(true);
       const token = sessionStorage.getItem('adminToken');
-      const response = await axios.get(`/api/admin/questions/${question._id}`, {
+      const response = await axios.get(`/api/admin/questions/${target._id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setPreviewQuestion(response.data);
@@ -64,6 +75,58 @@ const DraftQuestions = () => {
       alert('Failed to load question preview');
     } finally {
       setPreviewLoading(false);
+    }
+  };
+
+  const closePreview = () => {
+    setPreviewQuestion(null);
+    setPreviewIndex(null);
+  };
+
+  const handlePreview = (question) => {
+    const idx = drafts.findIndex(d => d._id === question._id);
+    loadPreviewFor(drafts, idx >= 0 ? idx : 0);
+  };
+
+  const handlePreviewNav = (dir) => {
+    if (previewIndex === null) return;
+    const next = previewIndex + dir;
+    if (next < 0 || next >= drafts.length) return;
+    loadPreviewFor(drafts, next);
+  };
+
+  // Delete from inside the preview: the row slides out behind the modal and
+  // the preview automatically advances to the NEXT draft, still in preview.
+  const handleDeleteFromPreview = async () => {
+    if (!previewQuestion) return;
+    if (!window.confirm('Delete this draft? You will be moved to the next one automatically.')) return;
+    const id = previewQuestion._id;
+    const idx = previewIndex !== null && drafts[previewIndex]?._id === id
+      ? previewIndex
+      : drafts.findIndex(d => d._id === id);
+    // Row animates out behind the modal while the preview advances
+    setDeletingId(id);
+    setTimeout(() => {
+      setDrafts(prev => prev.filter(d => d._id !== id));
+      setDeletingId(null);
+    }, 340);
+    try {
+      const token = sessionStorage.getItem('adminToken');
+      await axios.delete(`/api/admin/questions/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      showToast('Draft deleted', 'fa-trash-alt');
+      const remaining = drafts.filter(d => d._id !== id);
+      if (remaining.length === 0) {
+        closePreview();
+      } else {
+        // Stay at the same slot so the NEXT draft slides into the preview
+        const nextIdx = Math.max(0, Math.min(idx >= 0 ? idx : 0, remaining.length - 1));
+        await loadPreviewFor(remaining, nextIdx);
+      }
+    } catch (err) {
+      setDeletingId(null);
+      alert('Failed to delete draft');
     }
   };
 
@@ -484,7 +547,7 @@ const DraftQuestions = () => {
         <div
           className="modal fade show d-block"
           style={{ background: 'rgba(2,6,23,0.6)', zIndex: 1200 }}
-          onClick={(e) => { if (e.target === e.currentTarget) setPreviewQuestion(null); }}
+          onClick={(e) => { if (e.target === e.currentTarget) closePreview(); }}
         >
           <div className="modal-dialog modal-lg modal-dialog-centered" style={{ maxWidth: '800px' }}>
             <div className="modal-content" style={{ borderRadius: '16px', border: 'none', overflow: 'hidden' }}>
@@ -494,24 +557,59 @@ const DraftQuestions = () => {
               }}>
                 <h5 style={{ margin: 0, fontWeight: 700, color: '#1e293b' }}>
                   <i className="fas fa-eye me-2" style={{ color: '#6366f1' }}></i>Draft Preview
+                  {previewIndex !== null && drafts.length > 0 && (
+                    <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#64748b', marginLeft: '10px', whiteSpace: 'nowrap' }}>
+                      {previewIndex + 1} of {drafts.length}
+                    </span>
+                  )}
                 </h5>
-                <button className="btn btn-sm btn-outline-secondary" onClick={() => setPreviewQuestion(null)}>
+                <button className="btn btn-sm btn-outline-secondary" onClick={closePreview}>
                   <i className="fas fa-times"></i>
                 </button>
               </div>
               <div style={{ padding: '24px', maxHeight: '70vh', overflowY: 'auto' }}>
-                {renderTestLikePreview(previewQuestion)}
+                {previewLoading ? (
+                  <div className="text-center" style={{ padding: '32px 0', color: '#64748b' }}>
+                    <i className="fas fa-spinner fa-spin me-2"></i>Loading next draft...
+                  </div>
+                ) : (
+                  renderTestLikePreview(previewQuestion)
+                )}
               </div>
               <div style={{
-                padding: '12px 24px', display: 'flex', justifyContent: 'flex-end', gap: '8px',
+                padding: '12px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap',
                 background: '#f8fafc', borderTop: '1px solid #e2e8f0',
               }}>
-                <button className="btn btn-sm btn-outline-primary" onClick={() => { setPreviewQuestion(null); handleEdit(previewQuestion); }}>
-                  <i className="fas fa-edit me-1"></i> Edit Question
-                </button>
-                <button className="btn btn-sm btn-success" onClick={() => { setPreviewQuestion(null); handlePublish(previewQuestion); }}>
-                  <i className="fas fa-paper-plane me-1"></i> Publish
-                </button>
+                {/* Walk through the drafts without leaving the preview */}
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    className="btn btn-sm btn-outline-secondary"
+                    onClick={() => handlePreviewNav(-1)}
+                    disabled={previewLoading || previewIndex === null || previewIndex <= 0}
+                    title="Previous draft"
+                  >
+                    <i className="fas fa-chevron-left me-1"></i> Back
+                  </button>
+                  <button
+                    className="btn btn-sm btn-outline-secondary"
+                    onClick={() => handlePreviewNav(1)}
+                    disabled={previewLoading || previewIndex === null || previewIndex >= drafts.length - 1}
+                    title="Next draft"
+                  >
+                    Next <i className="fas fa-chevron-right ms-1"></i>
+                  </button>
+                </div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button className="btn btn-sm btn-outline-danger" onClick={handleDeleteFromPreview} disabled={previewLoading} title="Delete this draft and move to the next one">
+                    <i className="fas fa-trash me-1"></i> Delete
+                  </button>
+                  <button className="btn btn-sm btn-outline-primary" onClick={() => { closePreview(); handleEdit(previewQuestion); }}>
+                    <i className="fas fa-edit me-1"></i> Edit Question
+                  </button>
+                  <button className="btn btn-sm btn-success" onClick={() => { closePreview(); handlePublish(previewQuestion); }}>
+                    <i className="fas fa-paper-plane me-1"></i> Publish
+                  </button>
+                </div>
               </div>
             </div>
           </div>
