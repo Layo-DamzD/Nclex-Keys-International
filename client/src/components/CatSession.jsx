@@ -298,8 +298,24 @@ const CatSession = () => {
   // Timer: 5-hour TOTAL session limit for CAT/Assessment (no per-question limit).
   // Per-question time is tracked separately via questionStartTimeRef for analytics.
   // When the 5-hour session total elapses, the test is force-submitted.
+  //
+  // BUGFIX (resume timer reset): the PreviousTests "Resume" flow calls
+  // /cat/resume and passes the server payload — including the true remaining
+  // timeLeft — via location.state (= initialData). But this initializer only
+  // looked at restoredState (localStorage), which is force-null for server
+  // resumes, so timeLeft reset to the FULL 5-hour limit on every resume and
+  // the mount-time save-timer even wrote that wrong value back to the server.
+  // Now: localStorage → server timeLeft → full limit, in that priority order.
   const SESSION_TIME_LIMIT_SECONDS = 5 * 60 * 60; // 5 hours
-  const [timeLeft, setTimeLeft] = useState(restoredState?.timeLeft || SESSION_TIME_LIMIT_SECONDS);
+  const [timeLeft, setTimeLeft] = useState(() => {
+    if (restoredState?.timeLeft !== undefined && restoredState?.timeLeft !== null) {
+      return restoredState.timeLeft;
+    }
+    if (typeof initialData.timeLeft === 'number' && initialData.timeLeft > 0) {
+      return initialData.timeLeft;
+    }
+    return SESSION_TIME_LIMIT_SECONDS;
+  });
   const questionStartTimeRef = useRef(Date.now());
   // Per-question time tracking (for analytics display)
   const [questionTimeSpent, setQuestionTimeSpent] = useState(restoredState?.questionTimeSpent || {});
