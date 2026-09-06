@@ -23,12 +23,12 @@ const StudentRenewal = () => {
   const clientCountryRef = useRef(null);
   // ── Payment gateway selection ──
   // US-detected users are auto-routed to Paystack (Flutterwave declines US
-  // cards); Europe (EUR) is routed to Paystack too — the server silently
-  // falls back to Flutterwave if the merchant's Paystack can't charge EUR.
+  // cards); Europe (GBP) is routed to Paystack too — the server silently
+  // falls back to Flutterwave if the merchant's Paystack can't charge GBP.
   // Nigeria (₦) and Other Africa ($) default to Flutterwave.
   const [payMethodOverride, setPayMethodOverride] = useState(null); // null = auto
   const paystackAvailable = Boolean(priceQuote);
-  const wantsPaystack = priceQuote && (priceQuote.ipCountry === 'US' || priceQuote.currency === 'EUR');
+  const wantsPaystack = priceQuote && (priceQuote.ipCountry === 'US' || priceQuote.currency === 'GBP' || priceQuote.currency === 'EUR');
   const effectivePayMethod = payMethodOverride
     || (wantsPaystack && paystackAvailable ? 'paystack' : 'flutterwave');
 
@@ -216,7 +216,7 @@ const StudentRenewal = () => {
                       borderRadius: '8px'
                     }}
                   >
-                    Paystack{wantsPaystack ? ' (US & Europe cards \u2713)' : ''}
+                    Paystack{wantsPaystack ? ' (US & UK/Europe cards \u2713)' : ''}
                   </button>
                 </div>
                 {effectivePayMethod === 'paystack' && (

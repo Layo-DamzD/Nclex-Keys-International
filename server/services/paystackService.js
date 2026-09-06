@@ -116,7 +116,7 @@ function normalizeStatus(psStatus) {
  * @param {Object} args
  * @param {string} args.reference      — NCX-XXXXXX (same code as txRef; we keep ONE reference across gateways)
  * @param {number} args.amount          — MAIN units (e.g. 60 for $60, 30000 for ₦30000) — converted to subunits here
- * @param {string} args.currency        — NGN | USD | EUR | GBP (availability varies per merchant account — if Paystack rejects the init, the controller auto-falls back to Flutterwave)
+ * @param {string} args.currency        — NGN | USD | GBP | EUR (availability varies per merchant account — if Paystack rejects the init, the controller auto-falls back to Flutterwave)
  * @param {string} args.email           — student's email
  * @param {string} [args.customerName]  — student's name
  * @param {string} args.packageLabel    — "General Class" / "General Class + One"

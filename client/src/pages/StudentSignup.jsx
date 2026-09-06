@@ -180,13 +180,13 @@ const StudentSignup = () => {
   const [priceQuoteError, setPriceQuoteError] = useState('');
   // ── Payment gateway selection ──
   // Flutterwave declines many US-issued cards, so US-detected users are
-  // auto-routed to Paystack. Europe (EUR) is routed to Paystack too — if the
-  // merchant's Paystack can't charge EUR, the SERVER silently falls back to
+  // auto-routed to Paystack. Europe (GBP) is routed to Paystack too — if the
+  // merchant's Paystack can't charge GBP, the SERVER silently falls back to
   // Flutterwave. Nigeria (₦) and Other Africa ($) default to Flutterwave.
   // The user can always override below.
   const [payMethodOverride, setPayMethodOverride] = useState(null); // null = auto
   const paystackAvailable = Boolean(priceQuote);
-  const wantsPaystack = priceQuote && (priceQuote.ipCountry === 'US' || priceQuote.currency === 'EUR');
+  const wantsPaystack = priceQuote && (priceQuote.ipCountry === 'US' || priceQuote.currency === 'GBP' || priceQuote.currency === 'EUR');
   const effectivePayMethod = payMethodOverride
     || (wantsPaystack && paystackAvailable ? 'paystack' : 'flutterwave');
   const navigate = useNavigate();
@@ -229,10 +229,10 @@ const StudentSignup = () => {
   const CLIENT_PRICE_MATRIX = {
     nigeria:       { general: { amount: 30000, currency: 'NGN' }, general_plus_one: { amount: 60000, currency: 'NGN' } },
     other_africa:  { general: { amount: 50,    currency: 'USD' }, general_plus_one: { amount: 80,    currency: 'USD' } },
-    europe:        { general: { amount: 35,    currency: 'EUR' }, general_plus_one: { amount: 60,    currency: 'EUR' } },
+    europe:        { general: { amount: 35,    currency: 'GBP' }, general_plus_one: { amount: 60,    currency: 'GBP' } },
     dollar:        { general: { amount: 60,    currency: 'USD' }, general_plus_one: { amount: 100,   currency: 'USD' } }
   };
-  const CURRENCY_SYMBOLS = { NGN: '₦', EUR: '€', GBP: '£', USD: '$' }; // GBP kept for legacy receipts
+  const CURRENCY_SYMBOLS = { NGN: '₦', GBP: '£', EUR: '€', USD: '$' }; // GBP = Europe tier; EUR kept for legacy receipts
 
   function formatClientPrice(amount, currency) {
     const sym = CURRENCY_SYMBOLS[currency] || '';
@@ -645,7 +645,7 @@ const StudentSignup = () => {
                                 borderRadius: '8px'
                               }}
                             >
-                              Paystack{wantsPaystack ? ' (US & Europe cards \u2713)' : ''}
+                              Paystack{wantsPaystack ? ' (US & UK/Europe cards \u2713)' : ''}
                             </button>
                           </div>
                           {effectivePayMethod === 'paystack' && (

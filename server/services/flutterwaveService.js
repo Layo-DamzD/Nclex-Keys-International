@@ -45,7 +45,7 @@ function getFrontendUrl() {
  * @param {Object} args
  * @param {string} args.txRef          — NCX-XXXXXX reference code (we generate)
  * @param {number} args.amount          — amount to charge
- * @param {string} args.currency        — NGN, USD, EUR, GBP (GBP legacy — Europe tier now bills in EUR)
+ * @param {string} args.currency        — NGN, USD, GBP, EUR (Europe tier bills in GBP; EUR kept for historical records)
  * @param {string} args.email           — student's email
  * @param {string} [args.customerName]  — student's name (optional)
  * @param {string} args.packageLabel    — "General Class" / "General Class + One"
