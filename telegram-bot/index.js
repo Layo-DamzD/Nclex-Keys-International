@@ -22,6 +22,7 @@ const {
   groupAddedAnnouncement,
   announceConnectedDM,
   announceNotConnectedDM,
+  connectGuideMessage,
 } = require('./data/messages');
 
 // ── Config ──
@@ -1212,17 +1213,36 @@ connectDB().then(async () => {
   console.log('[CMD] /sync and /pending registered (admin only)');
 
   // ════════════════════════════════════════
-  // COMMAND: /announce — Admin broadcast to ALL known students + group
-  // Usage: /announce <message>  (send to the bot, private chat recommended)
+  // COMMAND: /announce — Admin announcement with the one-tap Connect button
+  //
+  // /announce              → posts the built-in FULL step-by-step "how to
+  //                          connect" guide to the main group, with the blue
+  //                          one-tap Connect button under it (use this when
+  //                          students keep saying the button is not showing).
+  // /announce <message>    → DMs EVERY known student the message (with button
+  //                          for the not-yet-connected) AND posts it in the
+  //                          main group — also with the Connect button under
+  //                          it. Private chat with the bot recommended.
   // ════════════════════════════════════════
   bot.onText(/\/announce(?:\s+([\s\S]+))?/, async (msg, match) => {
     if (!ADMIN_TELEGRAM_ID || msg.from.id !== Number(ADMIN_TELEGRAM_ID)) return;
     const text = (match && match[1] ? match[1] : '').trim();
     if (!text) {
-      return bot.sendMessage(msg.chat.id,
-        '📣 Usage:\n\n/announce Kindly link your account before Friday\n\n' +
-        'It DMs EVERY student the bot knows (connected + not-yet-connected) and posts the message in the main group.'
-      );
+      // No custom text → announce the built-in step-by-step connect guide
+      // (dashboard green button → group bot message → swipe left → typing),
+      // with the one-tap Connect button directly under it.
+      try {
+        await bot.sendMessage(GROUP_CHAT_ID, connectGuideMessage, connectButton());
+        await bot.sendMessage(msg.chat.id,
+          '✅ The full step-by-step "How to connect your account" guide has been posted to the main group, with the Connect button under it.\n\n' +
+          'To post YOUR OWN text instead, send:\n/announce Kindly link your account before Friday'
+        );
+      } catch (e) {
+        await bot.sendMessage(msg.chat.id,
+          `❌ Could not post the guide to the group: ${e.message}\n\nCheck GROUP_CHAT_ID and that the bot has permission to post.`
+        );
+      }
+      return;
     }
     await bot.sendMessage(msg.chat.id, '📣 Broadcasting to all known students...');
     let summary;
@@ -1236,7 +1256,7 @@ connectDB().then(async () => {
       summary = `Blast failed: ${e.message}`;
     }
     try {
-      await bot.sendMessage(GROUP_CHAT_ID, `📢 ANNOUNCEMENT\n\n${text}`);
+      await bot.sendMessage(GROUP_CHAT_ID, `📢 ANNOUNCEMENT\n\n${text}`, connectButton());
     } catch (e) {
       summary += ' (group post failed — check GROUP_CHAT_ID/bot rights)';
     }
