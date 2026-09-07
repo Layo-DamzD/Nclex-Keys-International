@@ -1944,7 +1944,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
                     </div>
                     {currentQuestion._rationaleEditing && (
                       <div style={{ marginTop: '6px' }}>
-                        <MarkdownToolbar textareaRef={caseStudyRationaleRef} onChange={(val) => handleQuestionChange('rationale', val)} />
+                        <MarkdownToolbar textareaRef={caseStudyRationaleRef} onChange={(val) => handleQuestionChange('rationale', val)} questionContext={{ options: currentQuestion?.options, correctAnswer: currentQuestion?.correctAnswer }} />
                         <textarea
                           ref={caseStudyRationaleRef}
                           className="form-control"

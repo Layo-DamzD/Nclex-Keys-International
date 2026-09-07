@@ -2137,7 +2137,7 @@ const UploadQuestion = () => {
               {/* EDIT MODE: textarea with toolbar — only visible when admin clicks Edit */}
               {rationaleEditing && (
                 <div style={{ marginTop: '8px' }}>
-                  <MarkdownToolbar textareaRef={rationaleRef} onChange={(val) => setRationale(val)} />
+                  <MarkdownToolbar textareaRef={rationaleRef} onChange={(val) => setRationale(val)} questionContext={{ options, correctAnswer }} />
                   <textarea
                     ref={rationaleRef}
                     className="form-control"
@@ -2173,7 +2173,7 @@ const UploadQuestion = () => {
           ) : (
             <>
               {/* EMPTY: show textarea directly when there's no content yet */}
-              <MarkdownToolbar textareaRef={rationaleRef} onChange={(val) => setRationale(val)} />
+              <MarkdownToolbar textareaRef={rationaleRef} onChange={(val) => setRationale(val)} questionContext={{ options, correctAnswer }} />
               <textarea
                 ref={rationaleRef}
                 className="form-control"
