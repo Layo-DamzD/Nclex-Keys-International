@@ -1936,6 +1936,9 @@ hr {
 }
 
 /* ── Highlight clickable words (student-facing) ── */
+/* overflow-wrap: anywhere + word-break: break-word let long tokens
+   (superscripts like 'mm³', long medical terms, URLs) wrap to the next
+   line instead of being clipped off the right edge of the box. */
 .hl-text-box {
   padding: 16px;
   background: #f8fafc;
@@ -1945,8 +1948,11 @@ hr {
   font-size: 15px;
   max-height: 320px;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  word-wrap: break-word; /* legacy alias */
 }
 .hl-word {
   display: inline;
@@ -1957,6 +1963,10 @@ hr {
   transition: background 0.15s, color 0.15s;
   user-select: none;
   -webkit-user-select: none;
+  /* Allow long words (superscripts, medical terms) to wrap inside a
+     selectable sentence instead of being clipped off the right edge. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .hl-word-selectable {
   border-bottom: 2px dashed #94a3b8;
@@ -2000,10 +2010,20 @@ hr {
   background: #fcd34d !important;
   border-radius: 3px;
 }
-/* Dashed underline = this sentence IS highlightable (selectable region) */
+/* Dashed underline = this sentence IS highlightable (selectable region).
+   Bumped from #94a3b8 (light slate, nearly invisible on #f8fafc) to #475569
+   (slate-600) so the dashes actually read as an interactive affordance.
+   Border width bumped 2px → 2.5px and gap tightened for a clearer dash. */
 .hl-sentence-selectable {
   cursor: pointer;
-  border-bottom: 2px dashed #94a3b8;
+  border-bottom: 2.5px dashed #475569;
+  padding-bottom: 1px;
+}
+/* Make sure the dashed underline stays visible even when the sentence
+   has a hover background — keep the border above the hover fill. */
+.hl-sentence-selectable:hover {
+  background: #fef3c7;
+  border-bottom-color: #b45309;
 }
 /* Static narrative text — not highlightable, no hover/tap response */
 .hl-sentence-static {
@@ -2013,13 +2033,22 @@ hr {
   cursor: pointer;
   border-radius: 4px;
   transition: background 0.15s;
+  /* Allow long words inside a selectable sentence to wrap. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .hl-sentence:hover {
   background: #fef3c7;
 }
+/* Selected sentence — solid amber fill + crisp amber underline.
+   Replaced the old box-shadow approach because the shadow was painting
+   OVER the dashed border on un-selected eligible sentences, hiding the
+   dashes. Solid border-bottom keeps the dashed-when-idle / solid-when-active
+   contrast obvious. */
 .hl-sentence-selected {
   background: #fde68a;
-  box-shadow: 0 0 0 2px #fde68a;
+  border-bottom: 2.5px solid #d97706;
+  border-radius: 4px;
 }
 .hl-selected-panel {
   background: #fffbeb;

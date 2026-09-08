@@ -199,10 +199,44 @@ const HighlightQuestionBox = ({ text, value, onChange, correctAnswer, disabled =
       );
       return;
     }
-    // DRAG → highlight the exact word range as one phrase
+    // DRAG → highlight the exact word range.
+    // But if the drag spans MULTIPLE sentences, joining all their words into
+    // one phrase produces a chip whose text doesn't match any single
+    // sentence — so on re-render the chip shows but no sentence gets the
+    // "selected" yellow fill, and the visual diverges from the chips panel.
+    // Fix: when the drag covers >1 unique sentence, decompose into one chip
+    // per covered sentence (tap-style selections). When the drag stays
+    // inside ONE sentence, keep the precise-phrase behaviour (lets a user
+    // highlight just "weight gain of 1.4 kg" instead of the whole sentence).
     const lo = Math.min(d.anchor, d.current);
     const hi = Math.max(d.anchor, d.current);
-    const phrase = tokens.slice(lo, hi + 1).map((t) => t.word).join(' ');
+    const covered = tokens.slice(lo, hi + 1);
+    const uniqueSentences = [];
+    const seen = new Set();
+    for (const t of covered) {
+      const key = (t.sentence || '').toLowerCase();
+      if (key && !seen.has(key)) {
+        seen.add(key);
+        uniqueSentences.push(t.sentence);
+      }
+    }
+
+    if (uniqueSentences.length > 1) {
+      // Multi-sentence drag → toggle each covered sentence as its own chip.
+      // Sentences already selected stay selected; sentences not yet selected
+      // get added. (Treat the drag as "select these sentences" — not "toggle"
+      // — because a drag is an additive gesture, not a tap.)
+      const existing = new Set(selected.map((s) => s.toLowerCase()));
+      const merged = [...selected];
+      for (const sent of uniqueSentences) {
+        if (!existing.has(sent.toLowerCase())) merged.push(sent);
+      }
+      emit(merged);
+      return;
+    }
+
+    // Single-sentence drag → emit the exact dragged phrase as one chip.
+    const phrase = covered.map((t) => t.word).join(' ');
     if (!phrase || isSelected(phrase)) return;
     emit([...selected, phrase]);
   };
@@ -244,6 +278,36 @@ const HighlightQuestionBox = ({ text, value, onChange, correctAnswer, disabled =
                 );
               }
               const sentenceSel = isSelected(range.text);
+              // Also flag individual words that belong to a selected phrase
+              // (covers the single-sentence drag case where the chip is a
+              // sub-phrase of the sentence, not the whole sentence). Without
+              // this, the chip would appear below but no word inside the
+              // sentence would render as highlighted — visual divergence.
+              const sentenceText = norm(range.text).toLowerCase();
+              const selectedPhrasesInSentence = selected
+                .map((s) => norm(s))
+                .filter((s) => s && s !== norm(range.text) && sentenceText.includes(s.toLowerCase()));
+              // Pre-compute which word-index ranges inside this sentence are
+              // covered by a selected sub-phrase. Each entry = [startWordIdx, endWordIdx]
+              // in local (per-sentence) word coordinates.
+              const coveredWordRanges = [];
+              for (const phrase of selectedPhrasesInSentence) {
+                const phraseWords = phrase.split(/\s+/).filter(Boolean);
+                const sentenceWords = tokens
+                  .slice(range.start, range.end + 1)
+                  .map((t) => t.word);
+                for (let i = 0; i + phraseWords.length <= sentenceWords.length; i++) {
+                  const matches = phraseWords.every(
+                    (w, j) => w.toLowerCase() === sentenceWords[i + j].toLowerCase()
+                  );
+                  if (matches) {
+                    coveredWordRanges.push([i, i + phraseWords.length - 1]);
+                  }
+                }
+              }
+              const isWordCovered = (localIdx) =>
+                coveredWordRanges.some(([a, b]) => localIdx >= a && localIdx <= b);
+
               return (
                 <span
                   key={si}
@@ -252,10 +316,14 @@ const HighlightQuestionBox = ({ text, value, onChange, correctAnswer, disabled =
                   {tokens.slice(range.start, range.end + 1).map((t, wi) => {
                     const gi = range.start + wi;
                     const inDrag = dragRange && gi >= dragRange[0] && gi <= dragRange[1];
+                    const inSelectedPhrase = !sentenceSel && isWordCovered(wi);
                     return (
                       <React.Fragment key={gi}>
                         {wi > 0 && ' '}
-                        <span data-widx={gi} className={`hl-word${inDrag ? ' hl-word-drag' : ''}`}>
+                        <span
+                          data-widx={gi}
+                          className={`hl-word${inDrag ? ' hl-word-drag' : ''}${inSelectedPhrase ? ' hl-word-selected' : ''}`}
+                        >
                           {t.word}
                         </span>
                       </React.Fragment>

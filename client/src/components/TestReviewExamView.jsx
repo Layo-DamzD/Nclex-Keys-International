@@ -433,7 +433,15 @@ const TestReviewExamView = ({
   }, [answers]);
 
   const percent = Number(testResult?.percentage) || 0;
-  const totalQuestions = Number(testResult?.totalQuestions) || answers.length || 0;
+  // Prefer answers.length (the actual number of scored answer entries — including
+  // each case-study sub-question as its own unit) over the server-stored
+  // testResult.totalQuestions. The stored value can lag behind when the test was
+  // started with N parent questions (case studies counted as 1) but submitted
+  // with sub-questions flattened — leading to confusing mismatches like
+  // "Total Questions: 85" beside a breakdown that sums to 100. Always derive
+  // the displayed total from the same array the breakdown iterates, so the
+  // top metrics, pie-chart caption, and filter chips all agree.
+  const totalQuestions = answers.length || Number(testResult?.totalQuestions) || 0;
   const score = Number(testResult?.score) || 0;
   const isAssessment = String(testResult?.testName || '').toLowerCase() === 'assessment';
   const dateLabel = testResult?.date ? new Date(testResult.date).toLocaleDateString('en-GB') : '';
@@ -831,12 +839,17 @@ const TestReviewExamView = ({
               </div>
             )}
 
-            {/* Hide raw question text for cloze-dropdown — the cloze answer card below shows it */}
+            {/* Hide raw question text for cloze-dropdown (cloze card shows it inline)
+                AND for highlight (HighlightQuestionBox below parses the text into
+                structured case-study blocks — showing it twice creates a duplicate
+                "jampacked" wall of plain text above the real interactive view). */}
             {active.type === 'cloze-dropdown'
               ? (active.clozeTemplate
                 ? <p className="question-text">{active.clozeTemplate.replace(/\{\{[^}]+\}\}/g, '_____').replace(/Complete the following sentence.*?\n\n?/s, '').trim()}</p>
                 : <p className="question-text">{active.questionText || 'No question text'}</p>)
-              : <p className="question-text">{active.questionText || 'No question text'}</p>
+              : active.type === 'highlight'
+                ? null
+                : <p className="question-text">{active.questionText || 'No question text'}</p>
             }
             {active.exhibitUrl && (
               <div style={{ marginTop: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 14px', background: '#f5f3ff', border: '1px solid #c4b5fd', borderRadius: '8px', fontSize: '0.82rem', color: '#6d28d9', fontWeight: 600, cursor: 'pointer' }} onClick={() => setShowExhibit(true)}>
@@ -1693,7 +1706,7 @@ const TestReviewExamView = ({
 
         <div className="exam-review-filter-strip">
           {[
-            { key: 'all', label: 'Unused', count: reviewRows.length },
+            { key: 'all', label: 'Unused', count: totalQuestions },
             { key: 'incorrect', label: 'Incorrect', count: summary.incorrect },
             { key: 'unanswered', label: 'Omitted', count: summary.unanswered },
             { key: 'correct', label: 'Correct', count: summary.correct },
@@ -1708,7 +1721,7 @@ const TestReviewExamView = ({
               <strong>{item.count}</strong>
             </label>
           ))}
-          <div className="exam-review-filter-total">Total Available <strong>{reviewRows.length}</strong></div>
+          <div className="exam-review-filter-total">Total Available <strong>{totalQuestions}</strong></div>
         </div>
 
         <div className="exam-review-summary-hero">

@@ -2317,3 +2317,35 @@ Stage Summary:
   membership self-heal, timezone pin, health server, keep-alive, 401 guard
 - telegram-bot/package.json — engines: node >=18
 - telegram-bot/.env.example — cleaned placeholder URI + Render notes
+
+---
+Task ID: 5
+Agent: Main Agent (Super Z)
+Task: Delete all draft questions + fix highlight rendering + fix test review totals
+
+Work Log:
+- Cloned repo via PAT (saved to /home/z/my-project/.secrets/github_pat.env, chmod 600, gitignored). Configured git remote with PAT for future pushes.
+- Saved Mongo URI to same secrets file + local server/.env (also gitignored).
+- Built scripts/deleteAllDrafts.js — pre-flight breakdown by type + programType, sample preview, deleteMany, post-flight count. Ran against live DB: deleted 445 drafts (373 MC, 65 SATA, 4 case-study, 2 fill-blank, 1 highlight — all NCLEX-RN). Final state: 0 drafts, 1110 published.
+- Built scripts/inspectStandaloneHighlightQuestions.js — dumped all 16 standalone highlight questions to confirm shape: correctAnswer is a '|'-separated phrase string; highlightStart/End/SelectableWords/CorrectWords fields are all undefined (those are legacy fields, the new phrase-based grading uses correctAnswer string matching).
+- Built scripts/simulateHighlightEligibility.js — ported HighlightQuestionBox's eligibility logic to Node, confirmed it correctly marks the "ASSESSMENT FINDINGS" block as anchor + selectable. The logic was right; the visual bug was elsewhere.
+- Fixed test-review page totals mismatch (100 in breakdown vs 85 beside pie chart):
+    * Root cause: TestReviewExamView.jsx used `Number(testResult?.totalQuestions) || answers.length` — totalQuestions stored at submit time is `enrichedAnswers.length` (sub-questions counted), but for in-progress saves + resume flows it can lag at the parent question count.
+    * Fix: switched to `answers.length || Number(testResult?.totalQuestions) || 0` so the displayed total always matches the array the breakdown iterates. Applied to: top "Total Questions" metric, "Score" metric, pie-chart caption, "Unused" filter chip, "Total Available" tag.
+- Fixed standalone highlight rendering (the real issue the user reported):
+    * User said: "it does not display like a standalone case study — it displays as jampacked text on top, then another text like case study below. It does not use case study rendering."
+    * Root cause: TestSession.jsx had a generic `<p className="question-text">{currentQ.questionText}</p>` that fired for every type except cloze-dropdown. For highlight questions, this dumped the full multi-section case text as one unstyled paragraph ABOVE the HighlightQuestionBox (which then re-parsed and rendered the same text properly as structured case-study blocks). Same bug existed in TestReviewExamView.jsx.
+    * Fix 1 (duplicate render): added 'highlight' to the skip list in both TestSession.jsx line ~2722 and TestReviewExamView.jsx line ~843 so the raw `<p>` no longer renders for highlight type. Now only HighlightQuestionBox renders the text, properly parsed.
+    * Fix 2 (text clipping): added `overflow-wrap: anywhere; word-break: break-word; overflow-x: hidden;` to .hl-text-box, .hl-word, .hl-sentence. Long tokens (mm³ superscripts, long medical terms) now wrap instead of being clipped off the right edge.
+    * Fix 3 (invisible dashes): bumped .hl-sentence-selectable border-bottom from `2px dashed #94a3b8` (light slate on light bg = invisible) to `2.5px dashed #475569` (slate-600, clearly visible). Hover now darkens the dashes to #b45309. Replaced the box-shadow approach on .hl-sentence-selected (which was painting OVER the dashes on adjacent eligible sentences) with a solid `border-bottom: 2.5px solid #d97706`.
+    * Fix 4 (chip-text vs highlight mismatch): when a user drags across MULTIPLE sentences, the old code joined all words into one long phrase — the chip would show but no sentence got the "selected" yellow fill (visual divergence). Fixed commitDrag to detect multi-sentence drags and emit one chip per covered sentence (additive). Single-sentence drags still emit the precise sub-phrase chip. Also added per-word highlight rendering: when a sub-phrase chip is selected, the specific words inside the sentence now render with .hl-word-selected (amber fill) so the visual matches the chip panel.
+- Verified all changes compile via `npx vite build` — 247 modules transformed, 0 errors, ~5.2s.
+- About to commit + push to main.
+
+Stage Summary:
+- DB: 445 drafts deleted, 0 remaining, 1110 published questions intact.
+- TestReviewExamView.jsx: totalQuestions now consistent across all 5 display surfaces (top metric, score, pie caption, filter chip, total available).
+- TestSession.jsx + TestReviewExamView.jsx: highlight questions no longer double-render the case text — only HighlightQuestionBox renders it, properly parsed into structured case-study blocks.
+- index.css: highlight text now wraps (no more right-edge clipping); dashed underlines actually visible; selected sentences have a crisp amber underline instead of an overpainting box-shadow.
+- HighlightQuestionBox.jsx: multi-sentence drags now emit per-sentence chips; single-sentence sub-phrase chips now render the covered words with .hl-word-selected so the visual matches the chip panel.
+- Helper scripts left in /scripts/ for future use: deleteAllDrafts.js, inspectStandaloneHighlightQuestions.js, simulateHighlightEligibility.js, inspectCaseStudyHighlightSubQuestions.js.

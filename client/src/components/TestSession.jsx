@@ -2718,11 +2718,14 @@ const TestSession = () => {
       </div>
 
       <div className="question-container exam-runtime-question-panel">
-        <p className="question-text">
-          {currentQ.type === 'cloze-dropdown'
-            ? null
-            : currentQ.questionText}
-        </p>
+        {/* Hide raw question text for cloze-dropdown (the cloze card shows it inline)
+            AND for highlight (HighlightQuestionBox below parses the text into
+            structured case-study blocks — showing it twice creates a duplicate
+            "jampacked" wall of plain text above the real interactive view). */}
+        {['cloze-dropdown', 'highlight'].includes(currentQ.type)
+          ? null
+          : <p className="question-text">{currentQ.questionText}</p>
+        }
         {currentQ.questionImageUrl && (
           <div className="mb-3">
             <img src={currentQ.questionImageUrl} alt="Question visual" style={{ maxWidth: '420px', width: '100%', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
