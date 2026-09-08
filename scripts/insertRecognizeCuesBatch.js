@@ -392,10 +392,14 @@ function assembleStem(q) {
   console.log(`✔ Found admin: ${admin.email} (${admin.role}) — _id: ${admin._id}`);
 
   // Parse both files
-  const files = [
-    '/home/z/my-project/upload/Pasted Content_1788906381202.txt',
-    '/home/z/my-project/upload/Pasted Content_1788906832382.txt',
-  ];
+  // Parse files passed on CLI; fall back to the two original batch files
+  // (so old invocations still work).
+  const files = process.argv.slice(2).length > 0
+    ? process.argv.slice(2)
+    : [
+        '/home/z/my-project/upload/Pasted Content_1788906381202.txt',
+        '/home/z/my-project/upload/Pasted Content_1788906832382.txt',
+      ];
 
   const allQuestions = [];
   for (const f of files) {
