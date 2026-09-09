@@ -130,10 +130,12 @@ const SECTION_HEADINGS = [
 ];
 
 const META_PATTERNS = {
-  subjectCategory: /^\*\*Subject\s+Category:\*\*\s*(.+?)\s*$/i,
-  topic:           /^\*\*Topic:\*\*\s*(.+?)\s*$/i,
-  clientNeed:      /^\*\*Client\s+Need:\*\*\s*(.+?)\s*$/i,
-  difficulty:      /^\*\*Difficulty:\*\*\s*(.+?)\s*$/i,
+  // The ** markers are optional so the parser accepts both
+  // "**Subject Category:** X" and "Subject Category: X".
+  subjectCategory: /^\*{0,2}Subject\s+Category:\*{0,2}\s*(.+?)\s*$/i,
+  topic:           /^\*{0,2}Topic:\*{0,2}\s*(.+?)\s*$/i,
+  clientNeed:      /^\*{0,2}Client\s+Need:\*{0,2}\s*(.+?)\s*$/i,
+  difficulty:      /^\*{0,2}Difficulty:\*{0,2}\s*(.+?)\s*$/i,
 };
 
 // Option line: letter followed by ".", ")", or ":" then whitespace then text.
@@ -164,7 +166,7 @@ function parseFile(filePath) {
     const line = lines[i];
 
     // New question header: # QUESTION N
-    const qMatch = line.match(/^#\s*Question\s+(\d+)\s*$/i);
+    const qMatch = line.match(/^#{0,3}\s*Question\s+(\d+)\s*$/i);
     if (qMatch) {
       pushQuestion();
       current = {
@@ -185,13 +187,14 @@ function parseFile(filePath) {
 
     if (!current) continue;
 
-    // Detect section headings
-    if (/^##\s*Correct\s+Answer/i.test(line)) { section = 'correct-answer'; continue; }
-    if (/^##\s*Major\s+Concept/i.test(line))  { section = 'major'; continue; }
-    if (/^##\s*Correct\s+Options?/i.test(line)) { section = 'correct-options'; continue; }
-    if (/^##\s*Incorrect\s+Options?/i.test(line)) { section = 'incorrect-options'; continue; }
-    if (/^##\s*Closest\s+Distractor/i.test(line)) { section = 'closest-distractor'; continue; }
-    if (/^##\s*NCLEX\s+KEYS?\s+Reasoning/i.test(line) || /^##\s*NCLEX\s+Reasoning/i.test(line)) { section = 'nclex-reasoning'; continue; }
+    // Detect section headings. The leading # / ## are optional so the parser
+    // accepts both "## Correct Answer" AND plain-text "Correct Answer".
+    if (/^#{0,3}\s*Correct\s+Answer/i.test(line)) { section = 'correct-answer'; continue; }
+    if (/^#{0,3}\s*Major\s+Concept/i.test(line))  { section = 'major'; continue; }
+    if (/^#{0,3}\s*Correct\s+Options?/i.test(line)) { section = 'correct-options'; continue; }
+    if (/^#{0,3}\s*Incorrect\s+Options?/i.test(line)) { section = 'incorrect-options'; continue; }
+    if (/^#{0,3}\s*Closest\s+Distractor/i.test(line)) { section = 'closest-distractor'; continue; }
+    if (/^#{0,3}\s*NCLEX\s+KEYS?\s+Reasoning/i.test(line) || /^#{0,3}\s*NCLEX\s+Reasoning/i.test(line)) { section = 'nclex-reasoning'; continue; }
 
     // Section separator
     if (/^---\s*$/.test(line)) {
@@ -235,8 +238,12 @@ function parseFile(filePath) {
     }
 
     if (section === 'correct-answer') {
-      // Try SATA form first: **B, D, E** (letters separated by commas)
-      const sataMatch = line.match(/\*\*\s*([A-F](?:\s*,\s*[A-F])+)\s*\*\*/);
+      // The line might be a heading continuation (skip blank lines quietly)
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+
+      // 1) Bold SATA form: **B, D, E**
+      const sataMatch = trimmed.match(/^\*{0,2}\s*([A-F](?:\s*,\s*[A-F])+)\s*\*{0,2}$/);
       if (sataMatch) {
         current.correctAnswerLetters = sataMatch[1]
           .split(/[,\s]+/)
@@ -244,15 +251,15 @@ function parseFile(filePath) {
           .filter((s) => /^[A-F]$/.test(s));
         continue;
       }
-      // Single-correct form: **A. some option text** or **A) text** or **A: text**
-      // (option text is included after the letter — common in MC questions)
-      const singleMatch = line.match(/\*\*\s*([A-F])\s*[.):]/);
+      // 2) Bold single-correct form: **A. text** or **A) text** or **A: text**
+      //    (text included after the letter — common in MC questions)
+      const singleMatch = trimmed.match(/^\*{0,2}\s*([A-F])\s*[.):]/);
       if (singleMatch) {
         current.correctAnswerLetters = [singleMatch[1].toUpperCase()];
         continue;
       }
-      // Last resort: lone bold letter **A**
-      const loneMatch = line.match(/\*\*\s*([A-F])\s*\*\*/);
+      // 3) Lone bold letter **A** or plain "A"
+      const loneMatch = trimmed.match(/^\*{0,2}\s*([A-F])\s*\*{0,2}$/);
       if (loneMatch) {
         current.correctAnswerLetters = [loneMatch[1].toUpperCase()];
         continue;
@@ -463,9 +470,12 @@ function assembleStem(q) {
 
     const existing = await Question.findOne({
       uploadedBy: admin._id,
-      // Match on a distinctive slice of the stem — avoids false positives from
-      // other admins having similar questions, but catches true duplicates.
-      questionText: { $regex: questionText.slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') },
+      // Stricter dedup: anchor to the START of the string (^) and use the
+      // first 300 chars of the stem. Two questions that share only an
+      // opening sentence ("A client with a traumatic brain injury…") but
+      // diverge after will correctly be treated as distinct. True duplicates
+      // (re-runs of the same question) match the first 300 chars identically.
+      questionText: { $regex: '^' + questionText.slice(0, 300).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') },
     }).select('_id').lean();
 
     if (existing) {
