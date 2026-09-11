@@ -12,6 +12,7 @@ client/dist/
 server/.env
 client/.env
 client/.env.local
+telegram-bot/.env
 
 # Misc
 tmp_live_bundle.js

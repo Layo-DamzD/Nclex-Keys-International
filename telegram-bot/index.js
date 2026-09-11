@@ -50,11 +50,21 @@ let botUsername = process.env.TELEGRAM_BOT_USERNAME || null; // resolved via get
 
 // One-tap button that opens the bot with Start PRE-FIRED — the user never
 // types /start, never types /link, never even thinks "bot". One tap = bot started.
+//
+// TWO buttons are shown stacked:
+//   Row 1 — "✅ TAP HERE TO CONNECT" → deep-links into the Telegram bot
+//   Row 2 — "🌐 Or log in at nclexkeysintl.com" → opens the website dashboard
+//
+// Why two? iPhone users sometimes can't see / tap the inline t.me deep-link
+// (Telegram's iOS client occasionally swallows it). The website button is a
+// guaranteed fallback that opens the dashboard where the green
+// "Join Telegram Group" button auto-links them with zero typing.
 const connectButton = () => ({
   reply_markup: {
-    inline_keyboard: [[
-      { text: '✅ CONNECT MY ACCOUNT — TAP HERE', url: `https://t.me/${botUsername}?start=link` },
-    ]],
+    inline_keyboard: [
+      [{ text: '✅ TAP HERE TO CONNECT', url: `https://t.me/${botUsername}?start=link` }],
+      [{ text: '🌐 Or log in at nclexkeysintl.com', url: `${WEBSITE_URL}/dashboard` }],
+    ],
   },
 });
 

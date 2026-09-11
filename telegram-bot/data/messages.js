@@ -129,79 +129,30 @@ const connectStep =
   `/link the SAME email you signed up with on the website\n\n` +
   `💡 Not sure which email? Check your payment receipt or welcome email. 📧`;
 
-// THE LONG, FULLY-SPELLED-OUT "how to connect" guide. Posted to the group by
-// the admin via /announce (no arguments). Deliberately long, repetitive and
-// numbered — written for students who cannot find the Connect button.
-// MUST stay under Telegram's 4096-character message limit.
+// SHORT connect guide — posted by /announce (no args). Same 2-way
+// message as the group arrival announcement, so students see ONE
+// consistent set of instructions everywhere.
 const connectGuideMessage =
-  `📢 HOW TO CONNECT YOUR STUDENT ACCOUNT TO THE TELEGRAM BOT — FULL STEP-BY-STEP GUIDE 📢\n\n` +
-  `Read this SLOWLY. Follow the steps ONE BY ONE. Do not skip anything. By the end, your account will be connected and the warnings will stop. 🙏\n\n` +
-  `━━━━━━━━━━━━━━━━━━\n` +
-  `WHY YOU MUST CONNECT\n` +
-  `━━━━━━━━━━━━━━━━━━\n` +
-  `This bot checks who is a genuine, paid student. When your account is connected:\n` +
-  `✅ You are safe — you will NOT be removed from the group.\n` +
-  `✅ Important notices come to you directly in your DM.\n` +
-  `✅ Your subscription and group access are managed automatically for you.\n\n` +
-  `If your account is NOT connected, the bot will keep warning you, and after the deadline it will REMOVE you from the group automatically. Please don't let it reach that stage — connect TODAY.\n\n` +
-  `━━━━━━━━━━━━━━━━━━\n` +
-  `METHOD 1 — FROM THE WEBSITE (WORKS FOR EVERYBODY)\n` +
-  `━━━━━━━━━━━━━━━━━━\n` +
-  `1️⃣ Open your browser (Chrome, Safari, anything).\n` +
-  `2️⃣ Go to nclexkeysintl.com\n` +
-  `3️⃣ Log in with the SAME email you used when you signed up / paid.\n` +
-  `4️⃣ On your DASHBOARD, look at the screen — you will see a GREEN button that says "Join Telegram Group".\n` +
-  `5️⃣ Tap that green button.\n` +
-  `6️⃣ Telegram will open by itself, showing our bot.\n` +
-  `7️⃣ If Telegram shows a START button at the bottom, tap it (some phones start it automatically).\n` +
-  `8️⃣ The bot will reply "🎉 ALL DONE" — that is your confirmation. FINISHED! ✅\n\n` +
-  `━━━━━━━━━━━━━━━━━━\n` +
-  `METHOD 2 — INSIDE THIS GROUP (USING THE BOT'S MESSAGE)\n` +
-  `━━━━━━━━━━━━━━━━━━\n` +
-  `1️⃣ Stay in this group and look for the message posted by our bot: @Nclex_keysintlbot\n` +
-  `2️⃣ Under that message there is a BLUE button that says "✅ CONNECT MY ACCOUNT — TAP HERE".\n` +
-  `3️⃣ Tap that blue button — the bot chat will open.\n` +
-  `4️⃣ Tap START at the bottom, then follow the steps the bot gives you (it will take you to the website to log in and tap the green "Join Telegram Group" button — that is normal, do it).\n\n` +
-  `⚠️ "I CANNOT SEE THE BUTTON UNDER THE BOT'S MESSAGE!" — do this:\n` +
-  `👉 SWIPE TO THE LEFT on the bot's message — the blue button will show under the message.\n` +
-  `👉 If you still don't see it, TAP the name @Nclex_keysintlbot at the top of the bot's message — the bot opens — then press START at the bottom.\n` +
-  `👉 Still nothing? Update your Telegram app to the latest version and check again.\n\n` +
-  `━━━━━━━━━━━━━━━━━━\n` +
-  `METHOD 3 — BY TYPING (IF THE BUTTONS REFUSE TO SHOW)\n` +
-  `━━━━━━━━━━━━━━━━━━\n` +
-  `1️⃣ Open the bot: tap @Nclex_keysintlbot anywhere you see it, then press START.\n` +
-  `2️⃣ In the chat, type and send this:\n` +
-  `/link the-same-email-you-signed-up-with@example.com\n` +
-  `3️⃣ Use the SAME email from your signup or payment receipt. The bot will connect you immediately. ✅\n\n` +
-  `━━━━━━━━━━━━━━━━━━\n` +
-  `AFTER YOU CONNECT\n` +
-  `━━━━━━━━━━━━━━━━━━\n` +
-  `✔️ The bot replies "🎉 ALL DONE" showing your email — read it to confirm it is you.\n` +
-  `✔️ Send /status to the bot anytime to check your subscription.\n` +
-  `✔️ While your subscription is active you will never be removed from the group.\n\n` +
-  `━━━━━━━━━━━━━━━━━━\n` +
-  `COMMON PROBLEMS & ANSWERS\n` +
-  `━━━━━━━━━━━━━━━━━━\n` +
-  `❓ "It says my link has expired" — Start again from the website (Method 1). Every link is fresh and one-time.\n` +
-  `❓ "It says my subscription is inactive" — Renew at nclexkeysintl.com first, then tap the button again.\n` +
-  `❓ "I typed the wrong email" — Send /link again with the correct email from your payment receipt.\n` +
-  `❓ Nothing is working at all — Message the admin directly with a screenshot of what you are seeing.\n\n` +
-  `Do it NOW. It takes less than one minute. Don't wait for the removal warning. 🙏💪\n\n` +
+  `📢 JOIN THE NCLEX KEYS TELEGRAM GROUP — 2 EASY WAYS\n\n` +
+  `1️⃣ Tap the button below 👇\n` +
+  `2️⃣ OR log into your account at nclexkeysintl.com and tap the green "Join Telegram Group" button on your dashboard\n\n` +
+  `That's it — pick whichever works on your phone! 📱\n\n` +
   `🔑 NCLEX KEYS: UNLOCK YOUR NURSING LICENSE.`;
 
-// Announced IN THE GROUP when the bot is (re)added to it — tells everyone
-// exactly what they must do, per the Institute's request.
+// SHORT announcement — posted in the group + DM'd to unconnected
+// students. Only 2 ways to connect, both no-typing:
+//   1. Tap the button below (deep-links to the bot)
+//   2. Log into nclexkeysintl.com and tap the green "Join Telegram Group"
+//      button on the dashboard
+// Long version (Method 3 typing /link, swipe-left tricks, etc.) was REMOVED
+// because it was confusing students — especially iPhone users, who sometimes
+// can't see the inline button under bot messages. Two clean paths is enough.
 const groupAddedAnnouncement = (deadlineHours) =>
-  `🤖 THE NCLEX KEYS BOT IS NOW ACTIVE IN THIS GROUP! 🎉\n\n` +
-  `📌 WHAT EVERY STUDENT MUST DO NOW:\n\n` +
-  `Connect your student account to this Telegram — it is COMPULSORY.\n\n` +
-  `1️⃣ Tap the button below ⬇️\n` +
-  `2️⃣ The website opens — log in like you normally do\n` +
-  `3️⃣ Tap the green "Join Telegram Group" button on your dashboard\n` +
-  `4️⃣ You're DONE — group access locked in! ✅\n\n` +
+  `📢 JOIN THE NCLEX KEYS TELEGRAM GROUP — 2 EASY WAYS\n\n` +
+  `1️⃣ Tap the button below 👇\n` +
+  `2️⃣ OR log into your account at nclexkeysintl.com and tap the green "Join Telegram Group" button on your dashboard\n\n` +
+  `That's it — pick whichever works on your phone! 📱\n\n` +
   `⏰ You have ${deadlineHours} hours to connect, or you'll be removed from the group.\n\n` +
-  `❓ Prefer typing? Send /link to this bot with the SAME email you used to sign up on nclexkeysintl.com\n\n` +
-  `☀️ Daily motivation drops every morning.\n🔄 Expired subscriptions are removed automatically — renewals are added right back.\n\n` +
   `🔑 NCLEX KEYS: UNLOCK YOUR NURSING LICENSE.`;
 
 // DM sent to students ALREADY connected when the bot joins the main group
