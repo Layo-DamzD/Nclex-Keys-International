@@ -1,7 +1,52 @@
 const TestResult = require('../models/testResult');
 const Question = require('../models/Question');
 const User = require('../models/user');
-const { NCLEX_CLIENT_NEEDS_CATEGORIES, isValidClientNeed } = require('../constants/clientNeeds');
+const { NCLEX_CLIENT_NEEDS_CATEGORIES, isValidClientNeed, normalizeClientNeed } = require('../constants/clientNeeds');
+
+// Questions get deleted while old TestResults still reference them; Mongoose
+// nulls those populated refs, which used to silently drop ~87% of recorded
+// attempts from the client-need charts. Most answers carry a questionText
+// snapshot, so we recover the clientNeed by matching the normalized stem
+// against the questions that still exist.
+const normStem = (s) => String(s || '').replace(/[\u2018\u2019'`]/g, '').replace(/[\u201C\u201D]/g, '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 80);
+
+let stemMapCache = null, stemMapCacheAt = 0;
+async function getStemClientNeedMap() {
+  // 60s cache — admin analytics does not need stem-perfect freshness
+  if (stemMapCache && Date.now() - stemMapCacheAt < 60000) return stemMapCache;
+  const docs = await Question.find({}, 'questionText clientNeed type').lean();
+  const map = new Map();
+  for (const d of docs) {
+    const k = normStem(d.questionText);
+    if (k && d.clientNeed && !map.has(k)) map.set(k, d.clientNeed);
+  }
+  stemMapCache = map; stemMapCacheAt = Date.now();
+  return map;
+}
+
+function resolveClientNeed(answer, populatedQuestion, stemMap) {
+  if (populatedQuestion && populatedQuestion.clientNeed) return populatedQuestion.clientNeed;
+  const viaStem = stemMap && stemMap.get(normStem(answer.questionText));
+  if (viaStem) return viaStem;
+  // Pre-cleanup-era snapshots carry category/subcategory instead of clientNeed;
+  // recover the client need when the snapshot value is (or normalizes to) a
+  // canonical one. Anything else stays honestly 'Uncategorized'.
+  return normalizeClientNeed(answer.category)
+    || normalizeClientNeed(answer.subcategory)
+    || 'Uncategorized';
+}
+
+// Legacy per-answer type labels recorded before the type system was unified
+const LEGACY_TYPE_LABELS = {
+  'bow-tie': 'bowtie',
+  'bowtie ': 'bowtie',
+  mc: 'multiple-choice',
+  mcq: 'multiple-choice',
+  'multiple choice': 'multiple-choice',
+  'select-all-that-apply': 'sata',
+  'multiple response': 'sata',
+  'trend': 'cloze-dropdown',
+};
 
 // @desc    Get question usage by type
 // @route   GET /api/admin/analytics/usage-by-type
@@ -28,9 +73,17 @@ const getUsageByType = async (req, res) => {
       { $group: { _id: '$normalizedType', count: { $sum: 1 } } }
     ]);
 
-    let result = answerUsage
-      .filter((item) => item._id)
-      .map((item) => ({ type: item._id, count: item.count }));
+    // Merge legacy labels ("bow-tie" -> "bowtie", etc.) so the pie shows one
+    // slice per real question type
+    const merged = new Map();
+    for (const item of answerUsage) {
+      const label = LEGACY_TYPE_LABELS[String(item._id || '').toLowerCase().trim()] || String(item._id || '').trim();
+      if (!label || label === 'null' || label === 'undefined') continue;
+      merged.set(label, (merged.get(label) || 0) + item.count);
+    }
+    let result = [...merged.entries()]
+      .map(([type, count]) => ({ type, count }))
+      .sort((a, b) => b.count - a.count);
 
     // Fallback: if no recorded attempts yet, show available question counts by type
     if (result.length === 0) {
@@ -80,22 +133,24 @@ const getUsageByType = async (req, res) => {
 // @access  Private (admin only)
 const getSuccessByClientNeed = async (req, res) => {
   try {
-    const testResults = await TestResult.find({ status: 'completed' }).populate('answers.questionId');
+    const [testResults, stemMap] = await Promise.all([
+      TestResult.find({ status: 'completed' }).populate('answers.questionId'),
+      getStemClientNeedMap(),
+    ]);
     const clientNeedStats = {};
 
     testResults.forEach(result => {
       if (result.answers) {
         result.answers.forEach(answer => {
-          if (answer.questionId) {
-            // Prefer the question's clientNeed; fall back to legacy answer.category for old snapshots
-            const bucket = answer.questionId.clientNeed || answer.clientNeed || answer.category || 'Uncategorized';
-            if (!clientNeedStats[bucket]) {
-              clientNeedStats[bucket] = { total: 0, correct: 0 };
-            }
-            clientNeedStats[bucket].total += 1;
-            if (answer.isCorrect) {
-              clientNeedStats[bucket].correct += 1;
-            }
+          // Dangling questionId (question deleted) -> Mongoose leaves null;
+          // recover the clientNeed from the answer's questionText snapshot
+          const bucket = resolveClientNeed(answer, answer.questionId, stemMap);
+          if (!clientNeedStats[bucket]) {
+            clientNeedStats[bucket] = { total: 0, correct: 0 };
+          }
+          clientNeedStats[bucket].total += 1;
+          if (answer.isCorrect) {
+            clientNeedStats[bucket].correct += 1;
           }
         });
       }
@@ -105,7 +160,7 @@ const getSuccessByClientNeed = async (req, res) => {
       clientNeed,
       successRate: stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0,
       attempts: stats.total
-    }));
+    })).sort((a, b) => b.attempts - a.attempts);
 
     res.json(result);
   } catch (error) {
@@ -256,15 +311,17 @@ const getMostUsedQuestions = async (req, res) => {
 //   { stats: [{ _id, totalQuestions, totalUsage, successRate }, ...] }
 const getClientNeedsStats = async (req, res) => {
   try {
-    const questions = await Question.find(
-      {
-        isDraft: { $ne: true },
-        clientNeed: { $in: NCLEX_CLIENT_NEEDS_CATEGORIES }
-      },
-      '_id clientNeed'
-    ).lean();
-
-    const testResults = await TestResult.find({ status: 'completed' }).populate('answers.questionId');
+    const [questions, testResults, stemMap] = await Promise.all([
+      Question.find(
+        {
+          isDraft: { $ne: true },
+          clientNeed: { $in: NCLEX_CLIENT_NEEDS_CATEGORIES }
+        },
+        '_id clientNeed'
+      ).lean(),
+      TestResult.find({ status: 'completed' }).populate('answers.questionId'),
+      getStemClientNeedMap(),
+    ]);
 
     // Initialize stats for all 15 canonical categories
     const cnStats = {};
@@ -292,10 +349,15 @@ const getClientNeedsStats = async (req, res) => {
       if (result.answers) {
         result.answers.forEach(answer => {
           const q = answer.questionId;
-          if (!q) return;
-          if (q.type === 'case-study') return;
+          // Skip case studies (own tab). For dangling refs use the answer's
+          // type snapshot; for live refs use the populated question.
+          if (q) {
+            if (q.type === 'case-study') return;
+          } else if (String(answer.type || '').toLowerCase() === 'case-study') {
+            return;
+          }
 
-          const cn = q.clientNeed || answer.clientNeed || answer.category;
+          const cn = resolveClientNeed(answer, q, stemMap);
           if (cn && cnStats[cn]) {
             cnStats[cn].totalUsage += 1;
             if (answer.isCorrect) {

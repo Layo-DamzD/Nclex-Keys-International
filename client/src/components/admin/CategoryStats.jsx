@@ -1,30 +1,24 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Tooltip,
+  Legend,
+  ArcElement
+} from 'chart.js';
+import { Bar, Pie } from 'react-chartjs-2';
+
+ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend, ArcElement);
+
+const PIE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#6366f1', '#f97316', '#06b6d4', '#84cc16', '#a855f7'];
 
 const CategoryStats = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [clientNeedsData, setClientNeedsData] = useState({});
-
-  const data = clientNeedsData;
-
-  // Compute totals from active data
-  const totals = useMemo(() => {
-    let totalQuestions = 0;
-    let totalUsage = 0;
-    let totalCorrect = 0;
-    Object.values(data).forEach(stats => {
-      totalQuestions += stats.totalQuestions || 0;
-      totalUsage += stats.totalUsage || 0;
-      totalCorrect += Math.round((stats.successRate || 0) * (stats.totalUsage || 0) / 100);
-    });
-    return {
-      totalQuestions,
-      totalUsage,
-      overallSuccessRate: totalUsage > 0 ? Math.round((totalCorrect / totalUsage) * 100) : 0,
-      clientNeedCount: Object.keys(data).length
-    };
-  }, [data]);
+  const [stats, setStats] = useState([]);
 
   useEffect(() => {
     fetchClientNeedsStats();
@@ -33,16 +27,61 @@ const CategoryStats = () => {
   const fetchClientNeedsStats = async () => {
     try {
       const token = sessionStorage.getItem('adminToken');
+      // Endpoint returns { stats: [{ _id, totalQuestions, totalUsage, successRate }, ...] }
       const response = await axios.get('/api/admin/analytics/client-needs-stats', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setClientNeedsData(response.data);
+      const list = Array.isArray(response.data?.stats) ? response.data.stats : [];
+      setStats(list);
     } catch (err) {
       setError('Failed to load client needs statistics');
       console.error(err);
     } finally {
       setLoading(false);
     }
+  };
+
+  // Summary totals computed from the stats array
+  const totals = useMemo(() => {
+    let totalQuestions = 0, totalUsage = 0, totalCorrect = 0, activeCategories = 0;
+    stats.forEach(s => {
+      totalQuestions += s.totalQuestions || 0;
+      totalUsage += s.totalUsage || 0;
+      totalCorrect += Math.round((s.successRate || 0) * (s.totalUsage || 0) / 100);
+      if ((s.totalQuestions || 0) > 0) activeCategories += 1;
+    });
+    return {
+      totalQuestions,
+      totalUsage,
+      overallSuccessRate: totalUsage > 0 ? Math.round((totalCorrect / totalUsage) * 100) : 0,
+      clientNeedCount: activeCategories
+    };
+  }, [stats]);
+
+  // Pie: question distribution across client needs that actually have questions
+  const withQuestions = useMemo(() => stats.filter(s => (s.totalQuestions || 0) > 0), [stats]);
+  const pieChartData = {
+    labels: withQuestions.map(s => s._id),
+    datasets: [{
+      data: withQuestions.map(s => s.totalQuestions),
+      backgroundColor: PIE_COLORS,
+      borderWidth: 0
+    }]
+  };
+
+  // Bar: success rate per client need that has been attempted
+  const withUsage = useMemo(() => stats.filter(s => (s.totalUsage || 0) > 0), [stats]);
+  const barChartData = {
+    labels: withUsage.map(s => s._id),
+    datasets: [{
+      label: 'Success Rate (%)',
+      data: withUsage.map(s => s.successRate),
+      backgroundColor: withUsage.map(s =>
+        s.successRate >= 70 ? '#10b981' :
+        s.successRate >= 50 ? '#f59e0b' : '#ef4444'
+      ),
+      borderWidth: 0
+    }]
   };
 
   if (loading) return <div>Loading client needs statistics...</div>;
@@ -73,7 +112,7 @@ const CategoryStats = () => {
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '28px', fontWeight: 800, color: '#0891b2' }}>{totals.clientNeedCount}</div>
           <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
-            Client Needs
+            Client Needs In Use
           </div>
         </div>
         <div style={{ textAlign: 'center' }}>
@@ -86,28 +125,65 @@ const CategoryStats = () => {
         </div>
       </div>
 
-      {Object.entries(data).map(([clientNeed, stats]) => (
-        <div key={clientNeed} className="form-card" style={{ marginBottom: '25px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-            <h2 style={{ margin: 0 }}>{clientNeed}</h2>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '25px', marginBottom: '30px' }}>
-            <div style={{ textAlign: 'center', padding: '20px', background: 'linear-gradient(135deg, #f0f9ff, #e0f2fe)', borderRadius: '12px' }}>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: 'var(--nclex-blue)' }}>{stats.totalQuestions}</div>
-              <div style={{ fontSize: '14px', color: '#64748b', marginTop: '8px' }}>Questions</div>
-            </div>
-            <div style={{ textAlign: 'center', padding: '20px', background: 'linear-gradient(135deg, #fef3c7, #fde68a)', borderRadius: '12px' }}>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: '#92400e' }}>{stats.totalUsage}</div>
-              <div style={{ fontSize: '14px', color: '#64748b', marginTop: '8px' }}>Times Used</div>
-            </div>
-            <div style={{ textAlign: 'center', padding: '20px', background: 'linear-gradient(135deg, #d1fae5, #a7f3d0)', borderRadius: '12px' }}>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: '#065f46' }}>{stats.successRate}%</div>
-              <div style={{ fontSize: '14px', color: '#64748b', marginTop: '8px' }}>Success Rate</div>
-            </div>
+      {/* Pie chart: question distribution + Bar chart: success rate */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '25px', marginBottom: '30px' }}>
+        <div className="form-card" style={{ padding: '20px' }}>
+          <h3 style={{ marginTop: 0, textAlign: 'center' }}>Questions per Client Need</h3>
+          <div style={{ height: '320px', position: 'relative' }}>
+            {withQuestions.length > 0 ? (
+              <Pie data={pieChartData} options={{ maintainAspectRatio: false }} />
+            ) : (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#64748b' }}>No questions yet</div>
+            )}
           </div>
         </div>
-      ))}
+        <div className="form-card" style={{ padding: '20px' }}>
+          <h3 style={{ marginTop: 0, textAlign: 'center' }}>Success Rate per Client Need</h3>
+          <div style={{ height: '320px', position: 'relative' }}>
+            {withUsage.length > 0 ? (
+              <Bar
+                data={barChartData}
+                options={{
+                  maintainAspectRatio: false,
+                  indexAxis: 'y',
+                  scales: { x: { beginAtZero: true, max: 100 } },
+                  plugins: { legend: { display: false } }
+                }}
+              />
+            ) : (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#64748b' }}>No attempts recorded yet</div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Detailed per-category cards */}
+      {stats.map(stat => {
+        const empty = (stat.totalQuestions || 0) === 0;
+        return (
+          <div key={stat._id} className="form-card" style={{ marginBottom: '25px', opacity: empty ? 0.55 : 1 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h2 style={{ margin: 0 }}>{stat._id}</h2>
+              {empty && <span style={{ fontSize: '13px', color: '#64748b' }}>No questions yet</span>}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '25px', marginBottom: '30px' }}>
+              <div style={{ textAlign: 'center', padding: '20px', background: 'linear-gradient(135deg, #f0f9ff, #e0f2fe)', borderRadius: '12px' }}>
+                <div style={{ fontSize: '32px', fontWeight: 800, color: 'var(--nclex-blue)' }}>{stat.totalQuestions}</div>
+                <div style={{ fontSize: '14px', color: '#64748b', marginTop: '8px' }}>Questions</div>
+              </div>
+              <div style={{ textAlign: 'center', padding: '20px', background: 'linear-gradient(135deg, #fef3c7, #fde68a)', borderRadius: '12px' }}>
+                <div style={{ fontSize: '32px', fontWeight: 800, color: '#92400e' }}>{stat.totalUsage}</div>
+                <div style={{ fontSize: '14px', color: '#64748b', marginTop: '8px' }}>Times Used</div>
+              </div>
+              <div style={{ textAlign: 'center', padding: '20px', background: 'linear-gradient(135deg, #d1fae5, #a7f3d0)', borderRadius: '12px' }}>
+                <div style={{ fontSize: '32px', fontWeight: 800, color: '#065f46' }}>{stat.successRate}%</div>
+                <div style={{ fontSize: '14px', color: '#64748b', marginTop: '8px' }}>Success Rate</div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 };
