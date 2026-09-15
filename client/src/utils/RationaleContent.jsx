@@ -32,13 +32,13 @@ const RationaleContent = ({ text, style, className, imgStyle, label }) => {
     : rawParts.map(classifyPart).filter(Boolean);
 
   return (
-    <div className={className} style={{ lineHeight: 1.75, fontSize: '0.92rem', color: '#334155', ...style }}>
+    <div className={className} style={{ lineHeight: 1.75, fontSize: '0.92rem', color: 'var(--rc-text, #334155)', ...style }}>
       {allParts.map((part, i) => {
         if (part.type === 'image') {
           return <RationaleInlineImage key={i} src={part.value} extraStyle={imgStyle} />;
         }
         if (i === 0 && label && part.value.startsWith(label)) {
-          return <span key={i}><strong style={{ color: '#1e293b' }}>{label}</strong>{renderMarkdownInline(part.value.slice(label.length))}</span>;
+          return <span key={i}><strong style={{ color: 'var(--rc-heading, #1e293b)' }}>{label}</strong>{renderMarkdownInline(part.value.slice(label.length))}</span>;
         }
         return <React.Fragment key={i}>{renderBlock(part.value)}</React.Fragment>;
       })}
@@ -214,7 +214,7 @@ function renderBlock(text) {
 function renderBlockElement(block, key) {
   switch (block.type) {
     case 'hr':
-      return <hr key={key} style={{ border: 'none', borderTop: '2px solid #e2e8f0', margin: '16px 0' }} />;
+      return <hr key={key} style={{ border: 'none', borderTop: '2px solid var(--rc-border, #e2e8f0)', margin: '16px 0' }} />;
 
     case 'heading': {
       const sizes = { 1: '1.1rem', 2: '1rem', 3: '0.95rem' };
@@ -223,7 +223,7 @@ function renderBlockElement(block, key) {
         <div key={key} style={{
           fontSize: sizes[block.level] || '1rem',
           fontWeight: weights[block.level] || 600,
-          color: '#1e293b',
+          color: 'var(--rc-heading, #1e293b)',
           marginTop: '18px',
           marginBottom: '2px',
         }}>
@@ -241,17 +241,17 @@ function renderBlockElement(block, key) {
             fontSize: '0.85rem',
             borderRadius: '8px',
             overflow: 'hidden',
-            border: '1px solid #e2e8f0',
+            border: '1px solid var(--rc-border, #e2e8f0)',
           }}>
             <thead>
-              <tr style={{ background: '#f1f5f9' }}>
+              <tr style={{ background: 'var(--rc-subtle-bg, #f1f5f9)' }}>
                 {block.headers.map((cell, ci) => (
                   <th key={ci} style={{
                     padding: '8px 12px',
                     textAlign: 'left',
                     fontWeight: 600,
-                    color: '#1e293b',
-                    border: '1px solid #e2e8f0',
+                    color: 'var(--rc-heading, #1e293b)',
+                    border: '1px solid var(--rc-border, #e2e8f0)',
                     fontSize: '0.82rem',
                   }}>
                     {renderMarkdownInline(cell)}
@@ -261,12 +261,12 @@ function renderBlockElement(block, key) {
             </thead>
             <tbody>
               {block.rows.map((row, ri) => (
-                <tr key={ri} style={{ background: ri % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                <tr key={ri} style={{ background: ri % 2 === 0 ? 'var(--rc-row-alt, #fff)' : 'var(--rc-row-bg, #f8fafc)' }}>
                   {row.map((cell, ci) => (
                     <td key={ci} style={{
                       padding: '6px 12px',
-                      border: '1px solid #e2e8f0',
-                      color: '#334155',
+                      border: '1px solid var(--rc-border, #e2e8f0)',
+                      color: 'var(--rc-text, #334155)',
                     }}>
                       {renderMarkdownInline(cell)}
                     </td>
@@ -288,7 +288,7 @@ function renderBlockElement(block, key) {
           {block.items.map((item, ii) => (
             <li key={ii} style={{ marginBottom: '6px', lineHeight: 1.65 }}>
               {block.optionFlags?.[ii]
-                ? <strong style={{ fontWeight: 700, color: '#1e293b' }}>{renderMarkdownInline(item)}</strong>
+                ? <strong style={{ fontWeight: 700, color: 'var(--rc-heading, #1e293b)' }}>{renderMarkdownInline(item)}</strong>
                 : renderMarkdownInline(item)}
             </li>
           ))}
@@ -313,7 +313,7 @@ function renderBlockElement(block, key) {
     // Plain option line ("A. Heart failure with ankle edema…") — bolded
     case 'option':
       return (
-        <p key={key} style={{ margin: '6px 0 2px', fontWeight: 700, color: '#1e293b' }}>
+        <p key={key} style={{ margin: '6px 0 2px', fontWeight: 700, color: 'var(--rc-heading, #1e293b)' }}>
           {renderMarkdownInline(block.content)}
         </p>
       );
@@ -343,25 +343,25 @@ function renderMarkdownInline(text) {
   return tokens.map((token, i) => {
     switch (token.type) {
       case 'bold':
-        return <strong key={i} style={{ fontWeight: 700, color: '#1e293b' }}>{token.content}</strong>;
+        return <strong key={i} style={{ fontWeight: 700, color: 'var(--rc-heading, #1e293b)' }}>{token.content}</strong>;
       case 'italic':
         return <em key={i}>{token.content}</em>;
       case 'strikethrough':
-        return <s key={i} style={{ textDecoration: 'line-through', color: '#64748b' }}>{token.content}</s>;
+        return <s key={i} style={{ textDecoration: 'line-through', color: 'var(--rc-muted, #64748b)' }}>{token.content}</s>;
       case 'underline':
         return <u key={i} style={{ textDecoration: 'underline' }}>{token.content}</u>;
       case 'code':
         return <code key={i} style={{
-          background: '#f1f5f9',
+          background: 'var(--rc-subtle-bg, #f1f5f9)',
           padding: '1px 6px',
           borderRadius: '4px',
           fontSize: '0.85em',
           fontFamily: 'monospace',
-          color: '#dc2626',
-          border: '1px solid #e2e8f0',
+          color: 'var(--rc-code, #dc2626)',
+          border: '1px solid var(--rc-border, #e2e8f0)',
         }}>{token.content}</code>;
       case 'bold-underline':
-        return <strong key={i} style={{ fontWeight: 700, color: '#1e293b', textDecoration: 'underline' }}>{token.content}</strong>;
+        return <strong key={i} style={{ fontWeight: 700, color: 'var(--rc-heading, #1e293b)', textDecoration: 'underline' }}>{token.content}</strong>;
       case 'text':
       default:
         return <span key={i}>{token.content}</span>;
@@ -493,7 +493,7 @@ const RationaleInlineImage = ({ src, extraStyle }) => {
           maxWidth: '100%',
           maxHeight: '200px',
           borderRadius: '8px',
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--rc-border, #e2e8f0)',
           cursor: 'pointer',
           objectFit: 'contain',
           margin: '4px 0',

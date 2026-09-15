@@ -1968,7 +1968,8 @@ const CatSession = () => {
     return (
       <div className="bowtie-container">
         <div className="bowtie-diagram">
-          {/* Top row - Actions */}
+          {/* Top row - Actions (hidden when the item provides no actions, e.g. condition + supporting-findings bow-ties) */}
+          {(q.bowtieActions || []).some(Boolean) && (
           <div className="bowtie-row bowtie-top">
             <div className="bowtie-cell bowtie-action">
               <label className="bowtie-label">Action to Take</label>
@@ -1998,12 +1999,14 @@ const CatSession = () => {
                 ))}
               </select>
             </div>
-          </div>
+          </div>)}
 
+          {(q.bowtieActions || []).some(Boolean) && (
           <div className="bowtie-connector">
             <div className="bowtie-line bowtie-line-left"></div>
             <div className="bowtie-line bowtie-line-right"></div>
           </div>
+          )}
 
           {/* Center - Condition */}
           <div className="bowtie-center">

@@ -2160,7 +2160,8 @@ const TestSession = () => {
                 return (
                   <div className="bowtie-container">
                     <div className="bowtie-diagram">
-                      {/* Top row - Actions */}
+                      {/* Top row - Actions (hidden when the sub-question provides no actions) */}
+                      {(subQ.bowtieActions || []).some(Boolean) && (
                       <div className="bowtie-row bowtie-top">
                         <div className="bowtie-cell bowtie-action">
                           <label className="bowtie-label">Action to Take</label>
@@ -2190,12 +2191,14 @@ const TestSession = () => {
                             ))}
                           </select>
                         </div>
-                      </div>
+                      </div>)}
 
+                      {(subQ.bowtieActions || []).some(Boolean) && (
                       <div className="bowtie-connector">
                         <div className="bowtie-line bowtie-line-left"></div>
                         <div className="bowtie-line bowtie-line-right"></div>
                       </div>
+                      )}
 
                       {/* Center - Condition */}
                       <div className="bowtie-center">
@@ -3265,7 +3268,8 @@ const TestSession = () => {
         {currentQ.type === 'bowtie' && (
           <div className="bowtie-container">
             <div className="bowtie-diagram">
-              {/* Top row - Actions */}
+              {/* Top row - Actions (hidden when the item provides no actions, e.g. condition + supporting-findings bow-ties) */}
+              {(currentQ.bowtieActions || []).some(Boolean) && (
               <div className="bowtie-row bowtie-top">
                 <div className="bowtie-cell bowtie-action">
                   <label className="bowtie-label">Action to Take</label>
@@ -3301,13 +3305,15 @@ const TestSession = () => {
                     ))}
                   </select>
                 </div>
-              </div>
+              </div>)}
 
-              {/* Bowtie connector lines */}
+              {/* Bowtie connector lines (hidden together with the actions row) */}
+              {(currentQ.bowtieActions || []).some(Boolean) && (
               <div className="bowtie-connector">
                 <div className="bowtie-line bowtie-line-left"></div>
                 <div className="bowtie-line bowtie-line-right"></div>
               </div>
+              )}
 
               {/* Center - Condition */}
               <div className="bowtie-center">

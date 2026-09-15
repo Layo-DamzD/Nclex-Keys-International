@@ -862,7 +862,8 @@ const TestReviewExamView = ({
               <div className="mt-3">
                 <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '16px' }}>
                   <h6 style={{ marginBottom: '12px', color: '#334155' }}>Bowtie Answer Review</h6>
-                  {['condition', 'actionLeft', 'actionRight', 'parameterLeft', 'parameterRight'].map(key => {
+                  {/* Only show slots this bowtie actually uses (empty correctAnswer = lobe not part of the item) */}
+                  {['condition', 'actionLeft', 'actionRight', 'parameterLeft', 'parameterRight'].filter(key => String(active.correctAnswer[key] || '').trim() !== '').map(key => {
                     const userVal = active.userAnswer?.[key] || '';
                     const correctVal = active.correctAnswer[key] || '';
                     const isMatch = String(userVal).trim() === String(correctVal).trim();

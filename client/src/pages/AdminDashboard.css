@@ -1291,7 +1291,7 @@
 html[data-app-theme='dark'] .admin-dashboard-page,
 html[data-app-theme='dark'] .admin-dashboard-page.admin-container,
 html[data-app-theme='dark'] .admin-dashboard-page .main-content {
-  background: #0f172a !important;
+  background: #050506 !important;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .header,
@@ -1299,9 +1299,9 @@ html[data-app-theme='dark'] .admin-dashboard-page .stat-card,
 html[data-app-theme='dark'] .admin-dashboard-page .form-card,
 html[data-app-theme='dark'] .admin-dashboard-page .manage-questions .data-table-container,
 html[data-app-theme='dark'] .admin-dashboard-page .admin-analytics-card {
-  background: #1b2433;
-  border-color: #334155;
-  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.28);
+  background: #0e0f12;
+  border-color: #292b31;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .header h1,
@@ -1324,17 +1324,17 @@ html[data-app-theme='dark'] .admin-dashboard-page .admin-analytics-subtitle {
 
 html[data-app-theme='dark'] .admin-dashboard-page .btn-outline-secondary,
 html[data-app-theme='dark'] .admin-dashboard-page .upload-question .btn-outline-secondary {
-  background: #111827;
+  background: #0a0a0c;
   color: #cbd5e1;
-  border-color: #334155;
+  border-color: #292b31;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .upload-question .form-control,
 html[data-app-theme='dark'] .admin-dashboard-page .upload-question .type-btn,
 html[data-app-theme='dark'] .admin-dashboard-page .upload-question .option-index {
-  background: #111827;
+  background: #0a0a0c;
   color: #e5e7eb;
-  border-color: #334155;
+  border-color: #292b31;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .upload-question .form-label,
@@ -1345,20 +1345,20 @@ html[data-app-theme='dark'] .admin-dashboard-page .upload-question .option-corre
 
 html[data-app-theme='dark'] .admin-dashboard-page .manage-questions .data-table thead th,
 html[data-app-theme='dark'] .admin-dashboard-page .admin-analytics-table thead th {
-  background: #111827;
+  background: #0a0a0c;
   color: #dbeafe;
-  border-bottom-color: #334155;
+  border-bottom-color: #292b31;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .manage-questions .data-table tbody td,
 html[data-app-theme='dark'] .admin-dashboard-page .admin-analytics-table td {
   color: #e5e7eb;
-  border-bottom-color: #334155;
+  border-bottom-color: #292b31;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .manage-questions .mq-id-text {
-  background: #111827;
-  border-color: #334155;
+  background: #0a0a0c;
+  border-color: #292b31;
   color: #cbd5e1;
 }
 
@@ -1537,9 +1537,9 @@ html[data-app-theme='dark'] .admin-dashboard-page .form-control,
 html[data-app-theme='dark'] .admin-dashboard-page .form-select,
 html[data-app-theme='dark'] .admin-dashboard-page select.form-control,
 html[data-app-theme='dark'] .admin-dashboard-page textarea.form-control {
-  background: #0f172a;
+  background: #050506;
   color: #e5e7eb;
-  border-color: #334155;
+  border-color: #292b31;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .form-control::placeholder,
@@ -1552,7 +1552,7 @@ html[data-app-theme='dark'] .admin-dashboard-page .form-control:focus,
 html[data-app-theme='dark'] .admin-dashboard-page .form-select:focus,
 html[data-app-theme='dark'] .admin-dashboard-page select.form-control:focus,
 html[data-app-theme='dark'] .admin-dashboard-page textarea.form-control:focus {
-  background: #0f172a;
+  background: #050506;
   color: #f8fafc;
   border-color: #60a5fa;
   box-shadow: 0 0 0 0.2rem rgba(96, 165, 250, 0.18);
@@ -1560,7 +1560,7 @@ html[data-app-theme='dark'] .admin-dashboard-page textarea.form-control:focus {
 
 html[data-app-theme='dark'] .admin-dashboard-page .form-control option,
 html[data-app-theme='dark'] .admin-dashboard-page select.form-control option {
-  background: #0f172a;
+  background: #050506;
   color: #e5e7eb;
 }
 
@@ -1584,10 +1584,10 @@ html[data-app-theme='dark'] .admin-dashboard-page .all-students .all-students-pr
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .data-table-container {
-  background: #1b2433;
-  border: 1px solid #334155;
+  background: #0e0f12;
+  border: 1px solid #292b31;
   border-radius: 14px;
-  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.28);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
   overflow-x: auto;
   overflow-y: hidden;
 }
@@ -1598,13 +1598,13 @@ html[data-app-theme='dark'] .admin-dashboard-page .all-students .data-table {
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .data-table thead th {
-  background: #111827;
+  background: #0a0a0c;
   color: #dbeafe;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid #292b31;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .data-table tbody td {
-  border-bottom: 1px solid #263446;
+  border-bottom: 1px solid #1e2026;
   background: transparent;
 }
 
@@ -1617,18 +1617,18 @@ html[data-app-theme='dark'] .admin-dashboard-page .all-students .data-table inpu
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .all-students-progress-track {
-  background: #334155 !important;
+  background: #292b31 !important;
   box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.12);
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .student-history-panel {
-  background: #111827 !important;
-  border-top-color: #334155 !important;
+  background: #0a0a0c !important;
+  border-top-color: #292b31 !important;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .student-history-stat-card {
-  background: #0f172a !important;
-  border-color: #334155 !important;
+  background: #050506 !important;
+  border-color: #292b31 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
 }
 
@@ -1637,8 +1637,8 @@ html[data-app-theme='dark'] .admin-dashboard-page .all-students .student-history
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .student-history-table-wrap {
-  background: #0f172a !important;
-  border-color: #334155 !important;
+  background: #050506 !important;
+  border-color: #292b31 !important;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .student-history-table {
@@ -1646,22 +1646,22 @@ html[data-app-theme='dark'] .admin-dashboard-page .all-students .student-history
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .student-history-table-head {
-  background: #111827 !important;
+  background: #0a0a0c !important;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .student-history-table th {
   color: #dbeafe;
-  border-bottom-color: #334155 !important;
+  border-bottom-color: #292b31 !important;
   background: transparent;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .student-history-table td {
   color: #e5e7eb;
-  border-bottom-color: #243244 !important;
+  border-bottom-color: #1b1d22 !important;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .btn-outline-primary {
-  background: #111827;
+  background: #0a0a0c;
   color: #93c5fd;
   border: 1px solid #3b82f6;
 }
@@ -1672,13 +1672,13 @@ html[data-app-theme='dark'] .admin-dashboard-page .all-students .btn-outline-pri
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .btn-outline-secondary {
-  background: #111827;
+  background: #0a0a0c;
   color: #cbd5e1;
-  border-color: #334155;
+  border-color: #292b31;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .btn-outline-secondary:hover {
-  background: #1f2937;
+  background: #16171b;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .all-students .badge-success {
@@ -2241,17 +2241,17 @@ html[data-app-theme='dark'] .admin-dashboard-page .admin-settings-value {
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .admin-settings-device-table-wrap {
-  border-color: #334155;
+  border-color: #292b31;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .admin-settings-device-table th {
-  background: #111827;
+  background: #0a0a0c;
   color: #dbeafe;
-  border-bottom-color: #334155;
+  border-bottom-color: #292b31;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page .admin-settings-device-table td {
-  border-bottom-color: #263446;
+  border-bottom-color: #1e2026;
   color: #e5e7eb;
 }
 
@@ -2263,11 +2263,11 @@ html[data-app-theme='dark'] .admin-dashboard-page .admin-settings-device-table t
 }
 
 html[data-app-theme='dark'] .admin-sidebar-overlay {
-  background: rgba(2, 6, 23, 0.66);
+  background: rgba(0, 0, 0, 0.66);
 }
 
 html[data-app-theme='dark'] .admin-sidebar-floating-open-btn {
-  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
 
@@ -2363,7 +2363,7 @@ html[data-app-theme='dark'] .admin-dashboard-page.admin-super .sidebar {
 
 html[data-app-theme='dark'] .admin-dashboard-page.admin-super .nav-link.active {
   background: #fff;
-  color: #0f172a;
+  color: #050506;
 }
 
 html[data-app-theme='dark'] .admin-dashboard-page.admin-super .btn-primary {
