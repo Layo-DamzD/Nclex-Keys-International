@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useLocation, useNavigate, useBlocker } from 'react-router-dom';
 import axios from 'axios';
 import { NCLEX_CLIENT_NEEDS_CATEGORIES, SUBJECT_CATEGORIES } from '../../constants/ClientNeeds';
+import { MASTER_SUBJECTS, getTopicsForSubject, deriveCategoryFromMasterSubject } from '../../constants/subjectTopics';
 import { resolveMediaCandidates, withCacheBust } from '../../utils/imageUpload';
 import MarkdownToolbar from '../../utils/MarkdownToolbar';
 import RationaleContent from '../../utils/RationaleContent';
@@ -29,6 +30,11 @@ const UploadQuestion = () => {
   const [programType, setProgramType] = useState('NCLEX-RN');
   const [clientNeed, setClientNeed] = useState('');
   const [category, setCategory] = useState('');
+  // Master taxonomy (owner's 25-subject Subject & Topic Master List).
+  // Topic list depends on the chosen master subject; the legacy `category`
+  // (13-subject system, student-facing) auto-derives from the master subject.
+  const [masterSubject, setMasterSubject] = useState('');
+  const [topic, setTopic] = useState('');
   const [isNextGen, setIsNextGen] = useState(false);
   const [questionText, setQuestionText] = useState('');
   const [questionImageUrl, setQuestionImageUrl] = useState('');
@@ -87,6 +93,8 @@ const UploadQuestion = () => {
     setProgramType(editingQuestion.programType || 'NCLEX-RN');
     setClientNeed(editingQuestion.clientNeed || '');
     setCategory(editingQuestion.category || '');
+    setMasterSubject(editingQuestion.masterSubject || '');
+    setTopic(editingQuestion.topic || '');
     setIsNextGen(editingQuestion.isNextGen || false);
     setQuestionText(editingQuestion.questionText || '');
     setQuestionImageUrl(editingQuestion.questionImageUrl || '');
@@ -150,6 +158,17 @@ const UploadQuestion = () => {
 
   const availableQuestionTypes = QUESTION_TYPES;
 
+  // Master subject → reset dependent topic + auto-derive legacy category
+  // (owner can still override category manually afterwards)
+  const handleMasterSubjectChange = (value) => {
+    setMasterSubject(value);
+    setTopic('');
+    if (value) {
+      const derived = deriveCategoryFromMasterSubject(value);
+      if (derived) setCategory(derived);
+    }
+  };
+
   // ── Unsaved changes detection & localStorage backup ──
   const DRAFT_KEY = 'nclex_upload_draft_backup';
   const hasSavedRef = useRef(false);
@@ -157,11 +176,13 @@ const UploadQuestion = () => {
 
   const getCurrentFormData = useCallback(() => ({
     type, programType, clientNeed, category, isNextGen,
+    masterSubject, topic,
     questionText, questionImageUrl, options, optionImages, correctAnswer,
     rationale, rationaleImageUrl, difficulty, highlightSelectableWords,
     highlightCorrectWords, dragDropItems, matrixColumns, matrixRows,
     hotspotImageUrl, hotspotTargets, clozeTemplate, clozeBlanks,
   }), [type, programType, clientNeed, category, isNextGen,
+    masterSubject, topic,
     questionText, questionImageUrl, options, optionImages, correctAnswer,
     rationale, rationaleImageUrl, difficulty, highlightSelectableWords,
     highlightCorrectWords, dragDropItems, matrixColumns, matrixRows,
@@ -229,6 +250,8 @@ const UploadQuestion = () => {
     setProgramType(d.programType || 'NCLEX-RN');
     setClientNeed(d.clientNeed || '');
     setCategory(d.category || '');
+    setMasterSubject(d.masterSubject || '');
+    setTopic(d.topic || '');
     setIsNextGen(d.isNextGen || false);
     setQuestionText(d.questionText || '');
     setQuestionImageUrl(d.questionImageUrl || '');
@@ -610,6 +633,8 @@ const UploadQuestion = () => {
       programType,
       clientNeed,
       category,
+      masterSubject,
+      topic,
       isNextGen,
       questionText,
       questionImageUrl,
@@ -817,6 +842,8 @@ const UploadQuestion = () => {
       programType,
       clientNeed,
       category,
+      masterSubject,
+      topic,
       isNextGen,
       questionText,
       questionImageUrl,
@@ -1155,7 +1182,36 @@ const UploadQuestion = () => {
                 <option key={cat} value={cat}>{cat}</option>
               ))}
             </select>
+            <small className="text-muted">Auto-set from Master Subject below — you can override it manually.</small>
           </div>
+          <div className="form-group">
+            <label className="form-label">Master Subject <span className="text-muted small">(25-subject master list)</span></label>
+            <select
+              className="form-control"
+              value={masterSubject}
+              onChange={(e) => handleMasterSubjectChange(e.target.value)}
+            >
+              <option value="">Select Master Subject (optional)</option>
+              {MASTER_SUBJECTS.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+          {masterSubject && (
+            <div className="form-group">
+              <label className="form-label">Topic</label>
+              <select
+                className="form-control"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+              >
+                <option value="">Select Topic (optional)</option>
+                {getTopicsForSubject(masterSubject).map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="form-group">
             <label className="form-label">Client Need Category</label>
             <select

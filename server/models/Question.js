@@ -184,6 +184,15 @@ const questionSchema = new mongoose.Schema({
     ]
   },
 
+  // ── Master taxonomy (owner's 25-subject Subject & Topic Master List) ──
+  // `masterSubject` is one of the 25 canonical subjects in
+  // server/constants/subjectTopics.js; `topic` is one of that subject's
+  // fixed topic list. Both are OPTIONAL and default to '' — the legacy
+  // 13-category `category` above remains the student-facing filter field
+  // and is auto-derived from masterSubject on upload (see adminController).
+  masterSubject: { type: String, default: '', trim: true },
+  topic: { type: String, default: '', trim: true },
+
   // NCLEX Client Need — 15 flat categories (see constants/clientNeeds.js).
   // Used for the "Client Needs" tab on student dashboard / Create Test.
   clientNeed: {

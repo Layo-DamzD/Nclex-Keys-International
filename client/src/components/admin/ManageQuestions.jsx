@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { NCLEX_CLIENT_NEEDS_CATEGORIES } from '../../constants/ClientNeeds';
+import { MASTER_SUBJECTS, getTopicsForSubject } from '../../constants/subjectTopics';
 import RationaleContent from '../../utils/RationaleContent';
 import OptionContent from '../../utils/OptionContent';
 
@@ -19,6 +20,8 @@ const ManageQuestions = ({ onSectionChange }) => {
   const [filters, setFilters] = useState({
     clientNeed: '',
     type: '',
+    masterSubject: '',
+    topic: '',
     programType: 'ALL', // 'ALL' | 'NCLEX-RN' | 'NCLEX-PN'
     uncategorized: searchParams.get('uncategorized') === 'true'
   });
@@ -76,6 +79,8 @@ const ManageQuestions = ({ onSectionChange }) => {
         ...(filters.uncategorized && { uncategorized: 'true' }),
         ...(!filters.uncategorized && filters.clientNeed && { clientNeed: filters.clientNeed }),
         ...(!filters.uncategorized && filters.type && { type: filters.type }),
+        ...(filters.masterSubject && { masterSubject: filters.masterSubject }),
+        ...(filters.topic && { topic: filters.topic }),
         ...(filters.programType && filters.programType !== 'ALL' && { programType: filters.programType }),
         excludeReviewed: 'true',
         ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
@@ -110,7 +115,11 @@ const ManageQuestions = ({ onSectionChange }) => {
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
-    if (name === 'clientNeed') {
+    if (name === 'masterSubject') {
+      // topic list depends on the master subject — reset topic on subject change
+      setFilters((prev) => ({ ...prev, masterSubject: value, topic: '' }));
+      setSearchParams({});
+    } else if (name === 'clientNeed') {
       if (value === '__uncategorized__') {
         setFilters({ clientNeed: '', type: '', uncategorized: true });
         setSearchParams({ uncategorized: 'true' });
@@ -915,6 +924,36 @@ const ManageQuestions = ({ onSectionChange }) => {
               </option>
             ))}
           </select>
+
+          <select
+            name="masterSubject"
+            value={filters.masterSubject}
+            onChange={handleFilterChange}
+            className="form-control manage-questions-filter-control"
+            style={{ width: 'min(230px, 100%)' }}
+            title="Filter by Master Subject (25-subject list)"
+          >
+            <option value="">All Master Subjects</option>
+            {MASTER_SUBJECTS.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+
+          {filters.masterSubject && (
+            <select
+              name="topic"
+              value={filters.topic}
+              onChange={handleFilterChange}
+              className="form-control manage-questions-filter-control"
+              style={{ width: 'min(220px, 100%)' }}
+              title="Filter by Topic within the selected Master Subject"
+            >
+              <option value="">All Topics</option>
+              {getTopicsForSubject(filters.masterSubject).map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
+            </select>
+          )}
 
           <button
             type="button"

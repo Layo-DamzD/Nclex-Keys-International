@@ -3,6 +3,7 @@ const TestResult = require('../models/testResult');
 const User = require('../models/user');
 const CaseStudy = require('../models/CaseStudy');
 const { NCLEX_CLIENT_NEEDS_CATEGORIES, SUBJECT_CATEGORIES, isValidClientNeed, isValidCategory } = require('../constants/clientNeeds');
+const { isValidMasterSubject, getTopicsForSubject, deriveCategoryFromMasterSubject } = require('../constants/subjectTopics');
 const Test = require('../models/Test');
 const StudyMaterial = require('../models/StudyMaterial');
 const SystemLog = require('../models/SystemLog');
@@ -261,7 +262,7 @@ const exportQuestions = async (req, res) => {
 // @access  Private (admin only)
 const getQuestions = async (req, res) => {
   try {
-    const { type, difficulty, clientNeed, uncategorized, isDraft, search, excludeReviewed, programType } = req.query;
+    const { type, difficulty, clientNeed, uncategorized, isDraft, search, excludeReviewed, programType, masterSubject, topic } = req.query;
     const rawPage = Number(req.query.page || 1);
     const rawLimit = String(req.query.limit || '10').trim().toLowerCase();
     const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
@@ -272,6 +273,9 @@ const getQuestions = async (req, res) => {
     if (type) filter.type = type;
     if (difficulty) filter.difficulty = String(difficulty).toLowerCase();
     if (clientNeed) filter.clientNeed = clientNeed;
+    // Master taxonomy filters (25-subject list) — only matches docs that have these set
+    if (masterSubject) filter.masterSubject = masterSubject;
+    if (topic) filter.topic = topic;
     // Filter by program type (RN/PN). If 'all' or not specified, return both.
     // Accept 'PN', 'NCLEX-PN', 'RN', or 'NCLEX-RN' (case-insensitive).
     if (programType && String(programType).toUpperCase() !== 'ALL') {
@@ -453,6 +457,8 @@ const createQuestion = async (req, res) => {
       programType: req.body?.programType || 'NCLEX-RN', // default RN for safety
       clientNeed: req.body?.clientNeed,
       category: req.body?.category,
+      masterSubject: req.body?.masterSubject || '',
+      topic: req.body?.topic || '',
       isNextGen: req.body?.isNextGen,
       isDraft: req.body?.isDraft,
       questionText: req.body?.questionText,
@@ -475,6 +481,21 @@ const createQuestion = async (req, res) => {
       clozeBlanks: req.body?.clozeBlanks,
       uploadedBy: req.user?._id || null,
     };
+
+    // Master taxonomy: validate masterSubject/topic and auto-derive the legacy
+    // `category` from the master subject when the uploader didn't set one.
+    if (payload.masterSubject) {
+      if (!isValidMasterSubject(payload.masterSubject)) {
+        return res.status(400).json({ message: `Unknown master subject: "${payload.masterSubject}". Use one of the 25 subjects from the Subject & Topic Master List.` });
+      }
+      const topics = getTopicsForSubject(payload.masterSubject);
+      if (payload.topic && !topics.includes(payload.topic)) {
+        return res.status(400).json({ message: `Unknown topic "${payload.topic}" for master subject "${payload.masterSubject}".` });
+      }
+      if (!payload.category && deriveCategoryFromMasterSubject(payload.masterSubject)) {
+        payload.category = deriveCategoryFromMasterSubject(payload.masterSubject);
+      }
+    }
 
     const question = new Question(payload);
 
@@ -513,6 +534,20 @@ const updateQuestion = async (req, res) => {
         return res.status(400).json({ message: 'Cannot publish: correctAnswer is required' });
       }
     }
+    // Master taxonomy validation (same rules as createQuestion)
+    if (updates.masterSubject) {
+      if (!isValidMasterSubject(updates.masterSubject)) {
+        return res.status(400).json({ message: `Unknown master subject: "${updates.masterSubject}". Use one of the 25 subjects from the Subject & Topic Master List.` });
+      }
+      const topics = getTopicsForSubject(updates.masterSubject);
+      if (updates.topic && !topics.includes(updates.topic)) {
+        return res.status(400).json({ message: `Unknown topic "${updates.topic}" for master subject "${updates.masterSubject}".` });
+      }
+      if (!updates.category && !question.category && deriveCategoryFromMasterSubject(updates.masterSubject)) {
+        updates.category = deriveCategoryFromMasterSubject(updates.masterSubject);
+      }
+    }
+
     Object.assign(question, updates);
     await question.save();
     res.json(question);
