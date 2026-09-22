@@ -2349,3 +2349,72 @@ Stage Summary:
 - index.css: highlight text now wraps (no more right-edge clipping); dashed underlines actually visible; selected sentences have a crisp amber underline instead of an overpainting box-shadow.
 - HighlightQuestionBox.jsx: multi-sentence drags now emit per-sentence chips; single-sentence sub-phrase chips now render the covered words with .hl-word-selected so the visual matches the chip panel.
 - Helper scripts left in /scripts/ for future use: deleteAllDrafts.js, inspectStandaloneHighlightQuestions.js, simulateHighlightEligibility.js, inspectCaseStudyHighlightSubQuestions.js.
+
+---
+Task ID: 29
+Agent: Main Agent (Super Z)
+Task: BACKEND SUBJECT & TOPIC MASTER LIST (25 subjects) — verify implementation state, audit live-DB adoption, and report next-step options for tagging the legacy bank.
+
+Work Log:
+
+1) VERIFIED IMPLEMENTATION (commit 0e95e131, pushed to origin/main — done earlier in this session):
+   - server/constants/subjectTopics.js: full 25-subject taxonomy with FIXED topic lists (704 lines), plus SUBJECT_TO_LEGACY_CATEGORY map + deriveCategoryFromMasterSubject() helper.
+   - server/models/Question.js: new optional fields masterSubject + topic (default ''); legacy 13-value `category` enum UNTOUCHED and still the student-facing filter (now includes Dosage Calculations + EKG/Cardiac Monitoring).
+   - server/controllers/adminController.js: create + update paths validate masterSubject against the 25-subject list and topic against that subject's fixed list (400 on unknown); auto-derive legacy category when empty; getQuestions filter supports masterSubject/topic query params.
+   - client: client/src/constants/subjectTopics.js (generated via scripts/gen_client_subject_topics.js), UploadQuestion.jsx cascading Subject→Topic dropdowns, ManageQuestions.jsx master-subject filters.
+
+2) DB ADOPTION RECON (server/scripts/recon_task29_master_taxonomy.js + check_tagged_dates.js):
+   - Total questions: 1,881 (up from 1,725 after Task 28 → +156 new docs since).
+   - masterSubject populated: 44/1,881 (2.3%); topic populated: 0.
+   - NOTE: a naive { $ne: '' } query returned 886 — MongoDB $ne matches field-missing docs too; always pair with $exists: true.
+   - Newest tagged docs: 2026-09-22, "Adult Health / Medical-Surgical Nursing", uploadedBy null → owner-side uploads already flowing through the new dropdowns.
+   - Legacy category spread (13 active): Adult Health 730, Pediatrics 304, Pharmacology 164, Leadership & Mgmt 157, Maternal & Newborn 119, Critical Care 95, Mental Health 85, Fundamentals 83, Health Promotion 78, Emergency 47, Lab Values 10, EKG/Cardiac 8, Dosage Calc 1.
+
+3) HOUSEKEEPING:
+   - Restored 33 chmod-noise files (mode-only diffs 100644→100755, zero content) via git checkout — tree clean.
+   - Recon scripts persisted: server/scripts/recon_task29_master_taxonomy.js, server/scripts/check_tagged_dates.js.
+
+Stage Summary:
+- Master list is FULLY SHIPPED (schema + server validation + admin UI + filters) in commit 0e95e131; nothing further to code for the taxonomy itself.
+- Gap = DATA, not code: 1,837 legacy docs have masterSubject=''. Deterministic 1:1 backfill (category→subject) can safely tag ~1,601 docs; ambiguous categories (Maternal & Newborn 119, Fundamentals 83, Health Promotion 78) need content-based heuristics; topic-level tagging needs a keyword classifier per subject.
+- Awaiting owner decision on backfill scope (A: deterministic only / B: + ambiguous heuristics / C: full incl. topics). Vercel redeploy still needed for client-side dropdowns/filters to appear.
+
+---
+Task ID: 30
+Agent: Main Agent (Super Z)
+Task: Owner reported (1) "a particular SATA that is only 1 answer selectable" and (2) "fill in the blank — they can't fill in answers". Diagnose and fix both.
+
+Work Log:
+
+1) RENDERER ELIMINATION (all verified multi-select/correct — code NOT the problem):
+   - TestSession.jsx standalone SATA (line ~2768) + case-study subQ SATA (~2110): toggle-append arrays, correct.
+   - CatSession.jsx renderSATAOptions (~1619): append/toggle, correct.
+   - PublicKnowledgeTest.jsx onPickOption (~320): array toggle for sata, correct.
+   - handleAnswer/handleCaseAnswer: pass-through setters, no type filtering.
+
+2) DB AUDITS (recon_task30_sata_fillblank.js, recon_task30_cloze_shapes.js, recon_task30_casestudies_shapes.js, recon_task30_dump_broken.js, recon_task30_case_context.js):
+   - 313 standalone SATA: all options arrays 3+, zero single-letter keys, zero mistyped stems.
+   - fill-blank type: 0 docs exist in bank (so "fill in the blank" = cloze-dropdown, 28 docs).
+   - FOUND BUG 1 — TWO standalone SATA with exactly ONE correct answer (invalid SATA format):
+       * 6a70cfbeb381cfb574344afc (asystole meds) correct=["D"] Epinephrine — clinically right per AHA (vasopressin removed from algorithm, amiodarone/lidocaine are for shockable rhythms) but format invalid.
+       * 6aa09033dbcd6e662295e615 (charge nurse, thyroidectomy neck hematoma) correct=["C"] — stem already singular superlative ("Which new cue... greatest potential").
+   - FOUND BUG 2 — THREE case-study cloze sub-questions with clozeBlanks[].options = [] (dropdowns render with only "-- Select --" → students cannot answer):
+       * 6a4d74b47adc84e1cc5383d4 / sub ...63 (psychosis) blank correct "Increasing anxiety"
+       * 6a4d74b67adc84e1cc5383d6 / sub ...c4 (retinal detachment) blanks "Emergent"/"Immediate"
+       * 6a4d74b77adc84e1cc5383d7 / sub ...0e (C. diff) blanks "Contact-enteric"/"Soap and water" + template typo "with .{{blank2}}"
+   - FOUND BONUS — standalone cloze 6a910d911015542e5f277612 with correctAnswer=[] (ungradeable; per-blank answers existed only inside clozeBlanks).
+
+3) FIX (fix_task30_sata_cloze.js — snapshot FIRST to download/rn_task30_sata_cloze_fix_snapshot.json, 6 docs):
+   - Asystole: type sata→multiple-choice, stem reworded to singular ("Which medication should the nurse expect to administer..."), correctAnswer "D". SATA suffix removed from stem.
+   - Charge nurse: type sata→multiple-choice, correctAnswer "C" (stem already single-answer phrasing).
+   - Standalone cloze: correctAnswer rebuilt as {blank1..blank4} map derived programmatically from clozeBlanks[].correctAnswer.
+   - 3 wrapper cloze subs: populated 3 options per blank (correct first, house convention; distractors grounded in each case — e.g. Airborne/Droplet for C.diff, Chronic/Progressive from the rationale's stated incorrect answers, Social isolation/Disturbed sleep pattern for psychosis), set sub.correctAnswer maps via arrayFilters, fixed the "with .{{blank2}}" template typo.
+   - Grading-shape verification against client code BEFORE writing: MC = normalizeToLetter string compare; cloze = isClozeDropdownCorrect expects key-map (typeof object, keys>0).
+
+4) POST-VERIFY — zero remaining: 1-letter SATA=0, wrapper cloze problematic=0, standalone cloze problematic=0, template typo gone. (recon scripts' "sata sub-questions problematic=60" is a false positive of the audit's string-only check — sub correctAnswer is a letter ARRAY, which parseArr/evaluateSataAnswer handle natively.)
+
+Stage Summary:
+- Both owner-reported bugs were DATA defects, not code: 2 invalid-format SATA (converted to MC, live now) and 3 case-study cloze blanks with empty dropdown options (options populated, sub answer keys set — live now). Plus 1 ungradeable standalone cloze (answer key rebuilt).
+- No client/server code changes → no redeploy required for this fix; data is effective immediately.
+- Rollback: download/rn_task30_sata_cloze_fix_snapshot.json (6 pre-fix docs).
+- Scripts: server/scripts/fix_task30_sata_cloze.js + 5 recon_task30_*.js.
