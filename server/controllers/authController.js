@@ -3,6 +3,7 @@ const PublicTestLead = require('../models/PublicTestLead');
 const TestResult = require('../models/testResult');
 const Activity = require('../models/Activity');
 const Payment = require('../models/Payment');
+const EmailFailureLog = require('../models/EmailFailureLog');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
@@ -21,6 +22,61 @@ const { logFaceEvent } = require('../services/faceEventLogger');
 const { SUBSCRIPTION_DURATION_DAYS } = require('../services/subscriptionExpiryService');
 const { PACKAGES, BUCKETS } = require('../config/pricing');
 const NCLEX_KEYS_ADMIN_EMAIL = process.env.NCLEX_KEYS_ADMIN_EMAIL || process.env.MAIL_FROM || 'admin@nclexkeysintl.com';
+
+// ── Task 31: reliable admin signup notification ──
+// sendNewStudentSignupAdminEmail RESOLVES { sent: false, reason } on failure instead of
+// throwing, so a bare .catch() never fired and failures were completely invisible
+// (this is why a 2026-09-24 signup's admin email vanished without a trace).
+// Now: log the result, persist the failure to EmailFailureLog, and auto-retry once
+// after 30s. Successful retries mark the stored failure resolved.
+const sendAdminSignupEmailReliably = (payload) => {
+  const persistFailure = async (r, err) => {
+    try {
+      await EmailFailureLog.create({
+        kind: 'new_student_signup',
+        to: payload.to,
+        subject: `[New Student Signup] ${payload.studentName} <${payload.studentEmail}>`,
+        reason: (r && r.reason) || (err ? 'exception' : 'unknown'),
+        hint: (r && r.hint) || '',
+        error: (r && r.error) || (err && err.message) || '',
+        payload,
+        lastAttemptAt: new Date(),
+      });
+    } catch (e) {
+      console.error('[ADMIN NOTIFY] failed to persist EmailFailureLog:', e.message);
+    }
+  };
+  const attempt = async (n) => {
+    try {
+      const r = await sendNewStudentSignupAdminEmail(payload);
+      if (r && r.sent) {
+        if (n > 1) {
+          await EmailFailureLog.updateMany(
+            { kind: 'new_student_signup', resolved: false, 'payload.txRef': payload.txRef },
+            { resolved: true, resolvedAt: new Date() }
+          ).catch(() => {});
+        }
+        console.log(`[ADMIN NOTIFY] new-student signup email sent OK (attempt ${n}) for ${payload.studentEmail}`);
+        return true;
+      }
+      console.error(`[ADMIN NOTIFY] new-student signup email NOT sent (attempt ${n}):`, JSON.stringify(r));
+      if (n === 1) {
+        await persistFailure(r, null);
+        setTimeout(() => { attempt(2).catch(() => {}); }, 30 * 1000);
+      }
+      return false;
+    } catch (err) {
+      console.error(`[ADMIN NOTIFY] exception on attempt ${n}:`, err.message);
+      if (n === 1) {
+        await persistFailure(null, err);
+        setTimeout(() => { attempt(2).catch(() => {}); }, 30 * 1000);
+      }
+      return false;
+    }
+  };
+  attempt(1);
+  return;
+};
 
 // ── Login attempt tracking & account lockout constants ──
 // After this many consecutive failed password attempts, the account is locked.
@@ -1247,15 +1303,17 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
         await user.save();
       }
 
-      // Send welcome email (fire and forget)
+      // Send welcome email (fire and forget, result now logged — Task 31)
       sendStudentWelcomeEmail({
         to: user.email,
         name: user.name,
         isSelfSignup: true
+      }).then((r) => {
+        if (r && r.sent === false) console.error('[WELCOME EMAIL] not sent:', JSON.stringify(r));
       }).catch((err) => console.error('Failed to send welcome email:', err));
 
-      // ── Task 50: notify admin that a new student just signed up ──
-      sendNewStudentSignupAdminEmail({
+      // ── Task 50: notify admin that a new student just signed up (Task 31: logged + persisted + retried) ──
+      sendAdminSignupEmailReliably({
         to: NCLEX_KEYS_ADMIN_EMAIL,
         studentName: user.name,
         studentEmail: user.email,
@@ -1269,7 +1327,7 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
         txRef: payment.txRef,
         flutterwaveTxId: payment.flutterwaveTxId,
         subscriptionEndDate: user.subscriptionEndDate
-      }).catch((err) => console.error('Failed to send admin signup notification:', err));
+      });
 
       console.log('[VERIFY OTP] Registration successful (no OTP) for:', email);
 
@@ -1391,15 +1449,17 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
       await pendingUser.save();
     }
 
-    // Send welcome email (fire and forget)
+    // Send welcome email (fire and forget, result now logged — Task 31)
     sendStudentWelcomeEmail({
       to: pendingUser.email,
       name: pendingUser.name,
       isSelfSignup: true
+    }).then((r) => {
+      if (r && r.sent === false) console.error('[WELCOME EMAIL] not sent:', JSON.stringify(r));
     }).catch((err) => console.error('Failed to send welcome email:', err));
 
-    // ── Task 50: notify admin that a new student just signed up ──
-    sendNewStudentSignupAdminEmail({
+    // ── Task 50: notify admin that a new student just signed up (Task 31: logged + persisted + retried) ──
+    sendAdminSignupEmailReliably({
       to: NCLEX_KEYS_ADMIN_EMAIL,
       studentName: pendingUser.name,
       studentEmail: pendingUser.email,
@@ -1413,7 +1473,7 @@ const verifyOtpAndRegisterStudent = async (req, res) => {
       txRef: payment.txRef,
       flutterwaveTxId: payment.flutterwaveTxId,
       subscriptionEndDate: pendingUser.subscriptionEndDate
-    }).catch((err) => console.error('Failed to send admin signup notification:', err));
+    });
 
     console.log('[VERIFY OTP] Registration successful for:', email);
 
