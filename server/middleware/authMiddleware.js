@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const User = require('../models/user');
 
 const STUDENT_SUBSCRIPTION_DAYS = 30;
@@ -96,4 +97,49 @@ const superAdminOnly = (req, res, next) => {
   }
 };
 
-module.exports = { protect, authOnly, adminOnly, superAdminOnly };
+// Hard-gate middleware: students MUST have a linked Telegram account before
+// they can access ANY student-only resource (dashboard, tests, analytics, etc.).
+//
+// - Admins/superadmins bypass the gate (they don't need a Telegram link).
+// - Students with no TelegramLink document get a 403 + { requireTelegramLink: true }
+//   so the client can redirect them to /link-required.
+// - The /api/auth/me endpoint and the /api/student/telegram/link-* endpoints
+//   must NOT use this middleware (otherwise students could never check their
+//   link status or generate a new link token).
+// - Payment routes also bypass — students with expired subscriptions need to
+//   be able to renew even if they haven't linked Telegram yet.
+//
+// Implementation note: queries the `telegramlinks` collection directly via the
+// server's existing mongoose connection. The telegram-bot uses its OWN
+// mongoose instance (v7) which isn't connected from the server process, so
+// we can't load the TelegramLink model directly.
+const requireTelegramLink = async (req, res, next) => {
+  // Admins/superadmins skip
+  if (!req.user) return res.status(401).json({ message: 'Not authorized' });
+  if (req.user.role === 'admin' || req.user.role === 'superadmin') return next();
+
+  // Students must have a TelegramLink
+  try {
+    const linkExists = await mongoose.connection.db
+      .collection('telegramlinks')
+      .findOne({ userId: req.user._id }, { projection: { _id: 1 } });
+    if (!linkExists) {
+      return res.status(403).json({
+        message: 'You must connect your Telegram account before you can access this.',
+        requireTelegramLink: true,
+      });
+    }
+    next();
+  } catch (err) {
+    console.error('[requireTelegramLink] check failed:', err.message);
+    // Fail CLOSED — if we can't verify the link, block the request. Better to
+    // inconvenience one student than to leak student-only data because of a
+    // transient DB error.
+    return res.status(500).json({
+      message: 'Could not verify Telegram link. Please try again.',
+      requireTelegramLink: true,
+    });
+  }
+};
+
+module.exports = { protect, authOnly, adminOnly, superAdminOnly, requireTelegramLink };

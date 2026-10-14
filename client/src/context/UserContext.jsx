@@ -55,6 +55,7 @@ export const UserProvider = ({ children }) => {
       (error) => {
         const statusCode = error?.response?.status;
         const message = String(error?.response?.data?.message || '');
+        const requireTelegramLink = error?.response?.data?.requireTelegramLink === true;
         const requestUrl = String(error?.config?.url || '');
         const hasStudentToken = Boolean(localStorage.getItem('token'));
 
@@ -62,6 +63,15 @@ export const UserProvider = ({ children }) => {
           requestUrl.includes('/api/auth/me') || requestUrl.includes('/api/student/');
         const isAuthFailure = statusCode === 401 || statusCode === 403;
         const isInactiveOrAuthError = /inactive|suspended|not authorized/i.test(message) || statusCode === 401;
+
+        // Hard-gate: server returned 403 with requireTelegramLink=true — student
+        // tried to access a protected resource without a TelegramLink document.
+        // Redirect them to /link-required (but don't wipe their token — they're
+        // still authenticated, just need to complete the link flow).
+        if (requireTelegramLink && hasStudentToken && !window.location.pathname.startsWith('/link-required')) {
+          window.location.href = '/link-required';
+          return Promise.reject(error);
+        }
 
         if (hasStudentToken && isStudentAuthCheck && isAuthFailure && isInactiveOrAuthError) {
           // If subscription expired mid-session, redirect to /renew

@@ -22,6 +22,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import TestSession from './components/TestSession';
 import CatSession from './components/CatSession';
 import ErrorBoundary from './components/ErrorBoundary';
+import LinkRequired from './pages/LinkRequired';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminRoute from './components/AdminRoute';
 import AdminSecret from './pages/AdminSecret';
@@ -219,6 +220,7 @@ const router = createBrowserRouter([
       { path: '/signup/verify', element: <SignupVerify /> },
       { path: '/forgot-password', element: <ForgotPassword /> },
       { path: '/reset-password/:token', element: <ResetPassword /> },
+      { path: '/link-required', element: <LinkRequired /> },
 
       // Student Protected Routes
       { path: '/dashboard', element: (
