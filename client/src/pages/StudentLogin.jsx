@@ -207,7 +207,11 @@ const StudentLogin = () => {
                       Renew Subscription
                     </button>
                   )}
-                  {techOfficerWhatsappLink && (
+                  {/* Contact Support WhatsApp link — only show for SUSPENDED
+                      accounts, NOT for expired subscriptions. Per the Institute's
+                      request: when a student's subscription expires, the only
+                      option should be "Renew Subscription" — no support contact. */}
+                  {techOfficerWhatsappLink && !isSubscriptionExpiredError && (
                     <a
                       href={techOfficerWhatsappLink}
                       target="_blank"
