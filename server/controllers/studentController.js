@@ -4391,7 +4391,10 @@ const getTelegramLinkStatus = async (req, res) => {
     }
 
     const link = await TelegramLink.findOne({ userId: user._id }).select('telegramUsername linkedAt wasRemoved').lean();
-    const groupUrl = (process.env.TELEGRAM_GROUP_URL || `https://t.me/${TELEGRAM_BOT_USERNAME}`).replace(/\/+$/, '');
+    // "View Our Telegram Group" button → opens the actual GROUP, not the bot DM.
+    // Fallback is a permanent invite link to the group (generated via bot API).
+    // Set TELEGRAM_GROUP_URL env var on Vercel to override with a different link.
+    const groupUrl = (process.env.TELEGRAM_GROUP_URL || 'https://t.me/+XnrVwxYxCicyMTU0').replace(/\/+$/, '');
 
     return res.json({
       success: true,

@@ -43,7 +43,7 @@ const LINK_DEADLINE_HOURS = 24;
 const REMINDER_EVERY_HOURS = parseFloat(process.env.REMINDER_EVERY_HOURS) || 6;
 // Active students whose subscription ends within this many days get a
 // once-a-day "renew now" DM — the reminder arrives BEFORE the kick, not after.
-const RENEW_NUDGE_DAYS = parseInt(process.env.RENEW_NUDGE_DAYS, 10) || 3;
+const RENEW_NUDGE_DAYS = parseInt(process.env.RENEW_NUDGE_DAYS, 10) || 5;
 const TZ = 'Africa/Lagos'; // pinned so crons never depend on the server's clock
 const WEBSITE_URL = (process.env.WEBSITE_URL || 'https://nclexkeysintl.com').replace(/\/+$/, '');
 let botUsername = process.env.TELEGRAM_BOT_USERNAME || null; // resolved via getMe at boot
@@ -470,15 +470,20 @@ async function handleWebsiteTokenLink(msg, token) {
       `Send /status anytime to check your subscription.`
     );
 
-    // If they were previously removed from the group, send a fresh invite
-    if (existingLink && existingLink.wasRemoved) {
-      try {
-        const invite = await bot.createChatInviteLink(GROUP_CHAT_ID, {
-          member_limit: 1,
-          expire_date: Math.floor(Date.now() / 1000) + 86400,
-        });
-        await bot.sendMessage(chatId, `👉 You were removed earlier — tap to rejoin the group:\n${invite.invite_link}`);
-      } catch (e) { /* ignore */ }
+    // ALWAYS send a group invite link after successful linking — whether
+    // it's a first-time link or a re-link after removal. The student just
+    // connected their account; they need to JOIN the group now.
+    try {
+      const invite = await bot.createChatInviteLink(GROUP_CHAT_ID, {
+        member_limit: 1,
+        expire_date: Math.floor(Date.now() / 1000) + 86400, // 24h
+      });
+      await bot.sendMessage(chatId,
+        `👉 Tap here to join the NCLEX Keys student group:\n${invite.invite_link}\n\n` +
+        `Tap the link → you're in! The group is where daily motivation, practice reminders, and student discussions happen. 🩺`
+      );
+    } catch (e) {
+      console.error('[LINK] Could not send group invite:', e.message);
     }
 
     console.log(`[LINK] Website token link: ${user.email} → TG ${msg.from.id}`);
