@@ -18,7 +18,7 @@ const systemLogSchema = new mongoose.Schema({
   // category='general' (default) is used by the generic Logger middleware for all other requests.
   category: { type: String, default: 'general' },
   eventType: { type: String, default: null },
-  createdAt: { type: Date, default: Date.now }
+  createdAt: { type: Date, default: Date.now, expires: '7d' }
 });
 
 module.exports = mongoose.model('SystemLog', systemLogSchema);
