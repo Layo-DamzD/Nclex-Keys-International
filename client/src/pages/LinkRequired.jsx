@@ -19,17 +19,26 @@ const LinkRequired = () => {
   const [checking, setChecking] = useState(false);
 
   // Generate a fresh link token on mount (the deep-link the student taps).
-  const generateLink = useCallback(async () => {
+  // Auto-retries up to 3 times with 2-second delays — handles Vercel cold
+  // starts where the first request fails because MongoDB isn't connected yet.
+  const generateLink = useCallback(async (retryCount = 0) => {
     setLoading(true);
     setError('');
     try {
       const token = localStorage.getItem('token');
       const res = await axios.post('/api/student/telegram/link-token', {}, {
         headers: { Authorization: `Bearer ${token}` },
+        timeout: 15000, // 15s — Vercel cold starts can be slow
       });
       setDeepLink(res.data.deepLink);
     } catch (err) {
       const msg = err?.response?.data?.message || err.message;
+      // Retry on server errors (500) or network errors — likely cold start
+      if (retryCount < 3 && (err.code === 'ECONNABORTED' || err.message?.includes('timeout') || err?.response?.status >= 500)) {
+        console.log(`Link token generation failed (attempt ${retryCount + 1}/3), retrying in 2s…`);
+        setTimeout(() => generateLink(retryCount + 1), 2000);
+        return;
+      }
       setError(`Couldn't generate link: ${msg}. Please refresh the page.`);
     } finally {
       setLoading(false);
