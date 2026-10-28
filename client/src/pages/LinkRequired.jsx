@@ -5,34 +5,22 @@ import axios from 'axios';
 /**
  * LinkRequired.jsx — hard gate page.
  *
- * Two ways to connect:
- *   PLAN A (preferred): auto-generated token link → one tap → done
- *   PLAN B (fallback):  open the bot manually → /link your@email.com
+ * Shown when a student signs up / logs in without a TelegramLink document.
+ * They CANNOT access the dashboard, tests, or any other feature until they
+ * tap the Connect button and complete the link flow.
  *
- * Plan B works even if the server's link-token endpoint is broken (Vercel cold
- * start, server error, etc.) because it bypasses the server entirely — the
- * student just opens the bot and types /link with their email.
+ * Strict mode: no "I don't have Telegram" escape hatch. They MUST link.
  */
-const BOT_USERNAME = 'Nclex_keysintlbot';
-const BOT_URL = `https://t.me/${BOT_USERNAME}`;
-
 const LinkRequired = () => {
   const navigate = useNavigate();
   const [deepLink, setDeepLink] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [userEmail, setUserEmail] = useState('');
 
-  // Get the student's email from cached user data (set by UserContext)
-  useEffect(() => {
-    try {
-      const cached = JSON.parse(localStorage.getItem('user') || '{}');
-      if (cached.email) setUserEmail(cached.email);
-    } catch {}
-  }, []);
-
+  // Generate a fresh link token on mount (the deep-link the student taps).
+  // Auto-retries up to 3 times with 2-second delays — handles Vercel cold
+  // starts where the first request fails because MongoDB isn't connected yet.
   const generateLink = useCallback(async (retryCount = 0) => {
     setLoading(true);
     setError('');
@@ -40,16 +28,18 @@ const LinkRequired = () => {
       const token = localStorage.getItem('token');
       const res = await axios.post('/api/student/telegram/link-token', {}, {
         headers: { Authorization: `Bearer ${token}` },
-        timeout: 15000,
+        timeout: 15000, // 15s — Vercel cold starts can be slow
       });
       setDeepLink(res.data.deepLink);
     } catch (err) {
       const msg = err?.response?.data?.message || err.message;
-      if (retryCount < 2 && (err.code === 'ECONNABORTED' || err.message?.includes('timeout') || err?.response?.status >= 500)) {
+      // Retry on server errors (500) or network errors — likely cold start
+      if (retryCount < 3 && (err.code === 'ECONNABORTED' || err.message?.includes('timeout') || err?.response?.status >= 500)) {
+        console.log(`Link token generation failed (attempt ${retryCount + 1}/3), retrying in 2s…`);
         setTimeout(() => generateLink(retryCount + 1), 2000);
         return;
       }
-      setError(msg);
+      setError(`Couldn't generate link: ${msg}. Please refresh the page.`);
     } finally {
       setLoading(false);
     }
@@ -57,8 +47,10 @@ const LinkRequired = () => {
 
   useEffect(() => { generateLink(); }, [generateLink]);
 
-  // Poll /api/auth/me every 4 seconds — once the student links (via Plan A or
-  // Plan B), hasTelegramLink flips to true and we redirect to dashboard.
+  // After the student taps the link and goes to Telegram, they should come
+  // back here. Poll /api/auth/me every 4 seconds to detect when they've
+  // linked (the hasTelegramLink flag flips to true once the bot processes
+  // their /start with the link token).
   useEffect(() => {
     let pollId;
     const checkLinked = async () => {
@@ -69,7 +61,10 @@ const LinkRequired = () => {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.data?.hasTelegramLink) {
+          // Linked! Refresh context + redirect to dashboard.
           localStorage.setItem('user', JSON.stringify(res.data));
+          navigate('/dashboard', { replace: true });
+          // Force a full reload so UserContext re-fetches with the new flag
           window.location.href = '/dashboard';
           return;
         }
@@ -78,23 +73,18 @@ const LinkRequired = () => {
     };
     pollId = setInterval(checkLinked, 4000);
     return () => clearInterval(pollId);
-  }, []);
+  }, [navigate]);
 
   const handleTapConnect = () => {
     if (deepLink) {
+      // Open Telegram in a new tab — student taps START there, then comes back.
       window.open(deepLink, '_blank', 'noopener,noreferrer');
+    } else {
+      generateLink().then(() => {
+        if (deepLink) window.open(deepLink, '_blank', 'noopener,noreferrer');
+      });
     }
   };
-
-  const handleCopyLinkCommand = () => {
-    const cmd = `/link ${userEmail}`;
-    navigator.clipboard.writeText(cmd).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  };
-
-  const linkCommand = userEmail ? `/link ${userEmail}` : '/link your@email.com';
 
   return (
     <div style={{
@@ -135,132 +125,103 @@ const LinkRequired = () => {
         </p>
 
         <div style={{
+          background: '#fef9c3',
+          border: '2px solid #facc15',
+          borderRadius: '12px',
+          padding: '18px 20px',
+          marginBottom: '20px',
+          textAlign: 'left',
+        }}>
+          <p style={{ fontWeight: 700, color: '#7c2d12', marginBottom: '8px', fontSize: '0.95rem' }}>
+            Why we ask this:
+          </p>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0, color: '#7c2d12', fontSize: '0.92rem', lineHeight: 1.7 }}>
+            <li>✅ Daily motivation goes to your Telegram every morning</li>
+            <li>✅ Practice reminders come through Telegram</li>
+            <li>✅ The student group where nurses help each other is on Telegram</li>
+            <li>✅ Your subscription and group access are managed via Telegram</li>
+          </ul>
+        </div>
+
+        <div style={{
           background: '#fee2e2',
           border: '2px solid #f87171',
           borderRadius: '12px',
-          padding: '14px 20px',
+          padding: '18px 20px',
           marginBottom: '24px',
           textAlign: 'left',
         }}>
-          <p style={{ fontWeight: 700, color: '#7f1d1d', marginBottom: '6px', fontSize: '0.92rem' }}>
+          <p style={{ fontWeight: 700, color: '#7f1d1d', marginBottom: '8px', fontSize: '0.95rem' }}>
             Until you connect, you CANNOT:
           </p>
-          <p style={{ margin: 0, color: '#7f1d1d', fontSize: '0.88rem', lineHeight: 1.6 }}>
-            ❌ Take practice tests &nbsp; ❌ See the dashboard<br/>
-            ❌ View the Nurses wall &nbsp; ❌ Use any feature on this website
-          </p>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0, color: '#7f1d1d', fontSize: '0.92rem', lineHeight: 1.7 }}>
+            <li>❌ Take practice tests</li>
+            <li>❌ See the dashboard</li>
+            <li>❌ View the passers / Nurses wall</li>
+            <li>❌ Use any feature on this website</li>
+          </ul>
         </div>
 
-        {/* ── PLAN A: Auto-generated token link (preferred) ── */}
-        {deepLink ? (
-          <>
-            <p style={{ fontSize: '0.95rem', color: '#475569', marginBottom: '16px' }}>
-              Tap the button below — it takes 10 seconds:
-            </p>
-            <button
-              onClick={handleTapConnect}
-              style={{
-                background: '#16a34a',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '12px',
-                padding: '16px 32px',
-                fontSize: '1.05rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                width: '100%',
-                marginBottom: '16px',
-                boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
-              }}
-            >
-              🔗 CONNECT MY TELEGRAM NOW
-            </button>
-            <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: '24px' }}>
-              Telegram opens → press <strong>START</strong> → you're done!
-            </p>
-          </>
-        ) : (
-          <>
-            <p style={{ fontSize: '0.92rem', color: '#64748b', marginBottom: '16px' }}>
-              {loading ? '⏳ Preparing your link…' : 'Having trouble? Use Plan B below ↓'}
-            </p>
-          </>
-        )}
+        <p style={{ fontSize: '0.95rem', color: '#475569', marginBottom: '20px' }}>
+          Tap the button below — it takes 10 seconds:
+        </p>
 
-        {error && deepLink === null && !loading && (
-          <p style={{ color: '#dc2626', fontSize: '0.82rem', marginBottom: '20px' }}>
-            Auto-link failed: {error}
+        <button
+          onClick={handleTapConnect}
+          disabled={loading || !deepLink}
+          style={{
+            background: loading || !deepLink ? '#94a3b8' : '#16a34a',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '12px',
+            padding: '16px 32px',
+            fontSize: '1.05rem',
+            fontWeight: 700,
+            cursor: loading || !deepLink ? 'not-allowed' : 'pointer',
+            width: '100%',
+            marginBottom: '16px',
+            transition: 'transform 0.15s',
+            boxShadow: '0 4px 12px rgba(22,163,74,0.3)',
+          }}
+        >
+          {loading ? 'Preparing link…' : '🔗 CONNECT MY TELEGRAM NOW'}
+        </button>
+
+        {error && (
+          <p style={{ color: '#dc2626', fontSize: '0.88rem', marginBottom: '12px' }}>
+            {error}
           </p>
         )}
 
-        {/* ── PLAN B: Manual /link command (always works) ── */}
         <div style={{
-          marginTop: '8px',
-          padding: '20px',
+          marginTop: '24px',
+          padding: '16px 20px',
           background: '#f1f5f9',
-          borderRadius: '12px',
+          borderRadius: '10px',
+          fontSize: '0.88rem',
+          color: '#475569',
           textAlign: 'left',
         }}>
-          <p style={{ fontWeight: 700, color: '#1e293b', marginBottom: '12px', fontSize: '0.95rem' }}>
-            📝 Plan B — do this if the button above doesn't work:
-          </p>
-          <ol style={{ paddingLeft: '20px', margin: 0, color: '#475569', fontSize: '0.88rem', lineHeight: 2 }}>
-            <li>Tap this link to open the bot: <a href={BOT_URL} target="_blank" rel="noreferrer" style={{ color: '#2563eb', fontWeight: 600 }}>@{BOT_USERNAME}</a></li>
-            <li>Press <strong>START</strong> at the bottom of the chat</li>
-            <li>Copy this command and send it to the bot:</li>
+          <p style={{ fontWeight: 700, marginBottom: '8px' }}>How it works:</p>
+          <ol style={{ paddingLeft: '20px', margin: 0, lineHeight: 1.7 }}>
+            <li>Tap the green button above → Telegram opens</li>
+            <li>Press <strong>START</strong> in the bot chat (Telegram shows it)</li>
+            <li>Come back here — you'll be redirected to your dashboard</li>
           </ol>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            marginTop: '10px',
-            background: '#fff',
-            border: '2px solid #cbd5e1',
-            borderRadius: '8px',
-            padding: '10px 14px',
-          }}>
-            <code style={{
-              flex: 1,
-              fontSize: '0.88rem',
-              color: '#1e293b',
-              wordBreak: 'break-all',
-            }}>
-              {linkCommand}
-            </code>
-            <button
-              onClick={handleCopyLinkCommand}
-              style={{
-                background: copied ? '#16a34a' : '#475569',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '6px',
-                padding: '6px 12px',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {copied ? '✓ Copied' : 'Copy'}
-            </button>
-          </div>
-          <p style={{ marginTop: '10px', fontSize: '0.82rem', color: '#64748b' }}>
-            4. Come back to this page — you'll be sent to your dashboard automatically.
-          </p>
         </div>
 
         {checking && (
-          <p style={{ marginTop: '20px', fontSize: '0.82rem', color: '#64748b' }}>
+          <p style={{ marginTop: '20px', fontSize: '0.85rem', color: '#64748b' }}>
             ⏳ Checking if you've linked… (auto-refreshes every 4 seconds)
           </p>
         )}
 
         <p style={{
-          marginTop: '20px',
+          marginTop: '24px',
           fontSize: '0.78rem',
           color: '#94a3b8',
         }}>
-          Already linked? Refresh this page → you'll go straight to your dashboard.
+          Already linked? Refresh this page and you'll go straight to your dashboard.
         </p>
       </div>
     </div>
