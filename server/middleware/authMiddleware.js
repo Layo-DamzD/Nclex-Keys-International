@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
-const mongoose = require('mongoose');
 const User = require('../models/user');
+const TelegramLink = require('../models/TelegramLink');
 
 const STUDENT_SUBSCRIPTION_DAYS = 30;
 
@@ -118,11 +118,11 @@ const requireTelegramLink = async (req, res, next) => {
   if (!req.user) return res.status(401).json({ message: 'Not authorized' });
   if (req.user.role === 'admin' || req.user.role === 'superadmin') return next();
 
-  // Students must have a TelegramLink
+  // Students must have a TelegramLink. Uses the server-side TelegramLink model
+  // (NOT the native driver) so Mongoose's built-in buffering handles Vercel
+  // cold starts gracefully — the query waits for the connection to be ready.
   try {
-    const linkExists = await mongoose.connection.db
-      .collection('telegramlinks')
-      .findOne({ userId: req.user._id }, { projection: { _id: 1 } });
+    const linkExists = await TelegramLink.exists({ userId: req.user._id });
     if (!linkExists) {
       return res.status(403).json({
         message: 'You must connect your Telegram account before you can access this.',
@@ -132,9 +132,6 @@ const requireTelegramLink = async (req, res, next) => {
     next();
   } catch (err) {
     console.error('[requireTelegramLink] check failed:', err.message);
-    // Fail CLOSED — if we can't verify the link, block the request. Better to
-    // inconvenience one student than to leak student-only data because of a
-    // transient DB error.
     return res.status(500).json({
       message: 'Could not verify Telegram link. Please try again.',
       requireTelegramLink: true,

@@ -4,7 +4,6 @@ const TestResult = require('../models/testResult');
 const Activity = require('../models/Activity');
 const Payment = require('../models/Payment');
 const EmailFailureLog = require('../models/EmailFailureLog');
-const mongoose = require('mongoose'); // for direct collection access (telegramlinks is owned by telegram-bot, not a server model)
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
@@ -1512,26 +1511,19 @@ const getMe = async (req, res) => {
     const userObj = user.toObject();
     // Attach hasTelegramLink so the client can gate the dashboard behind a
     // "must link Telegram" wall without a separate API round-trip.
-    // Admins/superadmins bypass the gate, so we don't bother checking for them.
     if (userObj.role === 'student') {
       try {
-        // Query the telegramlinks collection directly via the server's existing
-        // mongoose connection (avoids loading the telegram-bot's separate
-        // mongoose instance, which would buffer/timeout since it's never
-        // explicitly connected from the server process).
-        const linkExists = await mongoose.connection.db
-          .collection('telegramlinks')
-          .findOne({ userId: user._id }, { projection: { _id: 1 } });
+        // Use the server-side TelegramLink model (NOT the native driver) so
+        // Mongoose's built-in buffering handles Vercel cold starts gracefully.
+        const TelegramLink = require('../models/TelegramLink');
+        const linkExists = await TelegramLink.exists({ userId: user._id });
         userObj.hasTelegramLink = Boolean(linkExists);
       } catch (e) {
-        // Don't block the /me call if the telegramlinks query fails. Fail OPEN
-        // = treat as not linked so the client gates them — safer than letting
-        // an unlinked student into the dashboard.
         console.error('[getMe] TelegramLink check failed:', e.message);
         userObj.hasTelegramLink = false;
       }
     } else {
-      userObj.hasTelegramLink = true; // admins/superadmins always pass the gate
+      userObj.hasTelegramLink = true;
     }
     res.json(userObj);
   } catch (error) {
