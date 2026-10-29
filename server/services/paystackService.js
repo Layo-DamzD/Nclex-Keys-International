@@ -45,15 +45,91 @@ const PS_BASE = 'https://api.paystack.co';
 // NGN charge on Paystack's checkout page, and their bank converts it to their
 // local currency on their card statement.
 //
-// Rates are configurable via env vars — adjust if the exchange rate shifts
-// significantly. The default rates include a small buffer above market rate
-// to protect against forex fluctuations between payment and settlement.
-const NGN_RATES = {
+// EXCHANGE RATES: fetched LIVE from open.er-api.com (free, no API key, ECB
+// rates updated hourly). Cached for 1 hour so we don't hit the API on every
+// payment. Falls back to env-var overrides or hardcoded defaults if the API
+// is unreachable.
+//
+// Env overrides (optional — if set, these take priority over the live API):
+//   USD_TO_NGN_RATE — fixed rate (e.g. 1600) to use instead of live rate
+//   GBP_TO_NGN_RATE
+//   EUR_TO_NGN_RATE
+
+// Hardcoded fallback rates (used only if the live API fails AND no env override)
+const FALLBACK_RATES = {
   NGN: 1,
-  USD: parseInt(process.env.USD_TO_NGN_RATE, 10) || 1600,   // $1 = ₦1,600
-  GBP: parseInt(process.env.GBP_TO_NGN_RATE, 10) || 2000,   // £1 = ₦2,000
-  EUR: parseInt(process.env.EUR_TO_NGN_RATE, 10) || 1700,   // €1 = ₦1,700
+  USD: 1600,
+  GBP: 2000,
+  EUR: 1700,
 };
+
+// In-memory cache for live rates { rates, fetchedAt }
+let _cachedRates = null;
+const RATE_CACHE_MS = 60 * 60 * 1000; // 1 hour
+
+/**
+ * Fetch live exchange rates from open.er-api.com (free, no API key).
+ * Returns { USD: rate, GBP: rate, EUR: rate, NGN: 1 } — all relative to NGN.
+ * Falls back to env vars / hardcoded defaults on failure.
+ */
+async function getNgRates() {
+  // 1. Check env-var overrides first — if set, ALWAYS use them (manual override)
+  const envUsd = parseInt(process.env.USD_TO_NGN_RATE, 10);
+  const envGbp = parseInt(process.env.GBP_TO_NGN_RATE, 10);
+  const envEur = parseInt(process.env.EUR_TO_NGN_RATE, 10);
+  if (envUsd && envGbp) {
+    return {
+      NGN: 1,
+      USD: envUsd,
+      GBP: envGbp,
+      EUR: envEur || Math.round(envUsd * 1.06), // EUR ≈ USD × 1.06 fallback
+    };
+  }
+
+  // 2. Check cache — refresh every 1 hour
+  if (_cachedRates && (Date.now() - _cachedRates.fetchedAt) < RATE_CACHE_MS) {
+    return _cachedRates.rates;
+  }
+
+  // 3. Fetch live rates from the free API
+  try {
+    const https = require('https');
+    const data = await new Promise((resolve, reject) => {
+      const req = https.get('https://open.er-api.com/v6/latest/USD', { timeout: 5000 }, (res) => {
+        let body = '';
+        res.on('data', (c) => body += c);
+        res.on('end', () => {
+          try { resolve(JSON.parse(body)); }
+          catch (e) { reject(e); }
+        });
+      });
+      req.on('error', reject);
+      req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
+    });
+
+    if (data && data.rates && data.rates.NGN) {
+      const usdToNgn = data.rates.NGN;
+      const gbpToUsd = data.rates.GBP ? (1 / data.rates.GBP) : 1.25; // GBP→USD
+      const eurToUsd = data.rates.EUR ? (1 / data.rates.EUR) : 1.06; // EUR→USD
+
+      const rates = {
+        NGN: 1,
+        USD: Math.round(usdToNgn),
+        GBP: Math.round(usdToNgn * gbpToUsd),
+        EUR: Math.round(usdToNgn * eurToUsd),
+      };
+
+      _cachedRates = { rates, fetchedAt: Date.now() };
+      console.log(`[Paystack] Live exchange rates fetched: $1=₦${rates.USD}, £1=₦${rates.GBP}, €1=₦${rates.EUR}`);
+      return rates;
+    }
+  } catch (e) {
+    console.error('[Paystack] Live rate fetch failed, using fallback:', e.message);
+  }
+
+  // 4. Fall back to hardcoded defaults
+  return FALLBACK_RATES;
+}
 
 function getSecretKey() {
   const k = process.env.PAYSTACK_SECRET_KEY;
@@ -149,10 +225,11 @@ function normalizeStatus(psStatus) {
  */
 async function initPayment({ reference, amount, currency, email, customerName, packageLabel, bucketLabel }) {
   // Convert to NGN — Paystack only supports NGN for this merchant.
-  // International cards (US/UK/EU Visa/Mastercard) can still pay — their
-  // card issuer handles the forex conversion on their statement.
+  // Exchange rate is fetched LIVE from open.er-api.com (cached 1 hour)
+  // so the NGN amount auto-adjusts as the dollar rate changes daily.
   const origCurrency = String(currency).toUpperCase();
-  const rate = NGN_RATES[origCurrency] || 1;
+  const rates = await getNgRates();
+  const rate = rates[origCurrency] || 1;
   const ngnAmount = Math.round(Number(amount) * rate);
   const subunits = ngnAmount * 100; // kobo
 
