@@ -25,12 +25,35 @@
  * Env vars required:
  *   PAYSTACK_SECRET_KEY — sk_test_... / sk_live_... (also signs webhooks)
  *   FRONTEND_URL        — base URL of the client (callback_url target)
+ *   USD_TO_NGN_RATE     — exchange rate for USD→NGN conversion (default: 1600)
+ *   GBP_TO_NGN_RATE     — exchange rate for GBP→NGN conversion (default: 2000)
+ *   EUR_TO_NGN_RATE     — exchange rate for EUR→NGN conversion (default: 1700)
  */
 
 const crypto = require('crypto');
 const https = require('https');
 
 const PS_BASE = 'https://api.paystack.co';
+
+// Paystack only supports NGN for this merchant. International cards (US/UK/EU
+// Visa/Mastercard) CAN pay — Paystack's "International Payments" setting lets
+// foreign cards charge NGN transactions (the card issuer handles forex). But
+// Paystack REJECTS non-NGN currencies (USD, GBP, EUR) with "Currency not
+// supported by merchant".
+//
+// So we convert all amounts to NGN before initializing. The student sees the
+// NGN charge on Paystack's checkout page, and their bank converts it to their
+// local currency on their card statement.
+//
+// Rates are configurable via env vars — adjust if the exchange rate shifts
+// significantly. The default rates include a small buffer above market rate
+// to protect against forex fluctuations between payment and settlement.
+const NGN_RATES = {
+  NGN: 1,
+  USD: parseInt(process.env.USD_TO_NGN_RATE, 10) || 1600,   // $1 = ₦1,600
+  GBP: parseInt(process.env.GBP_TO_NGN_RATE, 10) || 2000,   // £1 = ₦2,000
+  EUR: parseInt(process.env.EUR_TO_NGN_RATE, 10) || 1700,   // €1 = ₦1,700
+};
 
 function getSecretKey() {
   const k = process.env.PAYSTACK_SECRET_KEY;
@@ -125,19 +148,29 @@ function normalizeStatus(psStatus) {
  * @returns {Promise<{paymentLink: string, reference: string}>}
  */
 async function initPayment({ reference, amount, currency, email, customerName, packageLabel, bucketLabel }) {
-  const subunits = Math.round(Number(amount) * 100);
+  // Convert to NGN — Paystack only supports NGN for this merchant.
+  // International cards (US/UK/EU Visa/Mastercard) can still pay — their
+  // card issuer handles the forex conversion on their statement.
+  const origCurrency = String(currency).toUpperCase();
+  const rate = NGN_RATES[origCurrency] || 1;
+  const ngnAmount = Math.round(Number(amount) * rate);
+  const subunits = ngnAmount * 100; // kobo
+
   const data = await psRequest('/transaction/initialize', {
     method: 'POST',
     body: {
       reference,
       amount: subunits,
-      currency: String(currency).toUpperCase(),
+      currency: 'NGN', // ALWAYS NGN — Paystack handles international cards
       email,
       metadata: {
         custom_fields: [
           { display_name: 'Package', variable_name: 'package', value: packageLabel },
           { display_name: 'Tier', variable_name: 'tier', value: bucketLabel },
-          { display_name: 'Student Name', variable_name: 'student_name', value: customerName || email }
+          { display_name: 'Student Name', variable_name: 'student_name', value: customerName || email },
+          { display_name: 'Original Price', variable_name: 'original_price', value: `${amount} ${origCurrency}` },
+          { display_name: 'NGN Equivalent', variable_name: 'ngn_equivalent', value: `₦${ngnAmount.toLocaleString()}` },
+          { display_name: 'Exchange Rate', variable_name: 'rate', value: `${rate} NGN per ${origCurrency}` }
         ]
       },
       callback_url: `${getFrontendUrl()}/signup/verify?ref=${encodeURIComponent(reference)}`
