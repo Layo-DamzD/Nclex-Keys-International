@@ -75,8 +75,10 @@ const FlaggedQuestions = ({ onSectionChange }) => {
         headers: { Authorization: `Bearer ${token}` },
       });
       const fullQuestion = response.data;
-      navigate('/admin/dashboard', {
-        state: { section: 'upload', question: fullQuestion },
+      // ?section=upload must be in the URL (not just location.state) or the
+      // dashboard's URL-sync effect resets the view to the default section.
+      navigate('/admin/dashboard?section=upload', {
+        state: { question: fullQuestion },
       });
       if (onSectionChange) onSectionChange('upload');
     } catch (err) {
