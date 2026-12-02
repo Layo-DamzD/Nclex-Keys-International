@@ -2418,3 +2418,66 @@ Stage Summary:
 - No client/server code changes → no redeploy required for this fix; data is effective immediately.
 - Rollback: download/rn_task30_sata_cloze_fix_snapshot.json (6 pre-fix docs).
 - Scripts: server/scripts/fix_task30_sata_cloze.js + 5 recon_task30_*.js.
+
+---
+Task ID: 31
+Agent: Main Agent
+Task: WhatsApp enquiry verification system (pricing-step CTA + admin verification)
+
+Context:
+- Owner wanted WhatsApp as the enquiry channel for pricing (no Tawk.to / WhatsApp
+  Business API). WhatsApp prefilled messages can be EDITED by the sender, so the
+  recommended design is a server-side enquiry reference: the server locks the
+  IP-detected country + bucket + package + price into a unique Enquiry ID before
+  the WhatsApp message opens; the admin verifies original details via that ID.
+- Reuses the existing IP-locked pricing infrastructure (CF-IPCountry / ipinfo.io
+  resolution from /quote) — the enquiry locks the price the SAME way the payment
+  flow computes it.
+
+Work Log:
+- Backend:
+  - `server/models/Enquiry.js` (new) — enquiryId (NK-YYYYMMDD-NNN, unique),
+    channel (signup|renewal), package(+label), bucket(+label), country (ISO),
+    countrySource, amount/currency/formattedPrice, status
+    (open|contacted|converted|expired), notes, ipHash (salted SHA-256 — raw IP
+    never stored). No name/email collected (pre-signup).
+  - `server/controllers/enquiryController.js` (new) — createEnquiry (public,
+    rate-limited 10/hour per ipHash; re-resolves country via paymentController's
+    resolveCountry — vercel-edge-cf → client-ipinfo → server fallback;
+    fail-closed to dollar bucket), listEnquiries (paginated, status filter,
+    enquiryId search), getEnquiry (verification lookup), updateEnquiry
+    (status/notes).
+  - `server/routes/enquiryRoutes.js` (new, mounted at /api/enquiries) +
+    admin routes in adminRoutes.js (GET /enquiries, GET /enquiries/:id,
+    PATCH /enquiries/:id — protect+adminOnly).
+  - `paymentController.js` — exported resolveCountry for reuse (enquiry locks
+    the exact same country resolution as /quote).
+- Frontend:
+  - `client/src/utils/enquiryWhatsApp.js` (new shared util) — builds the
+    prefilled message (country via Intl.DisplayNames, fee, Enquiry ID) and
+    opens wa.me. Captures the tab synchronously BEFORE the await so popup
+    blockers don't kill it; falls back to same-tab navigation; graceful
+    fallback (message without ID) if the API fails.
+  - StudentSignup.jsx + StudentRenewal.jsx — green "Ask on WhatsApp before
+    paying" CTA under the Pay button (channel signup|renewal) + privacy
+    microcopy (IP-detected pricing, VPN caveat, anonymous hash).
+  - `client/src/components/admin/Enquiries.jsx` (new) — Enquiries section:
+    "Verify an Enquiry ID from a WhatsApp message" search box, recent-enquiries
+    table (ID, date, country, package, fee, source, status), detail card with
+    server-locked values + anti-fraud note, status buttons (contacted /
+    converted / expired), internal notes. Wired into AdminDashboard.jsx +
+    AdminSidebar.jsx (both role menus, 'headset' icon).
+- Testing (`scripts/testEnquiryFlow.js`, NODE_PATH=server/node_modules):
+  createEnquiry GB→europe £60 (NK-20261202-001), NG→nigeria ₦30,000 (-002),
+  invalid package→400, list/get (countrySource=client-ipinfo)/unknown→404,
+  update status+notes, cleanup → DB back to 0 records. Client build passed.
+
+Stage Summary:
+- Student flow: pricing step → "Ask on WhatsApp before paying" → WhatsApp opens
+  with prefilled message incl. Enquiry ID; admin pastes the ID into the admin
+  Enquiries section to see the ORIGINAL server-locked details even if the
+  student edited the message.
+- API: POST /api/enquiries (public), GET/PATCH /api/admin/enquiries[/:id].
+- Deployment note: this feature (and the Edit-question nav fix) goes live when
+  the pending Vercel deploy (blocked by commit-author access on Hobby plan)
+  is resolved — see Task ID 30 stage notes.

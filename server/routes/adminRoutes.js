@@ -63,6 +63,11 @@ const {
   getLandingPageConfig,
   saveLandingPageConfig
 } = require('../controllers/landingPageController');
+const {
+  listEnquiries,
+  getEnquiry,
+  updateEnquiry
+} = require('../controllers/enquiryController');
 const multer = require('multer');
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -157,5 +162,12 @@ router.put('/flags/:id/resolve', protect, adminOnly, resolveQuestionFlag);
 // Question review management
 router.put('/questions/:id/reviewed', protect, adminOnly, toggleQuestionReviewed);
 router.get('/reviewed-questions', protect, adminOnly, getReviewedQuestions);
+
+// WhatsApp enquiry verification — admin pastes the Enquiry ID (e.g.
+// NK-20261202-001) from a student's WhatsApp message and sees the
+// server-locked original details (country, package, price).
+router.get('/enquiries', protect, adminOnly, listEnquiries);
+router.get('/enquiries/:enquiryId', protect, adminOnly, getEnquiry);
+router.patch('/enquiries/:enquiryId', protect, adminOnly, updateEnquiry);
 
 module.exports = router;

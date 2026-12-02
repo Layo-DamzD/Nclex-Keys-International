@@ -149,6 +149,9 @@ async function resolveCountry(req, clientCountry) {
   // Priority 3: Server-side detection (unreliable in double-Cloudflare setup)
   return getIpCountry(req);
 }
+// Shared with enquiryController — enquiries must resolve the country the
+// exact same way /quote does, so the Enquiry ID locks the same price.
+exports.resolveCountry = resolveCountry;
 
 /**
  * HEALTH endpoint — verifies that all required env vars are set on the server.

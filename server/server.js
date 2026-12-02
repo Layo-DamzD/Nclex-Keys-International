@@ -104,6 +104,7 @@ app.use('/api/admin/analytics', require('./routes/analyticsRoutes'));
 app.use('/api/chat', require('./routes/chatRoutes'));
 app.use('/api/student/proctoring', require('./routes/proctoringRoutes'));
 app.use('/api/payment', require('./routes/paymentRoutes'));
+app.use('/api/enquiries', require('./routes/enquiryRoutes'));
 const faceDescriptorRoutes = require('./routes/faceDescriptorRoutes');
 app.use('/api/student/face-descriptor', faceDescriptorRoutes.studentRouter);
 app.use('/api/admin/face-descriptor', faceDescriptorRoutes.adminRouter);

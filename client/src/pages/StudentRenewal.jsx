@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import SEO from '../components/SEO';
+import { openWhatsAppEnquiry } from '../utils/enquiryWhatsApp';
 
 const PACKAGE_OPTIONS = [
   { value: 'general', label: 'General Class', description: '30-day access to all NCLEX KEYS learning materials.' },
@@ -31,6 +32,25 @@ const StudentRenewal = () => {
   const wantsPaystack = priceQuote && (priceQuote.ipCountry === 'US' || priceQuote.currency === 'GBP' || priceQuote.currency === 'EUR');
   const effectivePayMethod = payMethodOverride
     || (wantsPaystack && paystackAvailable ? 'paystack' : 'flutterwave');
+
+  // ── WhatsApp enquiry (pre-renewal questions) ──
+  // Server locks the verified country/package/price + Enquiry ID before the
+  // prefilled WhatsApp message opens, so the admin can verify the original
+  // details even if the student edits the message.
+  const [enquiryLoading, setEnquiryLoading] = useState(false);
+  const handleWhatsAppEnquiry = async () => {
+    if (!selectedPackage || enquiryLoading) return;
+    setEnquiryLoading(true);
+    try {
+      await openWhatsAppEnquiry({
+        package: selectedPackage,
+        channel: 'renewal',
+        detectedCountry: clientCountryRef.current
+      });
+    } finally {
+      setEnquiryLoading(false);
+    }
+  };
 
   // Detect user's country via ipinfo.io (same approach as signup)
   useEffect(() => {
@@ -240,6 +260,28 @@ const StudentRenewal = () => {
                 )}
               </span>
             </button>
+
+            {/* ── WhatsApp enquiry — ask a question before renewing ── */}
+            <button
+              type="button"
+              className="btn w-100 py-2 fw-bold mt-2"
+              style={{
+                fontSize: '0.85rem',
+                background: enquiryLoading ? '#a7e9c4' : '#25D366',
+                border: '2px solid #1EBE5B',
+                color: '#ffffff',
+                borderRadius: '8px'
+              }}
+              onClick={handleWhatsAppEnquiry}
+              disabled={enquiryLoading || loading}
+            >
+              <i className="fab fa-whatsapp me-2" />
+              {enquiryLoading ? 'Opening WhatsApp…' : 'Ask on WhatsApp before paying'}
+            </button>
+            <p className="text-center mt-2 mb-0" style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+              Pricing is localized by your IP-detected country (Cloudflare / IPinfo); a VPN can
+              change the detected country. Your IP is stored only as an anonymous hash.
+            </p>
           </form>
 
           <div className="lamp-login-footer-links">

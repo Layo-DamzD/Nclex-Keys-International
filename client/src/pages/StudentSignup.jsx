@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { COUNTRIES } from '../constants/Countries';
+import { openWhatsAppEnquiry } from '../utils/enquiryWhatsApp';
 import SEO from '../components/SEO';
 import FaceCapture from '../components/FaceCapture';
 
@@ -192,6 +193,25 @@ const StudentSignup = () => {
   const navigate = useNavigate();
   const deviceId = useMemo(() => getOrCreateDeviceId(), []);
   const deviceLabel = useMemo(() => getDeviceLabel(), []);
+
+  // ── WhatsApp enquiry (pre-payment questions) ──
+  // Creates a server-verified enquiry (locked country/package/price +
+  // Enquiry ID) and opens WhatsApp with a prefilled message, so the admin
+  // can verify the original details even if the student edits the message.
+  const [enquiryLoading, setEnquiryLoading] = useState(false);
+  const handleWhatsAppEnquiry = async () => {
+    if (!selectedPackage || enquiryLoading) return;
+    setEnquiryLoading(true);
+    try {
+      await openWhatsAppEnquiry({
+        package: selectedPackage,
+        channel: 'signup',
+        detectedCountry: clientCountryRef.current
+      });
+    } finally {
+      setEnquiryLoading(false);
+    }
+  };
 
   const password = watch('password');
   const email = watch('email');
@@ -668,6 +688,28 @@ const StudentSignup = () => {
                           <><i className="fas fa-lock me-2" /> Pay {priceQuote?.formattedPrice || ''} {effectivePayMethod === 'paystack' ? 'with Paystack' : ''}</>
                         )}
                       </button>
+
+                      {/* ── WhatsApp enquiry — ask a question before paying ── */}
+                      <button
+                        type="button"
+                        className="btn w-100 py-2 fw-bold mt-2"
+                        style={{
+                          fontSize: '0.85rem',
+                          background: enquiryLoading ? '#a7e9c4' : '#25D366',
+                          border: '2px solid #1EBE5B',
+                          color: '#ffffff',
+                          borderRadius: '8px'
+                        }}
+                        onClick={handleWhatsAppEnquiry}
+                        disabled={enquiryLoading || loading}
+                      >
+                        <i className="fab fa-whatsapp me-2" />
+                        {enquiryLoading ? 'Opening WhatsApp…' : 'Ask on WhatsApp before paying'}
+                      </button>
+                      <p className="text-center mt-2 mb-0" style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                        Pricing is localized by your IP-detected country (Cloudflare / IPinfo); a VPN can
+                        change the detected country. Your IP is stored only as an anonymous hash.
+                      </p>
                     </div>
                   )}
                 </>

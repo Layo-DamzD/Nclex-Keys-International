@@ -24,6 +24,7 @@ import FaceVerifyLogcat from '../components/admin/FaceVerifyLogcat';
 import ExamSupportChat from '../components/admin/ExamSupportChat';
 import AdminSettings from '../components/admin/AdminSettings';
 import FlaggedQuestions from '../components/admin/FlaggedQuestions';
+import Enquiries from '../components/admin/Enquiries';
 import ReviewedQuestions from '../components/admin/ReviewedQuestions';
 import PwaInstallButton from '../components/PwaInstallButton';
 import { useAppTheme } from '../context/AppThemeContext';
@@ -434,6 +435,12 @@ const AdminDashboard = () => {
         {activeSection === 'flagged-questions' && (
           <div className="section active">
             <FlaggedQuestions onSectionChange={handleSectionChange} />
+          </div>
+        )}
+
+        {activeSection === 'enquiries' && (
+          <div className="section active">
+            <Enquiries />
           </div>
         )}
 

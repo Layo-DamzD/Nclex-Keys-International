@@ -52,6 +52,7 @@ const AdminSidebar = ({
         { id: 'face-verification', icon: 'user-shield', label: 'Face Verification' },
         { id: 'face-verify-logcat', icon: 'eye', label: 'Face Verify Logcat' },
         { id: 'flagged-questions', icon: 'flag', label: 'Flagged Questions' },
+        { id: 'enquiries', icon: 'headset', label: 'Enquiries' },
         { id: 'logs', icon: 'history', label: 'System Logs' },
         { id: 'student-feedback', icon: 'comment-dots', label: 'Student Feedback' },
         { id: 'settings', icon: 'cog', label: 'Settings' }
@@ -86,6 +87,7 @@ const AdminSidebar = ({
       title: 'System',
       items: [
         { id: 'flagged-questions', icon: 'flag', label: 'Flagged Questions' },
+        { id: 'enquiries', icon: 'headset', label: 'Enquiries' },
         { id: 'settings', icon: 'cog', label: 'Settings' }
       ]
     }
