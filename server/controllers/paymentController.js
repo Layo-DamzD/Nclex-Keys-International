@@ -223,6 +223,7 @@ exports.health = async (req, res) => {
       ? 'All required env vars are set. You can test a signup payment now.'
       : 'Some env vars are missing or still placeholders. Fix them on Render dashboard → Environment, then redeploy.',
     checks,
+    build: 'task33-country-email',
     serverTime: new Date().toISOString()
   });
 };
@@ -432,6 +433,7 @@ async function fulfillCapturedPayment(payment, providerTxId) {
       amount: payment.amount,
       currency: payment.currency,
       bucketLabel: payment.bucket,
+      ipCountry: payment.ipCountry,
       txRef: payment.txRef,
       flutterwaveTxId: payment.flutterwaveTxId,
       subscriptionEndDate: pendingUser.subscriptionEndDate

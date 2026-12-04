@@ -2498,3 +2498,10 @@ Stage Summary:
 - Deploy fix: Vercel Hobby ignores commits not authored by the linked GitHub
   account — author as Layo-DamzD <Layo-DamzD@users.noreply.github.com> and
   auto-deploy works (bundle D61mOG23 confirmed live on www.nclexkeysintl.com).
+
+### Task 33 — Detected country in admin signup/renewal payment emails (2026-12-04)
+- Signup + renewal admin emails now render "Detected country: Nigeria (NG)"
+  (Intl.DisplayNames, unknown-safe) instead of the raw ISO code, and include it
+  in the subject line for inbox scanning. renewalPayload passes payment.ipCountry.
+- /api/payment/health reports build:"task33-country-email" so Render deploys
+  are verifiable by curl.

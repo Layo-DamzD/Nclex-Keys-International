@@ -1708,6 +1708,27 @@ const sendSubscriptionExpiredStudentEmail = async ({ to, name }) => {
  * <package> package. <bucket>/<amount> <currency>. IP: <ipCountry>. Reach out
  * within 24 hours (esp. for Plus a Personal Tutor — they need tutor assignment)."
  */
+// ISO alpha-2 → readable country name ("NG" → "Nigeria"); falls back to the
+// raw code for anything Intl can't resolve. Uses Node's built-in ICU — no
+// lookup table to maintain.
+const countryDisplayName = (iso) => {
+  const code = String(iso || '').trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code)) return null;
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code;
+  } catch {
+    return code;
+  }
+};
+
+// Renders "Nigeria (NG)" from an ISO code; "unknown" when nothing was detected.
+const formatDetectedCountry = (iso) => {
+  const name = countryDisplayName(iso);
+  const code = String(iso || '').trim().toUpperCase();
+  if (name && name !== code) return `${name} (${code})`;
+  return name || code || 'unknown';
+};
+
 const sendNewStudentSignupAdminEmail = async ({
   to,
   studentName,
@@ -1728,8 +1749,9 @@ const sendNewStudentSignupAdminEmail = async ({
   if (!transporter) return { sent: false, reason: 'transporter_unavailable' };
 
   const isPlusTutor = /tutor/i.test(String(packageLabel || ''));
+  const detectedCountryDisplay = formatDetectedCountry(ipCountry);
   const expiryIso = (subscriptionEndDate instanceof Date ? subscriptionEndDate : new Date()).toISOString();
-  const subject = `[New Student Signup] ${studentName} <${studentEmail}> — ${packageLabel}`;
+  const subject = `[New Student Signup] ${studentName} <${studentEmail}> — ${packageLabel} — ${detectedCountryDisplay}`;
   const text = [
     'Hello NCLEX KEYS Admin,',
     '',
@@ -1743,7 +1765,7 @@ const sendNewStudentSignupAdminEmail = async ({
     `  Package:               ${packageLabel}${isPlusTutor ? ' (includes personal tutor — assign a tutor)' : ''}`,
     `  Pricing bucket:        ${bucketLabel}`,
     `  Amount paid:           ${Number(amount).toLocaleString()} ${currency}`,
-    `  IP-detected country:   ${ipCountry || 'unknown'}`,
+    `  Detected country:      ${detectedCountryDisplay}`,
     `  Flutterwave txRef:     ${txRef}`,
     `  Flutterwave txId:      ${flutterwaveTxId || '(pending)'}`,
     `  Subscription ends:     ${expiryIso}`,
@@ -1772,7 +1794,7 @@ const sendNewStudentSignupAdminEmail = async ({
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Package:</td><td>${packageLabel}${isPlusTutor ? ' <span style="color:#dc2626;font-weight:bold;">(includes personal tutor — assign a tutor)</span>' : ''}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Pricing bucket:</td><td>${bucketLabel}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Amount paid:</td><td><strong>${Number(amount).toLocaleString()} ${currency}</strong></td></tr>
-        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">IP-detected country:</td><td>${ipCountry || 'unknown'}</td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Detected country:</td><td>${detectedCountryDisplay}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Flutterwave txRef:</td><td><code>${txRef}</code></td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Flutterwave txId:</td><td><code>${flutterwaveTxId || '(pending)'}</code></td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Subscription ends:</td><td>${expiryIso}</td></tr>
@@ -2015,6 +2037,7 @@ const sendRenewalPaymentAdminEmail = async ({
   amount,
   currency,
   bucketLabel,
+  ipCountry,
   txRef,
   flutterwaveTxId,
   subscriptionEndDate
@@ -2023,8 +2046,10 @@ const sendRenewalPaymentAdminEmail = async ({
   const transporter = createTransporter();
   if (!transporter) return { sent: false, reason: 'transporter_unavailable' };
 
+  const detectedCountryDisplay = formatDetectedCountry(ipCountry);
+
   const expiryIso = (subscriptionEndDate instanceof Date ? subscriptionEndDate : subscriptionEndDate ? new Date(subscriptionEndDate) : new Date()).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  const subject = `[Renewal Payment] ${studentName} <${studentEmail}> — ${packageLabel}`;
+  const subject = `[Renewal Payment] ${studentName} <${studentEmail}> — ${packageLabel} — ${detectedCountryDisplay}`;
 
   const text = [
     'Hello NCLEX KEYS Admin,',
@@ -2036,6 +2061,7 @@ const sendRenewalPaymentAdminEmail = async ({
     `  Email:             ${studentEmail}`,
     `  Phone:             ${studentPhone || '(not provided)'}`,
     `  Package:           ${packageLabel}`,
+    `  Detected country:      ${detectedCountryDisplay}`,
     `  Pricing bucket:    ${bucketLabel}`,
     `  Amount paid:       ${Number(amount).toLocaleString()} ${currency}`,
     `  Flutterwave txRef: ${txRef}`,
@@ -2061,6 +2087,7 @@ const sendRenewalPaymentAdminEmail = async ({
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Package:</td><td>${packageLabel}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Pricing bucket:</td><td>${bucketLabel}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Amount paid:</td><td><strong>${Number(amount).toLocaleString()} ${currency}</strong></td></tr>
+        <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Detected country:</td><td>${detectedCountryDisplay}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Flutterwave txRef:</td><td><code>${txRef}</code></td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">Flutterwave txId:</td><td><code>${flutterwaveTxId || 'N/A'}</code></td></tr>
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">New subscription ends:</td><td>${expiryIso}</td></tr>
