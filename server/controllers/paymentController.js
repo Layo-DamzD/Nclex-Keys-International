@@ -17,6 +17,7 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const Payment = require('../models/Payment');
+const EmailFailureLog = require('../models/EmailFailureLog');
 const User = require('../models/user');
 const {
   PACKAGES,
@@ -29,7 +30,7 @@ const {
 const { mapCountryToBucket } = require('../config/countryBuckets');
 const flutterwaveService = require('../services/flutterwaveService');
 const paystackService = require('../services/paystackService');
-const { sendStudentOtpEmail, sendRenewalPaymentAdminEmail, isEmailConfigured } = require('../services/emailService');
+const { sendStudentOtpEmail, sendRenewalPaymentAdminEmail, isEmailConfigured, persistEmailFailure } = require('../services/emailService');
 
 // In-memory guard: track which txRefs we've already attempted proactive
 // verification for, so we don't hammer Flutterwave on every 3s poll.
@@ -201,6 +202,15 @@ exports.health = async (req, res) => {
     IPINFO_TOKEN: {
       set: !!process.env.IPINFO_TOKEN,
       note: 'Optional — free tier works without it (50k req/month)'
+    },
+    MAIL: {
+      brevoApi: Boolean(process.env.BREVO_API_KEY),
+      smtpUser: Boolean(process.env.SMTP_USER),
+      smtpPass: Boolean(process.env.SMTP_PASS),
+      mailFrom: Boolean(process.env.MAIL_FROM),
+      adminEmail: Boolean(process.env.NCLEX_KEYS_ADMIN_EMAIL),
+      configured: isEmailConfigured(),
+      note: 'Booleans only — values are never exposed. Brevo API path is preferred on Render free tier (outbound SMTP is blocked there). If configured=false, payment/OTP/admin emails are silently skipped — set BREVO_API_KEY on Render → Environment, then redeploy.'
     }
   };
   const allGood = checks.FLW_SECRET_KEY.set && !checks.FLW_SECRET_KEY.isPlaceholder
@@ -365,6 +375,17 @@ async function fulfillCapturedPayment(payment, providerTxId) {
   // ── Send OTP email ──
   if (!isEmailConfigured()) {
     console.warn('[FULFILL] Email not configured — OTP not sent. Payment is captured but user cannot complete verification.');
+    // Persist so this is visible in the admin failure log (and resumable),
+    // never just a console line lost in Render's logs.
+    await persistEmailFailure({
+      kind: 'otp_email',
+      to: payment.email,
+      subject: `[Signup OTP] ${payment.email} — ${payment.package}`,
+      reason: 'not_configured',
+      hint: 'Set BREVO_API_KEY (preferred on Render free tier) or SMTP_USER/SMTP_PASS on Render → Environment, then redeploy.',
+      error: 'fulfillCapturedPayment: no mail transport configured',
+      payload: { txRef: payment.txRef, email: payment.email, package: payment.package, amount: payment.amount, currency: payment.currency }
+    });
     return;
   }
 
@@ -393,31 +414,56 @@ async function fulfillCapturedPayment(payment, providerTxId) {
     payment.userId = pendingUser._id;
     await payment.save();
 
-    // Send admin notification for renewal payment
-    if (isEmailConfigured()) {
-      try {
-        const packageLabel = payment.package === 'general_plus_one'
-          ? 'General Class Plus a Personal Tutor'
-          : 'General Class';
-        await sendRenewalPaymentAdminEmail({
-          to: process.env.NCLEX_KEYS_ADMIN_EMAIL || process.env.MAIL_FROM || 'admin@nclexkeysintl.com',
-          studentName: pendingUser.name,
-          studentEmail: pendingUser.email,
-          studentPhone: pendingUser.phone,
-          package: payment.package,
-          packageLabel,
-          amount: payment.amount,
-          currency: payment.currency,
-          bucketLabel: payment.bucket,
-          txRef: payment.txRef,
-          flutterwaveTxId: payment.flutterwaveTxId,
-          subscriptionEndDate: pendingUser.subscriptionEndDate
-        });
+    // Send admin notification for renewal payment — result-checked + persisted.
+    // sendRenewalPaymentAdminEmail RESOLVES { sent: false, reason } on failure,
+    // so a bare try/catch here used to log "sent OK" while nothing was actually
+    // delivered (the same silent-failure bug the signup notification had
+    // before the EmailFailureLog wrapper existed).
+    const packageLabel = payment.package === 'general_plus_one'
+      ? 'General Class Plus a Personal Tutor'
+      : 'General Class';
+    const renewalPayload = {
+      to: process.env.NCLEX_KEYS_ADMIN_EMAIL || process.env.MAIL_FROM || 'admin@nclexkeysintl.com',
+      studentName: pendingUser.name,
+      studentEmail: pendingUser.email,
+      studentPhone: pendingUser.phone,
+      package: payment.package,
+      packageLabel,
+      amount: payment.amount,
+      currency: payment.currency,
+      bucketLabel: payment.bucket,
+      txRef: payment.txRef,
+      flutterwaveTxId: payment.flutterwaveTxId,
+      subscriptionEndDate: pendingUser.subscriptionEndDate
+    };
+    const attemptRenewalEmail = async (n) => {
+      const r = await sendRenewalPaymentAdminEmail(renewalPayload)
+        .catch((err) => ({ sent: false, reason: 'exception', error: err.message }));
+      if (r && r.sent) {
+        if (n > 1) {
+          await EmailFailureLog.updateMany(
+            { kind: 'renewal_admin_notification', resolved: false, 'payload.txRef': payment.txRef },
+            { resolved: true, resolvedAt: new Date() }
+          ).catch(() => {});
+        }
         console.log(`[FULFILL] Renewal admin notification sent for ${payment.email}`);
-      } catch (emailErr) {
-        console.error(`[FULFILL] Failed to send renewal admin notification for ${payment.email}:`, emailErr.message);
+        return;
       }
-    }
+      console.error(`[FULFILL] Renewal admin notification NOT sent (attempt ${n}):`, JSON.stringify(r));
+      await persistEmailFailure({
+        kind: 'renewal_admin_notification',
+        to: renewalPayload.to,
+        subject: `[Renewal Payment] ${pendingUser.name} <${payment.email}> — ${packageLabel}`,
+        reason: (r && r.reason) || 'unknown',
+        hint: (r && r.hint) || '',
+        error: (r && r.error) || '',
+        payload: renewalPayload
+      });
+      if (n === 1) {
+        setTimeout(() => { attemptRenewalEmail(2).catch(() => {}); }, 30 * 1000);
+      }
+    };
+    await attemptRenewalEmail(1);
 
     return;
   }
@@ -465,6 +511,15 @@ async function fulfillCapturedPayment(payment, providerTxId) {
   });
   if (!emailResult.sent) {
     console.error(`[FULFILL] Failed to send OTP email to ${payment.email}:`, emailResult);
+    await persistEmailFailure({
+      kind: 'otp_email',
+      to: payment.email,
+      subject: `[Signup OTP] ${payment.email} — ${payment.package}`,
+      reason: (emailResult && emailResult.reason) || 'unknown',
+      hint: (emailResult && emailResult.hint) || '',
+      error: (emailResult && emailResult.error) || '',
+      payload: { txRef: payment.txRef, email: payment.email, package: payment.package, amount: payment.amount, currency: payment.currency }
+    });
   } else {
     console.log(`[FULFILL] OTP sent to ${payment.email} for txRef ${payment.txRef}`);
   }

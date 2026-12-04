@@ -2023,7 +2023,7 @@ const sendRenewalPaymentAdminEmail = async ({
   const transporter = createTransporter();
   if (!transporter) return { sent: false, reason: 'transporter_unavailable' };
 
-  const expiryIso = (subscriptionEndDate instanceof Date ? subscriptionEndDate : new Date()).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const expiryIso = (subscriptionEndDate instanceof Date ? subscriptionEndDate : subscriptionEndDate ? new Date(subscriptionEndDate) : new Date()).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   const subject = `[Renewal Payment] ${studentName} <${studentEmail}> — ${packageLabel}`;
 
   const text = [
@@ -2079,6 +2079,19 @@ const sendRenewalPaymentAdminEmail = async ({
   }
 };
 
+// ── Persistent failure log for admin-visible email failures ──
+// Every email send path must record failures here (not just console.error),
+// so silent breakage can never go unnoticed again. Entries are resumable via
+// server/scripts/resend_failed_admin_emails.js.
+const persistEmailFailure = async (entry) => {
+  try {
+    const EmailFailureLog = require('../models/EmailFailureLog');
+    await EmailFailureLog.create({ ...entry, lastAttemptAt: new Date() });
+  } catch (e) {
+    console.error('[EMAIL] failed to persist EmailFailureLog:', e.message);
+  }
+};
+
 module.exports = {
   isEmailConfigured,
   sendPasswordResetEmail,
@@ -2102,6 +2115,7 @@ module.exports = {
   sendSubscriptionExpiringSoonStudentEmail,
   sendExpiringTomorrowAdminDigestEmail,
   sendRenewalPaymentAdminEmail,
+  persistEmailFailure,
   getSenderForUser,
   generateSenderEmailForAdmin,
 };

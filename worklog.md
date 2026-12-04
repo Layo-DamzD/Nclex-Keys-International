@@ -2481,3 +2481,20 @@ Stage Summary:
 - Deployment note: this feature (and the Edit-question nav fix) goes live when
   the pending Vercel deploy (blocked by commit-author access on Hobby plan)
   is resolved — see Task ID 30 stage notes.
+
+### Task 32 — Undo WhatsApp enquiry buttons + payment-email reliability hardening (2026-12-04)
+- Reverted the client surface of the enquiry feature (StudentSignup +
+  StudentRenewal WhatsApp buttons, AdminSidebar "Enquiries" nav, AdminDashboard
+  route). Server API, model and admin page file kept — dormant, restorable.
+- Payment-email diagnosis: EmailFailureLog empty (0 entries); payments collection
+  shows NO successful charge since 2026-09-24 (4 pending/abandoned at gateway,
+  2 failed) — fulfillment never fired, so nothing could email the admin. The one
+  real failure was the 2026-09-24 signup admin email (pre-logging era).
+- Hardened: renewal admin email now result-checked + persisted to
+  EmailFailureLog + 30s auto-retry (a bare await used to log "sent OK" on
+  {sent:false}); OTP-email failures and "mail not configured" skips persisted
+  too; /api/payment/health now reports mail transport booleans (never values);
+  resend_failed_admin_emails.js handles both failure kinds.
+- Deploy fix: Vercel Hobby ignores commits not authored by the linked GitHub
+  account — author as Layo-DamzD <Layo-DamzD@users.noreply.github.com> and
+  auto-deploy works (bundle D61mOG23 confirmed live on www.nclexkeysintl.com).

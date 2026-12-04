@@ -1,5 +1,6 @@
-// Task 31 ops tool: resend admin signup notifications that failed to send.
-// Finds unresolved EmailFailureLog rows (kind: 'new_student_signup') and re-sends them.
+// Task 31 ops tool: resend admin notifications that failed to send.
+// Finds unresolved EmailFailureLog rows (kind: 'new_student_signup' or
+// 'renewal_admin_notification') and re-sends them by kind.
 //
 // Usage (run where email env vars exist — Render API service shell or local with server/.env):
 //   node server/scripts/resend_failed_admin_emails.js            # resend all unresolved
@@ -7,7 +8,7 @@
 //   node server/scripts/resend_failed_admin_emails.js --txRef NCX-XXXXXX   # resend one
 require('dotenv')?.config?.({ path: require('path').join(__dirname, '..', '.env') });
 const mongoose = require('mongoose');
-const { sendNewStudentSignupAdminEmail } = require('../services/emailService');
+const { sendNewStudentSignupAdminEmail, sendRenewalPaymentAdminEmail } = require('../services/emailService');
 
 const uri = process.env.MONGODB_URI || process.env.MONGO_URI || 'mongodb+srv://nclexadmin:Fara1803@cluster0.k1io2xt.mongodb.net/nclexkeys';
 const args = process.argv.slice(2);
@@ -19,10 +20,10 @@ async function main() {
   await mongoose.connect(uri, { dbName: 'nclexkeys' });
   const EmailFailureLog = mongoose.model('EmailFailureLog', require('../models/EmailFailureLog').schema);
 
-  const filter = { kind: 'new_student_signup', resolved: false };
+  const filter = { kind: { $in: ['new_student_signup', 'renewal_admin_notification'] }, resolved: false };
   if (txRefFilter) filter['payload.txRef'] = txRefFilter;
   const failures = await EmailFailureLog.find(filter).sort({ createdAt: 1 }).lean();
-  console.log(`Unresolved new-student-signup email failures: ${failures.length}`);
+  console.log(`Unresolved admin email failures (signup + renewal): ${failures.length}`);
   if (failures.length === 0) {
     console.log('Nothing to resend. ✔');
     await mongoose.disconnect();
@@ -39,7 +40,8 @@ async function main() {
   }
   for (const f of failures) {
     try {
-      const r = await sendNewStudentSignupAdminEmail(f.payload);
+      const senderFn = f.kind === 'renewal_admin_notification' ? sendRenewalPaymentAdminEmail : sendNewStudentSignupAdminEmail;
+      const r = await senderFn(f.payload);
       if (r && r.sent) {
         await EmailFailureLog.updateOne({ _id: f._id }, { resolved: true, resolvedAt: new Date(), $inc: { attempts: 1 }, lastAttemptAt: new Date() });
         console.log(`✔ resent OK → ${f.payload.studentEmail}`);
