@@ -1,0 +1,422 @@
+[
+  {
+    "series": "EO",
+    "qNum": 21,
+    "cjStep": "Evaluate Outcomes",
+    "topic": "Adult Health, Acute Ischemic Stroke",
+    "topicPrefix": "Adult Health",
+    "clientNeed": "Evaluate Outcomes",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Ischemic Stroke — Evaluate Outcomes\n\nA client with an acute ischemic stroke receives reperfusion therapy after meeting eligibility criteria.\n\nWhich finding best indicates a favorable neurologic response?",
+    "options": [
+      "A. Speech becomes clearer and previously weak arm strength improves.",
+      "B. Blood pressure increases from 168/94 mmHg to 188/102 mmHg.",
+      "C. The client develops a new severe headache and vomiting.",
+      "D. The client becomes increasingly drowsy."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nThe purpose of reperfusion therapy in acute ischemic stroke is to restore blood flow to threatened but potentially salvageable brain tissue.\n\nWhen cerebral perfusion improves before irreversible infarction occurs, neurologic deficits may partially or substantially improve.\n\nThe nurse should evaluate response by reassessing the same neurologic functions that were impaired before treatment.\n\nImportant indicators include:\n\nImproved speech\n\nImproved facial symmetry\n\nImproved motor strength\n\nImproved sensation\n\nImproved level of consciousness\n\nImproved ability to follow commands\n\nThe nurse must also monitor closely for complications, especially intracranial hemorrhage.\n\nA new severe headache, vomiting, worsening neurologic status, or declining level of consciousness after reperfusion therapy may indicate bleeding rather than therapeutic success.\n\nCORRECT OPTION\n\nA. Speech becomes clearer and arm strength improves.\n\nCorrect.\n\nThese findings demonstrate improvement in focal neurologic function.\n\nINCORRECT OPTIONS\n\nB. Blood pressure rises.\n\nIncorrect.\n\nIncreasing hypertension does not demonstrate neurologic recovery and may increase concern for complications.\n\nC. New severe headache and vomiting.\n\nIncorrect.\n\nThese may indicate intracranial hemorrhage.\n\nD. Increasing drowsiness.\n\nIncorrect.\n\nThis represents neurologic deterioration.\n\nCLOSEST DISTRACTOR\n\nB. Blood pressure increases.\n\nSome degree of blood pressure elevation may occur in stroke, but it is not the desired clinical outcome.\n\nNCLEX KEYS REASONING\n\nEvaluate stroke treatment by neurologic function.\n\nIf the weak arm becomes stronger and speech improves, brain function is improving.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "EO",
+    "qNum": 22,
+    "cjStep": "Evaluate Outcomes",
+    "topic": "Pediatrics, Croup",
+    "topicPrefix": "Pediatrics",
+    "clientNeed": "Evaluate Outcomes",
+    "category": "Pediatrics",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Croup — Evaluate Outcomes\n\nA child with moderate croup receives nebulized epinephrine and corticosteroid therapy.\n\nWhich finding best indicates improvement?",
+    "options": [
+      "A. Stridor at rest resolves and work of breathing decreases.",
+      "B. The child continues to have suprasternal retractions but coughs less.",
+      "C. Heart rate increases after treatment.",
+      "D. The barking cough remains unchanged but the child becomes sleepy."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nCroup causes upper airway inflammation and narrowing, most commonly in the subglottic region.\n\nThe major danger is worsening upper airway obstruction.\n\nClinical severity is reflected by:\n\nStridor at rest\n\nRetractions\n\nTachypnea\n\nAgitation\n\nPoor air movement\n\nFatigue\n\nCyanosis in severe cases\n\nNebulized epinephrine reduces airway mucosal edema through vasoconstriction.\n\nCorticosteroids reduce airway inflammation over a longer period.\n\nThe most meaningful sign of treatment effectiveness is improved airway patency.\n\nResolution of stridor at rest and reduced retractions or work of breathing indicate that airflow through the upper airway is improving.\n\nCORRECT OPTION\n\nA. Stridor at rest resolves and work of breathing decreases.\n\nCorrect.\n\nThese findings directly reflect improved airway patency.\n\nINCORRECT OPTIONS\n\nB. Retractions continue.\n\nIncorrect.\n\nPersistent retractions indicate continued respiratory effort.\n\nC. Heart rate increases.\n\nIncorrect.\n\nTachycardia may be an adverse effect of epinephrine.\n\nD. Child becomes sleepy.\n\nIncorrect.\n\nIncreasing sleepiness in a child with respiratory distress may indicate fatigue and worsening ventilation.\n\nCLOSEST DISTRACTOR\n\nB. Less coughing.\n\nThe cough may improve, but persistent retractions indicate that airway obstruction remains significant.\n\nNCLEX KEYS REASONING\n\nFor croup, evaluate the airway.\n\nLess stridor plus less work of breathing equals improvement.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "EO",
+    "qNum": 23,
+    "cjStep": "Evaluate Outcomes",
+    "topic": "Adult Health, Adrenal Crisis",
+    "topicPrefix": "Adult Health",
+    "clientNeed": "Evaluate Outcomes",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Adrenal Crisis — Evaluate Outcomes\n\nA client with acute adrenal crisis receives intravenous hydrocortisone, isotonic fluids, and dextrose.\n\nWhich finding best indicates that treatment is effective?",
+    "options": [
+      "A. Blood pressure rises, blood glucose normalizes, and mental status improves.",
+      "B. Potassium increases from 5.8 to 6.2 mEq/L.",
+      "C. Sodium decreases from 126 to 122 mEq/L.",
+      "D. The client remains profoundly weak and confused."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nAdrenal crisis is caused by severe deficiency of cortisol and, in primary adrenal insufficiency, often aldosterone.\n\nThe resulting physiologic abnormalities may include:\n\nHypotension\n\nVolume depletion\n\nHyponatremia\n\nHyperkalemia\n\nHypoglycemia\n\nWeakness\n\nAltered mental status\n\nShock\n\nHydrocortisone replaces deficient glucocorticoid activity.\n\nIntravenous fluids restore circulating volume.\n\nDextrose corrects hypoglycemia.\n\nSuccessful treatment should therefore produce improvement in hemodynamic stability, glucose regulation, and neurologic function.\n\nElectrolyte abnormalities should also begin trending toward normal as hormone replacement and volume restoration take effect.\n\nCORRECT OPTION\n\nA. Blood pressure, glucose, and mental status improve.\n\nCorrect.\n\nThese findings show reversal of the major manifestations of adrenal crisis.\n\nINCORRECT OPTIONS\n\nB. Potassium rises further.\n\nIncorrect.\n\nThis suggests persistent mineralocorticoid-related imbalance.\n\nC. Sodium falls further.\n\nIncorrect.\n\nThis indicates ongoing electrolyte disturbance.\n\nD. Severe weakness and confusion continue.\n\nIncorrect.\n\nThese findings suggest incomplete response.\n\nCLOSEST DISTRACTOR\n\nB. Potassium changes.\n\nElectrolytes are important, but a rise in potassium would indicate worsening rather than recovery.\n\nNCLEX KEYS REASONING\n\nEvaluate adrenal crisis by reversal of shock, hypoglycemia, and neurologic dysfunction.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "EO",
+    "qNum": 24,
+    "cjStep": "Evaluate Outcomes",
+    "topic": "Pharmacology, Warfarin Therapy",
+    "topicPrefix": "Pharmacology",
+    "clientNeed": "Evaluate Outcomes",
+    "category": "Pharmacology",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Warfarin Therapy — Evaluate Outcomes\n\nA client taking warfarin for atrial fibrillation has been receiving education about therapy.\n\nWhich statement by the client best indicates effective understanding?",
+    "options": [
+      "A. \"I will keep my intake of vitamin K-containing foods consistent rather than avoiding them completely.\"",
+      "B. \"I should stop warfarin whenever I notice a small bruise.\"",
+      "C. \"I can take aspirin for headaches because both medications prevent clots.\"",
+      "D. \"Once my INR is therapeutic, I will no longer need blood testing.\""
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nWarfarin reduces synthesis of vitamin K-dependent clotting factors.\n\nIts anticoagulant effect is influenced by dietary vitamin K, medication interactions, illness, alcohol intake, adherence, and liver function.\n\nThe goal is not complete avoidance of vitamin K.\n\nAbrupt major changes in vitamin K intake can alter anticoagulation and destabilize the INR.\n\nTherefore, consistent dietary intake is safer than eliminating healthy foods containing vitamin K.\n\nClients also need continued laboratory monitoring because the therapeutic effect can change over time.\n\nMedications that increase bleeding risk, including aspirin and many over-the-counter products, should not be added without appropriate clinical guidance.\n\nCORRECT OPTION\n\nA. Maintain consistent vitamin K intake.\n\nCorrect.\n\nThis supports stable warfarin anticoagulation.\n\nINCORRECT OPTIONS\n\nB. Stop warfarin for a small bruise.\n\nIncorrect.\n\nMinor bruising should be assessed, but clients should not independently stop anticoagulation.\n\nC. Take aspirin for headaches.\n\nIncorrect.\n\nCombining antiplatelet and anticoagulant therapy can increase bleeding risk.\n\nD. Stop INR monitoring once therapeutic.\n\nIncorrect.\n\nOngoing monitoring remains necessary.\n\nCLOSEST DISTRACTOR\n\nB. Stop warfarin if bruising occurs.\n\nBruising can signal anticoagulant effect, but medication changes should not be made without clinical evaluation.\n\nNCLEX KEYS REASONING\n\nGood warfarin education means consistency, monitoring, and avoidance of unapproved interacting medications.",
+    "clientNeedLine": "Pharmacological and Parenteral Therapies"
+  },
+  {
+    "series": "EO",
+    "qNum": 25,
+    "cjStep": "Evaluate Outcomes",
+    "topic": "Adult Health, Compartment Syndrome",
+    "topicPrefix": "Adult Health",
+    "clientNeed": "Evaluate Outcomes",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Compartment Syndrome — Evaluate Outcomes\n\nA client underwent emergency fasciotomy for acute compartment syndrome of the lower leg.\n\nWhich finding best indicates improved tissue perfusion?",
+    "options": [
+      "A. Pain decreases, sensation improves, and the foot remains warm with brisk capillary refill.",
+      "B. The pedal pulse remains present but pain becomes more severe.",
+      "C. The foot becomes cool and pale.",
+      "D. Paresthesia progresses to numbness."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nCompartment syndrome occurs when pressure within a closed fascial space becomes high enough to impair tissue perfusion.\n\nMuscle and nerve ischemia can progress rapidly to necrosis.\n\nFasciotomy relieves the pressure and restores circulation to threatened tissues.\n\nEvaluation should therefore focus on neurovascular recovery.\n\nImportant indicators include:\n\nDecreasing pain\n\nImproved sensation\n\nWarm skin\n\nImproved capillary refill\n\nImproved motor function\n\nStable or improving distal perfusion\n\nA palpable pulse alone is insufficient because large-vessel flow may persist even when microvascular perfusion is severely compromised.\n\nProgressive sensory loss, coolness, pallor, or worsening pain suggests continued ischemia.\n\nCORRECT OPTION\n\nA. Pain decreases and neurovascular findings improve.\n\nCorrect.\n\nThese findings demonstrate restoration of tissue perfusion.\n\nINCORRECT OPTIONS\n\nB. Pulse remains but pain worsens.\n\nIncorrect.\n\nA pulse does not rule out persistent compartment compromise.\n\nC. Foot becomes cool and pale.\n\nIncorrect.\n\nThese are signs of worsening perfusion.\n\nD. Paresthesia progresses to numbness.\n\nIncorrect.\n\nThis suggests worsening nerve ischemia.\n\nCLOSEST DISTRACTOR\n\nB. Pedal pulse remains present.\n\nThe pulse may falsely reassure the learner.\n\nCompartment syndrome can exist despite palpable pulses.\n\nNCLEX KEYS REASONING\n\nEvaluate the whole neurovascular picture.\n\nWarmth, capillary refill, sensation, movement, and pain trend matter more than pulse alone.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "EO",
+    "qNum": 26,
+    "cjStep": "Evaluate Outcomes",
+    "topic": "Mental Health, Panic Attack",
+    "topicPrefix": "Mental Health",
+    "clientNeed": "Evaluate Outcomes",
+    "category": "Mental Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Panic Attack — Evaluate Outcomes\n\nA client experiencing a severe panic attack has been moved to a quiet environment and receives calm one-to-one support.\n\nWhich finding best indicates that the interventions are effective?",
+    "options": [
+      "A. Respiratory rate decreases, the client can follow simple directions, and reports decreasing fear.",
+      "B. The client continues pacing but stops asking to leave.",
+      "C. The client becomes silent and avoids eye contact.",
+      "D. The client reports feeling tired but continues hyperventilating."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nDuring a severe panic attack, autonomic arousal and overwhelming anxiety impair concentration, reasoning, and the ability to process complex information.\n\nThe immediate nursing goals are to reduce environmental stimulation, maintain safety, provide calm presence, and help the client regain physiologic and cognitive control.\n\nImprovement is demonstrated by:\n\nReduced respiratory rate\n\nLess hyperventilation\n\nReduced autonomic symptoms\n\nAbility to follow simple directions\n\nImproved ability to communicate\n\nDecreased subjective fear\n\nSilence alone does not necessarily mean anxiety has improved.\n\nThe client may become exhausted, withdrawn, or less communicative while significant distress persists.\n\nCORRECT OPTION\n\nA. Respirations slow, direction-following improves, and fear decreases.\n\nCorrect.\n\nThese findings show both physiologic and psychological improvement.\n\nINCORRECT OPTIONS\n\nB. Stops asking to leave but continues pacing.\n\nIncorrect.\n\nSignificant psychomotor agitation remains.\n\nC. Becomes silent.\n\nIncorrect.\n\nSilence does not necessarily indicate reduced panic.\n\nD. Remains hyperventilating.\n\nIncorrect.\n\nThe physiologic panic response persists.\n\nCLOSEST DISTRACTOR\n\nC. Becomes quiet.\n\nQuiet behavior can be mistaken for improvement, but the nurse should evaluate actual anxiety and physiologic arousal.\n\nNCLEX KEYS REASONING\n\nPanic improves when both the body and thinking settle.\n\nLook for slower breathing, improved attention, and reduced fear.",
+    "clientNeedLine": "Psychosocial Integrity"
+  },
+  {
+    "series": "EO",
+    "qNum": 27,
+    "cjStep": "Evaluate Outcomes",
+    "topic": "Maternity, Preterm Labor",
+    "topicPrefix": "Maternity",
+    "clientNeed": "Evaluate Outcomes",
+    "category": "Maternal & Newborn Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Preterm Labor — Evaluate Outcomes\n\nA client at 31 weeks of gestation receives prescribed interventions for preterm labor.\n\nWhich finding best indicates that the immediate treatment goal has been achieved?",
+    "options": [
+      "A. Uterine contractions become less frequent and cervical change does not progress.",
+      "B. Fetal heart rate remains 150/min while contractions increase.",
+      "C. Maternal heart rate increases to 132/min.",
+      "D. Cervical dilation progresses from 2 cm to 4 cm."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nIn preterm labor, the immediate goal of tocolytic or supportive therapy is often to delay delivery long enough to allow interventions such as antenatal corticosteroids, maternal transfer, or other fetal benefit when clinically appropriate.\n\nThe nurse should therefore evaluate whether uterine activity and cervical progression are slowing.\n\nFetal heart rate alone does not determine whether preterm labor has been controlled.\n\nPersistent or increasing contractions with progressive dilation indicate that labor is continuing.\n\nMaternal tachycardia may be a medication adverse effect rather than evidence of therapeutic success.\n\nCORRECT OPTION\n\nA. Contractions decrease and cervical change stops progressing.\n\nCorrect.\n\nThis directly reflects suppression or slowing of labor.\n\nINCORRECT OPTIONS\n\nB. Fetal heart rate is normal but contractions increase.\n\nIncorrect.\n\nLabor activity is worsening.\n\nC. Maternal tachycardia develops.\n\nIncorrect.\n\nThis may represent an adverse medication effect.\n\nD. Cervical dilation progresses.\n\nIncorrect.\n\nThis indicates continued labor.\n\nCLOSEST DISTRACTOR\n\nB. Reassuring fetal heart rate.\n\nFetal status is important, but it does not show that the treatment has slowed preterm labor.\n\nNCLEX KEYS REASONING\n\nEvaluate the condition being treated.\n\nFor preterm labor, look at contractions and cervical progression.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "EO",
+    "qNum": 28,
+    "cjStep": "Evaluate Outcomes",
+    "topic": "Adult Health, Pneumonia",
+    "topicPrefix": "Adult Health",
+    "clientNeed": "Evaluate Outcomes",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Pneumonia — Evaluate Outcomes\n\nA client with bacterial pneumonia has received intravenous antibiotics, oxygen, fluids, and pulmonary hygiene.\n\nWhich finding best indicates clinical improvement?",
+    "options": [
+      "A. Oxygen saturation improves, respiratory rate decreases, and sputum production becomes less purulent.",
+      "B. WBC remains elevated after the first antibiotic dose.",
+      "C. Temperature remains 38.2°C several hours after treatment begins.",
+      "D. The client continues to require increasing oxygen concentrations."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nPneumonia causes inflammation and filling of alveolar spaces with inflammatory material, impairing gas exchange.\n\nTreatment aims to eliminate the infection while supporting oxygenation and airway clearance.\n\nClinical improvement is demonstrated by:\n\nBetter oxygenation\n\nReduced work of breathing\n\nDecreasing respiratory rate\n\nReduced fever over time\n\nImproved lung findings\n\nDecreasing quantity or purulence of sputum\n\nImproved activity tolerance\n\nLaboratory markers such as WBC count may not normalize immediately.\n\nThe nurse should evaluate trends in the client's overall respiratory and systemic condition rather than expecting immediate normalization after the first treatment dose.\n\nCORRECT OPTION\n\nA. Respiratory status and secretions improve.\n\nCorrect.\n\nThese findings indicate both improved gas exchange and reduced pulmonary infection.\n\nINCORRECT OPTIONS\n\nB. WBC remains elevated after one dose.\n\nIncorrect.\n\nThis may be expected early and does not establish improvement or failure.\n\nC. Mild fever persists early.\n\nIncorrect.\n\nFever may take time to resolve.\n\nD. Oxygen requirement increases.\n\nIncorrect.\n\nThis indicates worsening respiratory compromise.\n\nCLOSEST DISTRACTOR\n\nB. WBC remains high.\n\nLaboratory recovery often lags behind clinical response.\n\nNCLEX KEYS REASONING\n\nLook at the respiratory trend.\n\nBetter oxygenation and less respiratory distress are stronger indicators than one early laboratory value.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "EO",
+    "qNum": 29,
+    "cjStep": "Evaluate Outcomes",
+    "topic": "Pharmacology, Furosemide Therapy",
+    "topicPrefix": "Pharmacology",
+    "clientNeed": "Evaluate Outcomes",
+    "category": "Pharmacology",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Furosemide Therapy — Evaluate Outcomes\n\nA client with heart failure receives intravenous furosemide.\n\nWhich finding requires the nurse to conclude that the therapy is producing an important adverse effect rather than a desired outcome?",
+    "options": [
+      "A. Potassium decreases from 4.0 to 2.9 mEq/L.",
+      "B. Urine output increases.",
+      "C. Peripheral edema decreases.",
+      "D. Body weight decreases by 1 kg."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nLoop diuretics such as furosemide increase sodium and water excretion and are commonly used to reduce fluid overload.\n\nDesired effects include:\n\nIncreased urine output\n\nReduced edema\n\nReduced pulmonary congestion\n\nDecreased body weight from fluid loss\n\nHowever, loop diuretics also increase potassium excretion.\n\nSignificant hypokalemia can cause:\n\nMuscle weakness\n\nCardiac dysrhythmias\n\nIncreased risk of digoxin toxicity in susceptible clients\n\nA potassium level of 2.9 mEq/L represents a clinically important adverse effect requiring attention.\n\nEvaluate Outcomes questions may ask whether a change is therapeutic or harmful.\n\nThe nurse must distinguish expected fluid loss from dangerous electrolyte depletion.\n\nCORRECT OPTION\n\nA. Potassium falls to 2.9 mEq/L.\n\nCorrect.\n\nThis represents significant diuretic-induced hypokalemia.\n\nINCORRECT OPTIONS\n\nB. Urine output increases.\n\nIncorrect as the answer because this is an expected therapeutic effect.\n\nC. Edema decreases.\n\nIncorrect as the answer because this indicates successful diuresis.\n\nD. Weight decreases.\n\nIncorrect as the answer because weight loss from excess fluid removal is expected.\n\nCLOSEST DISTRACTOR\n\nD. Body weight decreases.\n\nWeight loss could be excessive if extreme, but a modest decrease is an expected outcome of successful diuresis.\n\nNCLEX KEYS REASONING\n\nDo not label every post-medication change as improvement.\n\nFurosemide should remove fluid, not dangerously deplete potassium.",
+    "clientNeedLine": "Pharmacological and Parenteral Therapies"
+  },
+  {
+    "series": "EO",
+    "qNum": 30,
+    "cjStep": "Evaluate Outcomes",
+    "topic": "Adult Health, Bacterial Sepsis",
+    "topicPrefix": "Adult Health",
+    "clientNeed": "Evaluate Outcomes",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Bacterial Sepsis — Evaluate Outcomes\n\nA client with sepsis has received antibiotics and hemodynamic support.\n\nWhich finding best indicates that the overall condition is worsening despite treatment?",
+    "options": [
+      "A. Lactate rises from 3.2 to 5.6 mmol/L and urine output decreases.",
+      "B. Temperature falls from 39.1°C to 38.4°C.",
+      "C. Heart rate decreases from 126/min to 108/min.",
+      "D. The client reports less thirst."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nSepsis can cause progressive tissue hypoperfusion and organ dysfunction even after treatment has begun.\n\nThe nurse must evaluate trends rather than isolated values.\n\nLactate is one marker that may reflect the severity and trajectory of impaired tissue perfusion in the appropriate clinical context.\n\nA rising lactate despite treatment is concerning, especially when accompanied by worsening organ-function indicators.\n\nDecreasing urine output suggests reduced renal perfusion and possible progression of shock.\n\nTogether, rising lactate and oliguria indicate that the client may not be responding adequately to resuscitation.\n\nA falling temperature or heart rate may appear reassuring but cannot override evidence of worsening organ perfusion.\n\nCORRECT OPTION\n\nA. Lactate rises and urine output falls.\n\nCorrect.\n\nThese findings indicate worsening tissue hypoperfusion and organ dysfunction.\n\nINCORRECT OPTIONS\n\nB. Temperature falls.\n\nIncorrect.\n\nThis may represent improvement but should be interpreted with the full clinical picture.\n\nC. Heart rate decreases.\n\nIncorrect.\n\nThis may indicate a response to treatment.\n\nD. Less thirst.\n\nIncorrect.\n\nThis is not a reliable measure of sepsis recovery.\n\nCLOSEST DISTRACTOR\n\nC. Heart rate decreases.\n\nImproved tachycardia can look reassuring, but worsening lactate and urine output are more important indicators of systemic perfusion failure.\n\nNCLEX KEYS REASONING\n\nIn sepsis, follow organ perfusion.\n\nA worsening lactate trend plus falling urine output means deterioration, even if another vital sign looks better.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "AC",
+    "qNum": 1,
+    "cjStep": "Analyze Cues",
+    "topic": "Adult Health, Sepsis",
+    "topicPrefix": "Adult Health",
+    "clientNeed": "Analyze Cues",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Sepsis — Analyze Cues\n\nA 74-year-old client is admitted with a urinary tract infection.\n\nAssessment findings include:\n\nTemperature 39.0°C\n\nHeart rate 124/min\n\nBlood pressure 88/52 mmHg\n\nRespiratory rate 28/min\n\nUrine output 15 mL/hr\n\nNew confusion\n\nSerum lactate 4.3 mmol/L\n\nWhich interpretation of these findings is most accurate?",
+    "options": [
+      "A. The client is experiencing uncomplicated urinary tract infection with dehydration.",
+      "B. The client is developing systemic infection with impaired tissue perfusion.",
+      "C. The client has isolated acute kidney injury caused by reduced oral intake.",
+      "D. The client is experiencing an expected physiologic response to fever."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nAnalyze Cues requires the nurse to connect individual findings and determine what they mean when considered together.\n\nA single abnormal vital sign may have several explanations.\n\nThe strength of clinical judgment comes from identifying patterns.\n\nThis client has a known infectious source plus:\n\nHigh fever\n\nTachycardia\n\nHypotension\n\nTachypnea\n\nOliguria\n\nAcute confusion\n\nElevated lactate\n\nThese findings indicate more than a localized urinary infection.\n\nHypotension suggests inadequate circulatory pressure.\n\nOliguria suggests reduced renal perfusion.\n\nConfusion may reflect decreased cerebral perfusion or sepsis-associated encephalopathy.\n\nElevated lactate raises concern for significant physiologic stress and tissue hypoperfusion in the appropriate clinical context.\n\nThe findings therefore form a coherent pattern of sepsis with evolving circulatory dysfunction.\n\nCORRECT OPTION\n\nB. Systemic infection with impaired tissue perfusion.\n\nCorrect.\n\nThis interpretation best integrates the infectious source and evidence of organ dysfunction.\n\nINCORRECT OPTIONS\n\nA. Uncomplicated UTI with dehydration.\n\nIncorrect.\n\nAn uncomplicated infection does not adequately explain marked hypotension, oliguria, confusion, and elevated lactate.\n\nC. Isolated acute kidney injury.\n\nIncorrect.\n\nReduced urine output may indicate kidney hypoperfusion, but the entire pattern is systemic.\n\nD. Expected response to fever.\n\nIncorrect.\n\nFever may increase heart rate, but it does not explain severe hypotension and organ dysfunction.\n\nCLOSEST DISTRACTOR\n\nA. UTI with dehydration.\n\nVolume depletion could contribute to some findings, but the systemic infectious and perfusion pattern is much more concerning.\n\nNCLEX KEYS REASONING\n\nDo not analyze one cue at a time.\n\nLink the cues.\n\nInfection plus hypotension plus lactate plus organ dysfunction means systemic deterioration.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "AC",
+    "qNum": 2,
+    "cjStep": "Analyze Cues",
+    "topic": "Adult Health, Acute Appendicitis With Perforation",
+    "topicPrefix": "Adult Health",
+    "clientNeed": "Analyze Cues",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Appendicitis With Perforation — Analyze Cues\n\nA 36-year-old client reports abdominal pain that began around the umbilicus and later moved to the right lower quadrant.\n\nSeveral hours later, the client reports a brief decrease in localized pain followed by sudden severe generalized abdominal pain.\n\nAssessment findings include:\n\nTemperature 39.1°C\n\nHeart rate 128/min\n\nRigid abdomen\n\nGeneralized rebound tenderness\n\nWhich interpretation of these findings is most appropriate?",
+    "options": [
+      "A. The appendiceal inflammation is resolving.",
+      "B. The client may have developed appendiceal perforation with generalized peritoneal irritation.",
+      "C. The client most likely has uncomplicated gastroenteritis.",
+      "D. The client is developing acute pancreatitis."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nThe progression of abdominal pain provides important diagnostic information.\n\nEarly appendicitis often produces vague periumbilical discomfort because visceral afferent nerves are activated.\n\nAs inflammation extends to the parietal peritoneum, pain localizes more clearly to the right lower quadrant.\n\nWhen perforation occurs, localized pressure may transiently decrease, sometimes causing a brief reduction in pain.\n\nHowever, leakage of inflammatory and intestinal contents into the peritoneal cavity can then produce diffuse peritoneal irritation.\n\nThis may result in:\n\nSudden generalized pain\n\nRigidity\n\nInvoluntary guarding\n\nRebound tenderness\n\nFever\n\nTachycardia\n\nThe brief pain reduction should therefore not be interpreted as recovery when it is followed by worsening generalized findings.\n\nCORRECT OPTION\n\nB. Perforation with generalized peritoneal irritation.\n\nCorrect.\n\nThe sequence of pain and the physical examination strongly support complicated appendicitis.\n\nINCORRECT OPTIONS\n\nA. Inflammation is resolving.\n\nIncorrect.\n\nGeneralized rigidity and rebound tenderness indicate deterioration.\n\nC. Gastroenteritis.\n\nIncorrect.\n\nGastroenteritis does not typically produce this classic pain migration and rigid abdomen.\n\nD. Acute pancreatitis.\n\nIncorrect.\n\nThe pain trajectory is more characteristic of appendiceal disease.\n\nCLOSEST DISTRACTOR\n\nA. Appendicitis is improving.\n\nThe temporary decrease in pain may appear reassuring.\n\nThe sudden generalized pain afterward makes that interpretation unsafe.\n\nNCLEX KEYS REASONING\n\nInterpret change over time.\n\nLess pain is not always improvement.\n\nLess localized pain followed by diffuse peritoneal signs may mean perforation.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "AC",
+    "qNum": 3,
+    "cjStep": "Analyze Cues",
+    "topic": "Maternity, Placental Abruption",
+    "topicPrefix": "Maternity",
+    "clientNeed": "Analyze Cues",
+    "category": "Maternal & Newborn Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Placental Abruption — Analyze Cues\n\nA client at 35 weeks of gestation presents with sudden abdominal pain.\n\nAssessment findings include:\n\nDark vaginal bleeding\n\nFirm tender uterus\n\nFrequent uterine contractions\n\nMaternal heart rate 118/min\n\nFetal heart rate 170/min with minimal variability\n\nWhich interpretation is most accurate?",
+    "options": [
+      "A. Placenta previa causing painless bleeding.",
+      "B. Placental abruption with possible maternal and fetal compromise.",
+      "C. Normal bloody show associated with labor.",
+      "D. Rupture of membranes with uncomplicated labor."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nPlacental abruption occurs when the placenta separates prematurely from the uterine wall.\n\nThe separation causes bleeding and reduces placental exchange.\n\nThe classic cue cluster includes:\n\nPainful vaginal bleeding\n\nUterine tenderness\n\nFirm or boardlike uterus\n\nFrequent contractions\n\nMaternal tachycardia\n\nFetal distress\n\nBleeding may be visible or concealed behind the placenta.\n\nFetal tachycardia with minimal variability suggests that placental perfusion may already be compromised.\n\nThis is different from placenta previa, which classically produces painless bright red vaginal bleeding with a softer, nontender uterus.\n\nCORRECT OPTION\n\nB. Placental abruption.\n\nCorrect.\n\nThe painful bleeding, uterine rigidity, and fetal changes form a highly concerning pattern.\n\nINCORRECT OPTIONS\n\nA. Placenta previa.\n\nIncorrect.\n\nPlacenta previa is typically painless and does not usually cause a firm tender uterus.\n\nC. Bloody show.\n\nIncorrect.\n\nBloody show is usually small in amount and associated with cervical change rather than uterine tenderness and fetal compromise.\n\nD. Rupture of membranes.\n\nIncorrect.\n\nThis does not explain the bleeding pattern and uterine findings.\n\nCLOSEST DISTRACTOR\n\nA. Placenta previa.\n\nBoth can cause third-trimester bleeding.\n\nPain and uterine tenderness distinguish abruption.\n\nNCLEX KEYS REASONING\n\nAnalyze the character of bleeding and uterine tone.\n\nPainful bleeding plus firm tender uterus means abruption.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "AC",
+    "qNum": 4,
+    "cjStep": "Analyze Cues",
+    "topic": "Pediatrics, Epiglottitis",
+    "topicPrefix": "Pediatrics",
+    "clientNeed": "Analyze Cues",
+    "category": "Pediatrics",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Epiglottitis — Analyze Cues\n\nA 5-year-old child presents with:\n\nHigh fever\n\nDrooling\n\nDifficulty swallowing\n\nInspiratory stridor\n\nMuffled voice\n\nTripod positioning\n\nThe child appears anxious and refuses to lie down.\n\nWhich interpretation should the nurse make?",
+    "options": [
+      "A. The child is experiencing lower airway bronchospasm.",
+      "B. The child has signs of severe upper airway obstruction.",
+      "C. The child is experiencing uncomplicated viral pharyngitis.",
+      "D. The child most likely has mild croup."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nEpiglottitis causes rapid inflammation and swelling of the epiglottis and surrounding upper airway structures.\n\nThe danger is sudden complete airway obstruction.\n\nKey cues include:\n\nDrooling because swallowing is painful or difficult\n\nDysphagia\n\nMuffled or altered voice\n\nStridor\n\nTripod positioning\n\nAnxiety\n\nHigh fever\n\nRefusal to lie flat\n\nThese findings reflect upper airway narrowing rather than lower airway bronchospasm.\n\nThe child may instinctively sit forward to maximize airway diameter.\n\nBecause agitation can worsen obstruction, unnecessary throat examination or procedures should be avoided until airway support is immediately available.\n\nCORRECT OPTION\n\nB. Severe upper airway obstruction.\n\nCorrect.\n\nThe cue cluster strongly indicates a threatened airway.\n\nINCORRECT OPTIONS\n\nA. Lower airway bronchospasm.\n\nIncorrect.\n\nBronchospasm is associated more with expiratory wheezing than drooling and inspiratory stridor.\n\nC. Viral pharyngitis.\n\nIncorrect.\n\nRoutine pharyngitis does not usually produce tripod positioning and severe stridor.\n\nD. Mild croup.\n\nIncorrect.\n\nCroup may cause stridor and a barking cough, but drooling, dysphagia, high fever, and tripod posture are more concerning for epiglottitis.\n\nCLOSEST DISTRACTOR\n\nD. Croup.\n\nBoth involve the upper airway and can cause stridor.\n\nDrooling and tripod positioning point toward epiglottitis.\n\nNCLEX KEYS REASONING\n\nStridor tells you the airway is narrowing.\n\nDrooling plus tripod posture makes the situation much more serious.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "AC",
+    "qNum": 5,
+    "cjStep": "Analyze Cues",
+    "topic": "Adult Health, Acute Hemolytic Transfusion Reaction",
+    "topicPrefix": "Adult Health",
+    "clientNeed": "Analyze Cues",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Hemolytic Transfusion Reaction — Analyze Cues\n\nA client has been receiving packed red blood cells for 20 minutes.\n\nThe nurse notes:\n\nTemperature increase from 37.0°C to 38.5°C\n\nSevere lower back pain\n\nBlood pressure 80/46 mmHg\n\nHeart rate 126/min\n\nDark urine\n\nWhich interpretation of these findings is most appropriate?",
+    "options": [
+      "A. Mild febrile nonhemolytic transfusion reaction.",
+      "B. Acute hemolytic transfusion reaction with intravascular red blood cell destruction.",
+      "C. Transfusion-associated circulatory overload.",
+      "D. Mild allergic transfusion reaction."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nAcute hemolytic transfusion reactions occur when transfused red blood cells are rapidly destroyed by the recipient's immune system.\n\nThe resulting hemolysis can cause:\n\nFever\n\nChills\n\nBack or flank pain\n\nHypotension\n\nHemoglobinuria\n\nDark urine\n\nAcute kidney injury\n\nDisseminated intravascular coagulation\n\nShock\n\nSeveral transfusion reactions can cause fever, but the nurse must analyze the entire cluster.\n\nDark urine suggests hemoglobinuria from red blood cell destruction.\n\nSevere back pain and hypotension are also particularly concerning for acute hemolysis.\n\nCORRECT OPTION\n\nB. Acute hemolytic transfusion reaction.\n\nCorrect.\n\nThis interpretation explains all major cues, including hemolysis and circulatory instability.\n\nINCORRECT OPTIONS\n\nA. Febrile nonhemolytic reaction.\n\nIncorrect.\n\nThis may cause fever and chills but not usually profound hypotension, back pain, and dark urine.\n\nC. Circulatory overload.\n\nIncorrect.\n\nThis more often causes dyspnea, hypertension, crackles, and pulmonary congestion.\n\nD. Mild allergic reaction.\n\nIncorrect.\n\nThis usually causes itching, rash, or urticaria.\n\nCLOSEST DISTRACTOR\n\nA. Febrile nonhemolytic reaction.\n\nThe fever may lead the learner there, but the hemolytic findings are much more specific.\n\nNCLEX KEYS REASONING\n\nDo not stop at the first matching symptom.\n\nFever is nonspecific.\n\nBack pain plus hypotension plus dark urine means hemolysis.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "AC",
+    "qNum": 6,
+    "cjStep": "Analyze Cues",
+    "topic": "Mental Health, Lithium Toxicity",
+    "topicPrefix": "Mental Health",
+    "clientNeed": "Analyze Cues",
+    "category": "Mental Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Lithium Toxicity — Analyze Cues\n\nA client with bipolar disorder takes lithium carbonate.\n\nThe client recently developed vomiting and diarrhea and now reports:\n\nIncreasing hand tremor\n\nUnsteady gait\n\nSlurred speech\n\nConfusion\n\nWhich interpretation is most appropriate?",
+    "options": [
+      "A. The client is experiencing expected therapeutic effects of lithium.",
+      "B. The client may have lithium toxicity worsened by fluid and sodium loss.",
+      "C. The client is entering a manic episode.",
+      "D. The client is experiencing serotonin syndrome."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nLithium has a narrow therapeutic range and is primarily eliminated by the kidneys.\n\nChanges in fluid and sodium balance can significantly alter lithium concentration.\n\nWhen sodium and water are lost through vomiting, diarrhea, excessive sweating, or diuretic use, the kidneys may increase reabsorption of sodium.\n\nLithium can be reabsorbed along with sodium, increasing serum lithium concentration and toxicity risk.\n\nNeurologic findings are particularly important.\n\nConcerning cues include:\n\nIncreasing or coarse tremor\n\nAtaxia\n\nSlurred speech\n\nConfusion\n\nSevere gastrointestinal symptoms\n\nProgressive neurologic changes\n\nThese findings are different from the mild fine tremor that can occur during therapy.\n\nCORRECT OPTION\n\nB. Lithium toxicity worsened by fluid and sodium loss.\n\nCorrect.\n\nThe gastrointestinal losses and progressive neurologic findings form a classic toxicity pattern.\n\nINCORRECT OPTIONS\n\nA. Therapeutic effect.\n\nIncorrect.\n\nAtaxia, slurred speech, and confusion are not desired effects.\n\nC. Mania.\n\nIncorrect.\n\nMania usually produces elevated or irritable mood, decreased sleep, and increased activity rather than ataxia and slurred speech.\n\nD. Serotonin syndrome.\n\nIncorrect.\n\nClonus, hyperreflexia, hyperthermia, and serotonergic medication exposure would be more characteristic.\n\nCLOSEST DISTRACTOR\n\nA. Expected lithium effects.\n\nA mild tremor can occur with lithium, but worsening tremor plus neurologic dysfunction indicates toxicity.\n\nNCLEX KEYS REASONING\n\nAnalyze the trend.\n\nA small stable tremor may be expected.\n\nTremor plus ataxia plus slurred speech plus confusion is not.",
+    "clientNeedLine": "Psychosocial Integrity"
+  },
+  {
+    "series": "AC",
+    "qNum": 7,
+    "cjStep": "Analyze Cues",
+    "topic": "Adult Health, Cardiac Tamponade",
+    "topicPrefix": "Adult Health",
+    "clientNeed": "Analyze Cues",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Cardiac Tamponade — Analyze Cues\n\nA client with metastatic cancer has a known pericardial effusion.\n\nThe nurse notes:\n\nBlood pressure 82/58 mmHg\n\nHeart rate 124/min\n\nJugular venous distention\n\nMuffled heart sounds\n\nIncreasing dyspnea\n\nWhich interpretation best explains these findings?",
+    "options": [
+      "A. The client is developing cardiogenic pulmonary edema from left ventricular failure.",
+      "B. The pericardial effusion may be impairing ventricular filling and causing cardiac tamponade.",
+      "C. The client has isolated hypovolemia.",
+      "D. The client is experiencing uncomplicated sinus tachycardia from anxiety."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nCardiac tamponade develops when fluid accumulates within the pericardial sac and exerts enough pressure to impair cardiac filling.\n\nThe ventricles cannot expand normally during diastole.\n\nThis reduces stroke volume and cardiac output.\n\nVenous blood backs up because right-sided filling is impaired, producing jugular venous distention.\n\nThe classic clinical pattern includes:\n\nHypotension\n\nJugular venous distention\n\nMuffled heart sounds\n\nTachycardia is a compensatory response to reduced cardiac output.\n\nThis condition is a form of obstructive shock.\n\nCORRECT OPTION\n\nB. Cardiac tamponade.\n\nCorrect.\n\nThe known effusion and classic hemodynamic pattern strongly support impaired cardiac filling.\n\nINCORRECT OPTIONS\n\nA. Left ventricular failure.\n\nIncorrect.\n\nThis would more often produce pulmonary crackles and congestion rather than the classic tamponade pattern.\n\nC. Hypovolemia.\n\nIncorrect.\n\nHypovolemia usually produces flat neck veins rather than JVD.\n\nD. Anxiety.\n\nIncorrect.\n\nAnxiety does not explain hypotension, JVD, and muffled heart sounds.\n\nCLOSEST DISTRACTOR\n\nA. Cardiac failure.\n\nBoth can cause dyspnea and tachycardia.\n\nThe combination of JVD, hypotension, and muffled sounds points to tamponade.\n\nNCLEX KEYS REASONING\n\nLink the hemodynamic cues.\n\nPressure around the heart means poor filling.\n\nPoor filling means low output.\n\nVenous backup produces JVD.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "AC",
+    "qNum": 8,
+    "cjStep": "Analyze Cues",
+    "topic": "Maternity, Magnesium Sulfate Toxicity",
+    "topicPrefix": "Maternity",
+    "clientNeed": "Analyze Cues",
+    "category": "Maternal & Newborn Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Magnesium Sulfate Toxicity — Analyze Cues\n\nA client with severe preeclampsia is receiving magnesium sulfate.\n\nThe nurse obtains the following findings:\n\nRespiratory rate 9/min\n\nPatellar reflexes absent\n\nUrine output 18 mL/hr\n\nIncreasing lethargy\n\nWhich interpretation is most appropriate?",
+    "options": [
+      "A. The client is demonstrating effective seizure prophylaxis.",
+      "B. The client is developing magnesium toxicity, likely worsened by reduced renal excretion.",
+      "C. The client is entering active labor.",
+      "D. The client is developing physiologic fatigue from pregnancy."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nMagnesium sulfate depresses neuromuscular transmission and is excreted primarily through the kidneys.\n\nTherapeutic administration can become toxic when magnesium accumulates.\n\nOliguria increases the risk because renal clearance is reduced.\n\nProgressive toxicity commonly affects neuromuscular and respiratory function.\n\nImportant warning signs include:\n\nDiminished or absent deep tendon reflexes\n\nRespiratory depression\n\nIncreasing lethargy\n\nMuscle weakness\n\nSevere toxicity may progress to cardiac conduction abnormalities and arrest.\n\nThis client has all three major bedside warning areas:\n\nRespiratory depression\n\nAbsent reflexes\n\nReduced urine output\n\nThe findings should therefore be interpreted as toxicity rather than an expected medication effect.\n\nCORRECT OPTION\n\nB. Magnesium toxicity.\n\nCorrect.\n\nThe clinical pattern strongly suggests excessive magnesium accumulation.\n\nINCORRECT OPTIONS\n\nA. Effective prophylaxis.\n\nIncorrect.\n\nTherapeutic seizure prevention should not cause respiratory depression and absent reflexes.\n\nC. Active labor.\n\nIncorrect.\n\nNo labor findings are presented.\n\nD. Pregnancy-related fatigue.\n\nIncorrect.\n\nThe findings are too severe and specific to be explained by fatigue.\n\nCLOSEST DISTRACTOR\n\nA. Expected magnesium effect.\n\nMagnesium causes CNS and neuromuscular depression, but the degree matters.\n\nAbsent reflexes and RR 9/min are toxic findings.\n\nNCLEX KEYS REASONING\n\nFor magnesium, analyze three cues together:\n\nRespirations.\n\nReflexes.\n\nUrine output.\n\nAll three are abnormal here.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "AC",
+    "qNum": 9,
+    "cjStep": "Analyze Cues",
+    "topic": "Adult Health, Pulmonary Embolism",
+    "topicPrefix": "Adult Health",
+    "clientNeed": "Analyze Cues",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Pulmonary Embolism — Analyze Cues\n\nA client is 2 days after total hip replacement.\n\nThe client suddenly reports sharp chest pain and severe shortness of breath.\n\nAssessment findings include:\n\nHeart rate 132/min\n\nRespiratory rate 34/min\n\nOxygen saturation 84 percent\n\nBlood pressure 86/50 mmHg\n\nWhich interpretation best explains this cue cluster?",
+    "options": [
+      "A. Postoperative atelectasis causing mild ventilation impairment.",
+      "B. Acute pulmonary embolism causing severe ventilation-perfusion mismatch and obstructive circulatory compromise.",
+      "C. Opioid-induced hypoventilation.",
+      "D. Hospital-acquired pneumonia."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nMajor orthopedic surgery creates a high risk for venous thromboembolism because several elements of Virchow's triad may be present:\n\nVenous stasis\n\nEndothelial injury\n\nHypercoagulability\n\nA pulmonary embolus obstructs pulmonary arterial blood flow.\n\nVentilation may continue in affected lung regions, but perfusion decreases, producing ventilation-perfusion mismatch and hypoxemia.\n\nA large embolus can increase pulmonary vascular resistance dramatically.\n\nThe right ventricle may fail to overcome the increased resistance, resulting in reduced left ventricular filling, low cardiac output, and hypotension.\n\nThis explains the simultaneous respiratory and circulatory deterioration.\n\nCORRECT OPTION\n\nB. Pulmonary embolism with obstructive compromise.\n\nCorrect.\n\nThe postoperative risk, sudden onset, severe hypoxemia, tachycardia, and hypotension fit this mechanism.\n\nINCORRECT OPTIONS\n\nA. Atelectasis.\n\nIncorrect.\n\nAtelectasis is common postoperatively but usually develops less dramatically and rarely causes shock.\n\nC. Opioid-induced hypoventilation.\n\nIncorrect.\n\nOpioid toxicity generally causes bradypnea rather than marked tachypnea and pleuritic pain.\n\nD. Pneumonia.\n\nIncorrect.\n\nPneumonia generally has a more gradual infectious presentation.\n\nCLOSEST DISTRACTOR\n\nA. Atelectasis.\n\nIt is common after surgery, but the suddenness and severity make pulmonary embolism much more likely.\n\nNCLEX KEYS REASONING\n\nAnalyze onset plus risk factor plus physiology.\n\nSudden hypoxemia and shock after orthopedic surgery means pulmonary embolism.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "AC",
+    "qNum": 10,
+    "cjStep": "Analyze Cues",
+    "topic": "Adult Health, Syndrome of Inappropriate Antidiuretic Hormone Secretion",
+    "topicPrefix": "Adult Health",
+    "clientNeed": "Analyze Cues",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Syndrome of Inappropriate Antidiuretic Hormone Secretion — Analyze Cues\n\nA client with small cell lung cancer becomes increasingly confused.\n\nLaboratory findings include:\n\nSodium 117 mEq/L\n\nSerum osmolality 256 mOsm/kg\n\nUrine osmolality elevated\n\nUrine specific gravity 1.031\n\nWhich interpretation is most appropriate?",
+    "options": [
+      "A. The client is losing excessive free water.",
+      "B. The client is retaining free water, resulting in dilutional hyponatremia consistent with SIADH.",
+      "C. The client is developing diabetes insipidus.",
+      "D. The client has hypernatremic dehydration."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nSyndrome of inappropriate antidiuretic hormone secretion results from excessive antidiuretic hormone activity despite low serum osmolality.\n\nAntidiuretic hormone causes the kidneys to retain water.\n\nAs free water accumulates, serum sodium becomes diluted.\n\nSerum osmolality decreases.\n\nAt the same time, the kidneys continue to produce inappropriately concentrated urine.\n\nThis creates a characteristic laboratory pattern:\n\nHyponatremia\n\nLow serum osmolality\n\nConcentrated urine\n\nElevated urine osmolality\n\nElevated urine specific gravity\n\nNeurologic symptoms occur because severe hyponatremia allows water to move into brain cells, producing cerebral edema.\n\nConfusion is therefore a clinically significant cue.\n\nSmall cell lung cancer is also a well-recognized setting in which inappropriate antidiuretic hormone secretion may occur.\n\nCORRECT OPTION\n\nB. Free-water retention causing dilutional hyponatremia.\n\nCorrect.\n\nThis interpretation explains both the serum and urine findings.\n\nINCORRECT OPTIONS\n\nA. Excessive free-water loss.\n\nIncorrect.\n\nWater loss would tend to increase serum sodium and osmolality.\n\nC. Diabetes insipidus.\n\nIncorrect.\n\nDI causes large volumes of dilute urine and often hypernatremia.\n\nD. Hypernatremic dehydration.\n\nIncorrect.\n\nThe client is profoundly hyponatremic.\n\nCLOSEST DISTRACTOR\n\nC. Diabetes insipidus.\n\nBoth involve antidiuretic hormone physiology.\n\nThe urine pattern separates them.\n\nSIADH produces concentrated urine despite low serum osmolality.\n\nNCLEX KEYS REASONING\n\nRead serum and urine together.\n\nLow sodium plus low serum osmolality plus concentrated urine means inappropriate water retention.",
+    "clientNeedLine": "Physiological Integrity"
+  }
+]

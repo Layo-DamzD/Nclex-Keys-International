@@ -58,7 +58,7 @@ const CaseStudiesList = () => {
         <h1>Case Studies</h1>
         <button 
           className="btn btn-success"
-          onClick={() => navigate('/admin/dashboard?section=case-studies/create')}
+          onClick={() => navigate('/portal/dashboard?section=case-studies/create')}
         >
           ➕ Create Case Study
         </button>
@@ -71,7 +71,7 @@ const CaseStudiesList = () => {
           <div style={{ fontSize: '48px', marginBottom: '20px' }}>📋</div>
           <div style={{ fontSize: '18px', fontWeight: 500, marginBottom: '10px' }}>No case studies yet</div>
           <div style={{ marginBottom: '25px' }}>Create your first case study to get started.</div>
-          <button className="btn btn-success" onClick={() => navigate('/admin/dashboard?section=case-studies/create')}>
+          <button className="btn btn-success" onClick={() => navigate('/portal/dashboard?section=case-studies/create')}>
             ➕ Create Case Study
           </button>
         </div>
@@ -106,7 +106,7 @@ const CaseStudiesList = () => {
                     <button
                       className="btn btn-sm btn-primary"
                       style={{ marginRight: '8px' }}
-                      onClick={() => navigate(`/admin/dashboard?section=case-studies/edit/${cs._id}`)}
+                      onClick={() => navigate(`/portal/dashboard?section=case-studies/edit/${cs._id}`)}
                     >
                       Edit
                     </button>

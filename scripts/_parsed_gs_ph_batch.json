@@ -1,0 +1,1009 @@
+[
+  {
+    "series": "GS",
+    "qNum": 16,
+    "cjStep": "Generate Solutions",
+    "topic": "Safety and Infection Control, Sepsis From Central Line Infection",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Sepsis From Central Line Infection — Generate Solutions\n\nA client receiving total parenteral nutrition through a central venous catheter develops chills and fever during the infusion.\n\nAssessment findings include:\n\nTemperature 39.0°C\n\nHeart rate 122/min\n\nBlood pressure 94/56 mmHg\n\nRespiratory rate 26/min\n\nThe central line insertion site appears intact without redness or drainage.\n\nWhich interventions should the nurse anticipate? Select all that apply.",
+    "options": [
+      "A. Obtain prescribed blood cultures, including cultures from the central line and a peripheral site when ordered.",
+      "B. Administer prescribed broad-spectrum intravenous antimicrobial therapy promptly.",
+      "C. Assess whether the central venous catheter remains a suspected source and anticipate removal or replacement if indicated.",
+      "D. Continue the same parenteral nutrition infusion until culture results are available.",
+      "E. Monitor hemodynamic status, urine output, mental status, and other indicators of organ perfusion.",
+      "F. Apply topical antibiotic ointment to the catheter site as the primary treatment."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nCentral venous catheters can cause bloodstream infection even when the insertion site looks normal.\n\nMicroorganisms may enter through the catheter hub, migrate along the catheter tract, contaminate infusates, or form biofilm on the catheter surface.\n\nOnce microorganisms reach the bloodstream, the client may develop bacteremia, sepsis, and hemodynamic instability.\n\nThe absence of redness or drainage does not exclude a central line associated bloodstream infection.\n\nThis client has fever, chills, tachycardia, and borderline hypotension during an infusion through a central catheter.\n\nThe treatment plan therefore requires two simultaneous approaches.\n\nThe first is identification and treatment of systemic infection.\n\nThe second is evaluation of the vascular access device as a potential source.\n\nCultures help identify the organism.\n\nPrompt antimicrobial therapy limits progression of infection.\n\nIf the catheter is strongly suspected to be infected, removal may be necessary depending on the organism, severity of illness, catheter type, and treatment plan.\n\nThe nurse must also monitor carefully for progression to septic shock.\n\nCORRECT OPTIONS\n\nA. Obtain prescribed blood cultures.\n\nCorrect.\n\nCultures help identify the causative organism and guide targeted antimicrobial therapy.\n\nWhen a catheter-related bloodstream infection is suspected, paired cultures from the catheter and peripheral circulation may help determine the source.\n\nB. Administer prescribed broad-spectrum antimicrobial therapy promptly.\n\nCorrect.\n\nThe client is showing signs of systemic infection.\n\nAntimicrobial therapy should not be unnecessarily delayed once appropriate cultures have been obtained.\n\nC. Anticipate evaluation of the central catheter and possible removal.\n\nCorrect.\n\nIf the catheter is the source, retaining the contaminated device may allow persistent bloodstream infection.\n\nThe decision depends on the client's condition and organism involved.\n\nE. Monitor hemodynamic status, urine output, mental status, and perfusion.\n\nCorrect.\n\nThese findings help identify worsening sepsis and organ dysfunction.\n\nINCORRECT OPTIONS\n\nD. Continue the same parenteral nutrition infusion.\n\nIncorrect.\n\nContinuing a potentially contaminated infusion or using a suspected infected line without evaluation could worsen bloodstream exposure.\n\nF. Apply topical antibiotic ointment as primary therapy.\n\nIncorrect.\n\nA bloodstream infection requires systemic evaluation and treatment.\n\nTopical therapy does not treat bacteremia or sepsis.\n\nCLOSEST DISTRACTOR\n\nD. Continue the infusion until culture results return.\n\nThis may appear reasonable if the line site looks normal.\n\nHowever, bloodstream infection can occur without visible local inflammation.\n\nNCLEX KEYS REASONING\n\nDo not rely only on the appearance of the insertion site.\n\nFever and chills associated with central line use should prompt consideration of bloodstream infection.\n\nGenerate solutions that identify the organism, treat systemic infection, address the possible source, and monitor for shock.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "GS",
+    "qNum": 17,
+    "cjStep": "Generate Solutions",
+    "topic": "Adult Health, Addisonian Crisis",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Addisonian Crisis — Generate Solutions\n\nA client with primary adrenal insufficiency presents after several days of vomiting and diarrhea.\n\nAssessment findings include:\n\nBlood pressure 78/44 mmHg\n\nHeart rate 124/min\n\nSodium 126 mEq/L\n\nPotassium 6.1 mEq/L\n\nBlood glucose 58 mg/dL\n\nThe client is weak and increasingly confused.\n\nWhich interventions should the nurse anticipate? Select all that apply.",
+    "options": [
+      "A. Administer prescribed intravenous hydrocortisone.",
+      "B. Initiate isotonic intravenous fluid replacement.",
+      "C. Treat hypoglycemia with prescribed intravenous dextrose.",
+      "D. Restrict sodium intake to reduce fluid retention.",
+      "E. Monitor potassium concentration and cardiac rhythm.",
+      "F. Administer a potassium supplement because vomiting commonly causes hypokalemia."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nAdrenal crisis results from an acute and severe deficiency of cortisol, often accompanied by mineralocorticoid deficiency in primary adrenal insufficiency.\n\nCortisol is necessary for maintaining vascular responsiveness, glucose regulation, and an appropriate stress response.\n\nAldosterone supports sodium retention and potassium excretion.\n\nWhen these hormones are deficient, the client may develop:\n\nSevere hypotension\n\nHyponatremia\n\nHyperkalemia\n\nHypoglycemia\n\nVolume depletion\n\nWeakness\n\nAltered mental status\n\nShock\n\nThe treatment plan must replace the missing hormone, restore circulating volume, correct glucose abnormalities, and closely monitor electrolyte complications.\n\nCORRECT OPTIONS\n\nA. Administer intravenous hydrocortisone.\n\nCorrect.\n\nGlucocorticoid replacement is essential because cortisol deficiency is central to the crisis.\n\nB. Initiate isotonic intravenous fluid replacement.\n\nCorrect.\n\nThe client is severely hypotensive and volume depleted.\n\nFluid replacement supports circulation and organ perfusion.\n\nC. Treat hypoglycemia with intravenous dextrose.\n\nCorrect.\n\nA blood glucose of 58 mg/dL can contribute to neurologic deterioration and must be corrected.\n\nE. Monitor potassium and cardiac rhythm.\n\nCorrect.\n\nHyperkalemia can cause life-threatening conduction abnormalities.\n\nINCORRECT OPTIONS\n\nD. Restrict sodium.\n\nIncorrect.\n\nPrimary adrenal insufficiency causes sodium loss.\n\nSodium restriction would worsen the underlying problem.\n\nF. Administer potassium.\n\nIncorrect.\n\nThe client already has hyperkalemia.\n\nAdditional potassium could worsen cardiac instability.\n\nCLOSEST DISTRACTOR\n\nF. Administer potassium because of vomiting.\n\nVomiting often suggests potassium loss, but the actual laboratory result is more important than the general association.\n\nThis client is hyperkalemic.\n\nNCLEX KEYS REASONING\n\nGenerate solutions from the hormonal deficit.\n\nLow cortisol means steroid replacement.\n\nLow volume means fluids.\n\nLow glucose means dextrose.\n\nHigh potassium means close cardiac and electrolyte monitoring.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "GS",
+    "qNum": 18,
+    "cjStep": "Generate Solutions",
+    "topic": "Safety and Infection Control, Surgical Site Infection Prevention",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Surgical Site Infection Prevention — Generate Solutions\n\nA client is scheduled for elective colorectal surgery.\n\nWhich interventions should the nurse anticipate as part of surgical site infection prevention? Select all that apply.",
+    "options": [
+      "A. Administer prescribed prophylactic antimicrobial therapy within the recommended perioperative time window.",
+      "B. Perform appropriate skin preparation using the facility-approved antiseptic agent.",
+      "C. Remove hair only when necessary and use clippers rather than a razor.",
+      "D. Maintain appropriate perioperative glucose control.",
+      "E. Continue prophylactic antibiotics for several days after surgery in all clients.",
+      "F. Shave the operative site with a razor the night before surgery."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nSurgical site infection prevention depends on reducing microbial contamination and supporting the client's natural defense mechanisms.\n\nSeveral factors increase infection risk during surgery.\n\nSkin organisms may enter the incision.\n\nPoorly controlled glucose impairs leukocyte function and wound healing.\n\nTissue injury from shaving can create microscopic abrasions that increase bacterial colonization.\n\nImproper timing of prophylactic antibiotics may leave inadequate antimicrobial concentrations in tissues during the period of greatest contamination risk.\n\nTherefore, infection prevention involves correct antibiotic timing, proper antiseptic preparation, careful hair removal only when needed, and management of modifiable physiologic risk factors.\n\nCORRECT OPTIONS\n\nA. Administer prophylactic antimicrobials within the correct time window.\n\nCorrect.\n\nThe goal is to ensure effective tissue concentrations at the time of incision.\n\nB. Perform appropriate skin preparation.\n\nCorrect.\n\nReducing skin microbial burden decreases the risk of organisms entering the incision.\n\nC. Use clippers only when hair removal is necessary.\n\nCorrect.\n\nRazors can create microscopic skin injury and increase infection risk.\n\nD. Maintain appropriate perioperative glucose control.\n\nCorrect.\n\nHyperglycemia impairs immune function and wound healing.\n\nINCORRECT OPTIONS\n\nE. Continue prophylactic antibiotics for several days in all clients.\n\nIncorrect.\n\nProlonged routine prophylaxis does not automatically improve prevention and may increase adverse effects and antimicrobial resistance.\n\nF. Shave with a razor the night before surgery.\n\nIncorrect.\n\nRazor shaving increases skin microtrauma and infection risk.\n\nCLOSEST DISTRACTOR\n\nE. Continue antibiotics for several days.\n\nMore antibiotics may seem more protective.\n\nHowever, appropriate timing and indication are more important than unnecessary prolonged exposure.\n\nNCLEX KEYS REASONING\n\nPrevent surgical infection by reducing bacterial entry and supporting host defenses.\n\nThink:\n\nCorrect antibiotic timing.\n\nProper skin antisepsis.\n\nAvoid skin trauma.\n\nControl glucose.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "GS",
+    "qNum": 19,
+    "cjStep": "Generate Solutions",
+    "topic": "Adult Health, Myasthenic Crisis",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Myasthenic Crisis — Generate Solutions\n\nA client with myasthenia gravis develops increasing difficulty swallowing and speaking after treatment for a respiratory infection.\n\nAssessment findings include:\n\nRespiratory rate 28/min\n\nWeak cough\n\nShallow respirations\n\nDifficulty holding the head upright\n\nDecreasing vital capacity\n\nWhich interventions should the nurse anticipate? Select all that apply.",
+    "options": [
+      "A. Closely monitor respiratory function and prepare for ventilatory support.",
+      "B. Maintain aspiration precautions and keep the client nothing by mouth if swallowing is unsafe.",
+      "C. Treat the precipitating infection as prescribed.",
+      "D. Encourage repeated muscle-strengthening exercises to improve respiratory endurance.",
+      "E. Prepare for prescribed therapies such as intravenous immune globulin or plasma exchange.",
+      "F. Administer sedative medication to decrease anxiety and conserve energy."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nMyasthenic crisis is a severe exacerbation of myasthenia gravis in which weakness affects the respiratory and bulbar muscles.\n\nThe immediate danger is respiratory failure.\n\nWeakness of the diaphragm and accessory respiratory muscles reduces ventilation.\n\nBulbar muscle weakness impairs swallowing, cough, secretion clearance, and airway protection.\n\nInfection is a common precipitating factor because physiologic stress can worsen neuromuscular transmission.\n\nThe treatment plan must therefore protect ventilation, reduce aspiration risk, correct the precipitating trigger, and support recovery of neuromuscular function.\n\nCORRECT OPTIONS\n\nA. Monitor respiratory function and prepare for ventilatory support.\n\nCorrect.\n\nA declining vital capacity and shallow respirations indicate worsening respiratory muscle weakness.\n\nB. Maintain aspiration precautions.\n\nCorrect.\n\nDysphagia and weak cough significantly increase aspiration risk.\n\nC. Treat the precipitating infection.\n\nCorrect.\n\nThe infection may be contributing to the crisis and must be managed.\n\nE. Prepare for IV immune globulin or plasma exchange.\n\nCorrect.\n\nThese therapies may be used to improve neuromuscular function during severe exacerbations.\n\nINCORRECT OPTIONS\n\nD. Encourage repetitive muscle exercise.\n\nIncorrect.\n\nRepeated activity may worsen fatigable weakness.\n\nF. Give sedatives.\n\nIncorrect.\n\nSedatives can further suppress respiratory drive and impair airway protection.\n\nCLOSEST DISTRACTOR\n\nD. Muscle strengthening.\n\nExercise is beneficial in many chronic neuromuscular disorders, but during acute myasthenic crisis, fatigable weakness makes repeated exertion unsafe.\n\nNCLEX KEYS REASONING\n\nThe central problem is failure of neuromuscular transmission.\n\nGenerate solutions that preserve breathing, protect the airway, treat the trigger, and improve neuromuscular function.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "GS",
+    "qNum": 20,
+    "cjStep": "Generate Solutions",
+    "topic": "Safety and Infection Control, Methicillin Resistant Staphylococcus aureus Wound Infection",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "medium",
+    "type": "sata",
+    "questionText": "Methicillin Resistant Staphylococcus aureus Wound Infection — Generate Solutions\n\nA client is admitted with a draining wound that cultures positive for methicillin resistant Staphylococcus aureus.\n\nWhich interventions should the nurse include in the plan of care? Select all that apply.",
+    "options": [
+      "A. Use contact precautions when providing direct care.",
+      "B. Perform hand hygiene before and after client contact.",
+      "C. Dedicate commonly used equipment to the client when possible.",
+      "D. Wear an N95 respirator during all routine care.",
+      "E. Cover draining wounds appropriately during necessary transport.",
+      "F. Discontinue precautions immediately after the first antimicrobial dose."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nMethicillin resistant Staphylococcus aureus is primarily transmitted through direct contact with infected or colonized body sites and indirect contact with contaminated hands, surfaces, and equipment.\n\nThe infection-control goal is to prevent the organism from being carried from the infected client to other susceptible individuals.\n\nContact precautions create a barrier against direct transmission.\n\nHand hygiene interrupts spread through healthcare workers.\n\nDedicated equipment reduces indirect transfer.\n\nContaining wound drainage reduces environmental contamination.\n\nRespiratory protection designed for airborne transmission is not routinely required for a draining MRSA wound.\n\nCORRECT OPTIONS\n\nA. Use contact precautions.\n\nCorrect.\n\nContact precautions reduce transmission through direct and indirect contact.\n\nB. Perform hand hygiene.\n\nCorrect.\n\nHand hygiene is central to preventing spread of MRSA.\n\nC. Dedicate equipment.\n\nCorrect.\n\nShared equipment can serve as a vehicle for transmission.\n\nE. Cover the wound during transport.\n\nCorrect.\n\nContaining drainage reduces contamination of the environment.\n\nINCORRECT OPTIONS\n\nD. Wear an N95 respirator.\n\nIncorrect.\n\nRoutine wound MRSA transmission does not require airborne precautions.\n\nF. Stop precautions after one antibiotic dose.\n\nIncorrect.\n\nTransmission risk does not disappear immediately after antimicrobial therapy begins.\n\nCLOSEST DISTRACTOR\n\nD. N95 respirator.\n\nMRSA is a serious resistant organism, but isolation is determined by transmission route, not antibiotic resistance alone.\n\nNCLEX KEYS REASONING\n\nMatch the precaution to how the organism spreads.\n\nMRSA wound infection means contact transmission.\n\nUse barriers, clean hands, limit contaminated equipment, and contain wound drainage.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "GS",
+    "qNum": 21,
+    "cjStep": "Generate Solutions",
+    "topic": "Adult Health, Tumor Lysis Syndrome",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Tumor Lysis Syndrome — Generate Solutions\n\nA client with acute leukemia is 24 hours after beginning chemotherapy.\n\nLaboratory findings include:\n\nPotassium 6.2 mEq/L\n\nPhosphorus 6.8 mg/dL\n\nCalcium 7.1 mg/dL\n\nUric acid 11.4 mg/dL\n\nCreatinine increased from 0.9 to 1.8 mg/dL\n\nWhich interventions should the nurse anticipate? Select all that apply.",
+    "options": [
+      "A. Initiate prescribed intravenous hydration.",
+      "B. Administer prescribed uric acid lowering therapy.",
+      "C. Monitor cardiac rhythm and electrolytes closely.",
+      "D. Restrict fluid intake to prevent renal overload.",
+      "E. Monitor renal function and urine output.",
+      "F. Administer potassium supplementation."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nTumor lysis syndrome occurs when large numbers of malignant cells break apart rapidly, releasing intracellular contents into the bloodstream.\n\nPotassium release causes hyperkalemia.\n\nPhosphate release causes hyperphosphatemia.\n\nPhosphate binds calcium, contributing to hypocalcemia.\n\nNucleic acids are metabolized into uric acid, which can precipitate in the kidneys.\n\nThe result may be acute kidney injury, seizures, dysrhythmias, and sudden clinical deterioration.\n\nTreatment aims to protect the kidneys, reduce uric acid accumulation, and rapidly identify dangerous electrolyte disturbances.\n\nCORRECT OPTIONS\n\nA. Initiate IV hydration.\n\nCorrect.\n\nHydration supports renal clearance of uric acid and electrolytes.\n\nB. Administer uric acid lowering therapy.\n\nCorrect.\n\nMedications may reduce uric acid production or rapidly lower existing uric acid depending on the clinical situation.\n\nC. Monitor cardiac rhythm and electrolytes.\n\nCorrect.\n\nHyperkalemia and hypocalcemia can cause serious dysrhythmias.\n\nE. Monitor renal function and urine output.\n\nCorrect.\n\nAcute kidney injury is a major complication.\n\nINCORRECT OPTIONS\n\nD. Restrict fluids.\n\nIncorrect.\n\nHydration is usually an important component of management unless a specific contraindication exists.\n\nF. Give potassium.\n\nIncorrect.\n\nThe client is already hyperkalemic.\n\nCLOSEST DISTRACTOR\n\nD. Restrict fluids because creatinine is rising.\n\nThe renal dysfunction may make fluid administration seem dangerous, but adequate hydration is often necessary to improve clearance while the response is carefully monitored.\n\nNCLEX KEYS REASONING\n\nTumor cells rupture and release potassium, phosphate, and uric acid.\n\nGenerate solutions that protect the kidneys and prevent cardiac complications.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "GS",
+    "qNum": 22,
+    "cjStep": "Generate Solutions",
+    "topic": "Safety and Infection Control, Varicella",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Varicella — Generate Solutions\n\nA hospitalized adult develops a diffuse vesicular rash in different stages of healing. Varicella is suspected.\n\nWhich interventions should the nurse anticipate? Select all that apply.",
+    "options": [
+      "A. Initiate airborne precautions.",
+      "B. Initiate contact precautions.",
+      "C. Place the client in an airborne infection isolation room when available.",
+      "D. Assign susceptible pregnant staff members to provide care while wearing a surgical mask.",
+      "E. Limit transport outside the room.",
+      "F. Ensure only staff with appropriate immunity provide routine care when possible."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "E",
+      "F"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nVaricella is highly contagious and can spread through both airborne particles and direct contact with vesicular fluid.\n\nBecause transmission occurs by more than one route, the client requires both airborne and contact precautions.\n\nAirborne infection isolation reduces spread of suspended respiratory particles.\n\nContact precautions reduce transmission from direct contact with skin lesions and contaminated surfaces.\n\nHealthcare workers who lack immunity are at risk of acquiring infection and transmitting it to vulnerable individuals.\n\nPregnant nonimmune healthcare workers are at particular risk because varicella infection during pregnancy may cause severe maternal disease and fetal complications.\n\nCORRECT OPTIONS\n\nA. Airborne precautions.\n\nCorrect.\n\nRespiratory particles can transmit varicella.\n\nB. Contact precautions.\n\nCorrect.\n\nVesicular fluid is infectious.\n\nC. Airborne isolation room.\n\nCorrect.\n\nNegative-pressure isolation helps contain airborne transmission.\n\nE. Limit transport.\n\nCorrect.\n\nReducing transport decreases environmental exposure.\n\nF. Use immune staff when possible.\n\nCorrect.\n\nThis decreases occupational exposure risk.\n\nINCORRECT OPTION\n\nD. Assign susceptible pregnant staff.\n\nIncorrect.\n\nNonimmune pregnant staff should not be deliberately exposed when immune personnel are available.\n\nA surgical mask does not adequately compensate for lack of immunity.\n\nCLOSEST DISTRACTOR\n\nD. Surgical mask for a susceptible pregnant nurse.\n\nThe mask may sound protective, but it does not replace airborne precautions or immunity.\n\nNCLEX KEYS REASONING\n\nSome infections require more than one transmission barrier.\n\nVaricella spreads through air and direct contact.\n\nTherefore use airborne plus contact precautions.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "GS",
+    "qNum": 23,
+    "cjStep": "Generate Solutions",
+    "topic": "Adult Health, Compartment Syndrome",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Compartment Syndrome — Generate Solutions\n\nA client with a tibial fracture in a newly applied cast reports rapidly increasing pain despite opioid medication.\n\nAssessment findings include:\n\nSevere pain with passive toe movement\n\nParesthesia of the foot\n\nTense swelling under the cast\n\nPedal pulse present\n\nWhich interventions should the nurse anticipate? Select all that apply.",
+    "options": [
+      "A. Notify the orthopedic provider immediately.",
+      "B. Prepare for urgent measures to relieve compartment pressure.",
+      "C. Maintain the affected extremity near heart level unless otherwise directed.",
+      "D. Elevate the extremity well above heart level to decrease arterial inflow.",
+      "E. Continue frequent neurovascular assessments.",
+      "F. Apply additional circumferential compression over the cast."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nAcute compartment syndrome develops when pressure rises within a closed fascial space.\n\nAs pressure increases, capillary blood flow becomes impaired.\n\nMuscles and nerves become ischemic even while large arterial pulses may remain detectable.\n\nThis is why the presence of a pedal pulse does not exclude compartment syndrome.\n\nThe most important early findings include severe pain out of proportion to the injury, pain with passive stretch, tense swelling, and paresthesia.\n\nUntreated ischemia can progress to permanent nerve injury, muscle necrosis, contracture, renal complications from muscle breakdown, and loss of the limb.\n\nThe treatment plan must reduce pressure urgently while maintaining enough arterial perfusion to the extremity.\n\nCORRECT OPTIONS\n\nA. Notify the provider immediately.\n\nCorrect.\n\nCompartment syndrome is a surgical emergency.\n\nB. Prepare for urgent pressure-relieving treatment.\n\nCorrect.\n\nDefinitive treatment may require fasciotomy.\n\nC. Maintain the extremity near heart level.\n\nCorrect.\n\nExcessive elevation may reduce arterial perfusion to already ischemic tissue.\n\nE. Continue neurovascular assessments.\n\nCorrect.\n\nSerial assessment helps detect progression while definitive treatment is arranged.\n\nINCORRECT OPTIONS\n\nD. Elevate well above the heart.\n\nIncorrect.\n\nThis can further decrease arterial perfusion.\n\nF. Add compression.\n\nIncorrect.\n\nAdditional compression would increase compartment pressure.\n\nCLOSEST DISTRACTOR\n\nD. Elevate the limb.\n\nElevation is commonly used for swelling, but compartment syndrome is different because tissue perfusion is already threatened.\n\nNCLEX KEYS REASONING\n\nThe key problem is pressure inside a closed space.\n\nDo not increase compression or reduce arterial inflow.\n\nGenerate solutions that relieve pressure and preserve perfusion.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "GS",
+    "qNum": 24,
+    "cjStep": "Generate Solutions",
+    "topic": "Safety and Infection Control, Needlestick Exposure",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Needlestick Exposure — Generate Solutions\n\nA nurse sustains a needlestick injury from a hollow bore needle immediately after drawing blood from a client.\n\nWhich actions should the nurse take? Select all that apply.",
+    "options": [
+      "A. Wash the puncture site promptly with soap and water.",
+      "B. Report the exposure immediately according to occupational health policy.",
+      "C. Obtain timely evaluation of the exposure and source information according to policy.",
+      "D. Delay reporting until the end of the shift if the puncture wound appears minor.",
+      "E. Seek assessment for indicated postexposure prophylaxis as soon as possible.",
+      "F. Squeeze the wound aggressively until it bleeds extensively."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nA needlestick exposure can transmit bloodborne pathogens such as human immunodeficiency virus, hepatitis B virus, and hepatitis C virus.\n\nThe risk depends on factors including:\n\nType of device\n\nDepth of injury\n\nPresence of visible blood\n\nWhether the device entered a blood vessel\n\nSource infection status\n\nEmployee immune status\n\nTime to postexposure evaluation\n\nPostexposure management is time sensitive.\n\nImmediate washing reduces surface contamination.\n\nRapid reporting allows formal risk assessment.\n\nSource testing and exposed-worker testing guide follow-up.\n\nWhen indicated, postexposure prophylaxis should begin as soon as possible rather than waiting for symptoms or delayed laboratory confirmation.\n\nCORRECT OPTIONS\n\nA. Wash the site.\n\nCorrect.\n\nPrompt cleansing is appropriate first aid.\n\nB. Report immediately.\n\nCorrect.\n\nOccupational health procedures should begin promptly.\n\nC. Obtain timely exposure evaluation.\n\nCorrect.\n\nRisk assessment determines necessary testing and follow-up.\n\nE. Seek postexposure prophylaxis assessment.\n\nCorrect.\n\nSome prophylactic therapies are most effective when started quickly.\n\nINCORRECT OPTIONS\n\nD. Delay reporting.\n\nIncorrect.\n\nA small puncture can still represent a meaningful exposure.\n\nF. Aggressively squeeze the wound.\n\nIncorrect.\n\nAggressive manipulation is not recommended and may further traumatize tissue.\n\nCLOSEST DISTRACTOR\n\nD. Wait if the wound appears minor.\n\nExternal wound size does not reliably predict bloodborne pathogen exposure risk.\n\nNCLEX KEYS REASONING\n\nFor occupational exposure:\n\nClean.\n\nReport.\n\nAssess risk.\n\nBegin indicated prophylaxis promptly.\n\nDo not delay because the wound looks small.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "GS",
+    "qNum": 25,
+    "cjStep": "Generate Solutions",
+    "topic": "Safety and Infection Control, Multidrug Resistant Organism Prevention",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Multidrug Resistant Organism Prevention — Generate Solutions\n\nA nurse manager notes increasing transmission of multidrug resistant organisms on a medical unit.\n\nWhich interventions should be included in the unit prevention plan? Select all that apply.",
+    "options": [
+      "A. Reinforce consistent hand hygiene before and after patient contact.",
+      "B. Ensure appropriate use of transmission based precautions.",
+      "C. Improve cleaning and disinfection of high touch environmental surfaces.",
+      "D. Promote antimicrobial stewardship and appropriate antibiotic use.",
+      "E. Encourage routine prophylactic antibiotics for all newly admitted clients.",
+      "F. Audit infection prevention practices and provide feedback to staff."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "F"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nMultidrug resistant organism transmission is rarely prevented by a single intervention.\n\nThe problem develops from interaction among antimicrobial pressure, healthcare worker transmission, contaminated environments, vulnerable hosts, and inconsistent infection prevention practices.\n\nAntibiotic exposure selects for resistant organisms.\n\nPoor hand hygiene permits movement between clients.\n\nContaminated high touch surfaces can serve as reservoirs.\n\nIncorrect or inconsistent isolation practices allow continued spread.\n\nEffective prevention therefore requires a bundled system approach.\n\nHand hygiene interrupts person-to-person transmission.\n\nTransmission based precautions provide additional barriers when indicated.\n\nEnvironmental cleaning reduces reservoirs.\n\nAntimicrobial stewardship decreases unnecessary selective pressure for resistance.\n\nAudit and feedback identify gaps between written policy and actual practice.\n\nCORRECT OPTIONS\n\nA. Reinforce hand hygiene.\n\nCorrect.\n\nHands are a major vehicle for healthcare-associated transmission.\n\nB. Use transmission based precautions appropriately.\n\nCorrect.\n\nIsolation practices should match the organism and transmission route.\n\nC. Improve environmental cleaning.\n\nCorrect.\n\nHigh touch surfaces may become contaminated and facilitate indirect transmission.\n\nD. Promote antimicrobial stewardship.\n\nCorrect.\n\nReducing unnecessary antimicrobial use decreases selection pressure for resistant organisms.\n\nF. Audit practice and provide feedback.\n\nCorrect.\n\nMonitoring compliance helps identify and correct recurring system weaknesses.\n\nINCORRECT OPTION\n\nE. Routine prophylactic antibiotics for all admissions.\n\nIncorrect.\n\nUnnecessary antimicrobial exposure promotes resistance and increases risks such as Clostridioides difficile infection.\n\nCLOSEST DISTRACTOR\n\nE. Give prophylactic antibiotics.\n\nAntibiotics may seem protective against infection, but indiscriminate use contributes directly to the resistance problem.\n\nNCLEX KEYS REASONING\n\nMultidrug resistance is both an infection-control problem and an antimicrobial-use problem.\n\nThe solution must address:\n\nHands.\n\nEnvironment.\n\nIsolation.\n\nAntibiotic pressure.\n\nStaff compliance.\n\nEND OF QUESTIONS 16 TO 25",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "GS",
+    "qNum": 26,
+    "cjStep": "Generate Solutions",
+    "topic": "Safety and Infection Control, Suspected Measles",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Suspected Measles — Generate Solutions\n\nA 21-year-old client presents with fever, cough, conjunctivitis, and a widespread maculopapular rash. The client recently returned from international travel, and measles is suspected.\n\nWhich interventions should the nurse anticipate? Select all that apply.",
+    "options": [
+      "A. Place the client in an airborne infection isolation room.",
+      "B. Wear a fit-tested N95 respirator or equivalent protection when entering the room.",
+      "C. Place a surgical mask on the client during medically necessary transport.",
+      "D. Use droplet precautions only because the client is coughing.",
+      "E. Limit transport outside the room.",
+      "F. Allow nonimmune staff to provide routine care if they wear a surgical mask."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nMeasles is a highly contagious viral infection transmitted through airborne particles that can remain suspended in the air and spread beyond close contact.\n\nThe infection-control response must therefore address airborne transmission.\n\nAn airborne infection isolation room helps prevent contaminated air from escaping into surrounding areas.\n\nHealthcare workers require appropriate respiratory protection because a standard surgical mask does not provide sufficient protection against inhaled airborne particles.\n\nThe client should wear a surgical mask during necessary transport to reduce release of respiratory particles into the environment.\n\nTransport should be minimized because unnecessary movement increases the number of people and areas exposed.\n\nImmunity status also matters. Nonimmune healthcare workers should not be assigned to care for a client with suspected measles when immune staff are available because respiratory protection does not replace host immunity.\n\nThe key nursing principle is to match infection-control measures to the organism's mode of transmission rather than simply to the severity of illness or the presence of coughing.\n\nCORRECT OPTIONS\n\nA. Place the client in an airborne infection isolation room.\n\nCorrect.\n\nMeasles requires airborne precautions.\n\nNegative-pressure isolation helps contain infectious airborne particles.\n\nB. Wear a fit-tested N95 respirator or equivalent protection.\n\nCorrect.\n\nAirborne particles can be inhaled.\n\nRespiratory protection is required for healthcare workers entering the room.\n\nC. Place a surgical mask on the client during transport.\n\nCorrect.\n\nThe mask reduces environmental dissemination of respiratory secretions.\n\nE. Limit transport.\n\nCorrect.\n\nReducing movement decreases exposure opportunities.\n\nINCORRECT OPTIONS\n\nD. Use droplet precautions only.\n\nIncorrect.\n\nMeasles is transmitted through the airborne route and requires airborne precautions.\n\nF. Allow nonimmune staff to provide routine care if masked.\n\nIncorrect.\n\nA surgical mask does not provide adequate airborne protection and does not substitute for immunity.\n\nCLOSEST DISTRACTOR\n\nD. Droplet precautions only.\n\nThe client is coughing, which may make droplet precautions seem reasonable.\n\nHowever, the organism's transmission route, not the symptom, determines the precaution.\n\nNCLEX KEYS REASONING\n\nAsk:\n\nHow does the organism spread?\n\nMeasles spreads through airborne particles.\n\nTherefore:\n\nAirborne room.\n\nRespiratory protection.\n\nMask the client during transport.\n\nLimit unnecessary transport.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "GS",
+    "qNum": 27,
+    "cjStep": "Generate Solutions",
+    "topic": "Safety and Infection Control, Urinary Catheter Associated Infection Prevention",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Urinary Catheter Associated Infection Prevention — Generate Solutions\n\nA client has an indwelling urinary catheter following major surgery.\n\nWhich interventions should the nurse include to reduce the risk of catheter associated urinary tract infection? Select all that apply.",
+    "options": [
+      "A. Maintain a closed drainage system.",
+      "B. Keep the drainage bag below the level of the bladder.",
+      "C. Perform routine perineal hygiene and catheter care according to facility policy.",
+      "D. Disconnect the catheter from the drainage tubing daily to clean the connection.",
+      "E. Review the need for the catheter every day and remove it as soon as it is no longer necessary.",
+      "F. Obtain urine samples from the drainage bag when a specimen is needed."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nIndwelling urinary catheters increase the risk of urinary tract infection because they create a direct pathway for microorganisms to enter the urinary tract.\n\nInfection may occur through contamination during insertion, migration of organisms along the catheter, breaks in the drainage system, reflux of contaminated urine, or prolonged catheter duration.\n\nPrevention focuses on reducing opportunities for microbial entry and minimizing the amount of time the device remains in place.\n\nA closed drainage system limits contamination.\n\nKeeping the bag below bladder level reduces the risk of retrograde urine flow.\n\nRoutine hygiene helps reduce local contamination without unnecessary manipulation.\n\nDaily assessment of catheter necessity is critical because infection risk increases with duration of catheterization.\n\nOpening the system unnecessarily increases infection risk.\n\nUrine specimens should be obtained from the designated sampling port using aseptic technique rather than from the collection bag.\n\nCORRECT OPTIONS\n\nA. Maintain a closed drainage system.\n\nCorrect.\n\nEach break in the system creates an opportunity for microorganisms to enter.\n\nB. Keep the drainage bag below bladder level.\n\nCorrect.\n\nThis reduces backflow of urine toward the bladder.\n\nC. Perform routine perineal and catheter care.\n\nCorrect.\n\nAppropriate hygiene reduces contamination near the catheter entry site.\n\nE. Review daily necessity and remove promptly.\n\nCorrect.\n\nReducing catheter duration is one of the most effective preventive strategies.\n\nINCORRECT OPTIONS\n\nD. Disconnect the tubing daily.\n\nIncorrect.\n\nRoutine disconnection breaks the closed system and increases contamination risk.\n\nF. Collect urine from the drainage bag.\n\nIncorrect.\n\nThe drainage bag may contain older or contaminated urine.\n\nSpecimens should be collected from the sampling port using appropriate technique.\n\nCLOSEST DISTRACTOR\n\nD. Disconnect the system to clean it.\n\nCleaning may sound preventive, but breaking the closed system increases infection risk.\n\nNCLEX KEYS REASONING\n\nFor catheter-associated infection prevention, think:\n\nKeep the system closed.\n\nPrevent backflow.\n\nMaintain hygiene.\n\nRemove the catheter as soon as possible.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "GS",
+    "qNum": 28,
+    "cjStep": "Generate Solutions",
+    "topic": "Adult Health, Acute Pulmonary Embolism",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Acute Pulmonary Embolism — Generate Solutions\n\nA client 2 days after total knee replacement suddenly develops dyspnea and pleuritic chest pain.\n\nAssessment findings include:\n\nRespiratory rate 32/min\n\nHeart rate 126/min\n\nBlood pressure 88/54 mmHg\n\nOxygen saturation 84 percent on room air\n\nThe client appears anxious and restless.\n\nWhich interventions should the nurse anticipate? Select all that apply.",
+    "options": [
+      "A. Administer supplemental oxygen.",
+      "B. Maintain intravenous access and prepare for urgent diagnostic evaluation and treatment.",
+      "C. Place the client flat and encourage ambulation to improve circulation.",
+      "D. Prepare for anticoagulation or other prescribed reperfusion therapy depending on clinical severity.",
+      "E. Monitor hemodynamic status and signs of worsening right ventricular strain.",
+      "F. Delay intervention until imaging confirms the diagnosis."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "D",
+      "E"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nA pulmonary embolism occurs when a thrombus, usually from the deep venous system, travels to the pulmonary circulation and obstructs blood flow.\n\nThe immediate physiologic consequence is impaired pulmonary perfusion.\n\nVentilated alveoli may no longer receive adequate blood flow, creating ventilation-perfusion mismatch and hypoxemia.\n\nLarge emboli can sharply increase pulmonary vascular resistance.\n\nThe right ventricle must suddenly pump against this increased resistance and may fail, resulting in reduced left-sided filling, decreased cardiac output, hypotension, and shock.\n\nThis client has several concerning findings:\n\nSudden dyspnea\n\nPleuritic chest pain\n\nSevere hypoxemia\n\nTachycardia\n\nHypotension\n\nRecent major orthopedic surgery\n\nThese findings require rapid stabilization and treatment before full diagnostic certainty if the client is deteriorating.\n\nThe nursing plan must support oxygenation, maintain circulation, facilitate definitive evaluation, and prepare for therapies aimed at preventing further clot propagation or restoring pulmonary blood flow.\n\nCORRECT OPTIONS\n\nA. Administer supplemental oxygen.\n\nCorrect.\n\nThe client is severely hypoxemic and requires immediate oxygen support.\n\nB. Maintain IV access and prepare for urgent evaluation and treatment.\n\nCorrect.\n\nRapid access is necessary for medications, fluids when indicated, and emergency therapy.\n\nD. Prepare for anticoagulation or reperfusion therapy as prescribed.\n\nCorrect.\n\nTreatment depends on hemodynamic stability and severity.\n\nAnticoagulation prevents clot extension, while selected unstable clients may require thrombolytic or other reperfusion strategies.\n\nE. Monitor hemodynamics and signs of right ventricular strain.\n\nCorrect.\n\nLarge pulmonary emboli can cause acute right-sided heart failure and obstructive shock.\n\nINCORRECT OPTIONS\n\nC. Place flat and encourage ambulation.\n\nIncorrect.\n\nAn unstable hypoxemic client should not ambulate.\n\nPositioning should support breathing and circulation.\n\nF. Delay intervention until imaging confirms the diagnosis.\n\nIncorrect.\n\nA severely unstable client requires immediate stabilization while diagnostic evaluation proceeds.\n\nCLOSEST DISTRACTOR\n\nF. Wait for imaging confirmation.\n\nDefinitive diagnosis is important, but emergency stabilization cannot be delayed in a client with shock and severe hypoxemia.\n\nNCLEX KEYS REASONING\n\nGenerate solutions from the immediate threats.\n\nThe client has impaired oxygenation and possible obstructive shock.\n\nTherefore:\n\nSupport oxygenation.\n\nMaintain circulation.\n\nPrepare for definitive treatment.\n\nDo not delay stabilization while waiting for imaging.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "GS",
+    "qNum": 29,
+    "cjStep": "Generate Solutions",
+    "topic": "Safety and Infection Control, Norovirus Outbreak",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Norovirus Outbreak — Generate Solutions\n\nSeveral clients and staff members on a rehabilitation unit develop sudden vomiting and watery diarrhea within 24 hours. Norovirus is suspected.\n\nWhich interventions should the nurse manager include in the outbreak response? Select all that apply.",
+    "options": [
+      "A. Reinforce handwashing with soap and water after contact with vomitus or stool.",
+      "B. Initiate appropriate contact precautions for symptomatic clients.",
+      "C. Increase environmental cleaning with products effective against norovirus.",
+      "D. Allow symptomatic staff to continue working if they wear gloves and masks.",
+      "E. Limit group activities and unnecessary movement of symptomatic clients.",
+      "F. Share equipment between rooms after wiping it quickly with a dry cloth."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nNorovirus is a highly contagious gastrointestinal virus that spreads rapidly through fecal-oral transmission, contaminated surfaces, direct contact, and aerosolized particles generated during episodes of vomiting.\n\nOutbreaks are difficult to control because the infectious dose is low and the virus can persist in the environment.\n\nThe infection-control strategy must therefore address both person-to-person transmission and environmental contamination.\n\nHandwashing with soap and water is especially important when hands are contaminated with stool or vomitus.\n\nContact precautions reduce direct transmission.\n\nEnhanced environmental disinfection decreases viral contamination on surfaces.\n\nRestricting movement and group activities reduces opportunities for spread.\n\nSymptomatic healthcare workers should not continue patient care simply by wearing protective equipment because they may remain highly infectious.\n\nShared equipment must be properly disinfected rather than casually wiped.\n\nCORRECT OPTIONS\n\nA. Reinforce soap and water handwashing.\n\nCorrect.\n\nMechanical handwashing helps remove contamination after gastrointestinal exposure.\n\nB. Use contact precautions.\n\nCorrect.\n\nDirect and indirect contact are major routes of transmission.\n\nC. Increase environmental cleaning.\n\nCorrect.\n\nNorovirus can persist on environmental surfaces and requires effective disinfection.\n\nE. Limit group activities and unnecessary movement.\n\nCorrect.\n\nReducing contact decreases outbreak amplification.\n\nINCORRECT OPTIONS\n\nD. Allow symptomatic staff to work.\n\nIncorrect.\n\nSymptomatic staff can transmit the virus despite protective equipment.\n\nF. Share equipment after a quick dry wipe.\n\nIncorrect.\n\nProper disinfection is necessary before equipment is reused.\n\nCLOSEST DISTRACTOR\n\nD. Allow symptomatic staff to work with PPE.\n\nPPE reduces risk but does not eliminate transmission from actively symptomatic personnel.\n\nNCLEX KEYS REASONING\n\nOutbreak control requires more than one intervention.\n\nThink:\n\nHands.\n\nIsolation.\n\nEnvironment.\n\nMovement.\n\nStaff exclusion when symptomatic.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "GS",
+    "qNum": 30,
+    "cjStep": "Generate Solutions",
+    "topic": "Safety and Infection Control, Ventilator Associated Pneumonia Prevention",
+    "clientNeed": "Generate Solutions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "sata",
+    "questionText": "Ventilator Associated Pneumonia Prevention — Generate Solutions\n\nA client in the intensive care unit is mechanically ventilated through an endotracheal tube.\n\nWhich interventions should the nurse include in the plan to reduce the risk of ventilator associated pneumonia? Select all that apply.",
+    "options": [
+      "A. Keep the head of the bed elevated when not contraindicated.",
+      "B. Perform regular oral care according to the facility's ventilator care protocol.",
+      "C. Assess daily for readiness to reduce sedation and evaluate potential ventilator liberation when appropriate.",
+      "D. Routinely change ventilator circuits every shift.",
+      "E. Use appropriate aspiration precautions and manage secretions carefully.",
+      "F. Keep the client deeply sedated at all times to prevent coughing."
+    ],
+    "correctAnswer": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "rationale": "MAJOR CONCEPT\n\nVentilator associated pneumonia develops when microorganisms gain access to the lower respiratory tract in a mechanically ventilated client.\n\nThe endotracheal tube bypasses several normal airway defenses.\n\nIt prevents complete glottic closure, impairs effective coughing, allows secretions to pool above the cuff, and provides a surface for microbial biofilm formation.\n\nAspiration of contaminated secretions is a major mechanism of infection.\n\nRisk also increases with prolonged mechanical ventilation and excessive sedation because both delay recovery of protective airway function and prolong exposure to the endotracheal tube.\n\nPrevention therefore focuses on reducing aspiration, limiting bacterial colonization, promoting oral hygiene, and shortening ventilation duration whenever clinically appropriate.\n\nRoutine unnecessary ventilator circuit changes are not a substitute for evidence-based infection prevention and may increase handling and contamination.\n\nCORRECT OPTIONS\n\nA. Elevate the head of the bed.\n\nCorrect.\n\nElevation reduces the risk of aspiration of gastric and oropharyngeal contents when clinically appropriate.\n\nB. Perform regular oral care.\n\nCorrect.\n\nOral care reduces microbial burden in the mouth and oropharynx.\n\nC. Assess readiness for sedation reduction and ventilator liberation.\n\nCorrect.\n\nReducing unnecessary ventilation time decreases cumulative infection risk.\n\nE. Use aspiration precautions and manage secretions.\n\nCorrect.\n\nPreventing aspiration helps reduce entry of contaminated secretions into the lower airway.\n\nINCORRECT OPTIONS\n\nD. Change ventilator circuits every shift.\n\nIncorrect.\n\nRoutine frequent circuit changes are not necessary for infection prevention and may increase manipulation.\n\nF. Maintain deep sedation at all times.\n\nIncorrect.\n\nExcessive sedation can delay ventilator weaning and prolong exposure to infection risk.\n\nCLOSEST DISTRACTOR\n\nD. Change ventilator circuits frequently.\n\nFrequent equipment replacement may sound hygienic, but unnecessary manipulation does not reduce pneumonia risk and can increase contamination opportunities.\n\nNCLEX KEYS REASONING\n\nThink about why ventilated clients develop pneumonia.\n\nThe tube bypasses defenses and increases aspiration risk.\n\nGenerate solutions that:\n\nReduce aspiration.\n\nReduce oral bacterial burden.\n\nManage secretions.\n\nShorten unnecessary ventilation time.\n\nWe’ll move into Prioritize Hypotheses, Questions 1 to 10, while keeping a strong emphasis on Safety and Infection Control and the same detailed rationale depth.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 1,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Neutropenic Sepsis",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Neutropenic Sepsis — Prioritize Hypotheses\n\nA client is 8 days after receiving induction chemotherapy for acute leukemia.\n\nAssessment findings include:\n\nTemperature 38.4°C\n\nHeart rate 118/min\n\nBlood pressure 92/54 mmHg\n\nRespiratory rate 24/min\n\nAbsolute neutrophil count 220/mm3\n\nNew confusion\n\nNo redness or drainage is noted around the central venous catheter.\n\nWhich problem should the nurse prioritize as the most likely explanation for the client’s deterioration?",
+    "options": [
+      "A. Expected bone marrow suppression following chemotherapy",
+      "B. Neutropenic sepsis with evolving organ hypoperfusion",
+      "C. Mild dehydration related to decreased oral intake",
+      "D. Central line infection limited to the insertion site"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nPrioritize Hypotheses requires the nurse to identify which explanation best accounts for the highest-risk cluster of cues.\n\nSevere neutropenia weakens the inflammatory response. A client may have a serious infection without obvious pus, redness, swelling, or a marked leukocytosis.\n\nAn absolute neutrophil count below 500/mm3 indicates severe neutropenia and a high risk for invasive infection.\n\nThis client has:\n\nFever\n\nTachycardia\n\nHypotension\n\nNew confusion\n\nSevere neutropenia\n\nThese findings suggest that infection is no longer localized and may be producing systemic circulatory dysfunction.\n\nHypotension indicates impaired circulatory support.\n\nNew confusion may reflect reduced cerebral perfusion, systemic inflammation, or sepsis-associated encephalopathy.\n\nIn a neutropenic client, the absence of visible inflammation around a central line does not meaningfully reduce concern for bloodstream infection.\n\nThe priority hypothesis must therefore be the condition that explains both the infectious risk and the signs of organ dysfunction.\n\nCORRECT OPTION\n\nB. Neutropenic sepsis with evolving organ hypoperfusion\n\nCorrect.\n\nThis hypothesis integrates the severe neutropenia, fever, hypotension, tachycardia, and acute mental status change.\n\nIt represents a rapidly progressive and potentially life-threatening condition.\n\nINCORRECT OPTIONS\n\nA. Expected bone marrow suppression\n\nIncorrect.\n\nNeutropenia is expected after chemotherapy, but hypotension and new confusion are not normal consequences of bone marrow suppression.\n\nC. Mild dehydration\n\nIncorrect.\n\nDehydration may contribute to hypotension, but it does not adequately explain fever in a profoundly neutropenic client with acute confusion.\n\nD. Local central line infection\n\nIncorrect.\n\nA local infection would usually produce insertion-site findings.\n\nThe current pattern is systemic and more concerning for sepsis.\n\nCLOSEST DISTRACTOR\n\nA. Expected bone marrow suppression\n\nThe ANC is low because of chemotherapy, making this sound plausible.\n\nThe error is treating an expected laboratory effect as an explanation for new systemic instability.\n\nNCLEX KEYS REASONING\n\nDo not ask only:\n\nWhat is expected after chemotherapy?\n\nAsk:\n\nWhat diagnosis explains the dangerous change?\n\nSevere neutropenia plus fever plus hypotension plus confusion means sepsis must be prioritized.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 2,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Meningitis",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Meningitis — Prioritize Hypotheses\n\nA 20-year-old client living in a college residence hall presents with:\n\nTemperature 39.4°C\n\nSevere headache\n\nPhotophobia\n\nNuchal rigidity\n\nVomiting\n\nIncreasing lethargy\n\nA nonblanching petechial rash is present over the lower extremities.\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Viral meningitis with dehydration",
+      "B. Meningococcal meningitis with possible meningococcemia",
+      "C. Migraine with viral exanthem",
+      "D. Subarachnoid hemorrhage without infection"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nThe nurse should prioritize hypotheses that account for both the neurologic syndrome and the systemic danger.\n\nMeningitis commonly presents with:\n\nFever\n\nHeadache\n\nNeck stiffness\n\nPhotophobia\n\nAltered mental status\n\nThe additional finding of a nonblanching petechial rash is especially concerning for invasive meningococcal disease.\n\nNeisseria meningitidis can invade the bloodstream and produce meningococcemia, which may progress rapidly to shock, disseminated intravascular coagulation, adrenal injury, and death.\n\nThe client's age and residence in a congregate living environment also increase the plausibility of meningococcal transmission.\n\nThe nurse should therefore prioritize meningococcal infection rather than a benign viral syndrome.\n\nCORRECT OPTION\n\nB. Meningococcal meningitis with possible meningococcemia\n\nCorrect.\n\nThis diagnosis explains the fever, meningeal irritation, altered mental status, and petechial rash.\n\nINCORRECT OPTIONS\n\nA. Viral meningitis with dehydration\n\nIncorrect.\n\nViral meningitis may cause headache and neck stiffness, but the petechial rash and severe systemic presentation make invasive meningococcal disease more concerning.\n\nC. Migraine with viral exanthem\n\nIncorrect.\n\nMigraine does not adequately explain high fever, nuchal rigidity, and progressive lethargy.\n\nD. Subarachnoid hemorrhage\n\nIncorrect.\n\nSubarachnoid hemorrhage can cause severe headache and neck stiffness but does not typically produce high fever and a petechial rash at presentation.\n\nCLOSEST DISTRACTOR\n\nA. Viral meningitis\n\nThe neurologic findings overlap, but the petechial rash dramatically shifts the hypothesis toward meningococcal disease.\n\nNCLEX KEYS REASONING\n\nPrioritize the diagnosis that explains the unique high-risk cue.\n\nHere, the high-value cue is the nonblanching petechial rash.\n\nMeningitis plus petechiae equals meningococcal disease until proven otherwise.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 3,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Clostridioides difficile",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Clostridioides difficile — Prioritize Hypotheses\n\nAn 82-year-old client has received clindamycin for 7 days.\n\nThe client now has:\n\nTen watery stools in 24 hours\n\nTemperature 38.5°C\n\nWBC 19,600/mm3\n\nCreatinine increased from 1.0 to 1.8 mg/dL\n\nDiffuse abdominal tenderness\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Antibiotic-associated uncomplicated diarrhea",
+      "B. Severe Clostridioides difficile infection with dehydration and renal involvement",
+      "C. Viral gastroenteritis acquired from food",
+      "D. Lactose intolerance related to altered intestinal flora"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nAntibiotic exposure alters normal colonic flora and can allow C. difficile to proliferate and release toxins that damage the intestinal mucosa.\n\nThe illness ranges from mild diarrhea to severe colitis, toxic megacolon, perforation, shock, and death.\n\nThe nurse should distinguish ordinary antibiotic-associated loose stool from clinically significant C. difficile infection.\n\nHigh-risk cues include:\n\nRecent antibiotic exposure\n\nFrequent watery diarrhea\n\nFever\n\nMarked leukocytosis\n\nAbdominal tenderness\n\nRising creatinine\n\nThe creatinine increase suggests significant volume depletion, renal hypoperfusion, or severe systemic illness.\n\nThe marked leukocytosis and fever further support a more severe inflammatory process rather than simple medication-related diarrhea.\n\nCORRECT OPTION\n\nB. Severe C. difficile infection with dehydration and renal involvement\n\nCorrect.\n\nThis hypothesis accounts for the antibiotic exposure, high stool frequency, fever, leukocytosis, abdominal findings, and worsening renal function.\n\nINCORRECT OPTIONS\n\nA. Uncomplicated antibiotic-associated diarrhea\n\nIncorrect.\n\nThis does not adequately explain the fever, marked leukocytosis, and rising creatinine.\n\nC. Viral gastroenteritis\n\nIncorrect.\n\nPossible in isolation, but the antibiotic exposure and laboratory findings strongly favor C. difficile.\n\nD. Lactose intolerance\n\nIncorrect.\n\nThis may cause diarrhea and cramping but would not explain fever, leukocytosis, or renal deterioration.\n\nCLOSEST DISTRACTOR\n\nA. Antibiotic-associated uncomplicated diarrhea\n\nBoth occur after antimicrobial therapy.\n\nThe distinguishing issue is severity.\n\nSystemic findings and renal dysfunction make simple diarrhea insufficient.\n\nNCLEX KEYS REASONING\n\nAsk:\n\nIs this just diarrhea, or is the client systemically ill?\n\nAntibiotic exposure plus profuse diarrhea plus leukocytosis plus renal deterioration means severe C. difficile should rise to the top.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 4,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Acute Coronary Syndrome",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Coronary Syndrome — Prioritize Hypotheses\n\nA 59-year-old client reports sudden substernal chest pressure radiating to the left arm.\n\nAssessment findings include:\n\nDiaphoresis\n\nNausea\n\nHeart rate 108/min\n\nBlood pressure 146/88 mmHg\n\nNew ST-segment depression in leads V4 through V6\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Stable angina caused by exertion",
+      "B. Acute myocardial ischemia consistent with non-ST elevation acute coronary syndrome",
+      "C. Acute pericarditis",
+      "D. Gastroesophageal reflux disease"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nAcute coronary syndrome occurs when myocardial oxygen supply becomes insufficient for metabolic demand, usually because of acute coronary plaque disruption and thrombus formation.\n\nThe nurse should integrate symptoms and ECG findings rather than relying on a single feature.\n\nConcerning cues include:\n\nNew chest pressure\n\nRadiation to the arm\n\nDiaphoresis\n\nNausea\n\nNew ischemic ECG changes\n\nST-segment depression suggests subendocardial ischemia and may occur in non-ST elevation myocardial infarction or unstable angina.\n\nThe nurse should prioritize acute myocardial ischemia because delay in recognition can allow infarction, dysrhythmia, heart failure, or cardiogenic shock.\n\nCORRECT OPTION\n\nB. Acute myocardial ischemia\n\nCorrect.\n\nThe symptom pattern and new lateral ST depression strongly support acute coronary syndrome.\n\nINCORRECT OPTIONS\n\nA. Stable angina\n\nIncorrect.\n\nStable angina follows a predictable pattern and is usually triggered by exertion.\n\nThe scenario describes a new acute syndrome with ischemic ECG changes.\n\nC. Acute pericarditis\n\nIncorrect.\n\nPericarditis more commonly causes sharp pleuritic pain that improves when leaning forward and often produces diffuse ST elevation rather than localized ST depression.\n\nD. Gastroesophageal reflux\n\nIncorrect.\n\nGERD can mimic chest discomfort but does not explain new ischemic ECG changes.\n\nCLOSEST DISTRACTOR\n\nA. Stable angina\n\nThe client may have coronary disease, but the current presentation is unstable and must be treated as acute coronary syndrome.\n\nNCLEX KEYS REASONING\n\nWhen symptoms and ECG findings point in the same direction, prioritize the cardiac emergency.\n\nChest pressure plus diaphoresis plus ST depression equals acute myocardial ischemia until proven otherwise.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 5,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Catheter Associated Urinary Tract Infection",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Catheter Associated Urinary Tract Infection — Prioritize Hypotheses\n\nA hospitalized client has had an indwelling urinary catheter for 6 days.\n\nThe nurse notes:\n\nTemperature 38.7°C\n\nHeart rate 116/min\n\nNew confusion\n\nSuprapubic tenderness\n\nCloudy urine\n\nBlood pressure 96/58 mmHg\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Expected bacteriuria from prolonged catheterization",
+      "B. Catheter associated urinary tract infection with possible progression to sepsis",
+      "C. Dehydration with concentrated urine",
+      "D. Medication-induced delirium unrelated to infection"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nIndwelling urinary catheters increase infection risk because they bypass normal urinary defenses and provide a route for bacterial migration.\n\nBacteriuria becomes more common as catheter duration increases, but asymptomatic bacteriuria is not the same as symptomatic infection.\n\nThe nurse must distinguish colonization from systemic disease.\n\nThis client has:\n\nFever\n\nTachycardia\n\nSuprapubic tenderness\n\nCloudy urine\n\nNew confusion\n\nBorderline hypotension\n\nThe combination suggests more than colonization.\n\nIn older or acutely ill clients, confusion may be an early sign of systemic infection.\n\nHypotension raises concern that infection may be progressing beyond the urinary tract to sepsis.\n\nCORRECT OPTION\n\nB. Catheter associated urinary tract infection with possible progression to sepsis\n\nCorrect.\n\nThe urinary findings and systemic deterioration are consistent with symptomatic infection and possible organ hypoperfusion.\n\nINCORRECT OPTIONS\n\nA. Expected bacteriuria\n\nIncorrect.\n\nColonization does not explain fever, hypotension, or new confusion.\n\nC. Dehydration\n\nIncorrect.\n\nDehydration may concentrate urine but does not adequately account for fever and suprapubic tenderness.\n\nD. Medication-induced delirium\n\nIncorrect.\n\nMedication effects are possible, but the infectious pattern is stronger and more dangerous.\n\nCLOSEST DISTRACTOR\n\nA. Expected bacteriuria\n\nProlonged catheterization commonly causes bacteriuria.\n\nThe error is dismissing systemic findings as colonization.\n\nNCLEX KEYS REASONING\n\nDo not diagnose infection from cloudy urine alone.\n\nBut cloudy urine plus fever plus tenderness plus hypotension plus confusion is a systemic pattern.\n\nPrioritize the hypothesis with the greatest harm potential.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 6,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Pulmonary Embolism",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Pulmonary Embolism — Prioritize Hypotheses\n\nA client is 3 days after hip replacement surgery.\n\nThe client suddenly develops:\n\nShortness of breath\n\nPleuritic chest pain\n\nHeart rate 128/min\n\nRespiratory rate 34/min\n\nOxygen saturation 85 percent on room air\n\nBlood pressure 88/52 mmHg\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Postoperative atelectasis",
+      "B. Acute pulmonary embolism with hemodynamic compromise",
+      "C. Hospital-acquired pneumonia",
+      "D. Opioid-induced hypoventilation"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nMajor orthopedic surgery significantly increases the risk of venous thromboembolism because of endothelial injury, venous stasis, and postoperative hypercoagulability.\n\nA pulmonary embolus obstructs pulmonary arterial blood flow.\n\nThis creates ventilation-perfusion mismatch and causes hypoxemia.\n\nA large embolus can sharply increase pulmonary vascular resistance and strain the right ventricle.\n\nIf the right ventricle cannot maintain forward flow, left ventricular filling decreases and systemic blood pressure falls.\n\nThe combination of sudden dyspnea, pleuritic pain, hypoxemia, tachycardia, and hypotension strongly suggests a significant pulmonary embolism.\n\nCORRECT OPTION\n\nB. Acute pulmonary embolism with hemodynamic compromise\n\nCorrect.\n\nThe abrupt onset, postoperative risk, severe hypoxemia, and hypotension make pulmonary embolism the priority diagnosis.\n\nINCORRECT OPTIONS\n\nA. Atelectasis\n\nIncorrect.\n\nAtelectasis may cause mild hypoxemia and low-grade fever but usually does not produce sudden pleuritic pain and shock.\n\nC. Pneumonia\n\nIncorrect.\n\nPneumonia generally develops less abruptly and often includes fever, cough, or focal lung findings.\n\nD. Opioid-induced hypoventilation\n\nIncorrect.\n\nOpioids can cause respiratory depression, but tachypnea and pleuritic chest pain do not fit well.\n\nCLOSEST DISTRACTOR\n\nA. Atelectasis\n\nPostoperative clients commonly develop atelectasis.\n\nThe severity and sudden onset distinguish this presentation.\n\nNCLEX KEYS REASONING\n\nWhen postoperative respiratory symptoms occur, ask whether the pattern is gradual or abrupt.\n\nSudden dyspnea plus pleuritic pain plus shock after orthopedic surgery means pulmonary embolism must be prioritized.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 7,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Surgical Site Infection",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Surgical Site Infection — Prioritize Hypotheses\n\nA client is 5 days after abdominal surgery.\n\nAssessment findings include:\n\nTemperature 39.0°C\n\nHeart rate 120/min\n\nIncreasing incisional pain\n\nPurulent drainage from the incision\n\nSeparation of the wound edges\n\nWBC 18,900/mm3\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Normal inflammatory phase of wound healing",
+      "B. Surgical site infection with wound dehiscence",
+      "C. Allergic reaction to surgical adhesive",
+      "D. Expected postoperative serous drainage"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nNormal wound healing produces mild localized inflammation early after surgery, but the pattern should improve rather than progressively worsen.\n\nFindings suggesting surgical site infection include:\n\nIncreasing rather than decreasing pain\n\nFever\n\nPurulent drainage\n\nMarked leukocytosis\n\nErythema or swelling\n\nWound separation\n\nWound dehiscence means partial or complete separation of previously approximated wound layers.\n\nInfection weakens tissue integrity and increases the risk of dehiscence.\n\nIf abdominal dehiscence progresses to evisceration, abdominal organs may protrude through the incision, creating a surgical emergency.\n\nThe nurse should therefore prioritize infection with structural wound failure rather than normal healing.\n\nCORRECT OPTION\n\nB. Surgical site infection with wound dehiscence\n\nCorrect.\n\nThis diagnosis explains the fever, purulent drainage, increasing pain, leukocytosis, and wound-edge separation.\n\nINCORRECT OPTIONS\n\nA. Normal wound healing\n\nIncorrect.\n\nPurulent drainage and high fever are not expected.\n\nC. Adhesive allergy\n\nIncorrect.\n\nAn allergic response may cause itching or localized dermatitis but does not explain purulent drainage and marked systemic inflammation.\n\nD. Expected serous drainage\n\nIncorrect.\n\nPurulent drainage is not expected postoperative drainage.\n\nCLOSEST DISTRACTOR\n\nA. Normal inflammatory phase\n\nSome redness and discomfort are expected after surgery.\n\nThe key is progression and systemic findings.\n\nNCLEX KEYS REASONING\n\nAsk:\n\nIs the wound improving or deteriorating?\n\nIncreasing pain plus fever plus pus plus wound separation means infection with dehiscence.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 8,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Acute Kidney Injury",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Kidney Injury — Prioritize Hypotheses\n\nA client with several days of vomiting and diarrhea has the following findings:\n\nBlood pressure 88/50 mmHg\n\nHeart rate 122/min\n\nUrine output 18 mL/hr\n\nBUN 48 mg/dL\n\nCreatinine 2.0 mg/dL\n\nThe client's baseline creatinine is 0.8 mg/dL.\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Prerenal acute kidney injury from decreased renal perfusion",
+      "B. Chronic kidney disease progression",
+      "C. Intrinsic renal failure from glomerulonephritis",
+      "D. Postrenal obstruction from urinary retention"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nAcute kidney injury is categorized according to the location of the primary problem.\n\nPrerenal injury occurs when renal blood flow falls without initial structural damage to the kidney tissue.\n\nCommon causes include:\n\nVolume depletion\n\nHemorrhage\n\nSevere hypotension\n\nHeart failure\n\nSystemic vasodilation\n\nThis client has prolonged gastrointestinal fluid losses, hypotension, tachycardia, oliguria, and an acute rise in creatinine.\n\nThese findings strongly support decreased renal perfusion.\n\nIf prolonged, prerenal injury can progress to intrinsic tubular injury.\n\nEarly recognition is therefore essential.\n\nCORRECT OPTION\n\nA. Prerenal acute kidney injury\n\nCorrect.\n\nThe history of fluid loss and current circulatory findings explain the sudden reduction in renal function.\n\nINCORRECT OPTIONS\n\nB. Chronic kidney disease\n\nIncorrect.\n\nThe baseline creatinine was normal, and the change is acute.\n\nC. Glomerulonephritis\n\nIncorrect.\n\nNo hematuria, RBC casts, edema, or nephritic pattern is described.\n\nD. Postrenal obstruction\n\nIncorrect.\n\nThere is no evidence of urinary retention or obstructive symptoms.\n\nCLOSEST DISTRACTOR\n\nD. Postrenal obstruction\n\nBoth can cause oliguria and rising creatinine.\n\nThe strong history of volume loss makes prerenal injury more likely.\n\nNCLEX KEYS REASONING\n\nFollow the cause.\n\nVomiting and diarrhea cause volume loss.\n\nVolume loss causes hypotension.\n\nHypotension reduces renal perfusion.\n\nTherefore prioritize prerenal acute kidney injury.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 9,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Hospital Acquired Pneumonia",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Hospital Acquired Pneumonia — Prioritize Hypotheses\n\nA hospitalized client with impaired mobility has been admitted for 7 days.\n\nThe nurse notes:\n\nTemperature 38.9°C\n\nRespiratory rate 28/min\n\nOxygen saturation decreased from 96 percent to 89 percent\n\nProductive cough with thick yellow sputum\n\nNew crackles over the right lower lung\n\nWBC 17,200/mm3\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Hospital-acquired pneumonia",
+      "B. Atelectasis from prolonged bed rest",
+      "C. Pulmonary embolism",
+      "D. Fluid overload"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nHospital-acquired pneumonia develops after admission and is associated with exposure to healthcare pathogens, impaired mobility, secretion retention, aspiration risk, and other host vulnerabilities.\n\nThe key pattern is a new lower respiratory infection that develops during hospitalization.\n\nThis client has:\n\nHigh fever\n\nNew productive cough\n\nPurulent sputum\n\nFocal crackles\n\nLeukocytosis\n\nWorsening oxygenation\n\nThese cues strongly support pneumonia rather than a noninfectious pulmonary complication.\n\nAtelectasis may occur with immobility, but it usually does not produce purulent sputum and marked leukocytosis.\n\nPulmonary embolism typically presents more abruptly and usually does not produce purulent respiratory secretions.\n\nCORRECT OPTION\n\nA. Hospital-acquired pneumonia\n\nCorrect.\n\nThe timing and infectious respiratory findings make this the best explanation.\n\nINCORRECT OPTIONS\n\nB. Atelectasis\n\nIncorrect.\n\nAtelectasis may cause mild fever and reduced oxygenation but does not typically produce thick purulent sputum and marked leukocytosis.\n\nC. Pulmonary embolism\n\nIncorrect.\n\nThe presentation is more consistent with infection than abrupt vascular obstruction.\n\nD. Fluid overload\n\nIncorrect.\n\nFluid overload may cause crackles and hypoxemia but does not explain fever and purulent sputum.\n\nCLOSEST DISTRACTOR\n\nB. Atelectasis\n\nImmobility makes atelectasis plausible.\n\nThe infectious features distinguish pneumonia.\n\nNCLEX KEYS REASONING\n\nSeparate respiratory infection from noninfectious postoperative or immobility-related complications.\n\nFever plus purulent sputum plus focal crackles plus leukocytosis strongly favors pneumonia.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 10,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Thyroid Storm",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Thyroid Storm — Prioritize Hypotheses\n\nA client with untreated hyperthyroidism develops worsening symptoms after an acute respiratory infection.\n\nAssessment findings include:\n\nTemperature 40.1°C\n\nHeart rate 148/min\n\nBlood pressure 168/74 mmHg\n\nSevere agitation\n\nVomiting\n\nFine tremor\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Thyroid storm precipitated by infection",
+      "B. Uncomplicated hyperthyroidism",
+      "C. Sepsis with isolated sinus tachycardia",
+      "D. Neuroleptic malignant syndrome"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nThyroid storm is an extreme, life-threatening manifestation of excessive thyroid hormone activity.\n\nIt often occurs when a client with untreated or poorly controlled hyperthyroidism experiences a physiologic stressor such as infection, surgery, trauma, or abrupt medication interruption.\n\nThe syndrome is characterized by severe exaggeration of hypermetabolic and adrenergic effects.\n\nTypical findings include:\n\nVery high fever\n\nMarked tachycardia\n\nAgitation or delirium\n\nGastrointestinal symptoms\n\nTremor\n\nCardiovascular instability\n\nThe diagnosis is based on the overall clinical pattern rather than a single thyroid laboratory value.\n\nThis client's known hyperthyroidism, acute infection, extreme hyperthermia, severe tachycardia, agitation, vomiting, and tremor strongly support thyroid storm.\n\nCORRECT OPTION\n\nA. Thyroid storm\n\nCorrect.\n\nThe client has severe systemic manifestations far beyond uncomplicated hyperthyroidism.\n\nINCORRECT OPTIONS\n\nB. Uncomplicated hyperthyroidism\n\nIncorrect.\n\nRoutine hyperthyroidism does not usually cause extreme fever and severe acute neurologic deterioration.\n\nC. Sepsis\n\nIncorrect.\n\nInfection may be the trigger, but the tremor, known hyperthyroidism, severe adrenergic state, and hypermetabolic pattern support thyroid storm as the primary hypothesis.\n\nD. Neuroleptic malignant syndrome\n\nIncorrect.\n\nNo dopamine-blocking medication exposure or severe generalized rigidity is described.\n\nCLOSEST DISTRACTOR\n\nC. Sepsis\n\nThe infection and fever make sepsis plausible.\n\nHowever, the full endocrine pattern is more characteristic of thyroid storm.\n\nNCLEX KEYS REASONING\n\nIdentify both the trigger and the syndrome.\n\nInfection can trigger thyroid storm.\n\nThe correct hypothesis explains the extreme hypermetabolic response, not simply the presence of infection.\n\nThat gives us Prioritize Hypotheses 1 to 10. The next batch can continue 11 to 20, again heavily weighted toward infection control and other weak categories.\n\nContinuing with Prioritize Hypotheses 11 to 20, still emphasizing infection control, deterioration recognition, and other deficient areas while keeping the same rationale structure and depth.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 11,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Central Line Associated Bloodstream Infection",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Central Line Associated Bloodstream Infection — Prioritize Hypotheses\n\nA client receiving total parenteral nutrition through a central venous catheter develops sudden chills during the infusion.\n\nAssessment findings include:\n\nTemperature 39.1°C\n\nHeart rate 124/min\n\nBlood pressure 90/54 mmHg\n\nRespiratory rate 26/min\n\nNew confusion\n\nThe catheter insertion site is clean, dry, and without drainage.\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Local catheter site irritation without systemic infection",
+      "B. Central line associated bloodstream infection with evolving sepsis",
+      "C. Expected metabolic response to total parenteral nutrition",
+      "D. Mild dehydration related to inadequate oral intake"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nCentral venous catheters provide direct access to the bloodstream and can become a source of serious systemic infection even when the insertion site appears normal.\n\nMicroorganisms may enter through the catheter hub, migrate along the catheter tract, contaminate the infusate, or form biofilm on the catheter surface.\n\nOnce organisms enter the circulation, bacteremia can rapidly progress to sepsis.\n\nThe nurse should not rely on visible redness or drainage at the insertion site to rule out catheter-related infection.\n\nThis client has several high-risk systemic findings:\n\nFever\n\nRigors\n\nTachycardia\n\nHypotension\n\nNew confusion\n\nThese findings suggest a bloodstream infection causing systemic inflammation and impaired perfusion.\n\nThe timing of chills during infusion through the line further strengthens concern that the catheter or infusate may be involved.\n\nThe priority hypothesis must explain both the infectious presentation and the hemodynamic deterioration.\n\nCORRECT OPTION\n\nB. Central line associated bloodstream infection with evolving sepsis\n\nCorrect.\n\nThis hypothesis integrates the fever, chills, hypotension, tachycardia, confusion, and central venous access.\n\nINCORRECT OPTIONS\n\nA. Local catheter site irritation\n\nIncorrect.\n\nThe insertion site is normal, and the client has systemic signs of infection rather than a localized irritation.\n\nC. Expected response to parenteral nutrition\n\nIncorrect.\n\nTPN should not cause high fever, hypotension, or acute confusion.\n\nD. Mild dehydration\n\nIncorrect.\n\nDehydration may contribute to tachycardia and hypotension but does not explain chills and high fever.\n\nCLOSEST DISTRACTOR\n\nD. Mild dehydration\n\nThe client may have reduced intake, but the abrupt rigors and fever strongly indicate infection.\n\nNCLEX KEYS REASONING\n\nDo not assume a normal-looking catheter site means the line is not infected.\n\nSystemic symptoms matter more.\n\nFever plus rigors plus hypotension plus central access means bloodstream infection should be prioritized.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 12,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Diabetic Ketoacidosis",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Diabetic Ketoacidosis — Prioritize Hypotheses\n\nA 24-year-old client with type 1 diabetes presents with vomiting, abdominal pain, and increasing weakness.\n\nAssessment findings include:\n\nBlood glucose 412 mg/dL\n\nBicarbonate 10 mEq/L\n\nVenous pH 7.16\n\nPotassium 5.7 mEq/L\n\nRespiratory rate 30/min and deep\n\nSerum ketones positive\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Hyperosmolar hyperglycemic state",
+      "B. Diabetic ketoacidosis with metabolic acidosis",
+      "C. Acute gastroenteritis with stress hyperglycemia",
+      "D. Respiratory alkalosis related to anxiety"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nDiabetic ketoacidosis results from severe insulin deficiency.\n\nWithout adequate insulin, glucose cannot be effectively used by insulin-dependent tissues, and the body shifts toward fat metabolism.\n\nLipolysis releases free fatty acids, which are converted by the liver into ketone bodies.\n\nKetone accumulation causes a high anion gap metabolic acidosis.\n\nThe body attempts to compensate by increasing ventilation, producing deep, rapid Kussmaul respirations.\n\nSerum potassium may initially be normal or elevated because acidosis and insulin deficiency shift potassium out of cells.\n\nHowever, total body potassium is usually depleted because of osmotic diuresis and urinary potassium loss.\n\nThe combination of hyperglycemia, ketones, low bicarbonate, acidemia, and Kussmaul respirations strongly supports DKA.\n\nCORRECT OPTION\n\nB. Diabetic ketoacidosis\n\nCorrect.\n\nThis diagnosis explains the hyperglycemia, ketonemia, metabolic acidosis, and compensatory respiratory pattern.\n\nINCORRECT OPTIONS\n\nA. Hyperosmolar hyperglycemic state\n\nIncorrect.\n\nHHS usually involves more extreme hyperglycemia and minimal significant ketoacidosis.\n\nC. Gastroenteritis with stress hyperglycemia\n\nIncorrect.\n\nThis does not explain severe metabolic acidosis and ketonemia.\n\nD. Respiratory alkalosis\n\nIncorrect.\n\nThe rapid breathing is compensatory for metabolic acidosis rather than a primary respiratory disorder.\n\nCLOSEST DISTRACTOR\n\nA. Hyperosmolar hyperglycemic state\n\nBoth are hyperglycemic emergencies.\n\nThe decisive cues are significant ketones and acidosis, which strongly favor DKA.\n\nNCLEX KEYS REASONING\n\nFollow the acid-base pattern.\n\nGlucose is high.\n\nKetones are present.\n\nBicarbonate is low.\n\npH is low.\n\nDeep respirations are compensation.\n\nThat is DKA.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 13,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Pulmonary Tuberculosis",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Pulmonary Tuberculosis — Prioritize Hypotheses\n\nA client reports a 4-week history of cough, fatigue, night sweats, and unintentional weight loss.\n\nAssessment findings include:\n\nIntermittent hemoptysis\n\nLow-grade fever\n\nUpper lobe cavitary lesion on chest imaging\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Community-acquired bacterial pneumonia",
+      "B. Pulmonary tuberculosis",
+      "C. Acute bronchitis",
+      "D. Pulmonary edema"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nPulmonary tuberculosis often develops gradually and may initially resemble other respiratory conditions.\n\nThe nurse should prioritize the diagnosis when several characteristic cues occur together.\n\nImportant findings include:\n\nPersistent cough lasting several weeks\n\nNight sweats\n\nUnintentional weight loss\n\nFatigue\n\nHemoptysis\n\nLow-grade fever\n\nUpper lobe cavitary disease\n\nTuberculosis has a particular preference for oxygen-rich areas of the lungs, which helps explain the common upper lobe pattern in reactivation disease.\n\nBecause tuberculosis is transmitted through airborne particles, recognizing the diagnosis has immediate implications not only for the client but also for infection control and exposure prevention.\n\nThe nurse should prioritize the hypothesis early enough to initiate appropriate airborne precautions rather than waiting for definitive culture confirmation.\n\nCORRECT OPTION\n\nB. Pulmonary tuberculosis\n\nCorrect.\n\nThe chronic constitutional symptoms, hemoptysis, and upper lobe cavitary lesion strongly support tuberculosis.\n\nINCORRECT OPTIONS\n\nA. Community-acquired pneumonia\n\nIncorrect.\n\nTypical bacterial pneumonia is usually more acute and does not commonly produce weeks of weight loss and night sweats.\n\nC. Acute bronchitis\n\nIncorrect.\n\nBronchitis does not explain cavitary lung disease and systemic wasting.\n\nD. Pulmonary edema\n\nIncorrect.\n\nPulmonary edema causes dyspnea and crackles rather than chronic cough, weight loss, and cavitation.\n\nCLOSEST DISTRACTOR\n\nA. Community-acquired pneumonia\n\nBoth can cause fever and cough, but the duration, hemoptysis, night sweats, and cavitary lesion favor tuberculosis.\n\nNCLEX KEYS REASONING\n\nUse pattern recognition.\n\nChronic cough plus weight loss plus night sweats plus hemoptysis plus upper lobe cavitation means tuberculosis should move to the top immediately.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 14,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Acute Hemolytic Transfusion Reaction",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Hemolytic Transfusion Reaction — Prioritize Hypotheses\n\nA client receiving packed red blood cells develops symptoms 20 minutes after the transfusion begins.\n\nAssessment findings include:\n\nTemperature increased from 36.9°C to 38.5°C\n\nSevere lower back pain\n\nHeart rate 126/min\n\nBlood pressure 82/48 mmHg\n\nDark urine\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Mild allergic transfusion reaction",
+      "B. Acute hemolytic transfusion reaction",
+      "C. Transfusion associated circulatory overload",
+      "D. Febrile nonhemolytic transfusion reaction"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nAcute hemolytic transfusion reactions occur when transfused red blood cells are rapidly destroyed, often because of incompatibility.\n\nThe reaction can activate complement, produce intravascular hemolysis, and trigger severe systemic inflammatory and hemodynamic effects.\n\nImportant findings include:\n\nFever\n\nChills\n\nBack or flank pain\n\nHypotension\n\nHemoglobinuria or dark urine\n\nTachycardia\n\nPotential acute kidney injury\n\nDisseminated intravascular coagulation may also occur in severe cases.\n\nThe nurse should differentiate this from milder transfusion reactions because the treatment urgency and potential complications are significantly greater.\n\nCORRECT OPTION\n\nB. Acute hemolytic transfusion reaction\n\nCorrect.\n\nThe combination of back pain, hypotension, fever, and dark urine is highly characteristic.\n\nINCORRECT OPTIONS\n\nA. Mild allergic reaction\n\nIncorrect.\n\nAllergic reactions more often cause urticaria and itching without severe hypotension and hemoglobinuria.\n\nC. Circulatory overload\n\nIncorrect.\n\nTACO usually causes dyspnea, crackles, hypertension, and signs of fluid overload.\n\nD. Febrile nonhemolytic reaction\n\nIncorrect.\n\nThis may cause fever and chills but does not typically cause back pain, shock, and dark urine.\n\nCLOSEST DISTRACTOR\n\nD. Febrile nonhemolytic reaction\n\nFever may mislead the learner, but the hemolysis clues are much more specific.\n\nNCLEX KEYS REASONING\n\nLook for the findings that ordinary fever reactions cannot explain.\n\nBack pain plus hypotension plus dark urine means hemolysis should be prioritized.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 15,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Varicella",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "medium",
+    "type": "multiple-choice",
+    "questionText": "Varicella — Prioritize Hypotheses\n\nA hospitalized adult develops fever and a diffuse pruritic rash.\n\nThe nurse observes vesicles, pustules, and crusted lesions present at the same time.\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Disseminated herpes zoster",
+      "B. Varicella infection",
+      "C. Contact dermatitis",
+      "D. Impetigo"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nVaricella produces a characteristic generalized vesicular rash in multiple stages of development.\n\nAt the same time, the nurse may observe:\n\nMacules\n\nPapules\n\nVesicles\n\nPustules\n\nCrusted lesions\n\nThis appearance is highly useful diagnostically.\n\nThe infection is also clinically important because it spreads through both airborne transmission and direct contact with vesicular fluid.\n\nRecognizing varicella early allows the nurse to initiate the correct isolation strategy and reduce exposure to vulnerable clients and staff.\n\nCORRECT OPTION\n\nB. Varicella infection\n\nCorrect.\n\nThe generalized rash with lesions in different stages of development is characteristic of varicella.\n\nINCORRECT OPTIONS\n\nA. Disseminated herpes zoster\n\nIncorrect.\n\nZoster usually begins with a dermatomal pattern associated with pain, although dissemination can occur in immunocompromised clients.\n\nC. Contact dermatitis\n\nIncorrect.\n\nContact dermatitis does not typically produce lesions in multiple developmental stages with systemic fever.\n\nD. Impetigo\n\nIncorrect.\n\nImpetigo commonly causes localized honey-colored crusted lesions rather than a diffuse multistage vesicular rash.\n\nCLOSEST DISTRACTOR\n\nA. Disseminated herpes zoster\n\nBoth are caused by varicella-zoster virus and may require similar precautions in certain settings.\n\nThe generalized primary varicella pattern is more consistent with the described rash.\n\nNCLEX KEYS REASONING\n\nIdentify the signature cue.\n\nGeneralized lesions in different stages of healing strongly suggest varicella.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 16,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Cardiac Tamponade",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Cardiac Tamponade — Prioritize Hypotheses\n\nA client with metastatic cancer and a known pericardial effusion develops worsening dyspnea.\n\nAssessment findings include:\n\nBlood pressure 84/60 mmHg\n\nHeart rate 124/min\n\nJugular venous distention\n\nMuffled heart sounds\n\nNarrowing pulse pressure\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Acute left ventricular failure",
+      "B. Cardiac tamponade",
+      "C. Hypovolemic shock",
+      "D. Tension pneumothorax"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nCardiac tamponade occurs when fluid accumulates within the pericardial space and increases pressure around the heart.\n\nAs pericardial pressure rises, the ventricles cannot fill normally during diastole.\n\nReduced ventricular filling decreases stroke volume and cardiac output.\n\nThe body responds with tachycardia, while venous blood backs up because it cannot enter the right side of the heart effectively.\n\nThe classic pattern includes:\n\nHypotension\n\nJugular venous distention\n\nMuffled heart sounds\n\nNarrowing pulse pressure and pulsus paradoxus may also occur.\n\nThis client has a known pericardial effusion, making tamponade especially plausible.\n\nCORRECT OPTION\n\nB. Cardiac tamponade\n\nCorrect.\n\nThe combination of hypotension, JVD, and muffled heart sounds strongly supports tamponade.\n\nINCORRECT OPTIONS\n\nA. Left ventricular failure\n\nIncorrect.\n\nThis would more often cause pulmonary crackles and congestion.\n\nC. Hypovolemic shock\n\nIncorrect.\n\nHypovolemia causes flat neck veins rather than JVD.\n\nD. Tension pneumothorax\n\nIncorrect.\n\nThis may cause hypotension and JVD but would usually include unilateral absent breath sounds and severe respiratory findings.\n\nCLOSEST DISTRACTOR\n\nD. Tension pneumothorax\n\nBoth can cause obstructive shock and JVD.\n\nThe muffled heart sounds and known pericardial effusion favor tamponade.\n\nNCLEX KEYS REASONING\n\nRecognize the pressure problem around the heart.\n\nJVD plus hypotension plus muffled heart sounds means cardiac tamponade.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 17,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Meningococcal Sepsis",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Meningococcal Sepsis — Prioritize Hypotheses\n\nA client admitted with suspected meningococcal meningitis suddenly deteriorates.\n\nAssessment findings include:\n\nTemperature 40.0°C\n\nHeart rate 138/min\n\nBlood pressure 76/42 mmHg\n\nConfusion\n\nRapidly spreading purpuric rash\n\nUrine output 10 mL/hr\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Progression to meningococcemia with septic shock",
+      "B. Allergic reaction to antimicrobial therapy",
+      "C. Dehydration from fever",
+      "D. Viral exanthem with hypotension"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nMeningococcal disease can rapidly progress from localized meningeal infection to bloodstream invasion.\n\nOnce Neisseria meningitidis enters the circulation, endotoxin release can trigger profound systemic inflammation.\n\nThis may cause:\n\nSevere vasodilation\n\nCapillary leak\n\nDisseminated intravascular coagulation\n\nPurpuric skin lesions\n\nShock\n\nMultiorgan dysfunction\n\nThe rapidly spreading purpuric rash is particularly concerning because it may represent vascular injury and coagulation abnormalities associated with meningococcemia.\n\nHypotension, oliguria, and confusion indicate impaired organ perfusion.\n\nThis is not simply meningitis anymore.\n\nThe client is demonstrating a systemic circulatory emergency.\n\nCORRECT OPTION\n\nA. Meningococcemia with septic shock\n\nCorrect.\n\nThis diagnosis explains the rash, shock, confusion, and renal hypoperfusion.\n\nINCORRECT OPTIONS\n\nB. Allergic reaction\n\nIncorrect.\n\nNo urticaria, bronchospasm, or angioedema is described.\n\nC. Dehydration\n\nIncorrect.\n\nDehydration alone does not explain rapidly spreading purpura.\n\nD. Viral exanthem\n\nIncorrect.\n\nThe profound hemodynamic instability makes this highly unlikely.\n\nCLOSEST DISTRACTOR\n\nC. Dehydration\n\nFever may cause volume loss, but it does not explain purpura and severe septic physiology.\n\nNCLEX KEYS REASONING\n\nThe rash matters.\n\nPurpura plus shock in meningococcal disease means invasive bloodstream infection must be prioritized.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 18,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Acute Angle Closure Glaucoma",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Angle Closure Glaucoma — Prioritize Hypotheses\n\nA client reports sudden severe right eye pain with headache and nausea.\n\nAssessment findings include:\n\nRed right eye\n\nBlurred vision\n\nHalos around lights\n\nMid-dilated poorly reactive pupil\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Acute angle closure glaucoma",
+      "B. Chronic open angle glaucoma",
+      "C. Bacterial conjunctivitis",
+      "D. Retinal detachment"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nAcute angle closure glaucoma occurs when aqueous humor drainage through the anterior chamber angle becomes suddenly obstructed.\n\nIntraocular pressure rises rapidly.\n\nThis increased pressure can compromise the optic nerve and cause permanent vision loss if not treated quickly.\n\nThe classic presentation includes:\n\nSudden severe eye pain\n\nHeadache\n\nBlurred vision\n\nHalos around lights\n\nRed eye\n\nNausea and vomiting\n\nMid-dilated poorly reactive pupil\n\nThis differs sharply from chronic open angle glaucoma, which is usually painless and progresses gradually.\n\nCORRECT OPTION\n\nA. Acute angle closure glaucoma\n\nCorrect.\n\nThe symptom cluster is highly characteristic and represents an ophthalmic emergency.\n\nINCORRECT OPTIONS\n\nB. Chronic open angle glaucoma\n\nIncorrect.\n\nThis is usually painless and develops gradually.\n\nC. Bacterial conjunctivitis\n\nIncorrect.\n\nConjunctivitis causes irritation and discharge but does not usually cause severe pain, halos, nausea, or an abnormal pupil.\n\nD. Retinal detachment\n\nIncorrect.\n\nRetinal detachment more commonly causes flashes, floaters, and a curtain-like visual defect.\n\nCLOSEST DISTRACTOR\n\nC. Bacterial conjunctivitis\n\nBoth may cause a red eye.\n\nThe severe pain and abnormal pupil distinguish angle closure glaucoma.\n\nNCLEX KEYS REASONING\n\nRed eye plus severe pain plus halos plus a mid-dilated pupil means acute angle closure glaucoma.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 19,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Necrotizing Soft Tissue Infection",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Necrotizing Soft Tissue Infection — Prioritize Hypotheses\n\nA client presents with increasing pain in the lower leg after a minor skin injury 2 days earlier.\n\nAssessment findings include:\n\nTemperature 39.3°C\n\nHeart rate 132/min\n\nBlood pressure 90/56 mmHg\n\nSevere pain far greater than expected from the visible wound\n\nRapidly increasing edema\n\nDusky skin discoloration\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Simple cellulitis",
+      "B. Necrotizing soft tissue infection with systemic toxicity",
+      "C. Deep vein thrombosis",
+      "D. Allergic contact dermatitis"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nNecrotizing soft tissue infection is a rapidly progressive infection involving fascia and deeper tissues.\n\nEarly skin findings may appear deceptively mild while extensive tissue destruction is occurring beneath the surface.\n\nOne of the most important early clues is severe pain out of proportion to the visible wound.\n\nAs the infection progresses, the client may develop:\n\nRapid swelling\n\nSkin discoloration\n\nBullae\n\nCrepitus\n\nLoss of sensation over necrotic tissue\n\nFever\n\nHypotension\n\nToxic appearance\n\nSepsis\n\nThe condition requires urgent recognition because delays in surgical debridement are associated with severe morbidity and mortality.\n\nCORRECT OPTION\n\nB. Necrotizing soft tissue infection\n\nCorrect.\n\nPain out of proportion, rapid progression, discoloration, fever, and hypotension strongly support this diagnosis.\n\nINCORRECT OPTIONS\n\nA. Cellulitis\n\nIncorrect.\n\nCellulitis usually produces localized redness, warmth, and tenderness but not extreme disproportionate pain with rapid systemic deterioration.\n\nC. Deep vein thrombosis\n\nIncorrect.\n\nDVT can cause swelling and pain but does not usually cause high fever and dusky rapidly progressive skin changes.\n\nD. Contact dermatitis\n\nIncorrect.\n\nThis causes itching and rash rather than severe pain and shock.\n\nCLOSEST DISTRACTOR\n\nA. Cellulitis\n\nBoth are soft tissue infections.\n\nThe rapid progression and pain out of proportion point toward necrotizing infection.\n\nNCLEX KEYS REASONING\n\nWhen skin findings look smaller than the pain feels, pay attention.\n\nPain out of proportion plus rapid progression plus systemic toxicity means necrotizing infection.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 20,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Acute Adrenal Crisis",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Adrenal Crisis — Prioritize Hypotheses\n\nA client with known primary adrenal insufficiency has had vomiting and diarrhea for 2 days and was unable to take prescribed glucocorticoids.\n\nAssessment findings include:\n\nBlood pressure 76/44 mmHg\n\nHeart rate 124/min\n\nSodium 124 mEq/L\n\nPotassium 6.0 mEq/L\n\nBlood glucose 54 mg/dL\n\nIncreasing weakness and confusion\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Acute adrenal crisis",
+      "B. Gastroenteritis with dehydration",
+      "C. Diabetic ketoacidosis",
+      "D. Syndrome of inappropriate antidiuretic hormone secretion"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nPrimary adrenal insufficiency causes deficiency of cortisol and often aldosterone.\n\nDuring physiologic stress, the body requires increased cortisol to maintain vascular tone, glucose availability, and an effective stress response.\n\nIf a client cannot take glucocorticoid replacement during illness, hormone deficiency can become critical.\n\nLoss of aldosterone promotes:\n\nSodium loss\n\nVolume depletion\n\nHyperkalemia\n\nLoss of cortisol contributes to:\n\nHypotension\n\nHypoglycemia\n\nWeakness\n\nAltered mental status\n\nThe combination of shock, hyponatremia, hyperkalemia, hypoglycemia, and missed glucocorticoid therapy is highly characteristic of adrenal crisis.\n\nCORRECT OPTION\n\nA. Acute adrenal crisis\n\nCorrect.\n\nThis diagnosis explains all major metabolic and hemodynamic abnormalities.\n\nINCORRECT OPTIONS\n\nB. Gastroenteritis with dehydration\n\nIncorrect.\n\nVomiting and diarrhea contribute to volume loss but do not adequately explain hyperkalemia, severe hyponatremia, and hypoglycemia in this hormonal context.\n\nC. Diabetic ketoacidosis\n\nIncorrect.\n\nThe client is hypoglycemic rather than hyperglycemic, and no ketotic pattern is described.\n\nD. SIADH\n\nIncorrect.\n\nSIADH can cause hyponatremia but does not explain hyperkalemia, severe hypotension, and hypoglycemia.\n\nCLOSEST DISTRACTOR\n\nB. Gastroenteritis with dehydration\n\nThe illness is the precipitating event, but it does not explain the full metabolic pattern.\n\nNCLEX KEYS REASONING\n\nUse the medication history.\n\nKnown adrenal insufficiency plus inability to take steroids plus shock and electrolyte abnormalities means adrenal crisis should be prioritized.\n\nThat completes Prioritize Hypotheses 11 to 20.\n\nContinuing with Prioritize Hypotheses 21 to 30. I’m keeping the same depth, with extra weight on Safety and Infection Control plus high-risk clinical deterioration.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 21,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Ventilator Associated Pneumonia",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Ventilator Associated Pneumonia — Prioritize Hypotheses\n\nA client has been mechanically ventilated for 6 days.\n\nAssessment findings include:\n\nTemperature 38.8°C\n\nHeart rate 118/min\n\nRespiratory rate 28/min on the ventilator\n\nOxygen saturation decreased from 96 percent to 89 percent\n\nNew thick yellow tracheal secretions\n\nCoarse crackles over the right lower lobe\n\nWBC 17,900/mm3\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Ventilator associated pneumonia",
+      "B. Pulmonary embolism",
+      "C. Pulmonary edema",
+      "D. Expected secretion retention from prolonged intubation"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nVentilator associated pneumonia develops in mechanically ventilated clients because the endotracheal tube bypasses normal upper airway defenses and interferes with normal clearance mechanisms.\n\nThe tube prevents complete closure of the glottis, weakens an effective cough, permits secretions to collect above the cuff, and provides a surface on which microorganisms can form biofilm.\n\nMicroaspiration of contaminated secretions into the lower respiratory tract can lead to pneumonia.\n\nThe nurse should prioritize VAP when a ventilated client develops a new infectious respiratory pattern.\n\nImportant cues include:\n\nNew fever\n\nPurulent tracheal secretions\n\nWorsening oxygenation\n\nNew or worsening pulmonary findings\n\nLeukocytosis\n\nClinical deterioration after several days of ventilation\n\nThe key is the development of a new pattern rather than the mere presence of secretions in an intubated client.\n\nCORRECT OPTION\n\nA. Ventilator associated pneumonia\n\nCorrect.\n\nThe combination of fever, new purulent secretions, focal crackles, leukocytosis, and worsening oxygenation strongly supports a lower respiratory infection.\n\nINCORRECT OPTIONS\n\nB. Pulmonary embolism\n\nIncorrect.\n\nPulmonary embolism may cause sudden hypoxemia and tachycardia but does not typically cause purulent secretions and focal infectious lung findings.\n\nC. Pulmonary edema\n\nIncorrect.\n\nPulmonary edema may cause crackles and hypoxemia but is more commonly associated with diffuse congestion and possibly pink frothy secretions rather than fever and purulent sputum.\n\nD. Expected secretion retention\n\nIncorrect.\n\nSome secretion accumulation is expected during mechanical ventilation, but fever, leukocytosis, and declining oxygenation indicate a pathologic process.\n\nCLOSEST DISTRACTOR\n\nD. Expected secretion retention.\n\nThe client is intubated, so increased secretions may seem unsurprising.\n\nThe key distinction is that the secretions are new, purulent, and accompanied by systemic infection and worsening oxygenation.\n\nNCLEX KEYS REASONING\n\nDo not normalize new deterioration simply because the client is ventilated.\n\nVentilation creates risk.\n\nIt does not make fever, purulent secretions, leukocytosis, and worsening oxygenation expected.\n\nPrioritize pneumonia.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 22,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Hyperkalemia",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Hyperkalemia — Prioritize Hypotheses\n\nA client with acute kidney injury has the following findings:\n\nPotassium 6.8 mEq/L\n\nHeart rate 54/min\n\nPeaked T waves\n\nProgressive widening of the QRS complex\n\nGeneralized weakness\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Severe hyperkalemia with impending cardiac conduction instability",
+      "B. Hypocalcemia causing neuromuscular irritability",
+      "C. Sinus bradycardia related to beta blocker therapy",
+      "D. Metabolic acidosis without immediate cardiac risk"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nHyperkalemia directly affects the electrical behavior of cardiac cells.\n\nAs extracellular potassium rises, the resting membrane potential becomes less negative.\n\nInitially this may increase excitability, but progressive elevation impairs normal depolarization and conduction.\n\nThe ECG may evolve through a dangerous sequence:\n\nPeaked T waves\n\nPR prolongation\n\nLoss of P waves\n\nQRS widening\n\nSine wave pattern\n\nVentricular fibrillation\n\nAsystole\n\nThe presence of ECG abnormalities means the potassium disorder is already affecting myocardial conduction.\n\nThis makes the situation far more dangerous than an isolated laboratory abnormality.\n\nThe nurse should therefore prioritize the hypothesis that reflects immediate electrical instability.\n\nCORRECT OPTION\n\nA. Severe hyperkalemia with impending cardiac conduction instability\n\nCorrect.\n\nThe potassium elevation and progressive ECG changes create a high risk for lethal dysrhythmia.\n\nINCORRECT OPTIONS\n\nB. Hypocalcemia\n\nIncorrect.\n\nHypocalcemia may cause tetany and QT prolongation rather than peaked T waves and QRS widening.\n\nC. Beta blocker effect\n\nIncorrect.\n\nA beta blocker may cause bradycardia, but it does not explain the characteristic hyperkalemic ECG pattern.\n\nD. Metabolic acidosis alone\n\nIncorrect.\n\nAcidosis can contribute to hyperkalemia, but the immediate danger is cardiac conduction instability.\n\nCLOSEST DISTRACTOR\n\nC. Beta blocker effect.\n\nThe bradycardia may suggest a medication effect.\n\nThe ECG morphology, however, makes hyperkalemia the stronger and more dangerous explanation.\n\nNCLEX KEYS REASONING\n\nWhen a laboratory abnormality has matching ECG changes, prioritize the electrical emergency.\n\nPotassium 6.8 plus peaked T waves plus widening QRS means severe hyperkalemia with cardiac toxicity.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 23,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Postoperative Sepsis",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Postoperative Sepsis — Prioritize Hypotheses\n\nA client is 4 days after bowel surgery.\n\nAssessment findings include:\n\nTemperature 39.1°C\n\nHeart rate 126/min\n\nBlood pressure 88/50 mmHg\n\nIncreasing diffuse abdominal pain\n\nRigid abdomen\n\nUrine output 14 mL/hr\n\nWBC 21,000/mm3\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Postoperative ileus",
+      "B. Intra-abdominal infection with peritonitis and sepsis",
+      "C. Expected postoperative inflammatory response",
+      "D. Opioid-related constipation"
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nAfter abdominal surgery, the nurse must distinguish expected postoperative findings from evidence of a major intra-abdominal complication.\n\nA postoperative ileus can cause distention, nausea, and decreased bowel sounds.\n\nHowever, it should not explain severe systemic instability.\n\nThis client has:\n\nHigh fever\n\nMarked tachycardia\n\nHypotension\n\nRigid abdomen\n\nIncreasing diffuse pain\n\nLeukocytosis\n\nOliguria\n\nThese findings suggest an intra-abdominal source of infection, such as an anastomotic leak, bowel perforation, abscess, or other contamination of the peritoneal cavity.\n\nOnce infection spreads systemically, vasodilation and capillary leak can reduce effective circulating volume and impair organ perfusion.\n\nOliguria is especially concerning because it suggests reduced renal blood flow.\n\nThe priority hypothesis is therefore peritonitis with sepsis rather than routine postoperative recovery.\n\nCORRECT OPTION\n\nB. Intra-abdominal infection with peritonitis and sepsis\n\nCorrect.\n\nThis diagnosis explains both the abdominal findings and the circulatory deterioration.\n\nINCORRECT OPTIONS\n\nA. Postoperative ileus\n\nIncorrect.\n\nIleus may cause abdominal distention and reduced bowel sounds but does not explain shock and marked systemic infection.\n\nC. Expected inflammatory response\n\nIncorrect.\n\nA high fever, severe hypotension, rigid abdomen, and oliguria are not expected postoperative findings.\n\nD. Opioid-related constipation\n\nIncorrect.\n\nConstipation cannot explain the systemic deterioration.\n\nCLOSEST DISTRACTOR\n\nA. Postoperative ileus.\n\nSome abdominal symptoms overlap.\n\nThe presence of a rigid abdomen and shock distinguishes peritonitis and sepsis.\n\nNCLEX KEYS REASONING\n\nPrioritize the hypothesis that explains the whole patient.\n\nAbdominal pain alone may be postoperative.\n\nAbdominal pain plus rigidity plus fever plus hypotension plus oliguria is not.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 24,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Fat Embolism Syndrome",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Fat Embolism Syndrome — Prioritize Hypotheses\n\nA 25-year-old client is 36 hours after surgical fixation of a femur fracture.\n\nAssessment findings include:\n\nRespiratory rate 32/min\n\nOxygen saturation 86 percent on room air\n\nHeart rate 124/min\n\nIncreasing confusion\n\nFine bilateral crackles\n\nPlatelet count 102,000/mm3\n\nA petechial rash is noted over the upper chest.\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Fat embolism syndrome",
+      "B. Pulmonary embolism from deep vein thrombosis",
+      "C. Hospital-acquired pneumonia",
+      "D. Opioid-induced respiratory depression"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nFat embolism syndrome is a systemic inflammatory complication associated most commonly with long-bone fractures and orthopedic trauma.\n\nFat droplets and inflammatory mediators enter the circulation and can affect the pulmonary, neurologic, and hematologic systems.\n\nThe syndrome often develops 24 to 72 hours after injury.\n\nThe classic clinical pattern includes:\n\nAcute respiratory distress or hypoxemia\n\nNeurologic changes\n\nPetechial rash\n\nThrombocytopenia and anemia may also occur.\n\nThis client has the timing, risk factor, and hallmark triad.\n\nThe petechial rash over the upper chest is particularly useful because it is much more suggestive of fat embolism syndrome than ordinary thromboembolic pulmonary embolism.\n\nCORRECT OPTION\n\nA. Fat embolism syndrome\n\nCorrect.\n\nThe combination of hypoxemia, confusion, petechiae, and thrombocytopenia after a femur fracture is highly characteristic.\n\nINCORRECT OPTIONS\n\nB. Pulmonary embolism\n\nIncorrect.\n\nA thrombotic pulmonary embolism can cause hypoxemia and tachycardia but does not usually cause petechiae and thrombocytopenia in this pattern.\n\nC. Pneumonia\n\nIncorrect.\n\nPneumonia may cause fever, crackles, and hypoxemia but does not explain the petechial rash and acute neurologic changes as well.\n\nD. Opioid-induced respiratory depression\n\nIncorrect.\n\nThis usually causes bradypnea rather than tachypnea.\n\nCLOSEST DISTRACTOR\n\nB. Pulmonary embolism.\n\nBoth can occur after orthopedic injury and both cause acute hypoxemia.\n\nThe petechiae and neurologic findings favor fat embolism syndrome.\n\nNCLEX KEYS REASONING\n\nUse the triad.\n\nRespiratory distress plus neurologic change plus petechiae after a long-bone fracture means fat embolism syndrome.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 25,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Necrotizing Enterocolitis",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Necrotizing Enterocolitis — Prioritize Hypotheses\n\nA premature newborn receiving enteral feedings develops increasing abdominal distention.\n\nAssessment findings include:\n\nTemperature instability\n\nLethargy\n\nFeeding intolerance\n\nBilious gastric residuals\n\nBloody stool\n\nEpisodes of apnea\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Necrotizing enterocolitis",
+      "B. Physiologic reflux of prematurity",
+      "C. Infant colic",
+      "D. Uncomplicated feeding intolerance"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nNecrotizing enterocolitis is a serious gastrointestinal disorder primarily affecting premature and medically fragile newborns.\n\nThe disease involves intestinal inflammation, ischemia, bacterial invasion, and varying degrees of bowel necrosis.\n\nEarly findings may be subtle and nonspecific.\n\nThese can include:\n\nFeeding intolerance\n\nIncreased gastric residuals\n\nAbdominal distention\n\nTemperature instability\n\nLethargy\n\nApnea\n\nAs disease progresses, bilious residuals, bloody stool, abdominal discoloration, metabolic acidosis, sepsis, and perforation may develop.\n\nThe nurse should prioritize NEC because delay in recognition can allow rapid progression to bowel necrosis, peritonitis, and systemic infection.\n\nCORRECT OPTION\n\nA. Necrotizing enterocolitis\n\nCorrect.\n\nPrematurity combined with feeding intolerance, abdominal distention, bloody stool, and systemic instability strongly supports NEC.\n\nINCORRECT OPTIONS\n\nB. Physiologic reflux\n\nIncorrect.\n\nReflux does not explain bloody stool, abdominal distention, and temperature instability.\n\nC. Infant colic\n\nIncorrect.\n\nColic occurs in otherwise healthy infants and does not cause systemic deterioration.\n\nD. Uncomplicated feeding intolerance\n\nIncorrect.\n\nThe presence of blood in the stool, apnea, and temperature instability indicates a more serious condition.\n\nCLOSEST DISTRACTOR\n\nD. Feeding intolerance.\n\nFeeding intolerance may be an early feature of NEC.\n\nThe systemic and gastrointestinal red flags mean it should not be dismissed as uncomplicated.\n\nNCLEX KEYS REASONING\n\nIn a premature infant, do not normalize feeding intolerance when it is accompanied by bloody stool and systemic instability.\n\nPrioritize NEC.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 26,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Serotonin Syndrome",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Serotonin Syndrome — Prioritize Hypotheses\n\nA client taking sertraline recently began linezolid therapy.\n\nAssessment findings include:\n\nTemperature 39.5°C\n\nHeart rate 134/min\n\nAgitation\n\nDiarrhea\n\nDiaphoresis\n\nHyperreflexia\n\nInducible ankle clonus\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Serotonin syndrome",
+      "B. Neuroleptic malignant syndrome",
+      "C. Malignant hyperthermia",
+      "D. Sepsis"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nSerotonin syndrome results from excessive serotonergic activity in the central and peripheral nervous systems.\n\nIt frequently occurs after use of multiple serotonergic medications or an interaction between drugs that increase serotonin activity.\n\nThe syndrome is characterized by three major domains:\n\nAltered mental status\n\nAutonomic hyperactivity\n\nNeuromuscular hyperactivity\n\nImportant findings include:\n\nAgitation\n\nHyperthermia\n\nDiaphoresis\n\nTachycardia\n\nDiarrhea\n\nHyperreflexia\n\nClonus\n\nClonus and hyperreflexia are particularly useful for distinguishing serotonin syndrome from neuroleptic malignant syndrome.\n\nNMS is more often associated with severe generalized rigidity and hyporeflexia rather than prominent clonus.\n\nCORRECT OPTION\n\nA. Serotonin syndrome\n\nCorrect.\n\nThe medication interaction combined with agitation, diarrhea, hyperreflexia, and clonus is highly characteristic.\n\nINCORRECT OPTIONS\n\nB. Neuroleptic malignant syndrome\n\nIncorrect.\n\nNMS is usually associated with dopamine-blocking medications and severe lead-pipe rigidity.\n\nC. Malignant hyperthermia\n\nIncorrect.\n\nThis typically occurs during or shortly after exposure to triggering anesthetic agents.\n\nD. Sepsis\n\nIncorrect.\n\nSepsis can cause fever and tachycardia but does not explain clonus and hyperreflexia.\n\nCLOSEST DISTRACTOR\n\nB. Neuroleptic malignant syndrome.\n\nBoth can cause hyperthermia and altered mental status.\n\nThe neuromuscular findings distinguish them.\n\nNCLEX KEYS REASONING\n\nHyperthermia alone is nonspecific.\n\nHyperthermia plus diarrhea plus hyperreflexia plus clonus points strongly to serotonin syndrome.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 27,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Pyelonephritis in Pregnancy",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Pyelonephritis in Pregnancy — Prioritize Hypotheses\n\nA client at 28 weeks of gestation reports dysuria and urinary frequency.\n\nAssessment findings include:\n\nTemperature 38.9°C\n\nHeart rate 118/min\n\nRight costovertebral angle tenderness\n\nNausea and vomiting\n\nUrinalysis positive for nitrites and leukocyte esterase\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Acute pyelonephritis",
+      "B. Uncomplicated cystitis",
+      "C. Physiologic urinary frequency of pregnancy",
+      "D. Nephrolithiasis without infection"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nPregnancy increases susceptibility to ascending urinary tract infection because hormonal and mechanical changes promote urinary stasis.\n\nProgesterone relaxes smooth muscle and decreases ureteral tone.\n\nThe enlarging uterus can also compress the urinary tract.\n\nThese changes make it easier for bacteria to ascend from the bladder to the kidneys.\n\nCystitis typically causes dysuria, urgency, and frequency without high fever or flank tenderness.\n\nPyelonephritis involves the upper urinary tract and commonly produces:\n\nFever\n\nFlank or costovertebral angle pain\n\nNausea and vomiting\n\nSystemic symptoms\n\nPositive urinary infection markers\n\nPyelonephritis in pregnancy is clinically important because it can progress to maternal sepsis and is associated with obstetric complications.\n\nCORRECT OPTION\n\nA. Acute pyelonephritis\n\nCorrect.\n\nThe fever, CVA tenderness, vomiting, and positive urinalysis indicate upper urinary tract infection.\n\nINCORRECT OPTIONS\n\nB. Uncomplicated cystitis\n\nIncorrect.\n\nCystitis does not typically cause high fever or CVA tenderness.\n\nC. Physiologic frequency\n\nIncorrect.\n\nNormal pregnancy can cause frequency but not fever or pyuria.\n\nD. Nephrolithiasis\n\nIncorrect.\n\nStones may cause flank pain and hematuria but do not explain the clear infectious pattern as well.\n\nCLOSEST DISTRACTOR\n\nB. Cystitis.\n\nThe client has urinary symptoms, but systemic signs show that the infection has extended beyond the bladder.\n\nNCLEX KEYS REASONING\n\nThe distinction is location.\n\nBladder infection gives lower urinary symptoms.\n\nKidney infection adds fever, flank tenderness, and systemic illness.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 28,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Disseminated Intravascular Coagulation",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Disseminated Intravascular Coagulation — Prioritize Hypotheses\n\nA client with septic shock develops bleeding from intravenous sites.\n\nLaboratory findings include:\n\nPlatelets 42,000/mm3\n\nProlonged PT and aPTT\n\nFibrinogen decreased\n\nD-dimer markedly elevated\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Disseminated intravascular coagulation",
+      "B. Immune thrombocytopenia",
+      "C. Hemophilia",
+      "D. Isolated liver dysfunction"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nDisseminated intravascular coagulation is a secondary coagulation disorder caused by widespread activation of the clotting system.\n\nIt may occur with severe sepsis, major trauma, obstetric emergencies, malignancy, and other catastrophic conditions.\n\nExcessive coagulation activation produces widespread microthrombi.\n\nThis consumes platelets and clotting factors.\n\nAs these components are depleted, the client paradoxically develops bleeding.\n\nThe characteristic laboratory pattern includes:\n\nThrombocytopenia\n\nProlonged coagulation times\n\nLow fibrinogen\n\nElevated D-dimer or fibrin degradation products\n\nThe nurse should recognize that both thrombosis and bleeding may occur simultaneously.\n\nCORRECT OPTION\n\nA. Disseminated intravascular coagulation\n\nCorrect.\n\nThe clinical context of sepsis plus consumptive coagulopathy is classic for DIC.\n\nINCORRECT OPTIONS\n\nB. Immune thrombocytopenia\n\nIncorrect.\n\nITP causes isolated platelet destruction and does not typically prolong PT and aPTT or lower fibrinogen.\n\nC. Hemophilia\n\nIncorrect.\n\nHemophilia causes a specific clotting factor deficiency and does not produce this broad consumptive pattern.\n\nD. Liver dysfunction\n\nIncorrect.\n\nLiver disease can affect coagulation but does not best explain the acute septic context with markedly elevated D-dimer and low fibrinogen.\n\nCLOSEST DISTRACTOR\n\nD. Liver dysfunction.\n\nBoth can produce abnormal coagulation studies.\n\nThe sepsis context and consumptive laboratory pattern favor DIC.\n\nNCLEX KEYS REASONING\n\nThink consumption.\n\nPlatelets low.\n\nClotting factors used up.\n\nFibrinogen low.\n\nD-dimer high.\n\nThat is DIC.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "PH",
+    "qNum": 29,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Safety and Infection Control, Toxic Megacolon From Clostridioides difficile",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Toxic Megacolon From Clostridioides difficile — Prioritize Hypotheses\n\nA client being treated for Clostridioides difficile infection develops worsening abdominal symptoms.\n\nAssessment findings include:\n\nTemperature 39.3°C\n\nHeart rate 132/min\n\nBlood pressure 88/52 mmHg\n\nMarked abdominal distention\n\nSevere diffuse tenderness\n\nBowel sounds nearly absent\n\nWBC 28,000/mm3\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Toxic megacolon with systemic deterioration",
+      "B. Expected response to antimicrobial therapy",
+      "C. Uncomplicated ileus from reduced activity",
+      "D. Resolving C. difficile colitis"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nToxic megacolon is a life-threatening complication of severe colonic inflammation.\n\nIn C. difficile infection, extensive inflammation can impair colonic motility and cause severe dilation.\n\nAs the colon becomes increasingly distended, the risk of ischemia, perforation, peritonitis, and sepsis rises.\n\nThe nurse should become especially concerned when diarrhea is replaced or accompanied by:\n\nMarked abdominal distention\n\nSevere tenderness\n\nReduced or absent bowel sounds\n\nHigh fever\n\nMarked leukocytosis\n\nHypotension\n\nSystemic toxicity\n\nA decrease in stool output in this context does not necessarily indicate improvement.\n\nIt may reflect loss of colonic motility.\n\nCORRECT OPTION\n\nA. Toxic megacolon with systemic deterioration\n\nCorrect.\n\nThe abdominal distention, nearly absent bowel sounds, severe systemic inflammation, and hypotension are highly concerning.\n\nINCORRECT OPTIONS\n\nB. Expected response to therapy\n\nIncorrect.\n\nHypotension and increasing abdominal distention are not expected signs of recovery.\n\nC. Uncomplicated ileus\n\nIncorrect.\n\nAn ileus may reduce bowel sounds, but it does not adequately explain the severe inflammatory and hemodynamic findings.\n\nD. Resolving colitis\n\nIncorrect.\n\nThe client is clearly deteriorating rather than improving.\n\nCLOSEST DISTRACTOR\n\nC. Uncomplicated ileus.\n\nThe bowel sounds and distention overlap.\n\nSystemic toxicity and severe colitis make toxic megacolon much more likely.\n\nNCLEX KEYS REASONING\n\nDo not interpret fewer bowel sounds or less stool as improvement automatically.\n\nIn severe colitis, distention plus systemic toxicity can mean toxic megacolon.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "PH",
+    "qNum": 30,
+    "cjStep": "Prioritize Hypotheses",
+    "topic": "Adult Health, Increased Intracranial Pressure",
+    "clientNeed": "Prioritize Hypotheses",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Increased Intracranial Pressure — Prioritize Hypotheses\n\nA client with traumatic brain injury becomes increasingly difficult to arouse.\n\nAssessment findings include:\n\nBlood pressure 178/66 mmHg\n\nHeart rate 46/min\n\nRespiratory rate 10/min and irregular\n\nRight pupil 6 mm and sluggish\n\nLeft pupil 3 mm and reactive\n\nWhich hypothesis should the nurse prioritize?",
+    "options": [
+      "A. Increasing intracranial pressure with possible brain herniation",
+      "B. Hypovolemic shock",
+      "C. Opioid toxicity",
+      "D. Neurogenic shock"
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nThe skull is a fixed space containing brain tissue, blood, and cerebrospinal fluid.\n\nWhen the volume of one component increases and compensatory mechanisms are exhausted, intracranial pressure rises.\n\nAs pressure increases, cerebral perfusion falls.\n\nThe body may respond with a Cushing response:\n\nIncreasing systolic blood pressure\n\nWidening pulse pressure\n\nBradycardia\n\nIrregular respirations\n\nThese are late and ominous findings.\n\nA new unilateral dilated or sluggish pupil suggests compression of cranial nerve III and may indicate shifting of brain tissue or impending herniation.\n\nThis combination represents severe neurologic deterioration.\n\nCORRECT OPTION\n\nA. Increasing intracranial pressure with possible brain herniation\n\nCorrect.\n\nThe Cushing pattern plus unilateral pupillary abnormality strongly supports dangerously elevated intracranial pressure.\n\nINCORRECT OPTIONS\n\nB. Hypovolemic shock\n\nIncorrect.\n\nHypovolemia causes hypotension and tachycardia, not severe hypertension with bradycardia.\n\nC. Opioid toxicity\n\nIncorrect.\n\nOpioids can cause respiratory depression and altered consciousness but usually cause bilateral pinpoint pupils rather than unilateral dilation.\n\nD. Neurogenic shock\n\nIncorrect.\n\nNeurogenic shock usually causes hypotension with relative bradycardia.\n\nCLOSEST DISTRACTOR\n\nC. Opioid toxicity.\n\nDecreased consciousness and slow respirations overlap.\n\nThe blood pressure pattern and unilateral pupil abnormality point toward increased intracranial pressure.\n\nNCLEX KEYS REASONING\n\nCluster the cues.\n\nWide pulse pressure plus bradycardia plus irregular respirations equals Cushing response.\n\nAdd a new unilateral dilated pupil and herniation becomes a major concern.\n\nThat completes the 30-question Prioritize Hypotheses target. The next deficient category is Take Actions, so the next batch can begin Take Actions 1 to 10, again with strong Safety and Infection Control coverage.",
+    "clientNeedLine": "Physiological Integrity"
+  }
+]

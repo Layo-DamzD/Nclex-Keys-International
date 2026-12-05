@@ -223,7 +223,7 @@ function normalizeStatus(psStatus) {
  *
  * @returns {Promise<{paymentLink: string, reference: string}>}
  */
-async function initPayment({ reference, amount, currency, email, customerName, packageLabel, bucketLabel }) {
+async function initPayment({ reference, amount, currency, email, customerName, packageLabel, bucketLabel, redirectPath }) {
   // Convert to NGN — Paystack only supports NGN for this merchant.
   // Exchange rate is fetched LIVE from open.er-api.com (cached 1 hour)
   // so the NGN amount auto-adjusts as the dollar rate changes daily.
@@ -250,7 +250,7 @@ async function initPayment({ reference, amount, currency, email, customerName, p
           { display_name: 'Exchange Rate', variable_name: 'rate', value: `${rate} NGN per ${origCurrency}` }
         ]
       },
-      callback_url: `${getFrontendUrl()}/signup/verify?ref=${encodeURIComponent(reference)}`
+      callback_url: `${getFrontendUrl()}${redirectPath || '/signup/verify'}?ref=${encodeURIComponent(reference)}`
     }
   });
 

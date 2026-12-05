@@ -10,7 +10,7 @@ const AdminRoute = ({ children }) => {
   useEffect(() => {
     const verifyAdmin = async () => {
       if (!token) {
-        setRedirectTo('/admin/login');
+        setRedirectTo('/portal/login');
         setStatus('done');
         return;
       }
@@ -24,16 +24,16 @@ const AdminRoute = ({ children }) => {
         sessionStorage.setItem('adminUser', JSON.stringify(user));
 
         if (user.role !== 'admin' && user.role !== 'superadmin') {
-          setRedirectTo('/admin/login');
+          setRedirectTo('/portal/login');
         } else if (user.role === 'admin' && !user.approved) {
-          setRedirectTo('/admin/login');
+          setRedirectTo('/portal/login');
         } else {
           setRedirectTo(null);
         }
       } catch {
         sessionStorage.removeItem('adminToken');
         sessionStorage.removeItem('adminUser');
-        setRedirectTo('/admin/login');
+        setRedirectTo('/portal/login');
       } finally {
         setStatus('done');
       }

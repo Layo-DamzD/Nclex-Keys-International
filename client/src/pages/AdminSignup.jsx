@@ -50,14 +50,14 @@ const AdminSignup = () => {
 
       if (role === 'superadmin') {
         setSuccess('Super Admin account created! You can now login.');
-        setTimeout(() => navigate('/admin/login'), 3000);
+        setTimeout(() => navigate('/portal/login'), 3000);
       } else {
         setSuccess(
           accessCodeSent
             ? 'Access code has been sent to your email. Your account is pending approval by the super-admin.'
             : 'Account created and pending approval. Access code email was not delivered, contact super-admin.'
         );
-        setTimeout(() => navigate('/admin/login'), 5000);
+        setTimeout(() => navigate('/portal/login'), 5000);
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed');
@@ -186,7 +186,7 @@ const AdminSignup = () => {
             </form>
 
             <div className="login-link">
-              Already have an admin account? <Link to="/admin/login">Login here</Link>
+              Already have an admin account? <Link to="/portal/login">Login here</Link>
             </div>
             <div className="back-home">
               <Link to="/">

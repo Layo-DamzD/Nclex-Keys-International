@@ -223,7 +223,7 @@ exports.health = async (req, res) => {
       ? 'All required env vars are set. You can test a signup payment now.'
       : 'Some env vars are missing or still placeholders. Fix them on Render dashboard → Environment, then redeploy.',
     checks,
-    build: 'task33-country-email',
+    build: 'task34-portal-renewal',
     serverTime: new Date().toISOString()
   });
 };
@@ -315,10 +315,10 @@ function normalizeMethod(requested) {
  *
  * @returns {Promise<{paymentLinkResult: Object, method: string, fellBack: boolean}>}
  */
-async function initGatewayWithFallback({ method, payment, txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions }) {
+async function initGatewayWithFallback({ method, payment, txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions, redirectPath }) {
   if (method !== 'paystack') {
     const paymentLinkResult = await flutterwaveService.initPayment({
-      txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions
+      txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions, redirectPath
     });
     payment.flutterwavePaymentLink = paymentLinkResult.paymentLink;
     return { paymentLinkResult, method, fellBack: false };
@@ -326,7 +326,7 @@ async function initGatewayWithFallback({ method, payment, txRef, amount, currenc
 
   try {
     const paymentLinkResult = await paystackService.initPayment({
-      reference: txRef, amount, currency, email, customerName, packageLabel, bucketLabel
+      reference: txRef, amount, currency, email, customerName, packageLabel, bucketLabel, redirectPath
     });
     payment.paystackAuthUrl = paymentLinkResult.paymentLink;
     return { paymentLinkResult, method, fellBack: false };
@@ -339,7 +339,7 @@ async function initGatewayWithFallback({ method, payment, txRef, amount, currenc
     });
 
     const paymentLinkResult = await flutterwaveService.initPayment({
-      txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions
+      txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions, redirectPath
     });
     payment.method = 'flutterwave'; // align record + webhook routing with the gateway actually used
     payment.flutterwavePaymentLink = paymentLinkResult.paymentLink;
@@ -613,7 +613,10 @@ exports.initRenewalPayment = async (req, res) => {
         customerName: student.name,
         packageLabel: PACKAGES[pkg].label,
         bucketLabel: BUCKETS[bucket].label,
-        paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account'
+        paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account',
+        // Renewals get their own post-payment confirmation page (signup payments
+        // use /signup/verify, which runs the OTP account-creation flow).
+        redirectPath: '/renew/verify'
       }));
     } catch (gwErr) {
       payment.status = 'failed';
@@ -740,7 +743,10 @@ exports.initPayment = async (req, res) => {
         customerName: name,
         packageLabel: PACKAGES[pkg].label,
         bucketLabel: BUCKETS[bucket].label,
-        paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account'
+        paymentOptions: bucket === 'nigeria' ? 'card,banktransfer,ussd' : 'card,banktransfer,account',
+        // Renewals get their own post-payment confirmation page (signup payments
+        // use /signup/verify, which runs the OTP account-creation flow).
+        redirectPath: '/renew/verify'
       }));
     } catch (gwErr) {
       payment.status = 'failed';

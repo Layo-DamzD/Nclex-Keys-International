@@ -242,6 +242,19 @@ const StudentRenewal = () => {
             </button>
           </form>
 
+          {/* Payment help — students whose card gets declined or who see an
+              unexpected currency need an escape hatch (same WhatsApp line the
+              signup page uses for access codes). */}
+          <div className="text-center mt-3 small">
+            <a
+              href={`https://wa.me/2347037367480?text=${encodeURIComponent('Hello NCLEX KEYS, I need help renewing my subscription.')}`}
+              target="_blank" rel="noreferrer" className="lamp-login-link-accent"
+            >
+              <i className="fab fa-whatsapp me-1"></i>
+              Card declined or price looks wrong? Message us on WhatsApp (+234 703 736 7480)
+            </a>
+          </div>
+
           <div className="lamp-login-footer-links">
             <div className="text-center mt-3">
               <Link to="/login" className="lamp-login-link-accent">

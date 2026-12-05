@@ -306,7 +306,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
 
   const handleEditCaseStudy = (caseStudyId) => {
     // Navigate with URL parameter for proper routing
-    navigate(`/admin/dashboard?section=case-studies/edit/${caseStudyId}`);
+    navigate(`/portal/dashboard?section=case-studies/edit/${caseStudyId}`);
     setShowList(false);
   };
 
@@ -331,7 +331,7 @@ const CaseStudyBuilder = ({ editId: propEditId }) => {
     setSectionVersionView({ index: -1, versionKey: null });
     setError('');
     // Navigate to clean URL (no edit ID) so useEffect doesn't reload previous
-    navigate('/admin/dashboard?section=case-studies/new');
+    navigate('/portal/dashboard?section=case-studies/new');
     setShowList(false);
   };
 

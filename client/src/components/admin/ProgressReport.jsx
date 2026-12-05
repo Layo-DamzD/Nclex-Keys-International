@@ -259,7 +259,7 @@ return (
                           <button
                             type="button"
                             className="btn btn-sm btn-outline-primary"
-                            onClick={() => navigate(`/admin/test-results/${test._id}/review`)}
+                            onClick={() => navigate(`/portal/test-results/${test._id}/review`)}
                           >
                             Review Full Test
                           </button>

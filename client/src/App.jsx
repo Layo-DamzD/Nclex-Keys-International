@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider, Outlet, Navigate } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { UserProvider } from './context/UserContext';
 import useKeepAlive from './hooks/useKeepAlive';
 import Home from './pages/Home';
@@ -30,6 +30,7 @@ import AdminLogin from './pages/AdminLogin';
 import AdminSignup from './pages/AdminSignup';
 import AdminTestReviewPage from './pages/AdminTestReviewPage';
 import StudentRenewal from './pages/StudentRenewal';
+import RenewalVerify from './pages/RenewalVerify';
 import { AppThemeProvider } from './context/AppThemeContext';
 import PwaInstallPrompt from './components/PwaInstallPrompt';
 import CookieConsentBanner from './components/CookieConsentBanner';
@@ -169,6 +170,14 @@ function MaintenancePage() {
 }
 
 // Root layout with theme providers and global components
+// Legacy admin URLs (/NCLEXkeys, /admin/*) → the same page under /portal,
+// so old bookmarks, email links and sidebar muscle memory keep working.
+function LegacyAdminRedirect() {
+  const location = useLocation();
+  const rest = location.pathname.replace(/^\/(NCLEXkeys|admin)/i, '');
+  return <Navigate to={`/portal${rest}${location.search}`} replace />;
+}
+
 function AppLayout() {
   // Ping the backend every 10 minutes to prevent Render free-tier sleep.
   // Fires on mount + every 10 min + when tab becomes visible again.
@@ -216,6 +225,7 @@ const router = createBrowserRouter([
       { path: '/test-your-knowledge', element: <PublicKnowledgeTest /> },
       { path: '/login', element: <StudentLogin /> },
       { path: '/renew', element: <StudentRenewal /> },
+      { path: '/renew/verify', element: <RenewalVerify /> },
       { path: '/signup', element: <StudentSignup /> },
       { path: '/signup/verify', element: <SignupVerify /> },
       { path: '/forgot-password', element: <ForgotPassword /> },
@@ -249,27 +259,29 @@ const router = createBrowserRouter([
       )},
 
       // Admin Routes - Secret Gateway
-      { path: '/NCLEXkeys', element: <AdminSecret /> },
-      { path: '/admin/login', element: <AdminLogin /> },
-      { path: '/admin/signup', element: <AdminSignup /> },
-      { path: '/admin/forgot-password', element: <AdminForgotPassword /> },
-      { path: '/admin/forgot-access-code', element: <AdminForgotAccessCode /> },
-      { path: '/admin/reset-password/:token', element: <AdminResetPassword /> },
-      { path: '/admin/dashboard', element: (
+      { path: '/portal', element: <AdminSecret /> },
+      { path: '/NCLEXkeys', element: <LegacyAdminRedirect /> }, // legacy bookmark
+      { path: '/portal/login', element: <AdminLogin /> },
+      { path: '/portal/signup', element: <AdminSignup /> },
+      { path: '/portal/forgot-password', element: <AdminForgotPassword /> },
+      { path: '/portal/forgot-access-code', element: <AdminForgotAccessCode /> },
+      { path: '/portal/reset-password/:token', element: <AdminResetPassword /> },
+      { path: '/portal/dashboard', element: (
         <AdminRoute>
           <AdminDashboard />
         </AdminRoute>
       )},
-      { path: '/admin/test-results/:resultId/review', element: (
+      { path: '/portal/test-results/:resultId/review', element: (
         <AdminRoute>
           <AdminTestReviewPage />
         </AdminRoute>
       )},
-      { path: '/admin/review/:resultId', element: (
+      { path: '/portal/review/:resultId', element: (
         <AdminRoute>
           <AdminTestReviewPage />
         </AdminRoute>
       )},
+      { path: '/admin/*', element: <LegacyAdminRedirect /> }, // legacy bookmarks
 
       // Catch-all 404
       { path: '*', element: <Navigate to="/" replace /> },

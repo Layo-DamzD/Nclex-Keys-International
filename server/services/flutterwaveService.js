@@ -53,7 +53,7 @@ function getFrontendUrl() {
  *
  * @returns {Promise<{paymentLink: string, txRef: string}>}
  */
-async function initPayment({ txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions }) {
+async function initPayment({ txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions, redirectPath }) {
   const payload = {
     tx_ref: txRef,
     amount: String(amount),
@@ -71,7 +71,7 @@ async function initPayment({ txRef, amount, currency, email, customerName, packa
     // declined on NG-registered Flutterwave accounts, so card-only is too
     // restrictive there).
     payment_options: paymentOptions || 'card,banktransfer,account',
-    redirect_url: `${getFrontendUrl()}/signup/verify?ref=${encodeURIComponent(txRef)}`,
+    redirect_url: `${getFrontendUrl()}${redirectPath || '/signup/verify'}?ref=${encodeURIComponent(txRef)}`,
     customizations: {
       title: 'NCLEX KEYS International',
       description: `${packageLabel} — ${bucketLabel} tier`,

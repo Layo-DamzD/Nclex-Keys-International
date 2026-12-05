@@ -2757,6 +2757,17 @@ const approveAdmin = async (req, res) => {
     admin.approved = true;
     await admin.save();
 
+    // Audit trail — approvals must be attributable to the superadmin who
+    // clicked them (same as the authController copy of this endpoint).
+    await SystemLog.create({
+      user: req.user?._id,
+      action: 'admin_approved',
+      details: `${req.user?.email || 'unknown'} (role: ${req.user?.role || 'unknown'}) approved admin account ${admin.email} (${admin.name || 'unnamed'})`,
+      ip: req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '',
+      userAgent: String(req.headers['user-agent'] || '').slice(0, 200),
+      level: 'info'
+    }).catch(() => {}); // logging must never block the approval
+
     res.json({ message: 'Admin approved successfully' });
   } catch (error) {
     console.error(error);

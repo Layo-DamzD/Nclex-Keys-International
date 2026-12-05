@@ -31,6 +31,33 @@ import './AdminDashboard.css';
 
 const MOBILE_BREAKPOINT = 992;
 
+// Section-aware page header. The static "Welcome to ..." hero rendered on
+// EVERY section, so e.g. clicking Edit on a question landed on a page that
+// still said "Welcome to ... Admin" with the form below the fold — admins
+// read that as "Edit dumped me back at the just-logged-in screen". The
+// overview keeps the welcome title; every other section shows its own name.
+const SECTION_HEADERS = {
+  questions: 'Manage Questions',
+  upload: 'Upload / Edit Questions',
+  'draft-questions': 'Draft Questions',
+  'case-studies': 'Case Studies',
+  'create-test': 'Create Test',
+  'landing-page': 'Landing Page Studio',
+  analytics: 'Usage Analytics',
+  'category-stats': 'Category Statistics',
+  'all-students': 'All Students',
+  'progress-report': 'Progress Reports',
+  'content-management': 'Content Management',
+  'exam-support': 'Exam Support Chat',
+  'admin-approval': 'Admin Approvals',
+  'face-verification': 'Face Verification',
+  'face-verify-logcat': 'Face Verify Logcat',
+  'flagged-questions': 'Flagged Questions',
+  'reviewed-questions': 'Reviewed Questions',
+  logs: 'System Logs',
+  'student-feedback': 'Student Feedback'
+};
+
 const AdminDashboard = () => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -280,7 +307,11 @@ const AdminDashboard = () => {
         <div className="header">
           <div>
             <h1>
-              Welcome to <span>NCLEX KEYS International Institute</span> Admin
+              {SECTION_HEADERS[activeSection] ? (
+                SECTION_HEADERS[activeSection]
+              ) : (
+                <>Welcome to <span>NCLEX KEYS International Institute</span> Admin</>
+              )}
             </h1>
             <p style={{ color: '#64748b', marginTop: '8px' }}>
               {userRole === 'superadmin' ? 'Super Admin' : 'Admin'} Dashboard

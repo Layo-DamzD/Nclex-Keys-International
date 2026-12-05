@@ -195,12 +195,6 @@ const StudentSignup = () => {
 
   const password = watch('password');
   const email = watch('email');
-  const accessHelpNumber = '+2347037367480';
-  const accessHelpWaLink = `https://wa.me/${accessHelpNumber.replace(/\D/g, '')}?text=${encodeURIComponent(
-    'Hello, I need my student signup access code for NCLEX KEYS International Institute.'
-  )}`;
-  // Only show WhatsApp help for actual "wrong access code" errors, not generic messages
-  const showAccessHelp = /Message.*WhatsApp.*access code/i.test(signupError) || /Message.*WhatsApp.*access code/i.test(otpError);
 
   useEffect(() => {
     document.body.classList.add('signup-love-rain-active');
@@ -676,13 +670,7 @@ const StudentSignup = () => {
               <>
                 {signupError && (
                   <div className="alert alert-danger">
-                    {showAccessHelp ? (
-                      <a href={accessHelpWaLink} target="_blank" rel="noreferrer">
-                        Message {accessHelpNumber} on WhatsApp to get your access code
-                      </a>
-                    ) : (
-                      <div>{signupError}</div>
-                    )}
+                    <div>{signupError}</div>
                   </div>
                 )}
 
@@ -843,13 +831,7 @@ const StudentSignup = () => {
               <>
                 {otpError && (
                   <div className="alert alert-danger">
-                    {showAccessHelp ? (
-                      <a href={accessHelpWaLink} target="_blank" rel="noreferrer">
-                        Message {accessHelpNumber} on WhatsApp to get your access code
-                      </a>
-                    ) : (
-                      <div>{otpError}</div>
-                    )}
+                    <div>{otpError}</div>
                   </div>
                 )}
 

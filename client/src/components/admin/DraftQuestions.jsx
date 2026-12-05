@@ -136,7 +136,7 @@ const DraftQuestions = () => {
       const response = await axios.get(`/api/admin/questions/${question._id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      navigate('/admin/dashboard?section=upload', {
+      navigate('/portal/dashboard?section=upload', {
         state: { question: response.data }
       });
     } catch (error) {
@@ -428,7 +428,7 @@ const DraftQuestions = () => {
         <h2>Draft Questions</h2>
         <button
           className="btn btn-primary"
-          onClick={() => navigate('/admin/dashboard?section=upload')}
+          onClick={() => navigate('/portal/dashboard?section=upload')}
         >
           <i className="fas fa-plus me-2"></i>
           Create New Question
@@ -442,7 +442,7 @@ const DraftQuestions = () => {
           <i className="fas fa-save" style={{ fontSize: '48px', color: '#94a3b8', marginBottom: '16px' }}></i>
           <h4 style={{ color: '#64748b' }}>No Draft Questions</h4>
           <p style={{ color: '#94a3b8', marginBottom: '20px' }}>Save questions as drafts to complete them later.</p>
-          <button className="btn btn-primary" onClick={() => navigate('/admin/dashboard?section=upload')}>
+          <button className="btn btn-primary" onClick={() => navigate('/portal/dashboard?section=upload')}>
             <i className="fas fa-plus me-2"></i>
             Create New Question
           </button>

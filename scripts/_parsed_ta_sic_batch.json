@@ -1,0 +1,802 @@
+[
+  {
+    "series": "TA",
+    "qNum": 1,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Suspected Pulmonary Tuberculosis",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Suspected Pulmonary Tuberculosis — Take Actions\n\nA client arrives at the emergency department with a 3-week history of cough, night sweats, weight loss, and intermittent hemoptysis. A chest radiograph shows an upper lobe cavitary lesion.\n\nThe client is currently sitting in a semiprivate waiting area without a mask.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Obtain a sputum specimen for acid-fast bacillus testing.",
+      "B. Place a surgical mask on the client and move the client to an airborne infection isolation room.",
+      "C. Notify the infection prevention department before relocating the client.",
+      "D. Begin contact precautions until tuberculosis testing is completed."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nTake Actions questions require the nurse to identify the intervention that should be implemented first after a priority problem has already been recognized.\n\nPulmonary tuberculosis is transmitted through airborne droplet nuclei that can remain suspended in the air and be inhaled by others.\n\nThe client's prolonged cough, weight loss, night sweats, hemoptysis, and upper lobe cavitary lesion create a strong suspicion for active pulmonary tuberculosis.\n\nThe immediate safety problem is not simply confirming the diagnosis. It is preventing further exposure to other clients, visitors, and staff.\n\nThe nurse should immediately control the source by placing a surgical mask on the client and moving the client to an airborne infection isolation room.\n\nA negative-pressure room helps contain contaminated air so it does not flow into surrounding areas.\n\nDiagnostic testing and reporting remain important, but they occur after immediate transmission control has begun.\n\nCORRECT OPTION\n\nB. Place a surgical mask on the client and move the client to an airborne infection isolation room.\n\nCorrect.\n\nThis action immediately reduces exposure risk.\n\nMasking the client decreases dispersal of infectious respiratory particles, while airborne isolation provides the appropriate environmental control.\n\nINCORRECT OPTIONS\n\nA. Obtain a sputum specimen first.\n\nIncorrect.\n\nDiagnostic confirmation is important, but obtaining the specimen should not delay airborne isolation.\n\nC. Notify infection prevention first.\n\nIncorrect.\n\nNotification is necessary, but it should not occur before immediate isolation of a potentially infectious client.\n\nD. Begin contact precautions.\n\nIncorrect.\n\nTuberculosis requires airborne precautions, not contact precautions.\n\nCLOSEST DISTRACTOR\n\nA. Obtain the sputum specimen.\n\nThis may seem appropriate because confirmation is needed.\n\nHowever, source control and isolation come before diagnostic sampling when transmission risk is immediate.\n\nNCLEX KEYS REASONING\n\nAsk:\n\nWhat action reduces harm right now?\n\nThe client is exposing others.\n\nTherefore:\n\nMask the client.\n\nIsolate using airborne precautions.\n\nThen proceed with diagnostic testing and reporting.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 2,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Acute Hemolytic Transfusion Reaction",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Hemolytic Transfusion Reaction — Take Actions\n\nA client receiving packed red blood cells develops chills, severe lower back pain, hypotension, and dark urine 15 minutes after the transfusion begins.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Slow the transfusion and reassess the client in 5 minutes.",
+      "B. Stop the transfusion immediately.",
+      "C. Obtain a urine specimen for hemoglobin testing.",
+      "D. Notify the blood bank before stopping the transfusion."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nAn acute hemolytic transfusion reaction can occur when transfused red blood cells are incompatible with the recipient.\n\nImmune-mediated destruction of transfused red blood cells can trigger hemolysis, complement activation, hypotension, acute kidney injury, disseminated intravascular coagulation, and shock.\n\nThe most important immediate action is to stop further exposure to the incompatible blood product.\n\nEvery additional milliliter of incompatible blood may worsen the reaction.\n\nThe nurse should therefore stop the transfusion first.\n\nAfter the transfusion is stopped, the nurse maintains intravenous access with normal saline using new tubing, assesses the client, notifies the provider and blood bank, and follows the transfusion reaction protocol.\n\nCORRECT OPTION\n\nB. Stop the transfusion immediately.\n\nCorrect.\n\nThis removes the source of the ongoing immune reaction.\n\nINCORRECT OPTIONS\n\nA. Slow the transfusion.\n\nIncorrect.\n\nA suspected severe transfusion reaction requires complete cessation, not a reduced infusion rate.\n\nC. Obtain a urine specimen.\n\nIncorrect.\n\nUrine testing may be part of the evaluation, but it cannot precede stopping the transfusion.\n\nD. Notify the blood bank first.\n\nIncorrect.\n\nThe blood bank must be notified, but the immediate action is to stop the transfusion.\n\nCLOSEST DISTRACTOR\n\nD. Notify the blood bank.\n\nThis is an important step, but it does not stop ongoing exposure.\n\nNCLEX KEYS REASONING\n\nWhen the treatment itself is causing the emergency:\n\nStop the source first.\n\nThen stabilize, notify, investigate, and document.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 3,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Clostridioides difficile",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Clostridioides difficile — Take Actions\n\nA client with confirmed Clostridioides difficile infection has just had a large episode of watery diarrhea. The nurse removes the soiled gloves after providing perineal care.\n\nWhich action should the nurse take next?",
+    "options": [
+      "A. Perform hand hygiene with alcohol-based hand rub.",
+      "B. Wash hands thoroughly with soap and water.",
+      "C. Apply a second pair of gloves before leaving the room.",
+      "D. Use chlorhexidine solution on the hands."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nClostridioides difficile forms spores that can persist on hands and environmental surfaces.\n\nThese spores are highly resistant to many routine disinfecting methods.\n\nAlcohol-based hand rub is highly effective against many common pathogens, but it does not reliably remove or kill C. difficile spores.\n\nMechanical washing with soap and water physically removes spores from the hands.\n\nThis is especially important after direct contact with stool or contaminated environmental surfaces.\n\nThe nurse should understand that hand hygiene method depends on the organism and exposure.\n\nStandard infection-control habits must sometimes be modified for spore-forming pathogens.\n\nCORRECT OPTION\n\nB. Wash hands thoroughly with soap and water.\n\nCorrect.\n\nThis provides mechanical removal of spores after stool exposure.\n\nINCORRECT OPTIONS\n\nA. Alcohol-based hand rub.\n\nIncorrect.\n\nAlcohol-based products are not the preferred method after direct contamination with C. difficile spores.\n\nC. Apply another pair of gloves.\n\nIncorrect.\n\nGloves do not replace hand hygiene.\n\nD. Use chlorhexidine solution.\n\nIncorrect.\n\nRoutine chlorhexidine application is not the preferred strategy for C. difficile spore removal.\n\nCLOSEST DISTRACTOR\n\nA. Alcohol-based hand rub.\n\nThis is normally a first-line hand hygiene method, making it tempting.\n\nThe important exception is spore-forming C. difficile.\n\nNCLEX KEYS REASONING\n\nMatch the hygiene method to the pathogen.\n\nC. difficile forms spores.\n\nSpores require physical removal.\n\nTherefore:\n\nSoap and water.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 4,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Severe Hypoglycemia",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Severe Hypoglycemia — Take Actions\n\nA client with diabetes becomes diaphoretic and confused. The blood glucose is 42 mg/dL.\n\nThe client is awake but cannot swallow safely.\n\nThe client has patent intravenous access.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Administer oral glucose gel.",
+      "B. Administer prescribed intravenous dextrose.",
+      "C. Give a high-carbohydrate snack.",
+      "D. Recheck the blood glucose in 15 minutes before treating."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nSevere hypoglycemia deprives the brain of an essential energy source.\n\nNeuroglycopenia can cause:\n\nConfusion\n\nBehavioral changes\n\nWeakness\n\nSeizures\n\nLoss of consciousness\n\nPermanent neurologic injury\n\nDeath\n\nTreatment depends on both the glucose level and the client's ability to safely receive carbohydrates.\n\nThis client cannot swallow safely, so oral treatment creates an aspiration risk.\n\nBecause intravenous access is already available, IV dextrose is the fastest and safest route for immediate glucose replacement.\n\nTreatment should not be delayed for repeat testing when the client is symptomatic and the glucose level is clearly low.\n\nCORRECT OPTION\n\nB. Administer prescribed intravenous dextrose.\n\nCorrect.\n\nThis rapidly increases circulating glucose without requiring swallowing.\n\nINCORRECT OPTIONS\n\nA. Oral glucose gel.\n\nIncorrect.\n\nThe client cannot swallow safely and is at risk for aspiration.\n\nC. Give a snack.\n\nIncorrect.\n\nOral intake is unsafe.\n\nD. Recheck before treating.\n\nIncorrect.\n\nThe client already has confirmed symptomatic hypoglycemia.\n\nTreatment should begin immediately.\n\nCLOSEST DISTRACTOR\n\nA. Oral glucose gel.\n\nGlucose gel is often used for hypoglycemia, but only when the client can safely receive oral therapy.\n\nNCLEX KEYS REASONING\n\nTreat the glucose problem using the safest route.\n\nLow glucose plus unsafe swallowing plus IV access means IV dextrose should be given first.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 5,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Meningococcal Meningitis",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Meningococcal Meningitis — Take Actions\n\nA client arrives with high fever, severe headache, neck stiffness, photophobia, and a petechial rash. Meningococcal meningitis is suspected.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Place the client on droplet precautions.",
+      "B. Obtain consent for lumbar puncture.",
+      "C. Notify household contacts about prophylaxis.",
+      "D. Administer prescribed antipyretic medication."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nMeningococcal disease can spread rapidly through respiratory droplets and close contact with respiratory secretions.\n\nThe nurse must protect other clients, visitors, and staff as soon as the disease is suspected.\n\nIsolation should not wait for cerebrospinal fluid confirmation.\n\nDroplet precautions reduce transmission while diagnostic testing and treatment proceed.\n\nThe client's petechial rash also raises concern for invasive meningococcal disease, which can progress rapidly to septic shock and disseminated intravascular coagulation.\n\nThe immediate action is therefore both a patient-safety and public-health intervention.\n\nCORRECT OPTION\n\nA. Place the client on droplet precautions.\n\nCorrect.\n\nThis immediately reduces transmission risk.\n\nINCORRECT OPTIONS\n\nB. Obtain consent for lumbar puncture.\n\nIncorrect.\n\nDiagnostic testing is important but should not precede immediate isolation.\n\nC. Notify household contacts.\n\nIncorrect.\n\nContact prophylaxis may be necessary, but the client should first be placed on appropriate precautions.\n\nD. Administer an antipyretic.\n\nIncorrect.\n\nFever control does not address transmission risk or the life-threatening infection.\n\nCLOSEST DISTRACTOR\n\nB. Prepare for lumbar puncture.\n\nConfirmation is important, but infection-control precautions begin on suspicion.\n\nNCLEX KEYS REASONING\n\nWhen an infectious disease is both dangerous and transmissible:\n\nContain first.\n\nThen diagnose and treat.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 6,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Tension Pneumothorax",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Tension Pneumothorax — Take Actions\n\nA client with chest trauma suddenly develops severe respiratory distress.\n\nAssessment findings include:\n\nRespiratory rate 36/min\n\nOxygen saturation 82 percent\n\nBlood pressure 78/44 mmHg\n\nAbsent breath sounds on the right\n\nDistended neck veins\n\nTrachea deviated to the left\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Prepare the client for immediate emergency decompression.",
+      "B. Obtain a portable chest radiograph.",
+      "C. Encourage deep breathing and coughing.",
+      "D. Place the client in Trendelenburg position."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nTension pneumothorax occurs when air enters the pleural space and cannot escape.\n\nWith each breath, intrathoracic pressure increases.\n\nThe expanding pressure collapses the affected lung and shifts mediastinal structures.\n\nVenous return to the heart decreases, reducing cardiac output and causing obstructive shock.\n\nClassic findings include:\n\nSudden severe respiratory distress\n\nUnilateral absent breath sounds\n\nHypotension\n\nJugular venous distention\n\nTracheal deviation as a late finding\n\nSevere hypoxemia\n\nTension pneumothorax is a clinical diagnosis in an unstable client.\n\nTreatment should not be delayed for chest imaging.\n\nThe immediate need is decompression of the trapped intrathoracic pressure.\n\nCORRECT OPTION\n\nA. Prepare for immediate emergency decompression.\n\nCorrect.\n\nThe client has both respiratory failure and obstructive shock.\n\nINCORRECT OPTIONS\n\nB. Obtain chest radiography.\n\nIncorrect.\n\nImaging should not delay lifesaving decompression in an unstable client with classic findings.\n\nC. Encourage coughing.\n\nIncorrect.\n\nThis will not correct the trapped pleural air.\n\nD. Trendelenburg position.\n\nIncorrect.\n\nPositioning does not relieve the underlying pressure and may worsen respiratory mechanics.\n\nCLOSEST DISTRACTOR\n\nB. Obtain chest imaging.\n\nConfirmation may seem necessary, but tension pneumothorax requires immediate treatment based on clinical findings.\n\nNCLEX KEYS REASONING\n\nWhen the client is unstable and the pattern is classic, treat the emergency before confirming it radiographically.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 7,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Needlestick Exposure",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Needlestick Exposure — Take Actions\n\nA nurse accidentally punctures a finger with a hollow-bore needle immediately after drawing blood from a client.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Wash the puncture site with soap and water.",
+      "B. Ask the source client about HIV status.",
+      "C. Complete the occupational exposure form.",
+      "D. Report to employee health for postexposure prophylaxis."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nOccupational blood exposure requires prompt first aid followed by rapid evaluation.\n\nThe immediate goal is to reduce contamination at the exposure site.\n\nThe nurse should wash the puncture wound promptly with soap and water.\n\nAfter immediate cleansing, the exposure should be reported without delay so occupational health evaluation can begin.\n\nRisk assessment may consider the type of injury, device, depth, source status, visible blood, and employee immunity.\n\nIf postexposure prophylaxis is indicated, it should be initiated as soon as possible.\n\nThe sequence matters because first aid can be performed immediately and should not be postponed while administrative or laboratory processes are arranged.\n\nCORRECT OPTION\n\nA. Wash the puncture site with soap and water.\n\nCorrect.\n\nThis is the appropriate immediate first-aid response.\n\nINCORRECT OPTIONS\n\nB. Ask about HIV status.\n\nIncorrect.\n\nSource evaluation is important but does not precede immediate wound cleansing.\n\nC. Complete the exposure form.\n\nIncorrect.\n\nPaperwork follows first aid.\n\nD. Report for postexposure prophylaxis.\n\nIncorrect as the first action.\n\nRapid occupational health evaluation is essential, but the puncture site should first be washed.\n\nCLOSEST DISTRACTOR\n\nD. Report immediately for prophylaxis.\n\nTime-sensitive prophylaxis is important, but immediate wound cleansing comes first and takes only moments.\n\nNCLEX KEYS REASONING\n\nAfter blood exposure:\n\nClean first.\n\nThen report.\n\nThen assess exposure risk and initiate prophylaxis when indicated.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 8,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Increased Intracranial Pressure",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Increased Intracranial Pressure — Take Actions\n\nA client with traumatic brain injury becomes increasingly difficult to arouse.\n\nAssessment findings include:\n\nBlood pressure 176/64 mmHg\n\nHeart rate 44/min\n\nRespiratory rate 10/min and irregular\n\nRight pupil 6 mm and sluggish\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Activate emergency neurological evaluation and support airway and breathing.",
+      "B. Lower the head of the bed to improve cerebral blood flow.",
+      "C. Administer oral analgesic medication for possible headache.",
+      "D. Reassess the pupil in 30 minutes before notifying the provider."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nThe client demonstrates a late pattern of increased intracranial pressure.\n\nThe combination of:\n\nWidened pulse pressure\n\nBradycardia\n\nIrregular respirations\n\nis consistent with the Cushing response.\n\nThe unilateral dilated sluggish pupil raises concern for cranial nerve III compression and possible brain herniation.\n\nThis is a neurologic emergency.\n\nAs intracranial pressure rises, cerebral perfusion pressure falls.\n\nIf pressure continues to increase, brain tissue may shift across fixed intracranial structures, compressing the brainstem and vital respiratory centers.\n\nImmediate action focuses on maintaining oxygenation and ventilation while escalating for definitive neurologic treatment.\n\nCORRECT OPTION\n\nA. Activate emergency neurological evaluation and support airway and breathing.\n\nCorrect.\n\nThe client is showing signs of possible herniation and respiratory compromise.\n\nINCORRECT OPTIONS\n\nB. Lower the head of the bed.\n\nIncorrect.\n\nThis can increase venous congestion and worsen intracranial pressure.\n\nC. Give oral analgesia.\n\nIncorrect.\n\nThe client has altered consciousness and may not safely swallow. More importantly, analgesia does not address the emergency.\n\nD. Reassess in 30 minutes.\n\nIncorrect.\n\nWaiting may allow irreversible neurologic deterioration.\n\nCLOSEST DISTRACTOR\n\nB. Lower the head of the bed.\n\nImproving cerebral blood flow may sound desirable, but increased venous congestion can worsen intracranial pressure.\n\nNCLEX KEYS REASONING\n\nCushing response plus unilateral pupil change means possible herniation.\n\nDo not watch and wait.\n\nSupport ABCs and escalate immediately.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 9,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Suspected Varicella",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Suspected Varicella — Take Actions\n\nA hospitalized client develops fever and a generalized vesicular rash with lesions in different stages of healing. Varicella is suspected.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Place the client on airborne and contact precautions.",
+      "B. Apply topical antibiotic ointment to open vesicles.",
+      "C. Collect vesicle fluid before initiating isolation.",
+      "D. Place the client on standard precautions only until laboratory confirmation."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nVaricella spreads through more than one route.\n\nRespiratory particles can transmit the virus through the airborne route.\n\nDirect contact with vesicular fluid can also spread infection.\n\nTherefore, suspected varicella requires both airborne and contact precautions.\n\nThe nurse should initiate precautions immediately based on clinical suspicion rather than waiting for laboratory confirmation.\n\nThis protects other clients, especially pregnant clients, newborns, and immunocompromised individuals who may develop severe disease after exposure.\n\nCORRECT OPTION\n\nA. Place the client on airborne and contact precautions.\n\nCorrect.\n\nThis immediately addresses both transmission routes.\n\nINCORRECT OPTIONS\n\nB. Apply topical antibiotic ointment.\n\nIncorrect.\n\nThis does not prevent viral transmission.\n\nC. Collect a specimen before isolation.\n\nIncorrect.\n\nTesting should not delay precautions.\n\nD. Use standard precautions only.\n\nIncorrect.\n\nStandard precautions alone are insufficient.\n\nCLOSEST DISTRACTOR\n\nC. Obtain diagnostic confirmation.\n\nConfirmation matters, but isolation should begin before testing is completed.\n\nNCLEX KEYS REASONING\n\nWhen a highly transmissible infection is suspected, do not wait for proof before protecting others.\n\nVaricella requires airborne plus contact precautions.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 10,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Septic Shock",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Septic Shock — Take Actions\n\nA client with pneumonia has received an initial prescribed isotonic crystalloid bolus.\n\nCurrent findings include:\n\nBlood pressure 78/44 mmHg\n\nMean arterial pressure 55 mmHg\n\nHeart rate 128/min\n\nUrine output 10 mL/hr\n\nLactate 5.2 mmol/L\n\nWhich action should the nurse take next?",
+    "options": [
+      "A. Prepare to initiate prescribed vasopressor therapy.",
+      "B. Encourage oral fluids.",
+      "C. Place the client in a chair to improve lung expansion.",
+      "D. Wait for the next lactate result before escalating treatment."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nSeptic shock involves persistent circulatory failure despite appropriate fluid resuscitation.\n\nSystemic inflammation causes profound vasodilation, capillary leak, and maldistribution of blood flow.\n\nEven after intravascular volume is supported, vascular tone may remain inadequate.\n\nThe result is persistent hypotension and impaired organ perfusion.\n\nThis client remains severely hypotensive after an initial fluid bolus and has evidence of ongoing organ hypoperfusion:\n\nMAP 55 mmHg\n\nOliguria\n\nElevated lactate\n\nTachycardia\n\nThese findings indicate that fluid resuscitation alone has not restored adequate perfusion.\n\nVasopressor therapy may be required to increase vascular tone and support a target mean arterial pressure.\n\nThe nurse should continue reassessing fluid responsiveness and perfusion while preparing for vasopressor administration.\n\nCORRECT OPTION\n\nA. Prepare to initiate prescribed vasopressor therapy.\n\nCorrect.\n\nThe client has persistent shock despite initial fluid treatment.\n\nINCORRECT OPTIONS\n\nB. Encourage oral fluids.\n\nIncorrect.\n\nThe client is critically unstable and requires intravenous hemodynamic support.\n\nC. Place the client in a chair.\n\nIncorrect.\n\nMobilization is unsafe during severe hypotension.\n\nD. Wait for another lactate result.\n\nIncorrect.\n\nTreatment should not be delayed when current findings already show severe ongoing hypoperfusion.\n\nCLOSEST DISTRACTOR\n\nD. Repeat lactate before acting.\n\nLactate trending is useful, but monitoring should not delay treatment of active shock.\n\nNCLEX KEYS REASONING\n\nTake Actions focuses on what comes next.\n\nThe client has already received fluids and remains hypotensive.\n\nTherefore the next step is escalation of circulatory support, not further observation.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 11,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Suspected Measles",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Suspected Measles — Take Actions\n\nA 19-year-old client presents with fever, cough, conjunctivitis, and a generalized maculopapular rash. The client recently returned from international travel and is seated in a common emergency department waiting area.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Obtain a nasopharyngeal specimen for viral testing.",
+      "B. Place a surgical mask on the client and move the client to an airborne infection isolation room.",
+      "C. Administer an antipyretic before relocating the client.",
+      "D. Place the client on droplet precautions in a private room."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nMeasles is one of the most contagious respiratory infections and is transmitted through the airborne route.\n\nInfected respiratory particles can remain suspended in the air and may continue to pose a transmission risk even after the infected client has left the area.\n\nThe client's fever, cough, conjunctivitis, generalized rash, and recent travel create a strong clinical suspicion for measles.\n\nThe immediate nursing priority is therefore not diagnostic confirmation. It is preventing additional exposure.\n\nSource control begins by placing a surgical mask on the client.\n\nThe client should then be moved promptly to an airborne infection isolation room.\n\nHealthcare workers entering the room require appropriate respiratory protection according to airborne precautions.\n\nTesting, notification, and treatment follow after immediate transmission control has been established.\n\nCORRECT OPTION\n\nB. Mask the client and move the client to airborne isolation.\n\nCorrect.\n\nThis action immediately decreases exposure risk for other clients, visitors, and healthcare personnel.\n\nINCORRECT OPTIONS\n\nA. Obtain a specimen first.\n\nIncorrect.\n\nTesting is important but should not delay isolation.\n\nC. Give an antipyretic first.\n\nIncorrect.\n\nReducing fever does not reduce airborne transmission.\n\nD. Use droplet precautions.\n\nIncorrect.\n\nMeasles requires airborne precautions.\n\nCLOSEST DISTRACTOR\n\nA. Obtain diagnostic testing first.\n\nConfirmation is necessary, but the infection-control response begins based on suspicion.\n\nNCLEX KEYS REASONING\n\nWhen a highly contagious airborne disease is suspected:\n\nControl the source first.\n\nThen isolate.\n\nThen test and report.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 12,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Anaphylaxis",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Anaphylaxis — Take Actions\n\nA client receiving an intravenous antibiotic suddenly develops generalized urticaria, wheezing, facial swelling, and difficulty speaking.\n\nAssessment findings include:\n\nBlood pressure 78/46 mmHg\n\nHeart rate 132/min\n\nOxygen saturation 86 percent\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Administer prescribed intramuscular epinephrine.",
+      "B. Administer an intravenous antihistamine.",
+      "C. Obtain a 12-lead electrocardiogram.",
+      "D. Administer an intravenous corticosteroid."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nAnaphylaxis is a rapidly progressive systemic hypersensitivity reaction that can cause both airway obstruction and circulatory collapse.\n\nMajor physiologic effects include:\n\nBronchoconstriction\n\nUpper airway edema\n\nWidespread vasodilation\n\nIncreased vascular permeability\n\nReduced venous return\n\nHypotension\n\nShock\n\nThe first-line medication is intramuscular epinephrine because it addresses several life-threatening mechanisms simultaneously.\n\nAlpha adrenergic effects produce vasoconstriction and raise blood pressure.\n\nBeta-1 effects support cardiac output.\n\nBeta-2 effects produce bronchodilation and reduce mediator release.\n\nAntihistamines and corticosteroids may be used as adjunctive therapies, but neither acts rapidly enough to replace epinephrine in anaphylactic shock.\n\nCORRECT OPTION\n\nA. Administer intramuscular epinephrine.\n\nCorrect.\n\nThe client has airway involvement, bronchospasm, hypoxemia, and shock.\n\nEpinephrine is the priority medication.\n\nINCORRECT OPTIONS\n\nB. Administer an antihistamine.\n\nIncorrect.\n\nAntihistamines may reduce urticaria but do not rapidly reverse airway edema or shock.\n\nC. Obtain an ECG.\n\nIncorrect.\n\nCardiac monitoring may be appropriate, but it must not delay epinephrine.\n\nD. Administer a corticosteroid.\n\nIncorrect.\n\nCorticosteroids have a delayed onset and are not first-line emergency treatment.\n\nCLOSEST DISTRACTOR\n\nB. Intravenous antihistamine.\n\nThe client has hives, which may draw attention toward histamine blockade.\n\nHowever, the lethal problems are airway compromise and shock.\n\nNCLEX KEYS REASONING\n\nWhen anaphylaxis affects breathing and circulation:\n\nEpinephrine first.\n\nAdjunct medications come later.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 13,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Central Line Associated Bloodstream Infection",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Central Line Associated Bloodstream Infection — Take Actions\n\nA client receiving total parenteral nutrition through a central venous catheter suddenly develops shaking chills, fever, and hypotension during the infusion.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Stop the current infusion and assess the client.",
+      "B. Apply a warm compress to the catheter insertion site.",
+      "C. Flush the catheter forcefully with normal saline.",
+      "D. Replace the central line dressing."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nWhen a client develops sudden systemic signs of infection during an infusion through a central venous catheter, the infusion itself or the catheter may be implicated.\n\nPossible concerns include:\n\nCatheter-related bloodstream infection\n\nContaminated infusate\n\nSystemic bacteremia\n\nProgression to sepsis\n\nThe first action is to stop the potentially implicated infusion and assess the client.\n\nThe nurse then follows facility protocol, which may include obtaining cultures, maintaining alternate intravenous access, notifying the provider, initiating antimicrobial therapy, and evaluating whether the catheter should be removed.\n\nThe catheter should not be forcefully flushed because this could potentially introduce additional contaminated material into the circulation.\n\nCORRECT OPTION\n\nA. Stop the infusion and assess the client.\n\nCorrect.\n\nThis immediately prevents further exposure while the client's hemodynamic condition is evaluated.\n\nINCORRECT OPTIONS\n\nB. Apply a warm compress.\n\nIncorrect.\n\nThis does not address a suspected bloodstream infection.\n\nC. Flush the catheter.\n\nIncorrect.\n\nForcefully flushing a potentially contaminated line is unsafe.\n\nD. Replace the dressing.\n\nIncorrect.\n\nThe problem is systemic, not simply a dressing issue.\n\nCLOSEST DISTRACTOR\n\nD. Replace the dressing.\n\nA central line may make the nurse focus on local catheter care.\n\nHowever, systemic chills and hypotension indicate a much more serious problem.\n\nNCLEX KEYS REASONING\n\nIf an infusion may be contributing to acute deterioration:\n\nStop exposure first.\n\nThen assess, culture, treat, and address the source.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 14,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Eclampsia",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Eclampsia — Take Actions\n\nA client at 35 weeks of gestation with severe preeclampsia suddenly develops a generalized tonic-clonic seizure.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Turn the client to the side and protect the airway.",
+      "B. Insert a tongue blade to prevent tongue biting.",
+      "C. Restrain the client's arms and legs.",
+      "D. Obtain a blood pressure reading during the seizure."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nEclampsia is the occurrence of seizures in a client with preeclampsia when another neurologic cause is not more likely.\n\nDuring the seizure, the immediate threats are:\n\nAirway obstruction\n\nAspiration\n\nMaternal hypoxemia\n\nTraumatic injury\n\nReduced oxygen delivery to the fetus\n\nThe nurse should first protect the airway and reduce aspiration risk.\n\nTurning the client laterally helps secretions drain and can improve venous return by reducing compression of major abdominal vessels.\n\nObjects should never be placed in the mouth during a seizure.\n\nThe client should not be forcibly restrained because this can cause musculoskeletal injury.\n\nAfter the seizure, oxygenation, maternal status, fetal status, and prescribed magnesium sulfate therapy should be addressed.\n\nCORRECT OPTION\n\nA. Turn the client to the side and protect the airway.\n\nCorrect.\n\nAirway and oxygenation take priority during an active seizure.\n\nINCORRECT OPTIONS\n\nB. Insert a tongue blade.\n\nIncorrect.\n\nNothing should be placed in the client's mouth during a seizure.\n\nC. Restrain the client.\n\nIncorrect.\n\nRestraint increases the risk of injury.\n\nD. Obtain blood pressure during the seizure.\n\nIncorrect.\n\nBlood pressure assessment is important after immediate safety and airway needs are addressed.\n\nCLOSEST DISTRACTOR\n\nD. Obtain the blood pressure.\n\nSevere hypertension is central to preeclampsia, but the active seizure shifts the priority to airway protection.\n\nNCLEX KEYS REASONING\n\nDuring an active seizure:\n\nProtect the airway.\n\nPrevent aspiration.\n\nPrevent injury.\n\nThen reassess and treat the cause.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 15,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Need for Contact Precautions",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "medium",
+    "type": "multiple-choice",
+    "questionText": "Need for Contact Precautions — Take Actions\n\nA client with a draining wound has a culture positive for methicillin resistant Staphylococcus aureus. The wound dressing is saturated with drainage.\n\nWhich action should the nurse take first before providing wound care?",
+    "options": [
+      "A. Perform hand hygiene and don gown and gloves.",
+      "B. Place an N95 respirator before entering the room.",
+      "C. Open sterile supplies before performing hand hygiene.",
+      "D. Move the client to a negative-pressure room."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nA draining MRSA wound poses a contact transmission risk.\n\nMicroorganisms can spread through direct contact with wound drainage or indirect contact with contaminated surfaces and equipment.\n\nBefore wound care, the nurse must first prevent contamination of hands and clothing.\n\nHand hygiene removes transient microorganisms.\n\nGown and gloves create a barrier against contact with infected drainage.\n\nAn N95 respirator and negative-pressure room are used for airborne infections and are not routinely required for a draining MRSA wound.\n\nCORRECT OPTION\n\nA. Perform hand hygiene and don gown and gloves.\n\nCorrect.\n\nThis is the appropriate first infection-control action.\n\nINCORRECT OPTIONS\n\nB. Wear an N95.\n\nIncorrect.\n\nMRSA wound infection does not routinely require airborne protection.\n\nC. Open sterile supplies first.\n\nIncorrect.\n\nHand hygiene should occur before manipulating clean or sterile equipment.\n\nD. Use a negative-pressure room.\n\nIncorrect.\n\nNegative pressure is unnecessary for contact transmission.\n\nCLOSEST DISTRACTOR\n\nB. Wear an N95.\n\nThe organism is resistant and serious, but transmission precautions are based on route, not drug resistance.\n\nNCLEX KEYS REASONING\n\nMRSA wound infection equals contact precautions.\n\nClean hands.\n\nGown.\n\nGloves.\n\nThen provide care.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 16,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Hyperkalemia With ECG Changes",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Hyperkalemia With ECG Changes — Take Actions\n\nA client with acute kidney injury has a potassium level of 7.0 mEq/L.\n\nThe cardiac monitor shows peaked T waves and widening of the QRS complex.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Administer prescribed intravenous calcium.",
+      "B. Administer a potassium-binding medication.",
+      "C. Restrict dietary potassium.",
+      "D. Schedule repeat laboratory testing in 2 hours."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nSevere hyperkalemia with ECG changes represents an immediate threat to cardiac conduction.\n\nThe first therapeutic goal is to stabilize the myocardial cell membrane.\n\nIntravenous calcium acts rapidly to reduce the risk of malignant dysrhythmias.\n\nIt does not lower the serum potassium concentration.\n\nAfter cardiac stabilization, therapies such as insulin with dextrose may temporarily shift potassium into cells, while other interventions remove potassium from the body.\n\nPotassium binders and dietary restriction act too slowly to address immediate electrical instability.\n\nCORRECT OPTION\n\nA. Administer intravenous calcium.\n\nCorrect.\n\nThe client already has evidence of cardiac toxicity.\n\nMembrane stabilization is the first priority.\n\nINCORRECT OPTIONS\n\nB. Give a potassium binder.\n\nIncorrect.\n\nThis may help remove potassium but does not act rapidly enough to protect the heart first.\n\nC. Restrict dietary potassium.\n\nIncorrect.\n\nThis is a long-term strategy, not emergency treatment.\n\nD. Repeat testing later.\n\nIncorrect.\n\nThe current ECG changes require immediate intervention.\n\nCLOSEST DISTRACTOR\n\nB. Potassium-binding therapy.\n\nRemoving potassium is necessary, but cardiac stabilization comes first when ECG changes are present.\n\nNCLEX KEYS REASONING\n\nHyperkalemia treatment sequence:\n\nProtect the heart.\n\nShift potassium.\n\nRemove potassium.\n\nECG changes make cardiac protection the first action.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 17,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Suspected Norovirus Outbreak",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Suspected Norovirus Outbreak — Take Actions\n\nThree clients on the same unit develop sudden vomiting and watery diarrhea within several hours. A fourth client begins vomiting in the hallway.\n\nWhich action should the charge nurse take first?",
+    "options": [
+      "A. Separate symptomatic clients and initiate appropriate contact precautions.",
+      "B. Wait for stool test results before changing unit practices.",
+      "C. Begin prophylactic antibiotics for exposed clients.",
+      "D. Continue communal dining but increase hand sanitizer availability."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nNorovirus spreads rapidly in congregate healthcare environments.\n\nTransmission may occur through:\n\nDirect contact\n\nContaminated hands\n\nEnvironmental surfaces\n\nFood\n\nAerosolization associated with vomiting\n\nBecause outbreaks can expand quickly, the first action is to interrupt further person-to-person spread.\n\nSymptomatic clients should be separated from unaffected individuals and placed on appropriate precautions.\n\nOutbreak management also includes enhanced environmental disinfection, careful hand hygiene, restriction of symptomatic staff, and reduction of communal activities.\n\nWaiting for laboratory confirmation can allow significant additional transmission.\n\nAntibiotics are ineffective against viral illness.\n\nCORRECT OPTION\n\nA. Separate symptomatic clients and initiate precautions.\n\nCorrect.\n\nThis directly reduces exposure and limits outbreak amplification.\n\nINCORRECT OPTIONS\n\nB. Wait for stool results.\n\nIncorrect.\n\nPrecautions should begin based on the outbreak pattern.\n\nC. Give prophylactic antibiotics.\n\nIncorrect.\n\nNorovirus is viral, and unnecessary antibiotics can cause harm.\n\nD. Continue communal dining.\n\nIncorrect.\n\nGroup activities increase exposure opportunities.\n\nCLOSEST DISTRACTOR\n\nB. Wait for laboratory confirmation.\n\nTesting can help identify the cause, but infection-control measures cannot wait during a rapidly spreading cluster.\n\nNCLEX KEYS REASONING\n\nDuring a suspected outbreak:\n\nContain first.\n\nConfirm later.\n\nDo not wait while transmission continues.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 18,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Acute Compartment Syndrome",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Compartment Syndrome — Take Actions\n\nA client with a tibial fracture in a cast reports severe worsening pain that is not relieved by opioid medication.\n\nThe nurse notes pain with passive toe movement and increasing paresthesia.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Notify the orthopedic provider immediately.",
+      "B. Elevate the leg well above heart level.",
+      "C. Apply an ice pack tightly over the cast.",
+      "D. Encourage active range-of-motion exercises."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nAcute compartment syndrome is caused by increased pressure within a closed fascial space.\n\nAs pressure rises, tissue perfusion decreases.\n\nMuscle and nerve ischemia can progress rapidly to irreversible damage.\n\nEarly findings include:\n\nSevere pain out of proportion to injury\n\nPain with passive stretch\n\nParesthesia\n\nTense swelling\n\nMotor weakness may develop later.\n\nA palpable distal pulse does not exclude compartment syndrome because arterial flow can persist even when capillary perfusion is critically reduced.\n\nThis is a surgical emergency that may require fasciotomy.\n\nThe nurse should therefore notify the provider immediately and prepare for urgent intervention.\n\nCORRECT OPTION\n\nA. Notify the orthopedic provider immediately.\n\nCorrect.\n\nThe findings strongly suggest evolving compartment syndrome.\n\nINCORRECT OPTIONS\n\nB. Elevate well above heart level.\n\nIncorrect.\n\nExcessive elevation can reduce arterial perfusion to already ischemic tissue.\n\nC. Apply tight ice compression.\n\nIncorrect.\n\nAdditional compression may worsen compartment pressure.\n\nD. Encourage active exercise.\n\nIncorrect.\n\nExercise does not relieve the pressure and may increase discomfort.\n\nCLOSEST DISTRACTOR\n\nB. Elevate the extremity.\n\nElevation is common for swelling, but excessive elevation is inappropriate when tissue perfusion is threatened.\n\nNCLEX KEYS REASONING\n\nPain out of proportion plus pain with passive stretch plus paresthesia equals compartment syndrome.\n\nDo not delay.\n\nEscalate immediately.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 19,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Neutropenic Fever",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Neutropenic Fever — Take Actions\n\nA client receiving chemotherapy has an absolute neutrophil count of 180/mm3 and develops a temperature of 38.4°C.\n\nThe client is hemodynamically stable and has no obvious source of infection.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Notify the provider promptly and initiate the neutropenic fever protocol.",
+      "B. Administer acetaminophen and reassess the temperature in 1 hour.",
+      "C. Encourage oral fluids and rest.",
+      "D. Wait for localized infection symptoms before obtaining cultures."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nFever in a profoundly neutropenic client is a medical emergency.\n\nNeutrophils are essential for containing bacterial and fungal infections.\n\nWhen the absolute neutrophil count is extremely low, the client may not generate normal inflammatory findings.\n\nA serious infection may therefore present with fever alone.\n\nLocalized redness, pus, swelling, or marked leukocytosis may be absent.\n\nDelays in antimicrobial treatment can allow rapid progression to bacteremia, sepsis, and shock.\n\nThe nurse should respond immediately by initiating the facility's neutropenic fever pathway, which commonly includes rapid cultures, laboratory evaluation, and prompt broad-spectrum antimicrobial therapy.\n\nCORRECT OPTION\n\nA. Notify the provider and initiate the protocol.\n\nCorrect.\n\nThe combination of severe neutropenia and fever requires urgent evaluation and treatment.\n\nINCORRECT OPTIONS\n\nB. Give acetaminophen first.\n\nIncorrect.\n\nReducing the fever may mask an important clinical sign and delays evaluation of a potentially life-threatening infection.\n\nC. Encourage fluids and rest.\n\nIncorrect.\n\nSupportive care alone is insufficient.\n\nD. Wait for localized symptoms.\n\nIncorrect.\n\nSeverely neutropenic clients may never develop obvious localized inflammatory findings.\n\nCLOSEST DISTRACTOR\n\nB. Administer acetaminophen.\n\nTreating fever may seem appropriate, but the fever is a warning sign that requires urgent investigation rather than simple suppression.\n\nNCLEX KEYS REASONING\n\nIn severe neutropenia:\n\nFever may be the only sign of infection.\n\nDo not wait for more evidence.\n\nTreat it as an emergency.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 20,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Postpartum Hemorrhage",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Postpartum Hemorrhage — Take Actions\n\nA client is 20 minutes after a vaginal birth and has heavy vaginal bleeding.\n\nAssessment findings include:\n\nBoggy enlarged uterus\n\nHeart rate 118/min\n\nBlood pressure 98/60 mmHg\n\nLarge amount of lochia with clots\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Massage the uterine fundus.",
+      "B. Prepare the client for emergency hysterectomy.",
+      "C. Insert an indwelling urinary catheter before assessing uterine tone.",
+      "D. Obtain a complete blood count before intervening."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nThe most common cause of early postpartum hemorrhage is uterine atony.\n\nAfter placental separation, contraction of the uterine muscle compresses the blood vessels at the placental site.\n\nIf the uterus remains relaxed, those vessels are not effectively compressed and significant bleeding can occur.\n\nA boggy enlarged uterus strongly suggests uterine atony.\n\nThe first nursing action is fundal massage to stimulate uterine contraction.\n\nAdditional treatment may include uterotonic medications, bladder emptying, intravenous fluids, blood products, and further evaluation if bleeding continues.\n\nThe nurse must act rapidly because postpartum clients can initially compensate for blood loss before sudden hemodynamic deterioration occurs.\n\nCORRECT OPTION\n\nA. Massage the uterine fundus.\n\nCorrect.\n\nThis directly addresses the likely cause of the hemorrhage.\n\nINCORRECT OPTIONS\n\nB. Prepare for hysterectomy first.\n\nIncorrect.\n\nSurgery may eventually be required for uncontrolled hemorrhage, but initial uterine atony interventions come first.\n\nC. Insert a urinary catheter first.\n\nIncorrect.\n\nA full bladder can contribute to poor uterine contraction, but the boggy uterus should be massaged immediately.\n\nD. Obtain laboratory results first.\n\nIncorrect.\n\nDiagnostic testing must not delay treatment of active hemorrhage.\n\nCLOSEST DISTRACTOR\n\nC. Insert a urinary catheter.\n\nBladder emptying can improve uterine contraction, but fundal massage is the immediate first action when the uterus is boggy.\n\nNCLEX KEYS REASONING\n\nBoggy uterus plus heavy postpartum bleeding means uterine atony.\n\nStimulate contraction first.\n\nThen escalate treatment based on the response.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 21,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Suspected Clostridioides difficile",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Suspected Clostridioides difficile — Take Actions\n\nA hospitalized client develops frequent watery diarrhea after receiving broad-spectrum antibiotics for 8 days.\n\nAssessment findings include:\n\nTemperature 38.3°C\n\nWBC 18,400/mm3\n\nSix liquid stools during the shift\n\nDiffuse abdominal cramping\n\nThe client shares a room with another patient.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Move the client to appropriate contact isolation and initiate enteric precautions.",
+      "B. Administer an antidiarrheal medication before obtaining a stool specimen.",
+      "C. Encourage the client to use the shared bathroom after cleaning the toilet seat.",
+      "D. Wait for stool toxin results before initiating isolation."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nWhen Clostridioides difficile is suspected, infection-control measures should begin immediately rather than waiting for laboratory confirmation.\n\nC. difficile spreads primarily by the fecal-oral route through hardy spores that can contaminate hands, bathrooms, equipment, linens, and environmental surfaces.\n\nThe client's recent antibiotic exposure, profuse watery diarrhea, fever, leukocytosis, and abdominal cramping create a strong clinical suspicion for C. difficile infection.\n\nThe immediate nursing priority is to prevent further transmission.\n\nThis includes separating the client from susceptible roommates when possible, initiating appropriate contact precautions, using dedicated equipment, and ensuring proper environmental disinfection.\n\nWaiting for test confirmation may allow continued contamination of the environment and exposure of other clients.\n\nCORRECT OPTION\n\nA. Move the client to appropriate contact isolation and initiate enteric precautions.\n\nCorrect.\n\nThis action immediately limits spread while diagnostic testing proceeds.\n\nINCORRECT OPTIONS\n\nB. Administer an antidiarrheal medication first.\n\nIncorrect.\n\nAntidiarrheal therapy is not the priority and may be inappropriate in significant infectious colitis.\n\nC. Continue use of a shared bathroom.\n\nIncorrect.\n\nShared bathroom use increases environmental contamination and transmission risk.\n\nD. Wait for laboratory confirmation.\n\nIncorrect.\n\nPrecautions should begin when the infection is suspected.\n\nCLOSEST DISTRACTOR\n\nD. Wait for stool results.\n\nConfirmation matters, but infection-control measures are based on clinical suspicion when transmission risk is high.\n\nNCLEX KEYS REASONING\n\nWhen a transmissible infection is strongly suspected:\n\nContain first.\n\nConfirm second.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 22,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Acute Ischemic Stroke",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Ischemic Stroke — Take Actions\n\nA client arrives 45 minutes after suddenly developing left facial droop, left arm weakness, and slurred speech.\n\nAssessment findings include:\n\nBlood pressure 172/94 mmHg\n\nBlood glucose 108 mg/dL\n\nOxygen saturation 96 percent\n\nThe client is awake and follows commands.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Activate the stroke protocol and prepare the client for urgent noncontrast head computed tomography.",
+      "B. Administer aspirin immediately.",
+      "C. Rapidly lower the blood pressure to below 120/80 mmHg.",
+      "D. Give oral fluids to assess swallowing."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nAcute stroke care is time dependent because brain tissue becomes irreversibly injured when blood flow is interrupted for too long.\n\nThe first major diagnostic objective is to distinguish ischemic stroke from intracranial hemorrhage.\n\nThe clinical presentation alone cannot reliably make this distinction.\n\nUrgent noncontrast head CT is therefore central to the initial evaluation.\n\nThe exact onset or last-known-well time should also be documented because reperfusion eligibility depends partly on timing.\n\nAspirin should not be given until intracranial hemorrhage has been excluded.\n\nOral intake should be withheld until swallowing safety is assessed.\n\nAggressive blood pressure reduction may worsen cerebral perfusion in ischemic stroke.\n\nCORRECT OPTION\n\nA. Activate the stroke protocol and prepare for urgent head CT.\n\nCorrect.\n\nThis preserves the possibility of time-sensitive reperfusion therapy and distinguishes ischemia from hemorrhage.\n\nINCORRECT OPTIONS\n\nB. Administer aspirin immediately.\n\nIncorrect.\n\nHemorrhage must first be excluded.\n\nC. Rapidly lower blood pressure.\n\nIncorrect.\n\nExcessive reduction may decrease cerebral perfusion.\n\nD. Give oral fluids.\n\nIncorrect.\n\nDysphagia may be present, creating an aspiration risk.\n\nCLOSEST DISTRACTOR\n\nB. Administer aspirin.\n\nAspirin is commonly used in ischemic stroke, but only after hemorrhage has been excluded.\n\nNCLEX KEYS REASONING\n\nStroke symptoms are present.\n\nThe next action is not medication.\n\nIt is rapid imaging and stroke-pathway activation.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 23,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Central Line Dressing Contamination",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "medium",
+    "type": "multiple-choice",
+    "questionText": "Central Line Dressing Contamination — Take Actions\n\nA client has a central venous catheter. The nurse notices that the transparent dressing is damp, loose, and partially lifted from the skin.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Replace the dressing using appropriate aseptic technique.",
+      "B. Reinforce the loose edges with additional tape and leave the dressing in place.",
+      "C. Apply antibiotic ointment over the insertion site.",
+      "D. Remove the central line immediately."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nA central venous catheter provides a direct pathway to the bloodstream.\n\nThe dressing serves as a barrier that protects the insertion site from environmental contamination.\n\nOnce the dressing becomes damp, loose, or nonocclusive, its protective function is compromised.\n\nMicroorganisms can gain access to the insertion site and migrate along the catheter tract.\n\nThe nurse should replace the compromised dressing promptly using the appropriate aseptic technique.\n\nSimply reinforcing a contaminated or damp dressing does not restore an effective barrier.\n\nRoutine topical antibiotics are generally not a substitute for proper catheter care.\n\nCORRECT OPTION\n\nA. Replace the dressing using appropriate aseptic technique.\n\nCorrect.\n\nThis restores the protective barrier and reduces contamination risk.\n\nINCORRECT OPTIONS\n\nB. Reinforce the dressing.\n\nIncorrect.\n\nA damp or compromised dressing should be replaced rather than merely taped down.\n\nC. Apply antibiotic ointment.\n\nIncorrect.\n\nTopical medication does not correct a failed dressing barrier.\n\nD. Remove the line immediately.\n\nIncorrect.\n\nA compromised dressing alone does not automatically require catheter removal if the line remains clinically necessary and there are no other indications.\n\nCLOSEST DISTRACTOR\n\nB. Reinforce with tape.\n\nThis may seem efficient, but it leaves the compromised dressing in place.\n\nNCLEX KEYS REASONING\n\nIf the barrier is no longer clean, dry, and intact:\n\nReplace it.\n\nDo not simply cover the problem.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 24,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Acute Pulmonary Edema",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Pulmonary Edema — Take Actions\n\nA client with heart failure suddenly develops severe dyspnea.\n\nAssessment findings include:\n\nRespiratory rate 34/min\n\nOxygen saturation 80 percent on room air\n\nBlood pressure 174/100 mmHg\n\nDiffuse crackles\n\nPink frothy sputum\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Position the client upright and apply supplemental oxygen.",
+      "B. Encourage oral fluids.",
+      "C. Place the client flat with the legs elevated.",
+      "D. Obtain a daily weight before initiating treatment."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nAcute pulmonary edema causes rapid accumulation of fluid in the pulmonary interstitium and alveoli.\n\nThis severely impairs oxygen diffusion and decreases lung compliance.\n\nThe client may develop:\n\nSevere dyspnea\n\nOrthopnea\n\nHypoxemia\n\nDiffuse crackles\n\nPink frothy sputum\n\nAnxiety\n\nTachypnea\n\nThe immediate threat is impaired oxygenation.\n\nUpright positioning improves lung expansion and may reduce venous return to the heart.\n\nSupplemental oxygen addresses the severe hypoxemia.\n\nFurther therapies such as positive-pressure ventilation, diuretics, and vasodilators may follow depending on the client's response and prescriptions.\n\nCORRECT OPTION\n\nA. Position upright and apply oxygen.\n\nCorrect.\n\nThis immediately addresses the breathing and oxygenation problem.\n\nINCORRECT OPTIONS\n\nB. Encourage oral fluids.\n\nIncorrect.\n\nAdditional fluid may worsen pulmonary congestion.\n\nC. Place flat with legs elevated.\n\nIncorrect.\n\nThis increases venous return and may worsen pulmonary edema.\n\nD. Obtain a weight first.\n\nIncorrect.\n\nDaily weight is useful for long-term fluid management but should not delay treatment of severe hypoxemia.\n\nCLOSEST DISTRACTOR\n\nD. Obtain a weight.\n\nWeight is important in heart failure, but the client is in acute respiratory distress.\n\nNCLEX KEYS REASONING\n\nWhen the client cannot oxygenate:\n\nPosition for breathing.\n\nGive oxygen.\n\nThen continue definitive treatment.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 25,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Vesicular Rash in an Immunocompromised Client",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Vesicular Rash in an Immunocompromised Client — Take Actions\n\nAn immunocompromised client develops a painful vesicular rash extending across several dermatomes and beyond the midline.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Initiate airborne and contact precautions.",
+      "B. Apply a topical moisturizer and reassess the rash later.",
+      "C. Place the client on standard precautions only.",
+      "D. Obtain a skin scraping before initiating isolation."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nLocalized herpes zoster is usually confined to one or two adjacent dermatomes.\n\nWhen lesions are widespread, cross the midline, or involve multiple noncontiguous dermatomes, disseminated herpes zoster should be considered.\n\nThis is especially concerning in immunocompromised clients.\n\nDisseminated zoster can spread through airborne particles and direct contact with vesicular fluid.\n\nBecause transmission risk is significant, the nurse should initiate both airborne and contact precautions promptly.\n\nIsolation should not wait for confirmatory testing when the clinical pattern is strongly suggestive.\n\nCORRECT OPTION\n\nA. Initiate airborne and contact precautions.\n\nCorrect.\n\nThis immediately limits both airborne and direct-contact transmission.\n\nINCORRECT OPTIONS\n\nB. Apply moisturizer.\n\nIncorrect.\n\nThis does not address transmission risk.\n\nC. Use standard precautions only.\n\nIncorrect.\n\nThese are inadequate for suspected disseminated zoster.\n\nD. Obtain a scraping first.\n\nIncorrect.\n\nDiagnostic testing should not delay isolation.\n\nCLOSEST DISTRACTOR\n\nD. Obtain diagnostic confirmation.\n\nConfirmation is useful, but infection-control precautions should begin immediately.\n\nNCLEX KEYS REASONING\n\nIn an immunocompromised client, widespread zoster is treated as disseminated disease.\n\nAirborne plus contact precautions come first.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 26,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Opioid-Induced Respiratory Depression",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Opioid-Induced Respiratory Depression — Take Actions\n\nA postoperative client receiving intravenous morphine is difficult to arouse.\n\nAssessment findings include:\n\nRespiratory rate 6/min\n\nOxygen saturation 82 percent\n\nPinpoint pupils\n\nHeart rate 58/min\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Stop opioid administration and support ventilation.",
+      "B. Obtain a pain score.",
+      "C. Encourage the client to cough and deep breathe.",
+      "D. Place the client in a chair."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nOpioids depress the central respiratory drive and can cause life-threatening hypoventilation.\n\nA respiratory rate of 6/min combined with hypoxemia and decreased consciousness indicates severe opioid toxicity.\n\nThe immediate priority is airway and breathing.\n\nThe nurse should stop further opioid exposure and support ventilation.\n\nSupplemental oxygen may be necessary, but oxygen alone does not correct inadequate ventilation.\n\nNaloxone should be administered as prescribed when clinically indicated.\n\nBecause naloxone may wear off before the opioid does, continued monitoring is essential.\n\nCORRECT OPTION\n\nA. Stop opioid administration and support ventilation.\n\nCorrect.\n\nThis addresses the cause and the immediate respiratory threat.\n\nINCORRECT OPTIONS\n\nB. Obtain a pain score.\n\nIncorrect.\n\nPain assessment is not the priority during respiratory failure.\n\nC. Encourage coughing.\n\nIncorrect.\n\nA severely sedated client may be unable to follow commands effectively.\n\nD. Place in a chair.\n\nIncorrect.\n\nThis does not reverse central respiratory depression.\n\nCLOSEST DISTRACTOR\n\nC. Encourage coughing and deep breathing.\n\nThis may help mild postoperative hypoventilation, but not severe opioid toxicity.\n\nNCLEX KEYS REASONING\n\nRespiratory rate 6 means ventilation is failing.\n\nStop the opioid.\n\nSupport breathing.\n\nThen reverse the opioid effect as prescribed.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 27,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Blood Spill",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "medium",
+    "type": "multiple-choice",
+    "questionText": "Blood Spill — Take Actions\n\nA bag of blood falls and ruptures on the floor of a client care area.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Restrict access to the contaminated area and don appropriate personal protective equipment.",
+      "B. Wipe the blood immediately with dry paper towels using bare hands.",
+      "C. Ask housekeeping to clean the area while clients continue walking nearby.",
+      "D. Spray the area and leave it uncovered until the end of the shift."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nBlood spills present both exposure and environmental contamination risks.\n\nThe nurse should first prevent additional contact with the contaminated area and protect the person performing cleanup.\n\nAppropriate personal protective equipment reduces the risk of skin, mucous membrane, and clothing exposure.\n\nThe spill should then be cleaned and disinfected according to facility policy using an appropriate bloodborne pathogen disinfectant.\n\nThe sequence matters.\n\nExposure prevention comes before cleanup.\n\nCORRECT OPTION\n\nA. Restrict access and don PPE.\n\nCorrect.\n\nThis protects both staff and clients before decontamination begins.\n\nINCORRECT OPTIONS\n\nB. Clean with bare hands.\n\nIncorrect.\n\nThis creates an unnecessary bloodborne pathogen exposure.\n\nC. Allow traffic through the area.\n\nIncorrect.\n\nThis can spread contamination.\n\nD. Delay cleanup.\n\nIncorrect.\n\nContamination should be addressed promptly.\n\nCLOSEST DISTRACTOR\n\nC. Ask housekeeping to clean it.\n\nHousekeeping may perform the cleanup, but the immediate nursing responsibility is to secure the area and prevent exposure.\n\nNCLEX KEYS REASONING\n\nFor environmental contamination:\n\nProtect people first.\n\nThen clean and disinfect.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 28,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Gastrointestinal Hemorrhage",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Gastrointestinal Hemorrhage — Take Actions\n\nA client with a history of peptic ulcer disease suddenly vomits a large amount of bright red blood.\n\nAssessment findings include:\n\nBlood pressure 82/48 mmHg\n\nHeart rate 132/min\n\nCool clammy skin\n\nIncreasing dizziness\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Maintain airway and establish or use large-bore intravenous access for rapid resuscitation.",
+      "B. Obtain a stool specimen for occult blood testing.",
+      "C. Administer an oral proton pump inhibitor.",
+      "D. Assist the client to the bathroom to assess stool color."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nMassive upper gastrointestinal bleeding can cause rapid intravascular volume loss and hemorrhagic shock.\n\nThe client's hypotension, tachycardia, clammy skin, and dizziness indicate significant circulatory compromise.\n\nThe immediate priorities are airway protection and restoration of circulating volume.\n\nLarge-bore intravenous access allows rapid administration of crystalloids, blood products, and emergency medications.\n\nDefinitive endoscopic treatment and medication therapy follow stabilization.\n\nDiagnostic testing should never delay resuscitation in an unstable client.\n\nCORRECT OPTION\n\nA. Maintain airway and establish large-bore IV access.\n\nCorrect.\n\nThis addresses the immediate threats of aspiration and shock.\n\nINCORRECT OPTIONS\n\nB. Obtain stool testing.\n\nIncorrect.\n\nThe client already has obvious gastrointestinal bleeding and is unstable.\n\nC. Give an oral medication.\n\nIncorrect.\n\nThe client may not safely tolerate oral therapy, and it does not address shock.\n\nD. Assist to the bathroom.\n\nIncorrect.\n\nAmbulation could result in syncope or collapse.\n\nCLOSEST DISTRACTOR\n\nC. Administer a proton pump inhibitor.\n\nAcid suppression is part of treatment, but resuscitation comes first.\n\nNCLEX KEYS REASONING\n\nActive bleeding plus shock means:\n\nABCs and circulation first.\n\nDiagnostic and definitive therapy follow stabilization.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "TA",
+    "qNum": 29,
+    "cjStep": "Take Actions",
+    "topic": "Safety and Infection Control, Exposure to Meningococcal Secretions",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Exposure to Meningococcal Secretions — Take Actions\n\nA nurse performed emergency suctioning on a client later confirmed to have meningococcal meningitis. During the procedure, the nurse was not wearing a mask and respiratory secretions splashed near the nurse's mouth.\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Report the exposure immediately for occupational health evaluation.",
+      "B. Wait to see whether symptoms develop.",
+      "C. Begin airborne isolation for the nurse.",
+      "D. Continue working and take an antipyretic prophylactically."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nSignificant exposure to meningococcal respiratory secretions may require postexposure chemoprophylaxis.\n\nRisk is higher when respiratory or oral secretions contact mucous membranes during procedures such as suctioning, intubation, or resuscitation without appropriate protection.\n\nThe exposed healthcare worker should report the incident promptly so occupational health can assess the exposure and arrange prophylaxis when indicated.\n\nWaiting for symptoms is unsafe because prophylaxis is intended to prevent disease before symptoms develop.\n\nCORRECT OPTION\n\nA. Report immediately for occupational health evaluation.\n\nCorrect.\n\nThis allows timely risk assessment and preventive treatment.\n\nINCORRECT OPTIONS\n\nB. Wait for symptoms.\n\nIncorrect.\n\nPostexposure management should occur before illness develops.\n\nC. Place the nurse in airborne isolation.\n\nIncorrect.\n\nAn asymptomatic exposed healthcare worker does not require airborne isolation.\n\nD. Take an antipyretic.\n\nIncorrect.\n\nThis does not prevent meningococcal infection.\n\nCLOSEST DISTRACTOR\n\nB. Wait for symptoms.\n\nThe nurse may feel well, but prophylaxis is time-sensitive and preventive.\n\nNCLEX KEYS REASONING\n\nExposure management is proactive.\n\nDo not wait for disease.\n\nReport and assess immediately.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "TA",
+    "qNum": 30,
+    "cjStep": "Take Actions",
+    "topic": "Adult Health, Acute Hemorrhagic Stroke",
+    "clientNeed": "Take Actions",
+    "category": "Adult Health",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Acute Hemorrhagic Stroke — Take Actions\n\nA client suddenly develops severe headache, vomiting, right-sided weakness, and decreasing level of consciousness.\n\nA noncontrast head CT confirms an intracerebral hemorrhage.\n\nAssessment findings include:\n\nBlood pressure 210/116 mmHg\n\nHeart rate 62/min\n\nWhich action should the nurse take first?",
+    "options": [
+      "A. Initiate the prescribed blood pressure management plan and continue close neurologic monitoring.",
+      "B. Administer aspirin.",
+      "C. Encourage oral fluids.",
+      "D. Begin anticoagulation to prevent clot extension."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nIntracerebral hemorrhage occurs when a blood vessel ruptures and blood accumulates within brain tissue.\n\nThe expanding hematoma can increase intracranial pressure, compress surrounding structures, and worsen neurologic injury.\n\nSevere hypertension may contribute to continued bleeding and hematoma expansion.\n\nOnce hemorrhage has been confirmed, treatment priorities differ substantially from those for ischemic stroke.\n\nAntiplatelet and anticoagulant medications may worsen bleeding.\n\nBlood pressure management must be controlled and individualized rather than abrupt or excessive.\n\nThe nurse should closely monitor level of consciousness, pupils, motor findings, vital signs, and signs of increasing intracranial pressure.\n\nCORRECT OPTION\n\nA. Initiate prescribed blood pressure management and neurologic monitoring.\n\nCorrect.\n\nThis addresses a major modifiable factor contributing to ongoing hemorrhage while detecting deterioration.\n\nINCORRECT OPTIONS\n\nB. Administer aspirin.\n\nIncorrect.\n\nAspirin can worsen intracranial bleeding.\n\nC. Encourage oral fluids.\n\nIncorrect.\n\nThe client has decreased consciousness and may have impaired swallowing.\n\nD. Begin anticoagulation.\n\nIncorrect.\n\nAnticoagulation may worsen the hemorrhage.\n\nCLOSEST DISTRACTOR\n\nB. Aspirin.\n\nAspirin is commonly associated with stroke care, but only selected ischemic strokes benefit from antiplatelet therapy.\n\nThis client has a confirmed hemorrhage.\n\nNCLEX KEYS REASONING\n\nAlways distinguish ischemic from hemorrhagic stroke before choosing treatment.\n\nOnce bleeding is confirmed:\n\nDo not anticoagulate.\n\nDo not give aspirin.\n\nControl contributing factors and monitor neurologic status closely.",
+    "clientNeedLine": "Physiological Integrity"
+  },
+  {
+    "series": "SIC",
+    "qNum": 1,
+    "cjStep": "Safety and Infection Control",
+    "topic": "Airborne Precautions, Pulmonary Tuberculosis",
+    "clientNeed": "Safety and Infection Control",
+    "category": "Fundamentals",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Pulmonary Tuberculosis — Safety and Infection Control\n\nA nurse is caring for a client with suspected active pulmonary tuberculosis.\n\nWhich action by the nurse requires intervention?",
+    "options": [
+      "A. Wearing a fit-tested N95 respirator when entering the room.",
+      "B. Keeping the door to the airborne infection isolation room closed.",
+      "C. Placing a surgical mask on the client during necessary transport.",
+      "D. Wearing a surgical mask instead of an N95 respirator because the client is not coughing continuously."
+    ],
+    "correctAnswer": "D",
+    "rationale": "MAJOR CONCEPT\n\nAirborne precautions are based on the mode of transmission, not on how frequently the client is coughing at a particular moment.\n\nPulmonary tuberculosis is transmitted through very small airborne droplet nuclei that may remain suspended in the air for prolonged periods.\n\nThese particles can be generated when an infected client coughs, speaks, sneezes, or undergoes procedures that aerosolize respiratory secretions.\n\nA standard surgical mask is designed primarily to block larger droplets and protect against splashes. It does not provide the level of respiratory filtration required for healthcare workers caring for a client with suspected or confirmed infectious pulmonary tuberculosis.\n\nA fit-tested N95 respirator or equivalent respiratory protection is therefore required when entering the airborne isolation room.\n\nEnvironmental controls are also important.\n\nThe airborne infection isolation room maintains negative pressure relative to adjacent spaces so potentially contaminated air does not escape into the hallway.\n\nThe client should wear a surgical mask when transport is unavoidable because the mask serves as source control and reduces dispersal of respiratory secretions.\n\nCORRECT OPTION\n\nD. Wearing a surgical mask instead of an N95 respirator.\n\nCorrect.\n\nThis action is unsafe because surgical masks do not provide adequate respiratory protection against airborne tuberculosis particles.\n\nINCORRECT OPTIONS\n\nA. Wearing a fit-tested N95 respirator.\n\nIncorrect as the answer because this is appropriate practice.\n\nB. Keeping the door closed.\n\nIncorrect as the answer because this helps maintain the pressure relationship required for airborne isolation.\n\nC. Placing a surgical mask on the client during transport.\n\nIncorrect as the answer because this is appropriate source control.\n\nCLOSEST DISTRACTOR\n\nC. Placing a surgical mask on the client.\n\nA learner may think the client also requires an N95 respirator.\n\nHowever, the healthcare worker requires respiratory protection, while a surgical mask is used on the client for source control during transport.\n\nNCLEX KEYS REASONING\n\nSeparate the protection of the nurse from source control for the client.\n\nNurse entering tuberculosis room: N95 or equivalent.\n\nClient leaving tuberculosis room: surgical mask.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "SIC",
+    "qNum": 2,
+    "cjStep": "Safety and Infection Control",
+    "topic": "Contact Precautions, Clostridioides difficile",
+    "clientNeed": "Safety and Infection Control",
+    "category": "Fundamentals",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Clostridioides difficile — Safety and Infection Control\n\nA nurse is caring for a client with confirmed Clostridioides difficile infection.\n\nWhich action is most important after removing gloves following perineal care?",
+    "options": [
+      "A. Apply an alcohol-based hand rub for at least 20 seconds.",
+      "B. Wash the hands thoroughly with soap and water.",
+      "C. Put on a new pair of clean gloves before leaving the room.",
+      "D. Clean the hands with a chlorhexidine wipe."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nClostridioides difficile is a spore-forming organism.\n\nThe spores are highly resistant to environmental conditions and can remain viable on surfaces for prolonged periods.\n\nAlcohol-based hand rub is highly effective against many common bacteria and viruses, but it does not reliably eliminate C. difficile spores.\n\nAfter direct contact with stool or potentially contaminated surfaces, mechanical washing with soap and water helps physically remove spores from the hands.\n\nGloves remain essential because they reduce contamination during care, but gloves do not replace hand hygiene.\n\nThe nurse should also understand that infection prevention extends beyond hand hygiene.\n\nAppropriate contact precautions, dedicated equipment, careful environmental cleaning with an effective sporicidal agent, and limiting unnecessary movement of the client all reduce transmission.\n\nCORRECT OPTION\n\nB. Wash the hands thoroughly with soap and water.\n\nCorrect.\n\nMechanical washing is preferred after direct care involving C. difficile contamination.\n\nINCORRECT OPTIONS\n\nA. Alcohol-based hand rub.\n\nIncorrect.\n\nAlcohol does not reliably eliminate C. difficile spores.\n\nC. Put on another pair of gloves.\n\nIncorrect.\n\nGloves cannot substitute for hand hygiene after glove removal.\n\nD. Chlorhexidine wipe.\n\nIncorrect.\n\nThis is not the preferred method for removing C. difficile spores from contaminated hands.\n\nCLOSEST DISTRACTOR\n\nA. Alcohol-based hand rub.\n\nAlcohol-based products are generally emphasized strongly in healthcare infection prevention, making this a highly plausible distractor.\n\nThe key exception is a spore-forming organism such as C. difficile.\n\nNCLEX KEYS REASONING\n\nThink spores.\n\nC. difficile forms spores.\n\nSpores require physical removal.\n\nSoap and water.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "SIC",
+    "qNum": 3,
+    "cjStep": "Safety and Infection Control",
+    "topic": "Sterile Technique, Urinary Catheterization",
+    "clientNeed": "Safety and Infection Control",
+    "category": "Fundamentals",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Urinary Catheterization — Safety and Infection Control\n\nA nurse is inserting an indwelling urinary catheter using sterile technique.\n\nAfter cleansing the urinary meatus, the nurse accidentally touches the sterile catheter tip against the client's inner thigh before insertion.\n\nWhich action should the nurse take?",
+    "options": [
+      "A. Wipe the catheter tip with antiseptic and continue insertion.",
+      "B. Insert the catheter because the client's skin was cleansed before the procedure.",
+      "C. Discard the contaminated catheter and obtain new sterile equipment.",
+      "D. Ask another nurse to hold the catheter while the procedure continues."
+    ],
+    "correctAnswer": "C",
+    "rationale": "MAJOR CONCEPT\n\nSterile technique is used when introducing equipment into normally sterile body sites or when performing procedures in which microbial contamination could cause infection.\n\nThe urinary bladder is considered a sterile body site.\n\nAn indwelling urinary catheter provides a direct pathway from the external environment into the urinary tract.\n\nOnce the sterile catheter touches nonsterile skin, it is contaminated.\n\nCleansing the skin reduces microbial burden but does not make the skin sterile.\n\nThe nurse cannot restore sterility by simply wiping the catheter with antiseptic.\n\nUsing contaminated equipment may introduce microorganisms into the urinary tract and increase the risk of catheter-associated urinary tract infection.\n\nThe correct safety action is to stop and replace the contaminated equipment.\n\nCORRECT OPTION\n\nC. Discard the catheter and obtain new sterile equipment.\n\nCorrect.\n\nOnce sterile equipment contacts a nonsterile surface, it must be considered contaminated.\n\nINCORRECT OPTIONS\n\nA. Wipe the catheter and continue.\n\nIncorrect.\n\nAntiseptic wiping does not restore the catheter to sterility.\n\nB. Continue because the skin was cleansed.\n\nIncorrect.\n\nCleansed skin is still not sterile.\n\nD. Ask another nurse to hold the catheter.\n\nIncorrect.\n\nThe catheter is already contaminated.\n\nCLOSEST DISTRACTOR\n\nA. Wipe the catheter tip with antiseptic.\n\nThis may appear to correct the contamination, but sterile technique requires replacement of contaminated equipment.\n\nNCLEX KEYS REASONING\n\nSterile touching nonsterile means contaminated.\n\nDo not try to rescue sterility.\n\nReplace the item.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "SIC",
+    "qNum": 4,
+    "cjStep": "Safety and Infection Control",
+    "topic": "Personal Protective Equipment",
+    "clientNeed": "Safety and Infection Control",
+    "category": "Fundamentals",
+    "difficulty": "medium",
+    "type": "multiple-choice",
+    "questionText": "Safety and Infection Control\n\nA nurse is preparing to enter the room of a client who requires contact precautions.\n\nWhich personal protective equipment should the nurse apply before entering the room when direct client care is anticipated?",
+    "options": [
+      "A. Gloves only.",
+      "B. Gown and gloves.",
+      "C. Surgical mask and gloves.",
+      "D. N95 respirator, gown, and gloves."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nContact precautions are used when microorganisms can be transmitted by direct physical contact with the client or by indirect contact with contaminated surfaces, equipment, or environmental objects.\n\nThe principal barriers are gown and gloves.\n\nGloves protect the hands from direct contamination.\n\nThe gown protects clothing and exposed skin from contact with the client or contaminated environmental surfaces.\n\nRespiratory protection is not routinely required unless another transmission-based precaution applies or the care activity creates a specific exposure risk.\n\nThe nurse should select PPE based on the expected mode of transmission rather than automatically choosing the highest level of protection.\n\nOveruse of inappropriate PPE can contribute to shortages, confusion, and incorrect infection-control practice.\n\nCORRECT OPTION\n\nB. Gown and gloves.\n\nCorrect.\n\nThese are the standard PPE components for direct care under contact precautions.\n\nINCORRECT OPTIONS\n\nA. Gloves only.\n\nIncorrect.\n\nA gown is also generally required when entering the room for direct care under contact precautions.\n\nC. Surgical mask and gloves.\n\nIncorrect.\n\nA surgical mask is associated primarily with droplet protection and splash risk.\n\nD. N95 respirator, gown, and gloves.\n\nIncorrect.\n\nAn N95 is reserved for airborne precautions or specific aerosol-related situations.\n\nCLOSEST DISTRACTOR\n\nA. Gloves only.\n\nBecause contact occurs mainly through hands, gloves may seem sufficient.\n\nHowever, clothing can also become contaminated during direct care.\n\nNCLEX KEYS REASONING\n\nContact means barriers against touching.\n\nThink:\n\nGown and gloves.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "SIC",
+    "qNum": 5,
+    "cjStep": "Safety and Infection Control",
+    "topic": "Sharps Safety",
+    "clientNeed": "Safety and Infection Control",
+    "category": "Fundamentals",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Safety and Infection Control\n\nA nurse has just administered a subcutaneous injection using a safety-engineered needle.\n\nWhich action is appropriate?",
+    "options": [
+      "A. Recap the needle using two hands before disposal.",
+      "B. Activate the safety device and immediately place the needle in a sharps container.",
+      "C. Leave the needle on the medication tray until all medications have been administered.",
+      "D. Detach the needle manually before placing it in regular waste."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nNeedlestick injuries expose healthcare workers to bloodborne pathogens including hepatitis B virus, hepatitis C virus, and human immunodeficiency virus.\n\nSharps injuries frequently occur during recapping, manipulation, disposal, or delayed disposal.\n\nSafety-engineered devices are designed to reduce this risk by shielding or retracting the needle after use.\n\nThe safest practice is to activate the safety mechanism immediately after the injection and discard the entire device directly into an approved puncture-resistant sharps container.\n\nUsed needles should not be left unattended.\n\nRoutine recapping should be avoided because bringing a hand toward a contaminated sharp increases puncture risk.\n\nNeedles should not be manually removed or manipulated unless a specific procedure and device require it.\n\nCORRECT OPTION\n\nB. Activate the safety device and dispose of the needle immediately.\n\nCorrect.\n\nThis minimizes handling and decreases occupational exposure risk.\n\nINCORRECT OPTIONS\n\nA. Recap using two hands.\n\nIncorrect.\n\nTwo-handed recapping significantly increases needlestick risk.\n\nC. Leave the needle on the tray.\n\nIncorrect.\n\nAn exposed contaminated sharp creates a hazard to everyone nearby.\n\nD. Manually detach the needle.\n\nIncorrect.\n\nUnnecessary manipulation increases exposure risk, and contaminated sharps belong in an approved sharps container.\n\nCLOSEST DISTRACTOR\n\nA. Recap before disposal.\n\nSome learners may associate recapping with preventing accidental injury.\n\nIn reality, recapping itself is a common mechanism of sharps injury.\n\nNCLEX KEYS REASONING\n\nUse the fewest movements possible.\n\nActivate safety device.\n\nDispose immediately.\n\nDo not recap or manipulate.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "SIC",
+    "qNum": 6,
+    "cjStep": "Safety and Infection Control",
+    "topic": "Protective Environment, Severe Neutropenia",
+    "clientNeed": "Safety and Infection Control",
+    "category": "Fundamentals",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Severe Neutropenia — Safety and Infection Control\n\nA client receiving chemotherapy has an absolute neutrophil count of 180/mm3.\n\nWhich action by a visitor requires immediate intervention by the nurse?",
+    "options": [
+      "A. Performing hand hygiene before entering the room.",
+      "B. Bringing a bouquet of fresh flowers to place near the client's bed.",
+      "C. Postponing the visit because of a recent respiratory infection.",
+      "D. Following the facility's protective precautions."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nSevere neutropenia markedly reduces the client's ability to defend against bacterial and fungal infection.\n\nAn absolute neutrophil count below 500/mm3 represents severe neutropenia.\n\nEnvironmental organisms that pose little danger to immunocompetent individuals may cause serious infection in a profoundly neutropenic client.\n\nFresh flowers, plants, soil, and standing water may harbor potentially pathogenic bacteria and fungi.\n\nFor this reason, many protective-environment policies restrict these items for clients with profound immunosuppression.\n\nThe highest priority remains meticulous hand hygiene and avoidance of exposure to individuals with active infection.\n\nThe nurse should also understand that protective precautions do not mean creating an unnecessarily sterile environment.\n\nThe goal is targeted reduction of preventable microbial exposure.\n\nCORRECT OPTION\n\nB. Bringing fresh flowers.\n\nCorrect.\n\nFlowers and standing water may contain microorganisms that present avoidable risk to a severely neutropenic client.\n\nINCORRECT OPTIONS\n\nA. Performing hand hygiene.\n\nIncorrect as the answer because this is essential protective practice.\n\nC. Postponing a visit because of respiratory illness.\n\nIncorrect as the answer because symptomatic visitors should avoid exposure to the neutropenic client.\n\nD. Following protective precautions.\n\nIncorrect as the answer because this reduces risk.\n\nCLOSEST DISTRACTOR\n\nC. Postponing the visit.\n\nA learner might worry that social isolation is harmful, but avoiding visitors with active infection is appropriate.\n\nNCLEX KEYS REASONING\n\nProfound neutropenia means ordinary environmental organisms may become dangerous.\n\nProtect the client from preventable reservoirs and infectious contacts.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "SIC",
+    "qNum": 7,
+    "cjStep": "Safety and Infection Control",
+    "topic": "Restraint Safety",
+    "clientNeed": "Safety and Infection Control",
+    "category": "Fundamentals",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Safety and Infection Control\n\nAn older adult with delirium repeatedly attempts to pull out an intravenous line. The client is confused but not physically aggressive.\n\nWhich nursing action is most appropriate before applying restraints?",
+    "options": [
+      "A. Ask the provider for a restraint prescription immediately.",
+      "B. Attempt less restrictive measures such as reorientation, close observation, and concealment of tubing.",
+      "C. Apply wrist restraints and obtain the prescription afterward.",
+      "D. Administer a sedative solely to prevent removal of the intravenous line."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nPhysical restraints restrict freedom of movement and can cause significant harm.\n\nPotential complications include:\n\nSkin injury\n\nImpaired circulation\n\nReduced mobility\n\nFalls\n\nAspiration\n\nAgitation\n\nPsychological distress\n\nLoss of dignity\n\nIn rare cases, strangulation or death\n\nBecause of these risks, restraints are used only when clinically necessary and when less restrictive interventions have failed or are inappropriate.\n\nThe nurse should first identify why the client is attempting to remove the line.\n\nPain, toileting needs, hypoxia, unfamiliar surroundings, medication effects, sleep deprivation, and delirium may contribute.\n\nStrategies such as reorientation, family presence when appropriate, closer observation, environmental modification, covering tubing, and addressing unmet needs may eliminate the behavior without restraint.\n\nCORRECT OPTION\n\nB. Attempt less restrictive measures.\n\nCorrect.\n\nRestraints should generally be a last resort after safer alternatives have been attempted.\n\nINCORRECT OPTIONS\n\nA. Request restraints immediately.\n\nIncorrect.\n\nLess restrictive measures should be attempted when the situation permits.\n\nC. Apply restraints first.\n\nIncorrect.\n\nNonemergency restraint use requires appropriate authorization and adherence to policy.\n\nD. Sedate the client solely for convenience.\n\nIncorrect.\n\nChemical restraint without a therapeutic indication is inappropriate.\n\nCLOSEST DISTRACTOR\n\nA. Obtain a restraint prescription.\n\nThis may appear procedurally correct, but it skips the required principle of using the least restrictive intervention.\n\nNCLEX KEYS REASONING\n\nBefore restricting the client, ask:\n\nCan safety be maintained another way?\n\nUse the least restrictive effective intervention.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "SIC",
+    "qNum": 8,
+    "cjStep": "Safety and Infection Control",
+    "topic": "Fall Prevention",
+    "clientNeed": "Safety and Infection Control",
+    "category": "Fundamentals",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Safety and Infection Control\n\nA hospitalized older adult becomes dizzy when standing for the first time after receiving an antihypertensive medication.\n\nWhich nursing intervention best reduces the immediate risk of injury?",
+    "options": [
+      "A. Encourage the client to walk independently to build tolerance.",
+      "B. Instruct the client to rise slowly and request assistance before ambulating.",
+      "C. Keep all four side rails raised continuously.",
+      "D. Limit all mobility for the remainder of hospitalization."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nFall prevention should address the specific cause of risk while preserving as much safe mobility and independence as possible.\n\nThis client has dizziness associated with standing after receiving an antihypertensive medication, suggesting possible orthostatic hypotension.\n\nWhen a client changes from lying to sitting or standing, gravity causes temporary pooling of blood in the lower extremities.\n\nNormally, compensatory vasoconstriction and increases in heart rate maintain cerebral perfusion.\n\nAntihypertensive medications, dehydration, autonomic dysfunction, and advanced age may impair this response.\n\nThe client may therefore experience dizziness, weakness, or syncope.\n\nThe safest strategy is to change positions gradually and require assistance until tolerance is established.\n\nRestricting mobility completely may contribute to deconditioning.\n\nFour raised side rails may function as a restraint and may actually increase injury risk if the client attempts to climb over them.\n\nCORRECT OPTION\n\nB. Rise slowly and request assistance.\n\nCorrect.\n\nThis directly addresses orthostatic symptoms while maintaining appropriate mobility.\n\nINCORRECT OPTIONS\n\nA. Walk independently.\n\nIncorrect.\n\nThe client is actively dizzy and at risk for falling.\n\nC. Raise all four side rails.\n\nIncorrect.\n\nThis may constitute a restraint and does not address the cause of the fall risk.\n\nD. Eliminate all mobility.\n\nIncorrect.\n\nUnnecessary immobility causes additional complications.\n\nCLOSEST DISTRACTOR\n\nC. Raise all four side rails.\n\nThis may appear protective, but excessive side-rail use can increase injury risk and restrict freedom.\n\nNCLEX KEYS REASONING\n\nFall prevention is not simply restricting movement.\n\nIdentify the risk and make movement safer.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "SIC",
+    "qNum": 9,
+    "cjStep": "Safety and Infection Control",
+    "topic": "Droplet Precautions, Meningococcal Meningitis",
+    "clientNeed": "Safety and Infection Control",
+    "category": "Fundamentals",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "Meningococcal Meningitis — Safety and Infection Control\n\nA nurse is preparing to care for a client with suspected meningococcal meningitis.\n\nWhich action is appropriate?",
+    "options": [
+      "A. Wear a surgical mask when providing close direct care.",
+      "B. Wear an N95 respirator and place the client in a negative-pressure room.",
+      "C. Use contact precautions only because meningitis is transmitted through contaminated surfaces.",
+      "D. Delay transmission-based precautions until cerebrospinal fluid culture results are available."
+    ],
+    "correctAnswer": "A",
+    "rationale": "MAJOR CONCEPT\n\nNeisseria meningitidis is transmitted primarily through respiratory droplets and direct contact with respiratory secretions.\n\nDroplet precautions are therefore indicated when meningococcal meningitis is suspected or confirmed.\n\nLarge respiratory droplets generally travel only a limited distance before settling onto nearby surfaces.\n\nA surgical mask provides appropriate respiratory barrier protection for close care under routine droplet precautions.\n\nA negative-pressure room and N95 respirator are associated with airborne pathogens such as pulmonary tuberculosis.\n\nMost importantly, infection-control precautions should begin when meningococcal disease is suspected.\n\nWaiting for laboratory confirmation exposes staff, clients, and visitors unnecessarily.\n\nCORRECT OPTION\n\nA. Wear a surgical mask during close care.\n\nCorrect.\n\nThis matches the droplet transmission route.\n\nINCORRECT OPTIONS\n\nB. Use airborne precautions.\n\nIncorrect.\n\nRoutine meningococcal meningitis requires droplet rather than airborne precautions.\n\nC. Use contact precautions only.\n\nIncorrect.\n\nRespiratory droplets are a major mode of transmission.\n\nD. Wait for culture results.\n\nIncorrect.\n\nPrecautions should be initiated immediately based on clinical suspicion.\n\nCLOSEST DISTRACTOR\n\nB. N95 and negative-pressure room.\n\nBecause meningitis is potentially fatal, learners may choose the highest level of isolation.\n\nIsolation is based on transmission route, not disease severity.\n\nNCLEX KEYS REASONING\n\nMatch the disease with the route.\n\nMeningococcus equals droplets.\n\nSurgical mask for close care.",
+    "clientNeedLine": "Safety and Infection Control"
+  },
+  {
+    "series": "SIC",
+    "qNum": 10,
+    "cjStep": "Safety and Infection Control",
+    "topic": "Medication Safety, High-Alert Insulin",
+    "clientNeed": "Safety and Infection Control",
+    "category": "Fundamentals",
+    "difficulty": "hard",
+    "type": "multiple-choice",
+    "questionText": "High-Alert Insulin — Safety and Infection Control\n\nA nurse prepares to administer 18 units of rapid-acting insulin. The facility requires an independent double-check for high-alert insulin doses.\n\nWhich action demonstrates an appropriate independent double-check?",
+    "options": [
+      "A. Ask another nurse whether 18 units seems reasonable after showing the prepared syringe.",
+      "B. Have another nurse independently verify the prescription, client, insulin type, dose, and prepared medication before administration.",
+      "C. Ask the client whether the usual dose is 18 units.",
+      "D. Compare the syringe with the medication administration record a second time without involving another nurse."
+    ],
+    "correctAnswer": "B",
+    "rationale": "MAJOR CONCEPT\n\nInsulin is considered a high-alert medication because errors can rapidly cause severe hypoglycemia, neurologic injury, seizures, dysrhythmias, or death.\n\nAn independent double-check is more than asking another nurse to agree with the first nurse's conclusion.\n\nThe second nurse should perform a separate verification without being influenced by the first nurse's calculation or assumptions.\n\nElements may include independently confirming:\n\nCorrect client\n\nCorrect insulin\n\nCorrect concentration\n\nCorrect dose\n\nCorrect timing\n\nRelevant blood glucose information\n\nPrescription or medication administration record\n\nPrepared syringe or delivery device\n\nIndependence is important because confirmation bias may cause a second person to overlook the same error if simply asked whether the first nurse's work \"looks right.\"\n\nCORRECT OPTION\n\nB. Independently verify the prescription, client, insulin, dose, and prepared medication.\n\nCorrect.\n\nThis reflects a true independent safety check.\n\nINCORRECT OPTIONS\n\nA. Ask whether the dose seems reasonable.\n\nIncorrect.\n\nThis invites confirmation rather than independent verification.\n\nC. Ask the client.\n\nIncorrect.\n\nClient knowledge can be helpful but does not replace the required professional safety process.\n\nD. Recheck alone.\n\nIncorrect.\n\nA self-check is useful but is not an independent double-check when policy requires a second qualified clinician.\n\nCLOSEST DISTRACTOR\n\nA. Show the syringe to another nurse.\n\nA second nurse is involved, but simply looking at the first nurse's work is not necessarily independent verification.\n\nNCLEX KEYS REASONING\n\nIndependent means independent.\n\nThe second nurse verifies the essential elements separately rather than merely agreeing with the first nurse.",
+    "clientNeedLine": "Safety and Infection Control"
+  }
+]

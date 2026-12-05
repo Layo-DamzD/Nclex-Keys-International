@@ -2,6 +2,7 @@ const User = require('../models/user');
 const PublicTestLead = require('../models/PublicTestLead');
 const TestResult = require('../models/testResult');
 const Activity = require('../models/Activity');
+const SystemLog = require('../models/SystemLog');
 const Payment = require('../models/Payment');
 const EmailFailureLog = require('../models/EmailFailureLog');
 const jwt = require('jsonwebtoken');
@@ -766,6 +767,16 @@ const approveAdmin = async (req, res) => {
     }
     admin.approved = true;
     await admin.save();
+    // Audit trail — admin approvals were previously completely untraceable
+    // (this is how Martha/Funmilayo-era approvals could not be attributed).
+    await SystemLog.create({
+      user: req.user?._id,
+      action: 'admin_approved',
+      details: `${req.user?.email || 'unknown'} (role: ${req.user?.role || 'unknown'}) approved admin account ${admin.email} (${admin.name || 'unnamed'})`,
+      ip: req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '',
+      userAgent: String(req.headers['user-agent'] || '').slice(0, 200),
+      level: 'info'
+    }).catch(() => {}); // logging must never block the approval
     res.json({ message: 'Admin approved successfully' });
   } catch (error) {
     console.error(error);
@@ -860,7 +871,7 @@ const forgotAdminPassword = async (req, res) => {
     const emailResult = await sendPasswordResetEmail({
       to: user.email,
       name: user.name,
-      resetPath: `/admin/reset-password/${resetToken}`,
+      resetPath: `/portal/reset-password/${resetToken}`,
       accountLabel: 'admin account'
     });
     console.log('[ADMIN FORGOT PASSWORD] Email result:', emailResult);
