@@ -871,7 +871,7 @@ const forgotAdminPassword = async (req, res) => {
     const emailResult = await sendPasswordResetEmail({
       to: user.email,
       name: user.name,
-      resetPath: `/portal/reset-password/${resetToken}`,
+      resetPath: `/portals/reset-password/${resetToken}`,
       accountLabel: 'admin account'
     });
     console.log('[ADMIN FORGOT PASSWORD] Email result:', emailResult);

@@ -15,22 +15,22 @@ const isThemeExcludedRoute = (pathname = '') => {
     '/signup',
     '/forgot-password',
     '/reset-password',
-    '/portal/login',
-    '/portal/signup',
-    '/portal/forgot-password',
-    '/portal/forgot-access-code',
-    '/portal/reset-password',
+    '/portals/login',
+    '/portals/signup',
+    '/portals/forgot-password',
+    '/portals/forgot-access-code',
+    '/portals/reset-password',
     '/test-review/',
-    '/portal/test-results/',
+    '/portals/test-results/',
   ];
 
   return excludedPrefixes.some((prefix) => pathname.startsWith(prefix));
 };
 
 const isAdminRoute = (pathname = '') => {
-  return pathname.startsWith('/portal/dashboard') ||
-         pathname.startsWith('/portal/test-results') ||
-         pathname.startsWith('/portal/review');
+  return pathname.startsWith('/portals/dashboard') ||
+         pathname.startsWith('/portals/test-results') ||
+         pathname.startsWith('/portals/review');
 };
 
 export const AppThemeProvider = ({ children }) => {

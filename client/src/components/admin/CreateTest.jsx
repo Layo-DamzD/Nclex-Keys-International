@@ -132,7 +132,7 @@ const CreateTest = () => {
       });
 
       alert('Test created successfully!');
-      navigate('/portal/dashboard?section=questions');
+      navigate('/portals/dashboard?section=questions');
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create test');
     } finally {
@@ -474,7 +474,7 @@ const CreateTest = () => {
           <button type="submit" className="btn btn-success" disabled={loading}>
             {loading ? 'Creating...' : 'Create Test'}
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => navigate('/portal/dashboard?section=questions')}>
+          <button type="button" className="btn btn-secondary" onClick={() => navigate('/portals/dashboard?section=questions')}>
             Cancel
           </button>
         </div>

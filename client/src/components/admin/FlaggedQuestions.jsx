@@ -77,7 +77,7 @@ const FlaggedQuestions = ({ onSectionChange }) => {
       const fullQuestion = response.data;
       // ?section=upload must be in the URL (not just location.state) or the
       // dashboard's URL-sync effect resets the view to the default section.
-      navigate('/portal/dashboard?section=upload', {
+      navigate('/portals/dashboard?section=upload', {
         state: { question: fullQuestion },
       });
       if (onSectionChange) onSectionChange('upload');

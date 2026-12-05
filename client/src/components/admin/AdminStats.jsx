@@ -56,7 +56,7 @@ const AdminStats = ({ onSectionChange }) => {
               if (onSectionChange) {
                 onSectionChange('questions');
                 setTimeout(() => {
-                  window.history.pushState({}, '', '/portal/dashboard?section=questions&uncategorized=true');
+                  window.history.pushState({}, '', '/portals/dashboard?section=questions&uncategorized=true');
                   window.dispatchEvent(new Event('popstate'));
                 }, 100);
               }

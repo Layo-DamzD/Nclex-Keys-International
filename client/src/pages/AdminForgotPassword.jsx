@@ -74,7 +74,7 @@ const AdminForgotPassword = () => {
         </form>
 
         <div className="text-center mt-3">
-          <Link to="/portal/login" style={{ color: '#1a5fb4' }}>Back to Admin Login</Link>
+          <Link to="/portals/login" style={{ color: '#1a5fb4' }}>Back to Admin Login</Link>
         </div>
       </div>
     </div>

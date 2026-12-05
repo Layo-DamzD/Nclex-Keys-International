@@ -22,7 +22,7 @@ const AdminResetPassword = () => {
     try {
       await axios.post(`/api/auth/admin/reset-password/${token}`, { password: data.password });
       setMessage('Admin password reset successful! Redirecting to admin login...');
-      setTimeout(() => navigate('/portal/login'), 3000);
+      setTimeout(() => navigate('/portals/login'), 3000);
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid or expired token');
     } finally {
@@ -87,7 +87,7 @@ const AdminResetPassword = () => {
           </button>
         </form>
         <div className="text-center mt-3">
-          <Link to="/portal/login" style={{ color: '#1a5fb4' }}>Back to Admin Login</Link>
+          <Link to="/portals/login" style={{ color: '#1a5fb4' }}>Back to Admin Login</Link>
         </div>
       </div>
     </div>

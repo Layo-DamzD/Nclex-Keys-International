@@ -17,11 +17,11 @@ const AdminSecret = () => {
         <div className="access-card">
           <div className="access-title">Choose Access Method</div>
           <div className="access-options">
-            <Link to="/portal/login" className="access-btn">
+            <Link to="/portals/login" className="access-btn">
               <i className="fas fa-sign-in-alt"></i>
               <span>Admin Login</span>
             </Link>
-            <Link to="/portal/signup" className="access-btn">
+            <Link to="/portals/signup" className="access-btn">
               <i className="fas fa-user-plus"></i>
               <span>Admin Signup</span>
             </Link>

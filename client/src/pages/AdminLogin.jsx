@@ -56,7 +56,7 @@ const AdminLogin = () => {
 
       sessionStorage.setItem('adminToken', response.data.token);
       sessionStorage.setItem('adminUser', JSON.stringify(response.data));
-      navigate('/portal/dashboard');
+      navigate('/portals/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');
     } finally {
@@ -126,13 +126,13 @@ const AdminLogin = () => {
               </button>
             </form>
             <div className="text-center mt-3">
-              <Link to="/portal/forgot-password">Forgot password?</Link>
+              <Link to="/portals/forgot-password">Forgot password?</Link>
             </div>
             <div className="text-center mt-2">
-              <Link to="/portal/forgot-access-code">Forgot access code?</Link>
+              <Link to="/portals/forgot-access-code">Forgot access code?</Link>
             </div>
             <div className="login-link">
-              No account? <Link to="/portal/signup">Signup here</Link>
+              No account? <Link to="/portals/signup">Signup here</Link>
             </div>
           </div>
         </div>

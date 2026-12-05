@@ -52,7 +52,7 @@ const AdminTestReviewPage = () => {
     return (
       <div className="p-4">
         <div className="alert alert-danger">{error}</div>
-        <button type="button" className="btn btn-secondary" onClick={() => navigate('/portal/dashboard')}>
+        <button type="button" className="btn btn-secondary" onClick={() => navigate('/portals/dashboard')}>
           Back to Admin Dashboard
         </button>
       </div>
@@ -119,7 +119,7 @@ const AdminTestReviewPage = () => {
 
       <TestReviewExamView
         testResult={testResult}
-        onBack={() => navigate('/portal/dashboard')}
+        onBack={() => navigate('/portals/dashboard')}
         backLabel="Back to Admin Dashboard"
         titlePrefix="Student Test Review"
         runtimeMode={true}

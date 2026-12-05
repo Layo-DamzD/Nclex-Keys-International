@@ -824,7 +824,7 @@ const UploadQuestion = () => {
         alert('Question created successfully!');
       }
       markSaved();
-      navigate('/portal/dashboard?section=questions');
+      navigate('/portals/dashboard?section=questions');
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to save question');
     } finally {
@@ -880,7 +880,7 @@ const UploadQuestion = () => {
         alert('Draft saved successfully!');
       }
       markSaved();
-      navigate('/portal/dashboard?section=questions');
+      navigate('/portals/dashboard?section=questions');
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to save draft');
     } finally {
@@ -2375,7 +2375,7 @@ const UploadQuestion = () => {
             {loading ? 'Saving...' : 'Save as Draft'}
           </button>
           <button type="button" className="btn btn-outline-secondary" onClick={resetForm}>Clear Form</button>
-          <button type="button" className="btn btn-secondary" onClick={() => navigate('/portal/dashboard?section=questions')}>View All Questions</button>
+          <button type="button" className="btn btn-secondary" onClick={() => navigate('/portals/dashboard?section=questions')}>View All Questions</button>
         </div>
       </form>
 

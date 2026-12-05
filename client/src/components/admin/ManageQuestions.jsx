@@ -178,7 +178,7 @@ const ManageQuestions = ({ onSectionChange }) => {
       // The dashboard derives the active section from the ?section= query
       // param, so it MUST be in the URL — location.state alone is ignored and
       // the dashboard snaps back to the default view.
-      navigate('/portal/dashboard?section=case-studies', {
+      navigate('/portals/dashboard?section=case-studies', {
         state: {
           section: 'case-studies',
           caseStudyId: question.caseStudyId
@@ -193,7 +193,7 @@ const ManageQuestions = ({ onSectionChange }) => {
       // ?section=upload must be in the URL (not just location.state) or the
       // dashboard's URL-sync effect resets the view to the default section.
       // UploadQuestion reads location.state.question to prefill the form.
-      navigate('/portal/dashboard?section=upload', {
+      navigate('/portals/dashboard?section=upload', {
         state: { question: fullQuestion }
       });
       if (onSectionChange) {
@@ -206,7 +206,7 @@ const ManageQuestions = ({ onSectionChange }) => {
   };
 
   const handleUploadClick = () => {
-    navigate('/portal/dashboard?section=upload');
+    navigate('/portals/dashboard?section=upload');
     if (onSectionChange) {
       onSectionChange('upload');
     }

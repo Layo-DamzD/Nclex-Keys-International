@@ -170,12 +170,13 @@ function MaintenancePage() {
 }
 
 // Root layout with theme providers and global components
-// Legacy admin URLs (/NCLEXkeys, /admin/*) → the same page under /portal,
-// so old bookmarks, email links and sidebar muscle memory keep working.
+// /portal → /portals (the admin area was briefly live at /portal; keep it
+// redirecting). NOTE: /NCLEXkeys and /admin/* are intentionally DEAD — no
+// redirects, per the Institute (the old gateway URL was leaked).
 function LegacyAdminRedirect() {
   const location = useLocation();
-  const rest = location.pathname.replace(/^\/(NCLEXkeys|admin)/i, '');
-  return <Navigate to={`/portal${rest}${location.search}`} replace />;
+  const rest = location.pathname.replace(/^\/portal/i, '');
+  return <Navigate to={`/portals${rest}${location.search}`} replace />;
 }
 
 function AppLayout() {
@@ -259,29 +260,29 @@ const router = createBrowserRouter([
       )},
 
       // Admin Routes - Secret Gateway
-      { path: '/portal', element: <AdminSecret /> },
-      { path: '/NCLEXkeys', element: <LegacyAdminRedirect /> }, // legacy bookmark
-      { path: '/portal/login', element: <AdminLogin /> },
-      { path: '/portal/signup', element: <AdminSignup /> },
-      { path: '/portal/forgot-password', element: <AdminForgotPassword /> },
-      { path: '/portal/forgot-access-code', element: <AdminForgotAccessCode /> },
-      { path: '/portal/reset-password/:token', element: <AdminResetPassword /> },
-      { path: '/portal/dashboard', element: (
+      { path: '/portals', element: <AdminSecret /> },
+      { path: '/portal', element: <LegacyAdminRedirect /> }, // briefly-live URL → /portals
+      { path: '/portal/*', element: <LegacyAdminRedirect /> },
+      { path: '/portals/login', element: <AdminLogin /> },
+      { path: '/portals/signup', element: <AdminSignup /> },
+      { path: '/portals/forgot-password', element: <AdminForgotPassword /> },
+      { path: '/portals/forgot-access-code', element: <AdminForgotAccessCode /> },
+      { path: '/portals/reset-password/:token', element: <AdminResetPassword /> },
+      { path: '/portals/dashboard', element: (
         <AdminRoute>
           <AdminDashboard />
         </AdminRoute>
       )},
-      { path: '/portal/test-results/:resultId/review', element: (
+      { path: '/portals/test-results/:resultId/review', element: (
         <AdminRoute>
           <AdminTestReviewPage />
         </AdminRoute>
       )},
-      { path: '/portal/review/:resultId', element: (
+      { path: '/portals/review/:resultId', element: (
         <AdminRoute>
           <AdminTestReviewPage />
         </AdminRoute>
       )},
-      { path: '/admin/*', element: <LegacyAdminRedirect /> }, // legacy bookmarks
 
       // Catch-all 404
       { path: '*', element: <Navigate to="/" replace /> },

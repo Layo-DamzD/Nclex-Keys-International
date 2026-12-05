@@ -18,7 +18,7 @@ const ProtectedRoute = ({ children }) => {
   }
 
   if (user.role === 'admin' || user.role === 'superadmin') {
-    return <Navigate to="/portal/dashboard" replace />;
+    return <Navigate to="/portals/dashboard" replace />;
   }
 
   // Hard gate: students without a TelegramLink are forced to /link-required
