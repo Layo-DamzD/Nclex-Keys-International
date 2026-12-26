@@ -325,8 +325,15 @@ const TestSession = () => {
   const locationSettings = location.state?.settings || {};
   const locationTestType = location.state?.testType;
 
-  // Use restored state if available and no new test was explicitly started
-  const questions = restoredState?.questions?.length ? restoredState.questions : locationQuestions;
+  // Use restored state if available and no new test was explicitly started.
+  // Sanitize: snapshots (localStorage / server resume) and freshly generated
+  // pools can contain null/undefined entries (e.g. a question that was deleted
+  // from the bank after the pool was built). Rendering one of those used to
+  // crash the whole route with "Cannot read properties of undefined (reading '_id')".
+  const rawQuestions = restoredState?.questions?.length ? restoredState.questions : locationQuestions;
+  const questions = (Array.isArray(rawQuestions) ? rawQuestions : []).filter(
+    (q) => q && typeof q === 'object'
+  );
   const settings = restoredState?.settings || locationSettings;
   const testType = restoredState?.testType || locationTestType;
   const dashboardReturnPath = restoredState?.dashboardReturnPath || settings?.returnTo || '/dashboard';
@@ -358,7 +365,15 @@ const TestSession = () => {
     }
   });
 
-  const [currentIndex, setCurrentIndex] = useState(restoredState?.currentIndex || 0);
+  // Clamp the restored index into range — a stale snapshot (server resume /
+  // localStorage) can carry a currentIndex beyond the restored question list
+  // (test edited, questions trimmed). An out-of-range index used to make
+  // questions[currentIndex] undefined and crash the render on currentQ._id.
+  const [currentIndex, setCurrentIndex] = useState(() => {
+    const saved = Number(restoredState?.currentIndex);
+    const idx = Number.isFinite(saved) && saved > 0 ? saved : 0;
+    return questions.length ? Math.min(idx, questions.length - 1) : 0;
+  });
   const [answers, setAnswers] = useState(restoredState?.answers || {});
   // Timer: 85 seconds per question
   const [timeLeft, setTimeLeft] = useState(() => {
@@ -389,7 +404,18 @@ const TestSession = () => {
   const [chatText, setChatText] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
   // Case study state
-  const [caseIndex, setCaseIndex] = useState(restoredState?.caseIndex || 0);
+  // Same clamping for caseIndex against the restored case study's sub-questions.
+  const [caseIndex, setCaseIndex] = useState(() => {
+    const savedCase = Number(restoredState?.caseIndex);
+    const caseIdx = Number.isFinite(savedCase) && savedCase > 0 ? savedCase : 0;
+    const qAtRestore = questions.length
+      ? questions[Math.min(Number(restoredState?.currentIndex) || 0, questions.length - 1)]
+      : null;
+    if (qAtRestore?.type === 'case-study' && Array.isArray(qAtRestore.questions) && qAtRestore.questions.length) {
+      return Math.min(caseIdx, qAtRestore.questions.length - 1);
+    }
+    return 0;
+  });
   const [caseAnswers, setCaseAnswers] = useState(restoredState?.caseAnswers || {});
 
   // Highlight ref
@@ -661,7 +687,7 @@ const TestSession = () => {
       const token = localStorage.getItem('token');
       if (!token) return;
       const payload = {
-        testName: settings?.testName || testType === 'cat' ? 'CAT Session' : testType === 'assessment' ? 'Readiness Assessment' : 'Custom Test',
+        testName: settings?.testName || (testType === 'cat' ? 'CAT Session' : testType === 'assessment' ? 'Readiness Assessment' : 'Custom Test'),
         testType: testType || settings?.testType || 'practice',
         questions,
         settings,
@@ -718,7 +744,7 @@ const TestSession = () => {
       try {
         const token = localStorage.getItem('token');
         const payload = {
-          testName: settings?.testName || testType === 'cat' ? 'CAT Session' : testType === 'assessment' ? 'Readiness Assessment' : 'Custom Test',
+          testName: settings?.testName || (testType === 'cat' ? 'CAT Session' : testType === 'assessment' ? 'Readiness Assessment' : 'Custom Test'),
           testType: testType || settings?.testType || 'practice',
           questions,
           settings,
@@ -871,7 +897,7 @@ const TestSession = () => {
     }
     
     if (q?.type === 'case-study') {
-      if (caseIndex < q.questions.length - 1) {
+      if (caseIndex < (q.questions?.length || 1) - 1) {
         setCaseIndex(caseIndex + 1);
       } else if (currentIndex < questions.length - 1) {
         setCurrentIndex(currentIndex + 1);
@@ -901,13 +927,13 @@ const TestSession = () => {
       if (currentIndex === 0 && caseIndex === 0) return true;
       // Check if previous question was answered
       if (caseIndex > 0) {
-        const prevSubQ = q.questions[caseIndex - 1];
-        return isCaseQuestionAnswered(prevSubQ._id);
+        const prevSubQ = q.questions?.[caseIndex - 1];
+        return prevSubQ ? isCaseQuestionAnswered(prevSubQ._id) : false;
       } else if (currentIndex > 0) {
         const prevQ = questions[currentIndex - 1];
         if (prevQ?.type === 'case-study') {
-          const lastSubQ = prevQ.questions[prevQ.questions.length - 1];
-          return isCaseQuestionAnswered(lastSubQ._id);
+          const lastSubQ = prevQ.questions?.[prevQ.questions.length - 1];
+          return lastSubQ ? isCaseQuestionAnswered(lastSubQ._id) : false;
         }
         return answers[prevQ._id] !== undefined;
       }
@@ -945,12 +971,12 @@ const TestSession = () => {
         const prevQ = questions[currentIndex - 1];
         if (prevQ?.type === 'case-study') {
           // Check if the last sub-question of previous case study has been answered
-          const lastSubQ = prevQ.questions[prevQ.questions.length - 1];
-          if (isCaseQuestionAnswered(lastSubQ._id)) {
+          const lastSubQ = prevQ.questions?.[prevQ.questions.length - 1];
+          if (lastSubQ && isCaseQuestionAnswered(lastSubQ._id)) {
             return;
           }
           setCurrentIndex(currentIndex - 1);
-          setCaseIndex(prevQ.questions.length - 1);
+          setCaseIndex((prevQ.questions?.length || 1) - 1);
         } else {
           // Check if the previous regular question has been answered
           if (answers[prevQ._id] !== undefined) {
@@ -1827,7 +1853,36 @@ const TestSession = () => {
 
   // Case study split-screen
   if (currentQ?.type === 'case-study') {
-    const subQ = currentQ.questions[caseIndex];
+    // Defensive: a restored session can carry a caseIndex beyond this case
+    // study's sub-question list, and a degenerate case study may have no
+    // sub-questions at all. Snap into range instead of crashing on subQ._id.
+    const subQs = Array.isArray(currentQ.questions) ? currentQ.questions : [];
+    const subQ = subQs.length
+      ? subQs[Math.max(0, Math.min(caseIndex, subQs.length - 1))]
+      : null;
+    if (!subQ) {
+      return (
+        <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc' }}>
+          <div style={{ textAlign: 'center', maxWidth: '420px', padding: '20px' }}>
+            <i className="fas fa-circle-exclamation" style={{ fontSize: '2rem', color: '#94a3b8' }}></i>
+            <h3 style={{ color: '#334155', fontSize: '1.15rem', fontWeight: 700, marginTop: '12px' }}>
+              This case study could not be loaded
+            </h3>
+            <p style={{ color: '#64748b', fontSize: '0.95rem', lineHeight: 1.6 }}>
+              It has no sub-questions to display. You can skip ahead from the
+              question navigator, or return to the dashboard.
+            </p>
+            <button
+              className="btn btn-outline-primary"
+              style={{ marginTop: '12px' }}
+              onClick={() => navigate(dashboardReturnPath)}
+            >
+              <i className="fas fa-home me-2"></i>Back to Dashboard
+            </button>
+          </div>
+        </div>
+      );
+    }
     const subQId = subQ._id;
     const dragKey = `${currentQ._id}-${subQId}`;
     const dragList = caseDragItems[dragKey];
