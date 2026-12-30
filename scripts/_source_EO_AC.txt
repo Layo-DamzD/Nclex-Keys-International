@@ -84,7 +84,7 @@ B. Blood pressure increases.
 
 Some degree of blood pressure elevation may occur in stroke, but it is not the desired clinical outcome.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Evaluate stroke treatment by neurologic function.
 
@@ -181,7 +181,7 @@ B. Less coughing.
 
 The cough may improve, but persistent retractions indicate that airway obstruction remains significant.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 For croup, evaluate the airway.
 
@@ -280,7 +280,7 @@ B. Potassium changes.
 
 Electrolytes are important, but a rise in potassium would indicate worsening rather than recovery.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Evaluate adrenal crisis by reversal of shock, hypoglycemia, and neurologic dysfunction.
 
@@ -361,7 +361,7 @@ B. Stop warfarin if bruising occurs.
 
 Bruising can signal anticoagulant effect, but medication changes should not be made without clinical evaluation.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Good warfarin education means consistency, monitoring, and avoidance of unapproved interacting medications.
 
@@ -456,7 +456,7 @@ The pulse may falsely reassure the learner.
 
 Compartment syndrome can exist despite palpable pulses.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Evaluate the whole neurovascular picture.
 
@@ -547,7 +547,7 @@ C. Becomes quiet.
 
 Quiet behavior can be mistaken for improvement, but the nurse should evaluate actual anxiety and physiologic arousal.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Panic improves when both the body and thinking settle.
 
@@ -626,7 +626,7 @@ B. Reassuring fetal heart rate.
 
 Fetal status is important, but it does not show that the treatment has slowed preterm labor.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Evaluate the condition being treated.
 
@@ -719,7 +719,7 @@ B. WBC remains high.
 
 Laboratory recovery often lags behind clinical response.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Look at the respiratory trend.
 
@@ -810,7 +810,7 @@ D. Body weight decreases.
 
 Weight loss could be excessive if extreme, but a modest decrease is an expected outcome of successful diuresis.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Do not label every post-medication change as improvement.
 
@@ -893,7 +893,7 @@ C. Heart rate decreases.
 
 Improved tachycardia can look reassuring, but worsening lactate and urine output are more important indicators of systemic perfusion failure.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 In sepsis, follow organ perfusion.
 
@@ -1012,7 +1012,7 @@ A. UTI with dehydration.
 
 Volume depletion could contribute to some findings, but the systemic infectious and perfusion pattern is much more concerning.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Do not analyze one cue at a time.
 
@@ -1123,7 +1123,7 @@ The temporary decrease in pain may appear reassuring.
 
 The sudden generalized pain afterward makes that interpretation unsafe.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Interpret change over time.
 
@@ -1232,7 +1232,7 @@ Both can cause third-trimester bleeding.
 
 Pain and uterine tenderness distinguish abruption.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Analyze the character of bleeding and uterine tone.
 
@@ -1345,7 +1345,7 @@ Both involve the upper airway and can cause stridor.
 
 Drooling and tripod positioning point toward epiglottitis.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Stridor tells you the airway is narrowing.
 
@@ -1454,7 +1454,7 @@ A. Febrile nonhemolytic reaction.
 
 The fever may lead the learner there, but the hemolytic findings are much more specific.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Do not stop at the first matching symptom.
 
@@ -1561,7 +1561,7 @@ A. Expected lithium effects.
 
 A mild tremor can occur with lithium, but worsening tremor plus neurologic dysfunction indicates toxicity.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Analyze the trend.
 
@@ -1666,7 +1666,7 @@ Both can cause dyspnea and tachycardia.
 
 The combination of JVD, hypotension, and muffled sounds points to tamponade.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Link the hemodynamic cues.
 
@@ -1781,7 +1781,7 @@ Magnesium causes CNS and neuromuscular depression, but the degree matters.
 
 Absent reflexes and RR 9/min are toxic findings.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 For magnesium, analyze three cues together:
 
@@ -1886,7 +1886,7 @@ A. Atelectasis.
 
 It is common after surgery, but the suddenness and severity make pulmonary embolism much more likely.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Analyze onset plus risk factor plus physiology.
 
@@ -1997,7 +1997,7 @@ The urine pattern separates them.
 
 SIADH produces concentrated urine despite low serum osmolality.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Read serum and urine together.
 

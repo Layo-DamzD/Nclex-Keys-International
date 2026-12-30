@@ -49,7 +49,7 @@
  *
  *   <explanation paragraph(s)>
  *
- *   **NCLEX KEYS REASONING**
+ *   **NURSING EXAM KEYS REASONING**
  *
  *   <reasoning paragraph(s)>
  *
@@ -127,7 +127,7 @@ function composeRationale({
       lines.push('');
     }
   });
-  lines.push('**NCLEX KEYS REASONING**');
+  lines.push('**NURSING EXAM KEYS REASONING**');
   lines.push('');
   nclexKeysReasoning.split(/\n\n+/).forEach((p) => {
     if (p.trim()) {

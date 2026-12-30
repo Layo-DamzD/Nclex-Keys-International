@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone SATA: Total Laryngectomy / Airway Emergency
  * 
- * Case 17 — NCLEX Keys platform
+ * Case 17 — Nursing Exam Keys platform
  * Standalone NGN SATA question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -93,7 +93,7 @@ After a total laryngectomy, the mouth and pharynx no longer provide a route into
 
 This distractor is intentionally dangerous because it relies on a deeply learned emergency response: Hypoxemia → apply oxygen mask. That action is usually reasonable. But NCLEX questions test whether the candidate can adapt standard interventions to altered anatomy. The nurse must first ask: Where is this client's airway? For this client, the nose and mouth are NOT connected to the lungs. The neck stoma IS connected directly to the trachea and lungs. The face mask is therefore positioned over a route that cannot ventilate the lungs.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Do not confuse these two clients:
 
@@ -105,7 +105,7 @@ Therefore: Oxygen → stoma. Suction → stoma. Emergency ventilation → stoma.
 
 The client developed the emergency because: Total laryngectomy → upper airway bypassed → loss of normal warming and humidification → secretions become thick → dried mucus accumulates → airflow decreases → cough becomes ineffective → ventilation deteriorates → SpO2 falls → cyanosis develops. This is why humidification is not simply a comfort measure in these clients. It contributes directly to airway maintenance.
 
-**NCLEX KEYS PRIORITY**
+**Nursing Exam Keys PRIORITY**
 
 When you see a postoperative client with a neck opening, do not automatically assume tracheostomy. Determine whether the client has a tracheostomy or a total laryngectomy. That anatomical distinction can completely change emergency airway management.`
   };

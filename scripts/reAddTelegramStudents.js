@@ -124,7 +124,7 @@ const TelegramBot = require(path.resolve(__dirname, '../telegram-bot/node_module
           expire_date: Math.floor(Date.now() / 1000) + 86400, // 24h
         });
         const dmText =
-          `🎉 Good news! You've been unbanned from the NCLEX Keys International Institute Telegram group.\n\n` +
+          `🎉 Good news! You've been unbanned from the Nursing Exam Keys International Institute Telegram group.\n\n` +
           `👉 Tap this link to rejoin right now:\n${invite.invite_link}\n\n` +
           `Welcome back! 💪🩺`;
         await bot.sendMessage(tgUserId, dmText);

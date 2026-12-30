@@ -193,8 +193,8 @@ async function main() {
     }
 
     // Rebuild the full rationale, preserving order:
-    // MAJOR CONCEPT, CORRECT OPTION, INCORRECT OPTIONS, CLOSEST DISTRACTOR, NCLEX KEYS REASONING
-    const sectionOrder = ['MAJOR CONCEPT', 'CORRECT OPTION', 'INCORRECT OPTIONS', 'CLOSEST DISTRACTOR', 'NCLEX KEYS REASONING'];
+    // MAJOR CONCEPT, CORRECT OPTION, INCORRECT OPTIONS, CLOSEST DISTRACTOR, NURSING EXAM KEYS REASONING
+    const sectionOrder = ['MAJOR CONCEPT', 'CORRECT OPTION', 'INCORRECT OPTIONS', 'CLOSEST DISTRACTOR', 'NURSING EXAM KEYS REASONING'];
     const rebuiltSections = { ...sections };
     rebuiltSections['CORRECT OPTION'] = newCorrectSection.replace(/^\*\*CORRECT OPTION\*\*\n\n/, '');
     rebuiltSections['INCORRECT OPTIONS'] = finalIncorrectSection.replace(/^\*\*INCORRECT OPTIONS\*\*\n\n/, '');

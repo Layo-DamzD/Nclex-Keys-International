@@ -57,10 +57,10 @@ CATEGORY_MAP = {
 SECTION_HEADERS = [
     'CORRECT ANSWER', 'MAJOR CONCEPT', 'CORRECT OPTIONS', 'CORRECT OPTION',
     'INCORRECT OPTIONS', 'INCORRECT OPTION', 'CLOSEST DISTRACTOR',
-    'NCLEX KEYS REASONING',
+    'NURSING EXAM KEYS REASONING',
 ]
 BLOCK_STOPPERS = re.compile(
-    r'^(QUESTION \d+|NCLEX KEYS|NCLEX KEYS.*COMPLETE|QUESTIONS \d+ TO \d+|LAYERED NGN CASE STUDY \d+)$'
+    r'^(QUESTION \d+|Nursing Exam Keys|Nursing Exam Keys.*COMPLETE|QUESTIONS \d+ TO \d+|LAYERED NGN CASE STUDY \d+)$'
 )
 OPTION_LINE = re.compile(r'^([A-F])\.\s+(.+)$')
 CASE_TITLE_STOP = re.compile(r'^(QUESTION \d+|Category:|LAYERED NGN)')
@@ -304,7 +304,7 @@ def parse_block(num, lines):
         assert prose, f"Q{num}: missing CLOSEST DISTRACTOR"
         q['closestDistractor'] = {'letter': None, 'text': None, 'explanation': prose}
 
-    rk = section_slice('NCLEX KEYS REASONING') or []
+    rk = section_slice('NURSING EXAM KEYS REASONING') or []
     q['reasoning'] = [l.strip() for l in rk if l.strip()]
     assert q['reasoning'], f"Q{num}: empty reasoning"
     return q
@@ -341,7 +341,7 @@ def compose_rationale(q):
     if d['explanation']:
         lines.append('\n'.join(d['explanation']))
     lines.append('')
-    lines.append('**NCLEX KEYS REASONING**')
+    lines.append('**NURSING EXAM KEYS REASONING**')
     for point in q['reasoning']:
         lines.append(f"• {point}")
     return '\n'.join(lines).strip()
@@ -366,7 +366,7 @@ def build_case_intro(stem_lines):
 SPECIAL_HEADERS = [
     'CORRECT ANSWER', 'MAJOR CONCEPT', 'CORRECT CONDITION', 'INCORRECT CONDITIONS',
     'CORRECT ACTIONS', 'INCORRECT ACTIONS', 'CORRECT PARAMETERS', 'INCORRECT PARAMETERS',
-    'CORRECT OPTION', 'INCORRECT OPTIONS', 'CLOSEST DISTRACTOR', 'NCLEX KEYS REASONING',
+    'CORRECT OPTION', 'INCORRECT OPTIONS', 'CLOSEST DISTRACTOR', 'NURSING EXAM KEYS REASONING',
 ]
 
 
@@ -493,8 +493,8 @@ def parse_bowtie_84(content):
         if cd[0]['explanation']:
             r.append('\n'.join(cd[0]['explanation']))
     r.append('')
-    r.append('**NCLEX KEYS REASONING**')
-    for point in seg_map['NCLEX KEYS REASONING'][0]:
+    r.append('**NURSING EXAM KEYS REASONING**')
+    for point in seg_map['NURSING EXAM KEYS REASONING'][0]:
         r.append(f"• {point}")
     rationale = '\n'.join(x for x in r).strip()
 
@@ -581,8 +581,8 @@ def parse_cloze_85(content):
         if cd[0]['explanation']:
             r.append('\n'.join(cd[0]['explanation']))
     r.append('')
-    r.append('**NCLEX KEYS REASONING**')
-    for point in seg_map['NCLEX KEYS REASONING'][0]:
+    r.append('**NURSING EXAM KEYS REASONING**')
+    for point in seg_map['NURSING EXAM KEYS REASONING'][0]:
         r.append(f"• {point}")
     rationale = '\n'.join(r).strip()
 
@@ -699,7 +699,7 @@ def main():
     os.makedirs(os.path.dirname(OUT_JS), exist_ok=True)
     with open(OUT_JS, 'w', encoding='utf-8') as fh:
         fh.write('/**\n')
-        fh.write(' * Public knowledge test question bank — 85 questions (NCLEX Keys International Institute).\n')
+        fh.write(' * Public knowledge test question bank — 85 questions (Nursing Exam Keys International Institute).\n')
         fh.write(' * Generated from the full content drop (questions 1-85).\n')
         fh.write(' * Includes 5 LAYERED NGN CASE STUDIES (Q51-56, Q57-60, Q63-68, Q69-74, Q75-80):\n')
         fh.write(' *   - caseStudy { id, title, part, totalParts, intro } groups the items;\n')

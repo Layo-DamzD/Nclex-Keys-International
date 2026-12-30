@@ -110,11 +110,11 @@ F. Blood pressure of 132/78 mmHg — This blood pressure is within an acceptable
 
 Blood pressure of 132/78 mmHg is the closest distractor because a nurse might instinctively select all vital sign abnormalities. However, the nurse must distinguish between findings that directly indicate the traumatic ventilatory impairment (paradoxical motion, shallow tachypnea, pain, crepitus, hypoxemia) and a currently stable circulatory parameter. Not every abnormal-sounding value is clinically concerning in context.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 The key pattern is paradoxical chest-wall motion + multiple rib fractures + pain + hypoxemia + shallow tachypnea. The client has a blunt chest injury with clear evidence of flail chest. The nurse must recognize this pattern immediately because flail chest impairs ventilation through two mechanisms simultaneously: the unstable chest wall cannot maintain normal inspiratory expansion, and the pain of the fractures prevents effective deep breathing and coughing. The hypoxemia confirms that these mechanical problems are already affecting gas exchange.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT**
+**Nursing Exam Keys CLINICAL JUDGMENT POINT**
 
 Do not be reassured by a normal blood pressure in a client with flail chest. Flail chest threatens ventilation and oxygenation first. Circulatory compromise may develop later if respiratory failure occurs or if associated injuries are present, but the initial priority is recognizing and addressing the ventilatory impairment.`
   },
@@ -170,11 +170,11 @@ Restrict coughing because it may move the fractured ribs (Not Appropriate) — C
 
 Apply a tight circumferential chest binder. This is the most tempting incorrect answer because it intuitively seems like the right approach — stabilize the unstable segment. The problem is that circumferential restriction impairs the ventilation that the client desperately needs. Current best practice focuses on pain control and ventilatory support rather than external chest-wall restriction.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Flail chest management has evolved. The outdated approach was to stabilize the chest wall externally with binders. The current approach is to support ventilation through adequate analgesia, oxygen, pulmonary hygiene, and monitoring for the delayed onset of pulmonary contusion. The nurse should advocate for the client\'s ability to breathe deeply and clear secretions rather than restricting chest-wall motion.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT**
+**Nursing Exam Keys CLINICAL JUDGMENT POINT**
 
 The nurse must anticipate delayed deterioration. Flail chest is often accompanied by pulmonary contusion, which worsens over hours. The client\'s early improvement with oxygen and analgesia does not mean the danger has passed. The nurse should remain vigilant and communicate any change in respiratory status immediately.`
   },
@@ -234,11 +234,11 @@ Massive hemothorax — Massive hemothorax would produce dullness to percussion, 
 
 Tension pneumothorax is the closest distractor because the client has severe respiratory deterioration with falling SpO2 and increasing distress. In a trauma client, tension pneumothorax is always a critical consideration. However, the stable blood pressure, midline trachea, bilateral breath sounds, unchanged hemoglobin, and alveolar (rather than pleural) imaging findings all argue against tension pneumothorax and support pulmonary contusion.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 The timeline is the diagnostic key. Flail chest with initial improvement, then delayed deterioration hours later with new alveolar opacities = pulmonary contusion. The contusion develops because the lung was compressed against the chest wall during impact. The alveolar-capillary membrane is disrupted, and edema and hemorrhage accumulate progressively. The nurse must understand this delayed-onset pattern so that early improvement does not create false reassurance.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT**
+**Nursing Exam Keys CLINICAL JUDGMENT POINT**
 
 Always correlate the imaging findings with the mechanism of injury. Alveolar opacities directly beneath the impact area point to parenchymal lung injury (contusion), not pleural pathology. The distribution of the imaging abnormality helps distinguish among competing diagnoses.`
   },
@@ -285,11 +285,11 @@ No options are incorrect in this ordered-response question — all six actions a
 
 Placing analgesia review (D) or secretion clearance (E) before escalation (B) would be the closest distractor. While both are important, neither is more urgent than notifying the team and preparing for advanced ventilatory support when a client with known pulmonary contusion and flail chest is acutely deteriorating.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 The ordering follows the ABC framework: airway/breathing first (C), then escalation for a deteriorating client (B), then supportive secretion clearance (E), then reassessment (A), then pain evaluation (D), then transfer preparation (F). The nurse does not let important-but-less-urgent actions delay critical interventions.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT**
+**Nursing Exam Keys CLINICAL JUDGMENT POINT**
 
 In a client with flail chest and pulmonary contusion, a falling SpO2 that does not respond to escalating oxygen is a clear signal that the client may need positive-pressure ventilatory support. The nurse should recognize this threshold and escalate early rather than waiting for complete respiratory collapse.`
   },
@@ -359,11 +359,11 @@ Compensated chronic hypercapnia, metabolic alkalosis, bowel sounds, serum biliru
 
 Improving pulmonary contusion. The tachypnea might suggest to some candidates that the client is compensating effectively. However, the ABG trend tells the real story: the client was compensating earlier (PaCO2 31, pH 7.47) but is now decompensating (PaCO2 54, pH 7.28). Tachypnea with a rising PaCO2 means ventilation is failing despite increased effort.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 The most important data point is the ABG trend. Earlier: the client was hyperventilating and maintaining a low PaCO2 (31 mmHg) with an elevated pH (7.47). Now: despite breathing even faster, the PaCO2 has jumped to 54 mmHg and the pH has dropped to 7.28. This transition from respiratory alkalosis to acute respiratory acidosis while the client is still trying to breathe rapidly is the hallmark of ventilatory fatigue and impending respiratory arrest.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT**
+**Nursing Exam Keys CLINICAL JUDGMENT POINT**
 
 A rising PaCO2 in a tachypneic client is more alarming than a rising PaCO2 in a client who is breathing slowly. If a client is breathing rapidly and still retaining CO2, the respiratory system is failing. The nurse must escalate before the client stops breathing entirely.`
   },
@@ -419,11 +419,11 @@ Residual pulmonary opacities (Requires Continued Follow-Up) — The imaging show
 
 The two "Requires Continued Follow-Up" findings could be mistakenly classified as "Improvement" by a candidate who focuses only on the fact that opacities are "less extensive" or breath sounds are merely "coarse" rather than absent. However, the question asks whether each finding represents improvement or requires continued follow-up. Persistent abnormalities in a recovering client represent both partial improvement and the need for ongoing monitoring. The nurse must hold both ideas simultaneously.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Compare the critical point (Layer 5) with the recovery point (Layer 6). Critical point: PaCO2 54, pH 7.28, PaO2 55, exhausted, slow to respond, RR 36 with shallow breathing, SpO2 88%. Recovery point: PaCO2 41, pH 7.39, PaO2 82, awake and following commands, RR 20 with support, SpO2 95% on reduced O2. The direction of change is overwhelmingly positive. But the contused lung has not fully healed, and the nurse should not assume recovery is complete.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT**
+**Nursing Exam Keys CLINICAL JUDGMENT POINT**
 
 Recovery from pulmonary contusion is measured in days, not hours. The nurse should recognize the substantial improvement that advanced ventilatory support has produced while understanding that the client remains at risk for complications including nosocomial pneumonia, delayed resolution of contusion, and recurrent respiratory deterioration if ventilatory support is weaned too aggressively.`
   }

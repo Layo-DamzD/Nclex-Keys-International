@@ -56,11 +56,11 @@ function classifyPart(part) {
 }
 
 // Standard rationale section headings, matched even WITHOUT ** markers
-// (e.g. admin types "Correct option" or "NCLEX KEYS REASONING" as plain text)
-const KNOWN_SECTION_HEADINGS = /^(major concept|correct options?|incorrect options?|correct answer|closest distractor|nclex keys (?:reasoning|rationale)|nclex reasoning|key concepts?|correct|incorrect|rationale|explanation)\s*:?\s*$/i;
+// (e.g. admin types "Correct option" or "NURSING EXAM KEYS REASONING" as plain text)
+const KNOWN_SECTION_HEADINGS = /^(major concept|correct options?|incorrect options?|correct answer|closest distractor|Nursing Exam Keys (?:reasoning|rationale)|nclex reasoning|key concepts?|correct|incorrect|rationale|explanation)\s*:?\s*$/i;
 
 /**
- * isBareSectionHeading — "MAJOR CONCEPT", "Correct option:", "NCLEX KEYS
+ * isBareSectionHeading — "MAJOR CONCEPT", "Correct option:", "Nursing Exam Keys
  * REASONING" typed on their own line WITHOUT ** markers. Rendered as a bold
  * heading so the preview keeps the standard section structure.
  */

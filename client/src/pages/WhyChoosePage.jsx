@@ -7,7 +7,7 @@ import SEO from '../components/SEO';
 import useLandingPageContent from '../hooks/useLandingPageContent';
 
 /**
- * WhyChoosePage — dedicated page for "Why Choose NCLEX KEYS?".
+ * WhyChoosePage — dedicated page for "Why Choose Nursing Exam Keys?".
  *
  * This page used to live inline on the Home/landing page as the full Program
  * section (heading + 11 benefit cards + Mission & Vision). Per GPT user
@@ -38,8 +38,8 @@ const WhyChoosePage = () => {
   return (
     <div className="why-choose-page">
       <SEO
-        title="Why Choose NCLEX KEYS? — Strategic NCLEX Coaching"
-        description="Discover the 11 reasons nurses choose NCLEX KEYS International Institute: strategic coaching, expert mentorship, proven success, comprehensive content, and our mission & vision."
+        title="Why Choose Nursing Exam Keys? — Strategic NCLEX Coaching"
+        description="Discover the 11 reasons nurses choose Nursing Exam Keys International Institute: strategic coaching, expert mentorship, proven success, comprehensive content, and our mission & vision."
         canonicalPath="/why-choose-nclex-keys"
       />
       <Navbar />
@@ -76,7 +76,7 @@ const WhyChoosePage = () => {
                   }}
                 >
                   <i className="fas fa-star me-2" aria-hidden="true"></i>
-                  WHY NCLEX KEYS
+                  WHY Nursing Exam Keys
                 </span>
                 <h1
                   style={{
@@ -86,7 +86,7 @@ const WhyChoosePage = () => {
                     fontWeight: 700,
                   }}
                 >
-                  Why Choose NCLEX KEYS?
+                  Why Choose Nursing Exam Keys?
                 </h1>
                 <p style={{ color: '#457b9d', maxWidth: '640px', margin: '0 auto', fontSize: '1.1rem', lineHeight: 1.7 }}>
                   Strategic, intensive coaching that transforms NCLEX preparation into confident success.

@@ -157,7 +157,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This client has both respiratory compromise and early circulatory instability following significant blunt chest trauma. The nurse must identify every finding that suggests a serious intrathoracic injury. The combination of findings in this scenario is characteristic of a hemothorax, but the nurse should recognize that each individual finding has clinical significance.
 
@@ -177,7 +177,7 @@ MAJOR CONCEPT: This client has both respiratory compromise (lung compression fro
 
 CLOSEST DISTRACTOR: Pneumothorax versus hemothorax. The key differentiating finding is percussion. Pneumothorax (air) produces hyperresonance. Hemothorax (blood) produces dullness. Both can cause diminished breath sounds, tachycardia, hypotension, and hypoxemia. The percussion finding is what directs the nurse toward hemothorax as the primary concern.
 
-NCLEX KEYS REASONING: The absence of obvious external hemorrhage does not mean the client is not bleeding. Blood can accumulate rapidly in the thoracic, abdominal, or pelvic cavities. A client with blunt chest trauma, unilateral decreased breath sounds, dullness to percussion, tachycardia, declining blood pressure, hypoxemia, and signs of decreased peripheral perfusion most likely has a significant hemothorax.`
+NURSING EXAM KEYS REASONING: The absence of obvious external hemorrhage does not mean the client is not bleeding. Blood can accumulate rapidly in the thoracic, abdominal, or pelvic cavities. A client with blunt chest trauma, unilateral decreased breath sounds, dullness to percussion, tachycardia, declining blood pressure, hypoxemia, and signs of decreased peripheral perfusion most likely has a significant hemothorax.`
   },
 
   // ── LAYER 2: Analyze Cues — Matrix ──
@@ -203,7 +203,7 @@ NCLEX KEYS REASONING: The absence of obvious external hemorrhage does not mean t
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial', 'layer2-diagnostics'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 A hemothorax creates two simultaneous threats. First, blood leaves the vascular space, causing hypovolemia. Second, blood enters the pleural space, compressing the lung and impairing gas exchange. The nurse must determine which findings specifically identify blood as the substance in the pleural space versus findings that could result from any traumatic thoracic injury.
 
@@ -272,7 +272,7 @@ CLOSEST DISTRACTOR: Lactate. Candidates may incorrectly place lactate in the hem
     difficulty: 'hard',
     visibleSectionIds: ['layer2-diagnostics', 'layer3-treatment'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The chest tube insertion reveals the magnitude of the hemorrhage. A drainage volume of 1,650 mL immediately upon insertion is a massive amount. A hemothorax is classified as massive when the initial drainage exceeds 1,500 mL or when ongoing output exceeds 200 mL per hour for 2 to 4 hours. This client meets the first criterion.
 
@@ -301,7 +301,7 @@ The priority is to control the life-threatening hemorrhage while simultaneously 
     difficulty: 'hard',
     visibleSectionIds: ['layer3-treatment', 'layer4-deterioration'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This client is deteriorating despite chest tube placement. The vital signs are worsening, the chest tube continues to drain bright red blood at a high rate, and the client shows clear signs of progressive hemorrhagic shock. The nurse must determine the safest and most effective next action.
 
@@ -325,7 +325,7 @@ CLOSEST DISTRACTOR: A (Clamp the chest tube). This may seem logical to a candida
     difficulty: 'hard',
     visibleSectionIds: ['layer5-transfusion'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Convert the infusion time to hours, then divide the volume by the time.
 
@@ -359,7 +359,7 @@ In clinical practice, blood products require specific safety checks before and d
     difficulty: 'hard',
     visibleSectionIds: ['layer6-recovery'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This question requires the nurse to prioritize recovery findings by their clinical significance in evaluating restoration of systemic perfusion. The findings span from direct hemodynamic parameters to laboratory markers of tissue perfusion to organ-specific and local improvements.
 

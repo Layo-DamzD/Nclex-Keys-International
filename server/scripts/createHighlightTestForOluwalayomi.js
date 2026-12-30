@@ -51,7 +51,7 @@ Incorrect Findings
 
 "Blood pressure 128/76 mmHg" is the strongest distractor because clients often assume any "high-normal" number is a danger sign, but a stable pressure without other changes does not indicate worsening failure.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 When a question asks which findings show that heart failure is WORSENING, track three threads: fluid retention (weight, edema), pulmonary congestion (crackles, orthopnea, dyspnea), and perfusion/tolerance. Choose the findings that show change for the worse across those threads, and ignore stable vital signs.`,
   },
@@ -92,7 +92,7 @@ Incorrect Findings
 
 "Moist oral mucosa" tempts students because dry mucosa is a well-known dehydration sign; seeing "moist" should point AWAY from dehydration, which is exactly what this question tests.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Pediatric dehydration questions reward a head-to-toe scan: OUTPUT (diapers), FONTANELLE, PERFUSION (capillary refill, pulses), HEART RATE, and BEHAVIOR (lethargy, tears). Cluster the abnormal values that all point to low volume and reject the findings that are reassuring.`,
   },
@@ -131,7 +131,7 @@ Incorrect Findings
 
 "Slight serous drainage" is the best distractor. Students must distinguish serous (clear, straw-colored, normal) from purulent (thick, yellow, infectious) drainage — the wording deliberately includes both so only the purulent finding is selected.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 For postoperative infection questions, pair a LOCAL sign (purulence, tenderness, induration) with a SYSTEMIC sign (fever, leukocytosis). Selecting only local findings is incomplete; the question asks for findings that TOGETHER demand notification.`,
   },
@@ -170,7 +170,7 @@ Incorrect Findings
 
 "Fruity breath odor" is the strongest distractor because it also belongs to a diabetic emergency — but to the OPPOSITE one (ketoacidosis). Sorting hypoglycemia from DKA by speed of onset and skin/breath findings is the exact skill being tested.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Whenever a diabetic client misses a meal after insulin, think hypoglycemia first: FAST onset, WET skin (diaphoresis), LOW glucose, and neuro changes. DKA is SLOW onset, DRY skin, fruity breath, high glucose. Pick the fast-and-wet cluster here.`,
   },
@@ -211,7 +211,7 @@ Incorrect Findings
 
 "Mild ankle edema" is the classic trap: generations of students associate edema with preeclampsia danger. Face/hand edema matters, but isolated mild ankle edema is benign and must NOT be selected when the question demands SEVERE features.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Severe preeclampsia questions key on the number 160/110 plus the brain (headache, vision), the liver (epigastric pain), and hyperreflexia/clonus. If clonus appears, seizure is imminent — always choose it. Leave the benign pregnancy discomforts behind.`,
   },
@@ -250,7 +250,7 @@ Incorrect Findings
 
 "Difficulty sleeping alone" is the closest distractor: sleep disturbance is a real depression symptom, but it is nonspecific and does not signal IMMINENCE. The question hinges on separating depressive symptoms from true imminent-risk indicators.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Risk assessment questions demand the lethal triangle: IDEATION (words), PLAN (specific method), MEANS (access, stockpiling). Add behavioral warnings (giving things away, sudden calm) and always treat "sudden calm" as a red alert, not improvement.`,
   },

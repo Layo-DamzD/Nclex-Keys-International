@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Matrix: Pneumocystis jirovecii Pneumonia / Acute Hypoxemia
  * 
- * Case Study 35 of 50 — NCLEX Keys platform
+ * Case Study 35 of 50 — Nursing Exam Keys platform
  * Standalone NGN matrix question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -134,7 +134,7 @@ The client has confirmed PJP, an opportunistic pulmonary infection strongly asso
 
 **Correct — CD4 Count 38 Cells/mm\u00B3 \u2192 Supports PJP**
 
-This is one of the strongest contextual cues. A very low CD4 count indicates severe impairment of cell-mediated immunity and substantially increases susceptibility to opportunistic infections such as PJP. The client also stopped antiretroviral therapy approximately one year ago and has an elevated viral load, making the immune status clinically meaningful rather than incidental. NCLEX KEYS Reasoning: Do not look at \u201cHIV positive\u201d and automatically choose every opportunistic infection. Ask: How immunocompromised is the client? The CD4 count helps answer that question.
+This is one of the strongest contextual cues. A very low CD4 count indicates severe impairment of cell-mediated immunity and substantially increases susceptibility to opportunistic infections such as PJP. The client also stopped antiretroviral therapy approximately one year ago and has an elevated viral load, making the immune status clinically meaningful rather than incidental. Nursing Exam Keys Reasoning: Do not look at \u201cHIV positive\u201d and automatically choose every opportunistic infection. Ask: How immunocompromised is the client? The CD4 count helps answer that question.
 
 **Correct — Progressive Symptoms Over Several Weeks \u2192 Supports PJP**
 
@@ -174,23 +174,23 @@ Typical Bacterial Pattern: Often more acute, productive/purulent cough, more foc
 
 The immune status and respiratory pattern make PJP far more coherent in this case.
 
-**NCLEX KEYS Reasoning:**
+**Nursing Exam Keys Reasoning:**
 
 What is the REAL respiratory danger? It is easy to focus on \u201cthe client has an opportunistic infection,\u201d but NCLEX priority reasoning goes further: What can kill this client? Progressive hypoxemic respiratory failure. Look at the activity response — the client walks only a few steps, SpO2 falls to 81%, RR rises to 36, and severe dyspnea develops. That means pulmonary reserve is extremely limited. The client may appear much less ill while lying quietly in bed than the gas-exchange impairment actually warrants.
 
-**NCLEX KEYS Resting SpO\u2082 Trap:**
+**Nursing Exam Keys Resting SpO\u2082 Trap:**
 
 A common mistake is \u201cSpO2 92% isn\u2019t that terrible.\u201d But that is only the resting measurement. Rest: 92%. Minimal exertion: 81%. The change matters. Whenever a respiratory client\u2019s symptoms are strongly activity-dependent, compare resting oxygenation with exertional oxygenation. A client can compensate at rest and rapidly decompensate when oxygen demand rises.
 
-**NCLEX KEYS Treatment Connection:**
+**Nursing Exam Keys Treatment Connection:**
 
 PJP requires targeted antimicrobial therapy. For moderate-to-severe disease, clinicians also assess the degree of hypoxemia because this can affect additional treatment decisions, including whether adjunctive corticosteroid therapy is indicated. For the nurse, immediate priorities include supporting oxygenation, monitoring respiratory effort, reducing unnecessary oxygen-demanding activity during significant hypoxemia, administering prescribed therapy, and watching for progression toward respiratory failure. Do not allow diagnostic treatment details to distract from ABCs.
 
-**NCLEX KEYS Immunocompromised Client Pearl:**
+**Nursing Exam Keys Immunocompromised Client Pearl:**
 
 An immunocompromised client may not always mount the dramatic inflammatory findings expected in an immunocompetent client. A normal or near-normal total WBC count does not rule out a serious opportunistic infection. This client\u2019s WBC is 5,100/mm\u00B3, yet the client has significant pulmonary disease. The immune system\u2019s inability to produce a dramatic response can itself alter how infection appears.
 
-**NCLEX KEYS Final Takeaway:**
+**Nursing Exam Keys Final Takeaway:**
 
 Recognize the cluster: Advanced HIV with very low CD4 count \u2192 subacute progressive dyspnea \u2192 dry cough \u2192 diffuse bilateral ground-glass/interstitial opacities \u2192 resting hypoxemia \u2192 profound exertional desaturation. Think: PNEUMOCYSTIS JIROVECII PNEUMONIA. And remember: A client who looks relatively comfortable while lying in bed can still have very little respiratory reserve. Do not judge pulmonary severity from one resting SpO\u2082.`
   };

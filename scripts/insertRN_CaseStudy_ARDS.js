@@ -139,7 +139,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This client has septic shock, which is one of the major precipitating conditions for ARDS. ARDS develops when a systemic inflammatory response causes diffuse injury to the alveolar-capillary membrane, increasing permeability and allowing protein-rich fluid to enter the alveolar space. This process leads to surfactant dysfunction, alveolar collapse, ventilation-perfusion mismatch, and intrapulmonary shunting. The defining concern in ARDS is hypoxemia that becomes progressively more difficult to correct despite increasing supplemental oxygen, a condition known as refractory hypoxemia.
 
@@ -181,7 +181,7 @@ The overall pathophysiologic pattern is: severe infection triggers a systemic in
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The diagnosis of ARDS requires several elements to be present simultaneously: a known precipitating insult, acute onset of respiratory deterioration, bilateral radiographic abnormalities, severe oxygenation impairment that cannot be explained by cardiac failure or fluid overload. The nurse must be able to distinguish which findings directly support the ARDS diagnosis from findings that are incidental, non-specific, or within normal limits.
 
@@ -237,7 +237,7 @@ Increasing oxygen requirement — Supports ARDS/Impaired Oxygenation. A progress
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The central problem in ARDS is intrapulmonary shunting. In ARDS, some alveoli become filled with protein-rich inflammatory fluid or collapse entirely due to surfactant dysfunction. Blood continues to flow through the capillaries surrounding these nonventilated alveoli, but no gas exchange occurs because the alveoli are not functioning. This is called intrapulmonary shunting, and it is the primary reason why simply increasing the FiO2 is insufficient to correct the hypoxemia. The blood bypasses the ventilated portions of the lung and returns to the left atrium unoxygenated.
 
@@ -264,7 +264,7 @@ Understanding the difference between shunting and V/Q mismatch is essential. In 
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 ARDS management is centered on lung-protective strategies that support oxygenation while minimizing further ventilator-induced lung injury. The nurse plays a critical role in implementing these strategies, monitoring the client's response, and preventing complications.
 
@@ -290,7 +290,7 @@ D. Maintain the highest possible FiO2 indefinitely is incorrect. While high FiO2
     difficulty: 'medium',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Calculate the prescribed tidal volume by multiplying the prescribed volume per kilogram by the predicted body weight.
 
@@ -322,7 +322,7 @@ Predicted body weight is used rather than actual body weight because lung size c
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The nurse must compare the client's current status with the pre-intervention baseline to determine whether the response to prone positioning represents meaningful improvement.
 

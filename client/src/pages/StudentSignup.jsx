@@ -494,13 +494,13 @@ const StudentSignup = () => {
 
   return (
     <div className="signup-clean-page">
-      <SEO title="Sign Up - Join NCLEX KEYS" description="Create your NCLEX KEYS International Institute student account. Get access to comprehensive NCLEX-RN and NCLEX-PN exam preparation resources." canonicalPath="/signup" />
+      <SEO title="Sign Up - Join Nursing Exam Keys" description="Create your Nursing Exam Keys International Institute student account. Get access to comprehensive NCLEX-RN and NCLEX-PN exam preparation resources." canonicalPath="/signup" />
       <div className="signup-clean-card-shell">
         <div className="signup-clean-card">
           <div className="signup-clean-header">
             <i className="fas fa-user-graduate signup-clean-header-icon" aria-hidden="true" />
             <h1>{step === 1 ? 'Signup' : step === 2 ? 'Verify Email' : 'Face Verification'}</h1>
-            <p>{step === 1 ? 'Create your NCLEX KEYS International Institute account' : step === 2 ? `Enter the OTP sent to ${email}` : 'Capture your face to complete registration'}</p>
+            <p>{step === 1 ? 'Create your Nursing Exam Keys International Institute account' : step === 2 ? `Enter the OTP sent to ${email}` : 'Capture your face to complete registration'}</p>
           </div>
           <div className="signup-clean-form-wrap">
             {step === 1 ? (

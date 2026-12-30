@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Bow-Tie: ARDS / Prone Positioning / ETT Displacement
  * 
- * Case Study 29 of 50 — NCLEX Keys platform
+ * Case Study 29 of 50 — Nursing Exam Keys platform
  * Standalone NGN bow-tie question (no CaseStudy document, no linked question).
  * 
  * Usage:

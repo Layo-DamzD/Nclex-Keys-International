@@ -161,7 +161,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This client has more findings than expected for uncomplicated pneumonia. The cluster of abnormalities suggests progression beyond simple pneumonia — a pleural complication, impaired gas exchange, or all three. The nurse must recognize when pneumonia is not following the expected course.
 
@@ -204,7 +204,7 @@ The clinical pattern is: community-acquired pneumonia, followed by persistent fe
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This client has three overlapping processes occurring simultaneously: continued active infection, pleural fluid accumulation, and systemic stress with potential impaired tissue perfusion. The nurse must categorize each finding correctly to understand which processes are dominant and which treatments are needed.
 
@@ -260,7 +260,7 @@ The key clinical point is that treating pneumonia alone may not adequately treat
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Empyema is infected fluid or pus in the pleural space. The pleural fluid findings in this case strongly indicate an infected pleural collection rather than a simple, uncomplicated effusion.
 
@@ -297,7 +297,7 @@ Regarding treatment: infected pleural material is often thick, loculated, and po
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Chest tube management for empyema involves two parallel goals: drain the infected material from the pleural space and continue treating the underlying infection with antimicrobials. The nurse must understand both the mechanical aspects of the drainage system and the ongoing medical management.
 
@@ -353,7 +353,7 @@ The key principle is that the nurse must manage both the mechanical drainage sys
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The sudden cessation of chest tube drainage combined with worsening respiratory symptoms (increasing respiratory rate, decreasing oxygen saturation, renewed chest pressure) and the physical finding that the tubing is compressed underneath the client's leg all point to a single problem: mechanical obstruction of the chest drainage pathway.
 
@@ -400,7 +400,7 @@ Incorrect options:
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Evaluation of the client's response to treatment requires the nurse to assess across three domains: infection control, respiratory function, and pleural evacuation. The client is clearly improving overall, but improvement does not equal full recovery.
 

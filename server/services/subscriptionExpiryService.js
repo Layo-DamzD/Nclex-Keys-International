@@ -4,7 +4,7 @@
  * For every active student whose `subscriptionEndDate` has passed:
  *   1. Set `status = 'inactive'` and `subscriptionExpiredAt = now`
  *   2. Send "Your subscription has expired" email to the student
- *   3. Send "Student subscription expired — please remove" email to NCLEX Keys admin
+ *   3. Send "Student subscription expired — please remove" email to Nursing Exam Keys admin
  *
  * No more "contact admin to deactivate". When a student later pays again,
  * the Flutterwave webhook will reactivate the account automatically (see

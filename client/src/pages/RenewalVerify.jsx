@@ -13,7 +13,7 @@ import SEO from '../components/SEO';
  * fulfills the renewal (extends the subscription) once captured.
  */
 const SUPPORT_WA = 'https://wa.me/2347037367480?text=' + encodeURIComponent(
-  'Hello NCLEX KEYS, I just made a renewal payment but I am not sure it went through. My txRef: '
+  'Hello Nursing Exam Keys, I just made a renewal payment but I am not sure it went through. My txRef: '
 );
 
 const RenewalVerify = () => {
@@ -72,7 +72,7 @@ const RenewalVerify = () => {
 
   const cardWrap = (children) => (
     <div className="lamp-login-page lamp-on intro-dismissed">
-      <SEO title="Renewal Payment Status" description="Checking your NCLEX KEYS renewal payment status." noIndex />
+      <SEO title="Renewal Payment Status" description="Checking your Nursing Exam Keys renewal payment status." noIndex />
       <div className="lamp-login-bg-noise" aria-hidden="true" />
       <div className="lamp-login-vignette" aria-hidden="true" />
       <div className="lamp-login-layout">

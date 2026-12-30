@@ -1,7 +1,7 @@
 {
   "name": "nclex-keys-telegram-bot",
   "version": "1.0.0",
-  "description": "NCLEX Keys Telegram Group Bot - Motivational messages, welcome & subscription management",
+  "description": "Nursing Exam Keys Telegram Group Bot - Motivational messages, welcome & subscription management",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",

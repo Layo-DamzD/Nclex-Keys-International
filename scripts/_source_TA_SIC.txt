@@ -80,7 +80,7 @@ This may seem appropriate because confirmation is needed.
 
 However, source control and isolation come before diagnostic sampling when transmission risk is immediate.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Ask:
 
@@ -171,7 +171,7 @@ D. Notify the blood bank.
 
 This is an important step, but it does not stop ongoing exposure.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 When the treatment itself is causing the emergency:
 
@@ -258,7 +258,7 @@ This is normally a first-line hand hygiene method, making it tempting.
 
 The important exception is spore-forming C. difficile.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Match the hygiene method to the pathogen.
 
@@ -365,7 +365,7 @@ A. Oral glucose gel.
 
 Glucose gel is often used for hypoglycemia, but only when the client can safely receive oral therapy.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Treat the glucose problem using the safest route.
 
@@ -446,7 +446,7 @@ B. Prepare for lumbar puncture.
 
 Confirmation is important, but infection-control precautions begin on suspicion.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 When an infectious disease is both dangerous and transmissible:
 
@@ -559,7 +559,7 @@ B. Obtain chest imaging.
 
 Confirmation may seem necessary, but tension pneumothorax requires immediate treatment based on clinical findings.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 When the client is unstable and the pattern is classic, treat the emergency before confirming it radiographically.
 
@@ -640,7 +640,7 @@ D. Report immediately for prophylaxis.
 
 Time-sensitive prophylaxis is important, but immediate wound cleansing comes first and takes only moments.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 After blood exposure:
 
@@ -745,7 +745,7 @@ B. Lower the head of the bed.
 
 Improving cerebral blood flow may sound desirable, but increased venous congestion can worsen intracranial pressure.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Cushing response plus unilateral pupil change means possible herniation.
 
@@ -828,7 +828,7 @@ C. Obtain diagnostic confirmation.
 
 Confirmation matters, but isolation should begin before testing is completed.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 When a highly transmissible infection is suspected, do not wait for proof before protecting others.
 
@@ -933,7 +933,7 @@ D. Repeat lactate before acting.
 
 Lactate trending is useful, but monitoring should not delay treatment of active shock.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Take Actions focuses on what comes next.
 
@@ -1020,7 +1020,7 @@ A. Obtain diagnostic testing first.
 
 Confirmation is necessary, but the infection-control response begins based on suspicion.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 When a highly contagious airborne disease is suspected:
 
@@ -1133,7 +1133,7 @@ The client has hives, which may draw attention toward histamine blockade.
 
 However, the lethal problems are airway compromise and shock.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 When anaphylaxis affects breathing and circulation:
 
@@ -1224,7 +1224,7 @@ A central line may make the nurse focus on local catheter care.
 
 However, systemic chills and hypotension indicate a much more serious problem.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 If an infusion may be contributing to acute deterioration:
 
@@ -1319,7 +1319,7 @@ D. Obtain the blood pressure.
 
 Severe hypertension is central to preeclampsia, but the active seizure shifts the priority to airway protection.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 During an active seizure:
 
@@ -1406,7 +1406,7 @@ B. Wear an N95.
 
 The organism is resistant and serious, but transmission precautions are based on route, not drug resistance.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 MRSA wound infection equals contact precautions.
 
@@ -1497,7 +1497,7 @@ B. Potassium-binding therapy.
 
 Removing potassium is necessary, but cardiac stabilization comes first when ECG changes are present.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Hyperkalemia treatment sequence:
 
@@ -1596,7 +1596,7 @@ B. Wait for laboratory confirmation.
 
 Testing can help identify the cause, but infection-control measures cannot wait during a rapidly spreading cluster.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 During a suspected outbreak:
 
@@ -1695,7 +1695,7 @@ B. Elevate the extremity.
 
 Elevation is common for swelling, but excessive elevation is inappropriate when tissue perfusion is threatened.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Pain out of proportion plus pain with passive stretch plus paresthesia equals compartment syndrome.
 
@@ -1782,7 +1782,7 @@ B. Administer acetaminophen.
 
 Treating fever may seem appropriate, but the fever is a warning sign that requires urgent investigation rather than simple suppression.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 In severe neutropenia:
 
@@ -1879,7 +1879,7 @@ C. Insert a urinary catheter.
 
 Bladder emptying can improve uterine contraction, but fundal massage is the immediate first action when the uterus is boggy.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Boggy uterus plus heavy postpartum bleeding means uterine atony.
 
@@ -1974,7 +1974,7 @@ D. Wait for stool results.
 
 Confirmation matters, but infection-control measures are based on clinical suspicion when transmission risk is high.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 When a transmissible infection is strongly suspected:
 
@@ -2071,7 +2071,7 @@ B. Administer aspirin.
 
 Aspirin is commonly used in ischemic stroke, but only after hemorrhage has been excluded.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Stroke symptoms are present.
 
@@ -2156,7 +2156,7 @@ B. Reinforce with tape.
 
 This may seem efficient, but it leaves the compromised dressing in place.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 If the barrier is no longer clean, dry, and intact:
 
@@ -2267,7 +2267,7 @@ D. Obtain a weight.
 
 Weight is important in heart failure, but the client is in acute respiratory distress.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 When the client cannot oxygenate:
 
@@ -2352,7 +2352,7 @@ D. Obtain diagnostic confirmation.
 
 Confirmation is useful, but infection-control precautions should begin immediately.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 In an immunocompromised client, widespread zoster is treated as disseminated disease.
 
@@ -2445,7 +2445,7 @@ C. Encourage coughing and deep breathing.
 
 This may help mild postoperative hypoventilation, but not severe opioid toxicity.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Respiratory rate 6 means ventilation is failing.
 
@@ -2530,7 +2530,7 @@ C. Ask housekeeping to clean it.
 
 Housekeeping may perform the cleanup, but the immediate nursing responsibility is to secure the area and prevent exposure.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 For environmental contamination:
 
@@ -2623,7 +2623,7 @@ C. Administer a proton pump inhibitor.
 
 Acid suppression is part of treatment, but resuscitation comes first.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Active bleeding plus shock means:
 
@@ -2702,7 +2702,7 @@ B. Wait for symptoms.
 
 The nurse may feel well, but prophylaxis is time-sensitive and preventive.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Exposure management is proactive.
 
@@ -2797,7 +2797,7 @@ Aspirin is commonly associated with stroke care, but only selected ischemic stro
 
 This client has a confirmed hemorrhage.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Always distinguish ischemic from hemorrhagic stroke before choosing treatment.
 
@@ -2884,7 +2884,7 @@ A learner may think the client also requires an N95 respirator.
 
 However, the healthcare worker requires respiratory protection, while a surgical mask is used on the client for source control during transport.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Separate the protection of the nurse from source control for the client.
 
@@ -2971,7 +2971,7 @@ Alcohol-based products are generally emphasized strongly in healthcare infection
 
 The key exception is a spore-forming organism such as C. difficile.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Think spores.
 
@@ -3062,7 +3062,7 @@ A. Wipe the catheter tip with antiseptic.
 
 This may appear to correct the contamination, but sterile technique requires replacement of contaminated equipment.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Sterile touching nonsterile means contaminated.
 
@@ -3149,7 +3149,7 @@ Because contact occurs mainly through hands, gloves may seem sufficient.
 
 However, clothing can also become contaminated during direct care.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Contact means barriers against touching.
 
@@ -3236,7 +3236,7 @@ Some learners may associate recapping with preventing accidental injury.
 
 In reality, recapping itself is a common mechanism of sharps injury.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Use the fewest movements possible.
 
@@ -3319,7 +3319,7 @@ C. Postponing the visit.
 
 A learner might worry that social isolation is harmful, but avoiding visitors with active infection is appropriate.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Profound neutropenia means ordinary environmental organisms may become dangerous.
 
@@ -3418,7 +3418,7 @@ A. Obtain a restraint prescription.
 
 This may appear procedurally correct, but it skips the required principle of using the least restrictive intervention.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Before restricting the client, ask:
 
@@ -3507,7 +3507,7 @@ C. Raise all four side rails.
 
 This may appear protective, but excessive side-rail use can increase injury risk and restrict freedom.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Fall prevention is not simply restricting movement.
 
@@ -3592,7 +3592,7 @@ Because meningitis is potentially fatal, learners may choose the highest level o
 
 Isolation is based on transmission route, not disease severity.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Match the disease with the route.
 
@@ -3689,7 +3689,7 @@ A. Show the syringe to another nurse.
 
 A second nurse is involved, but simply looking at the first nurse's work is not necessarily independent verification.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 Independent means independent.
 

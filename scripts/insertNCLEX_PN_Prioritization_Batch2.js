@@ -29,7 +29,7 @@
  *   A. <option text>
  *   <paragraph explanation>
  *
- *   **NCLEX KEYS REASONING**
+ *   **NURSING EXAM KEYS REASONING**
  *   <intro text>
  *
  *   1. <numbered point>
@@ -66,7 +66,7 @@ const log = (...args) => console.log(`[insert-pn-batch2]`, ...args);
 // ── Rationale composer — screenshot-aligned format ──────────────────────
 // Mirrors the visual structure shown in the user's case-study screenshots:
 // bold section headers, inline bolded option text, compact em-dash bullets
-// for incorrect options, numbered takeaways under NCLEX KEYS REASONING.
+// for incorrect options, numbered takeaways under NURSING EXAM KEYS REASONING.
 function composeRationale({
   majorConcept,
   correctLetter,
@@ -105,8 +105,8 @@ function composeRationale({
   lines.push('');
   lines.push(closestDistractor.explanation);
   lines.push('');
-  // NCLEX KEYS REASONING
-  lines.push('**NCLEX KEYS REASONING**');
+  // NURSING EXAM KEYS REASONING
+  lines.push('**NURSING EXAM KEYS REASONING**');
   lines.push('');
   if (nclexKeysIntro) {
     lines.push(nclexKeysIntro);

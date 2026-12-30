@@ -31,7 +31,7 @@
  *   A. <option text>
  *   <paragraph explanation>
  *
- *   **NCLEX KEYS REASONING**
+ *   **NURSING EXAM KEYS REASONING**
  *   <intro text>
  *   1. <numbered point>
  *   2. <numbered point>
@@ -91,7 +91,7 @@ function composeRationale({
   lines.push('');
   lines.push(closestDistractor.explanation);
   lines.push('');
-  lines.push('**NCLEX KEYS REASONING**');
+  lines.push('**NURSING EXAM KEYS REASONING**');
   lines.push('');
   if (nclexKeysIntro) {
     lines.push(nclexKeysIntro);

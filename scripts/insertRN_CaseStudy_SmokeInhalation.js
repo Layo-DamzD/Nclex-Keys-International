@@ -159,7 +159,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 Smoke inhalation injury can produce both systemic toxicity (carbon monoxide and cyanide) and direct thermal or chemical injury to the airway. The nurse must identify cues that suggest either or both processes.
 
@@ -197,7 +197,7 @@ Smoke inhalation injury can produce both systemic toxicity (carbon monoxide and 
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 The nurse must distinguish findings that reliably indicate toxic inhalation from those that may create false reassurance.
 
@@ -217,7 +217,7 @@ The nurse must distinguish findings that reliably indicate toxic inhalation from
 
 **PaO2 268 mmHg with oxygen:** A very high PaO2 on supplemental oxygen is expected — it simply reflects that the blood is carrying a large amount of dissolved oxygen. It does not mean the hemoglobin is carrying oxygen normally. COHb displaces oxygen from hemoglobin regardless of how high the PaO2 is.
 
-**NCLEX KEYS REASONING:** The dangerous finding in CO poisoning is what pulse oximetry cannot show. The nurse must always correlate SpO2 with clinical context in fire victims.`
+**NURSING EXAM KEYS REASONING:** The dangerous finding in CO poisoning is what pulse oximetry cannot show. The nurse must always correlate SpO2 with clinical context in fire victims.`
   },
 
   // ── LAYER 3: Prioritize Hypotheses — Cloze Drop-Down ──
@@ -255,7 +255,7 @@ The nurse must distinguish findings that reliably indicate toxic inhalation from
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 The clinical trajectory is critical. The client arrived with hoarseness and soot deposition — early signs of upper-airway involvement. Now the voice is worsening, the client reports throat tightness, a high-pitched inspiratory sound has appeared, work of breathing is increasing, and secretions are accumulating.
 
@@ -265,7 +265,7 @@ The clinical trajectory is critical. The client arrived with hoarseness and soot
 
 **Inhalation-related airway injury** is the correct etiology. The combination of soot exposure, singed facial hair, hoarseness, and now stridor with progressive symptoms all point to direct injury to the respiratory tract from inhaled smoke and chemical products of combustion.
 
-**NCLEX KEYS REASONING:** The key clinical signal is the shift from hoarseness to stridor. Hoarseness means the vocal cords are swollen. Stridor means the airway lumen is narrowing enough to produce turbulent airflow. This is a time-sensitive emergency.`
+**NURSING EXAM KEYS REASONING:** The key clinical signal is the shift from hoarseness to stridor. Hoarseness means the vocal cords are swollen. Stridor means the airway lumen is narrowing enough to produce turbulent airflow. This is a time-sensitive emergency.`
   },
 
   // ── LAYER 4: Generate Solutions — Drag-Drop (Ordered Response) ──
@@ -284,7 +284,7 @@ The clinical trajectory is critical. The client arrived with hoarseness and soot
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 The nurse must prioritize actions for a client with progressive upper-airway edema who may require emergency intubation. The guiding principle is to address the most time-sensitive threats first.
 
@@ -300,7 +300,7 @@ The nurse must prioritize actions for a client with progressive upper-airway ede
 
 **6th (F) Document:** Essential for continuity of care but performed after immediate priorities.
 
-**NCLEX KEYS CLINICAL JUDGMENT:** In upper-airway edema from inhalation injury, the window for safe intubation narrows as edema progresses. Preparation and experienced personnel must precede the crisis.`
+**Nursing Exam Keys CLINICAL JUDGMENT:** In upper-airway edema from inhalation injury, the window for safe intubation narrows as edema progresses. Preparation and experienced personnel must precede the crisis.`
   },
 
   // ── LAYER 5: Take Action — Bow-Tie ──
@@ -334,7 +334,7 @@ The nurse must prioritize actions for a client with progressive upper-airway ede
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 **Condition — Impending upper-airway obstruction (index 0):** The client has progressed from hoarseness to prominent stridor, can only speak 1 to 2 words, has marked accessory-muscle use, decreasing air movement, tachycardia, rising respiratory rate, falling blood pressure, and SpO2 declining to 88% despite oxygen. This is the clinical picture of critical upper-airway narrowing approaching complete obstruction.
 
@@ -346,7 +346,7 @@ The nurse must prioritize actions for a client with progressive upper-airway ede
 
 **Correct Parameters:** Air movement, respiratory effort, and LOC (index 0) — these are the earliest indicators of whether the airway is continuing to narrow. SpO2 and response to interventions (index 1) — monitors oxygenation and guides the need for escalation.
 
-**NCLEX KEYS CLINICAL JUDGMENT:** Stridor in a smoke-inhalation victim is not a finding to observe — it is a finding that demands immediate airway preparation.`
+**Nursing Exam Keys CLINICAL JUDGMENT:** Stridor in a smoke-inhalation victim is not a finding to observe — it is a finding that demands immediate airway preparation.`
   },
 
   // ── LAYER 6: Evaluate Outcomes — Matrix ──
@@ -371,7 +371,7 @@ The nurse must prioritize actions for a client with progressive upper-airway ede
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 Successful treatment should improve both the systemic toxicity and support the injured airway. The nurse must recognize improvement while identifying findings that require ongoing vigilance.
 
@@ -393,7 +393,7 @@ Successful treatment should improve both the systemic toxicity and support the i
 
 **Required emergency airway placement (col 1):** The fact that the client progressed to requiring intubation confirms severe airway injury. The client will require ongoing ventilator management, careful airway assessment for potential extubation, and monitoring for delayed complications such as upper-airway edema recurrence or tracheal stenosis.
 
-**NCLEX KEYS REASONING:** Compare the dangerous point with the recovery point. At worst: COHb 24%, lactate 5.1, confused, HR 118, stridor, SpO2 88%. Now: COHb 4%, lactate 1.9, follows commands, HR 84, ventilated with stable SpO2. The direction of change confirms treatment effectiveness, but the need for mechanical ventilation and persistent soot-stained secretions demand continued vigilance.`
+**NURSING EXAM KEYS REASONING:** Compare the dangerous point with the recovery point. At worst: COHb 24%, lactate 5.1, confused, HR 118, stridor, SpO2 88%. Now: COHb 4%, lactate 1.9, follows commands, HR 84, ventilated with stable SpO2. The direction of change confirms treatment effectiveness, but the need for mechanical ventilation and persistent soot-stained secretions demand continued vigilance.`
   }
 ];
 

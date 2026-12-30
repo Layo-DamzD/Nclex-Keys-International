@@ -31,7 +31,7 @@ async function main() {
     console.log(`  correctAnswer: ${q.correctAnswer}`);
     console.log(`  options count: ${q.options.length}`);
     console.log(`  rationale length: ${q.rationale.length} chars`);
-    const headings = ['**MAJOR CONCEPT**', '**CORRECT OPTION**', '**INCORRECT OPTIONS**', '**CLOSEST DISTRACTOR**', '**NCLEX KEYS REASONING**'];
+    const headings = ['**MAJOR CONCEPT**', '**CORRECT OPTION**', '**INCORRECT OPTIONS**', '**CLOSEST DISTRACTOR**', '**NURSING EXAM KEYS REASONING**'];
     const present = headings.filter(h => q.rationale.includes(h));
     console.log(`  bold headings present: ${present.length}/5 → ${present.map(h => h.replace(/\*\*/g, '')).join(', ')}`);
     // Check for bullets

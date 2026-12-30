@@ -44,7 +44,7 @@ async function main() {
     const r = q.rationale || '';
 
     // 1. Check 5 bold headings
-    const headings = ['**MAJOR CONCEPT**', '**CORRECT OPTION**', '**INCORRECT OPTIONS**', '**CLOSEST DISTRACTOR**', '**NCLEX KEYS REASONING**'];
+    const headings = ['**MAJOR CONCEPT**', '**CORRECT OPTION**', '**INCORRECT OPTIONS**', '**CLOSEST DISTRACTOR**', '**NURSING EXAM KEYS REASONING**'];
     const missing = headings.filter((h) => !r.includes(h));
     if (missing.length) {
       log(`  ✗ MISSING headings: ${missing.join(', ')}`);
@@ -56,7 +56,7 @@ async function main() {
     // 2. Split sections
     const correctSection = r.split('**CORRECT OPTION**')[1]?.split('**INCORRECT OPTIONS**')[0] || '';
     const incorrectSection = r.split('**INCORRECT OPTIONS**')[1]?.split('**CLOSEST DISTRACTOR**')[0] || '';
-    const closestSection = r.split('**CLOSEST DISTRACTOR**')[1]?.split('**NCLEX KEYS REASONING**')[0] || '';
+    const closestSection = r.split('**CLOSEST DISTRACTOR**')[1]?.split('**NURSING EXAM KEYS REASONING**')[0] || '';
 
     // 3. Check CORRECT OPTION line (should be plain "C. text", no bullet)
     const correctLines = correctSection.split('\n').filter((l) => l.trim());

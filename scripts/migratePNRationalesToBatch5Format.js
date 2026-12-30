@@ -27,7 +27,7 @@
  *
  *   <explanation paragraph(s)>
  *
- *   **NCLEX KEYS REASONING**
+ *   **NURSING EXAM KEYS REASONING**
  *
  *   <reasoning paragraph(s)>
  *
@@ -139,7 +139,7 @@ function buildNewRationale({
       .forEach((p) => { lines.push(p); lines.push(''); });
   }
 
-  lines.push('**NCLEX KEYS REASONING**');
+  lines.push('**NURSING EXAM KEYS REASONING**');
   lines.push('');
   nclexKeysReasoning
     .split(/\n/)
@@ -171,7 +171,7 @@ function migrateDetailedRationale(rationale, correctAnswer) {
   const majorConcept = sections['MAJOR CONCEPT'] || '';
   const detailedRationale = sections['DETAILED RATIONALE'] || '';
   const closestDistractorRaw = sections['CLOSEST DISTRACTOR'] || '';
-  const nclexKeysReasoning = sections['NCLEX KEYS REASONING'] || '';
+  const nclexKeysReasoning = sections['NURSING EXAM KEYS REASONING'] || '';
 
   // Parse the DETAILED RATIONALE section into option blocks.
   // Options are separated by blank lines. Each option block starts with
@@ -247,7 +247,7 @@ function migrateBatch234(rationale) {
   const correctSection = sections['CORRECT'] || '';
   const incorrectSection = sections['INCORRECT'] || '';
   const closestDistractorRaw = sections['CLOSEST DISTRACTOR'] || '';
-  const nclexKeysReasoning = sections['NCLEX KEYS REASONING'] || '';
+  const nclexKeysReasoning = sections['NURSING EXAM KEYS REASONING'] || '';
 
   // Parse CORRECT section: "**B. <text>**\n\n<explanation>"
   // The first non-empty line is the bolded option, rest is explanation.
@@ -290,7 +290,7 @@ function migrateBatch234(rationale) {
     throw new Error(`Could not parse CORRECT/INCORRECT sections (correctLetter="${correctLetter}", incorrectCount=${incorrectOptions.length})`);
   }
 
-  // Convert NCLEX KEYS REASONING numbered list to paragraphs
+  // Convert NURSING EXAM KEYS REASONING numbered list to paragraphs
   // Strip "N. " prefixes from numbered list lines
   const nclexKeysParagraphs = nclexKeysReasoning
     .split(/\n/)

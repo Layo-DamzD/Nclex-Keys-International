@@ -80,7 +80,7 @@ async function main() {
     (existing.rationale || '').substring(0, 600).split('\n').forEach(l => console.log('    │', l));
     console.log('    └──');
     console.log('  rationale headings present:');
-    const headings = ['**MAJOR CONCEPT**', '**CORRECT OPTION**', '**INCORRECT OPTIONS**', '**CLOSEST DISTRACTOR**', '**NCLEX KEYS REASONING**', 'MAJOR CONCEPT', 'CORRECT OPTION', 'INCORRECT OPTIONS', 'CLOSEST DISTRACTOR', 'NCLEX KEYS REASONING'];
+    const headings = ['**MAJOR CONCEPT**', '**CORRECT OPTION**', '**INCORRECT OPTIONS**', '**CLOSEST DISTRACTOR**', '**NURSING EXAM KEYS REASONING**', 'MAJOR CONCEPT', 'CORRECT OPTION', 'INCORRECT OPTIONS', 'CLOSEST DISTRACTOR', 'NURSING EXAM KEYS REASONING'];
     const present = headings.filter(h => existing.rationale && existing.rationale.includes(h));
     console.log('   ', present.join(', ') || '(none of the standard headings)');
     console.log('─'.repeat(100));

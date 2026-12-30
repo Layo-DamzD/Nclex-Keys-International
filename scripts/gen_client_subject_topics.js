@@ -11,8 +11,8 @@ let src = fs.readFileSync(SRC, 'utf8');
 
 // header comment: mark as client mirror
 src = src.replace(
-  'NCLEX KEYS — BACKEND SUBJECT & TOPIC MASTER LIST (server-side)',
-  'NCLEX KEYS — BACKEND SUBJECT & TOPIC MASTER LIST (client-side mirror)',
+  'Nursing Exam Keys — BACKEND SUBJECT & TOPIC MASTER LIST (server-side)',
+  'Nursing Exam Keys — BACKEND SUBJECT & TOPIC MASTER LIST (client-side mirror)',
 );
 src = src.replace(
   'Owner-provided canonical taxonomy: 25 subjects, each with a FIXED topic list.',

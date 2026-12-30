@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Matrix: COPD Exacerbation / Acute Hypercapnic Respiratory Failure
  * 
- * Case Study 7 of 50 — NCLEX Keys platform
+ * Case Study 7 of 50 — Nursing Exam Keys platform
  * Standalone NGN matrix question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -98,7 +98,7 @@ For each finding, indicate whether it is most consistent with Expected Chronic C
       }
     ],
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: Differentiating chronic compensated respiratory acidosis from acute hypercapnic respiratory failure in a COPD exacerbation \u2014 and recognizing that clinical improvement in appearance can mask life-threatening deterioration in ventilation.
 

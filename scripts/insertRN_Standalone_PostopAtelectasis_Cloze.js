@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Cloze Drop-Down: Postoperative Atelectasis
  * 
- * Case Study 38 of 50 — NCLEX Keys platform
+ * Case Study 38 of 50 — Nursing Exam Keys platform
  * Standalone NGN cloze-dropdown question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -188,31 +188,31 @@ Pneumonia is the most tempting wrong answer. The client has low-grade temperatur
 
 ---
 
-**NCLEX KEYS Reasoning**
+**Nursing Exam Keys Reasoning**
 
 What is the REAL problem? Do not stop at \u201cSpO2 is 89%.\u201d Ask why. This client is barely expanding the dependent lungs. The clue is pain \u2192 splinting \u2192 shallow breathing. Simply increasing oxygen may improve the monitor while leaving the underlying problem untouched. Treat the cause: improve lung expansion.
 
 ---
 
-**NCLEX KEYS Pain-Management Pearl**
+**Nursing Exam Keys Pain-Management Pearl**
 
 Pain control is part of respiratory care after abdominal or thoracic surgery. A client who cannot deep breathe, cough, reposition, or ambulate because of severe pain is at greater risk for postoperative pulmonary complications. But there is a balance \u2014 excessive sedation, especially from opioids, can also suppress respiratory drive. The goal is enough analgesia to permit effective breathing and mobility without producing dangerous oversedation.
 
 ---
 
-**NCLEX KEYS Incentive-Spirometer Trap**
+**Nursing Exam Keys Incentive-Spirometer Trap**
 
 Do not simply hand the client an incentive spirometer and leave. The nurse should ensure the client understands the technique and can perform it as prescribed. The purpose is sustained inspiration and lung expansion \u2014 not rapid repetitive blowing. Incentive spirometry should be considered part of a broader postoperative pulmonary-care strategy rather than a substitute for pain control, deep breathing, coughing, position changes, and mobility.
 
 ---
 
-**NCLEX KEYS Priority Change**
+**Nursing Exam Keys Priority Change**
 
 Suppose this client suddenly develops severe unexplained dyspnea, HR 138/min, sharp pleuritic chest pain, syncope, or hypotension. Now the hypothesis changes. Do not keep insisting \u201cIt's probably atelectasis because the client had surgery yesterday.\u201d NGN reasoning requires you to update the hypothesis when the cues change. The best diagnosis is the one that explains the current data.
 
 ---
 
-**NCLEX KEYS Final Takeaway**
+**Nursing Exam Keys Final Takeaway**
 
 Follow the pattern: abdominal surgery \u2192 pain \u2192 splinting \u2192 shallow breathing \u2192 poor coughing \u2192 immobility \u2192 dependent alveoli become poorly expanded \u2192 ventilation-perfusion mismatch \u2192 hypoxemia.
 

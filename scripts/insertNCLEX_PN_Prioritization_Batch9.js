@@ -15,7 +15,7 @@
  *   **MAJOR CONCEPT** → **CORRECT OPTION** (no bullet, plain letter prefix)
  *   → **INCORRECT OPTIONS** (each option on own line, explanation below)
  *   → **CLOSEST DISTRACTOR** (pure prose, no bullet)
- *   → **NCLEX KEYS REASONING**
+ *   → **NURSING EXAM KEYS REASONING**
  *
  * Idempotent: skips insertion if a question with the same questionText
  * already exists.
@@ -73,7 +73,7 @@ function composeRationale({
   closestDistractor.split(/\n\n+/).forEach((p) => {
     if (p.trim()) { lines.push(p.trim()); lines.push(''); }
   });
-  lines.push('**NCLEX KEYS REASONING**');
+  lines.push('**NURSING EXAM KEYS REASONING**');
   lines.push('');
   nclexKeysReasoning.split(/\n\n+/).forEach((p) => {
     if (p.trim()) { lines.push(p.trim()); lines.push(''); }

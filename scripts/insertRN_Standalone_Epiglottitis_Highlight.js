@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Highlight: Acute Epiglottitis / Upper Airway Obstruction
  * 
- * Case 20 — NCLEX Keys platform
+ * Case 20 — Nursing Exam Keys platform
  * Standalone NGN highlight question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -98,15 +98,15 @@ Temperature 39.1\u00B0C supports an acute inflammatory or infectious process but
 
 Streptococcal pharyngitis can cause fever, severe throat pain, difficulty swallowing, and tender cervical lymph nodes. But uncomplicated pharyngitis should not typically cause stridor, inability to handle secretions, tripod-type positioning, hypoxemia, marked voice alteration, and worsening breathing when supine. Those findings move the problem from painful throat infection to potential airway emergency.
 
-**NCLEX KEYS REASONING**
+**NURSING EXAM KEYS REASONING**
 
 The major trap is anchoring on: Sore throat + fever = pharyngitis. Instead, build the pattern: Severe rapidly progressive throat pain, difficulty swallowing secretions, muffled voice, tripod-type posture, stridor, increasing positional respiratory difficulty, hypoxemia \u2192 Upper-airway obstruction until proven otherwise.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT**
+**Nursing Exam Keys CLINICAL JUDGMENT POINT**
 
 One of the most dangerous mistakes in respiratory assessment is assuming that loud respiratory distress must come from the lungs. This client's lungs may sound relatively clear. The problem is higher. Think anatomically: Nose and mouth \u2192 Pharynx \u2192 Supraglottic structures and epiglottis (OBSTRUCTION HERE) \u2192 Laryngeal opening \u2192 Trachea \u2192 Bronchi and lungs. If airflow cannot pass through the upper airway, normal lower-airway breath sounds will eventually disappear because very little air is reaching the lungs.
 
-**NCLEX KEYS DETERIORATION WARNING**
+**Nursing Exam Keys DETERIORATION WARNING**
 
 Stridor itself is alarming. But an even more dangerous change can occur if a client with severe upper-airway obstruction becomes less noisy, more fatigued, more somnolent, cyanotic, unable to speak, or develops markedly reduced air movement. Do not automatically interpret decreasing stridor as improvement. If the airway becomes almost completely obstructed, there may no longer be enough airflow to generate loud stridor. Quiet can be catastrophic. Always ask: Is the client truly improving, or is the client losing the ability to compensate?`
   };

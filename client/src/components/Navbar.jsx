@@ -9,7 +9,7 @@ const Navbar = () => {
 {/* Logo - replace the icon with image */}
 <Link className="navbar-brand p-0 nki-navbar-brand" to="/">
   <div className="d-flex align-items-center">
-    <img src="/images/logo.png.jpg" alt="NCLEX KEYS International Institute" height="50" className="me-2 nki-navbar-logo" />
+    <img src="/images/logo.png.jpg" alt="Nursing Exam Keys International Institute" height="50" className="me-2 nki-navbar-logo" />
     <div>
       <span className="fw-bold nki-navbar-brand-title nki-navbar-brand-nclex" style={{ fontSize: '1.8rem', color: '#1a5fb4', lineHeight: 1.2 }}>NCLEX</span>
       <span className="fw-bold nki-navbar-brand-title nki-navbar-brand-keys" style={{ fontSize: '1.8rem', color: '#28a745', lineHeight: 1.2 }}>KEYS</span>

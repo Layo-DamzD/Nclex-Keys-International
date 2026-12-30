@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Highlight: Lung Abscess / Aspiration-Associated Pulmonary Infection
  *
- * Case 40 — NCLEX Keys platform
+ * Case 40 — Nursing Exam Keys platform
  * Standalone NGN highlight question (no CaseStudy document, no linked question).
  *
  * Usage:
@@ -128,23 +128,23 @@ The platelet count is within an expected range and does not specifically support
 
 TB can produce weight loss, night sweats, fever, cough, and cavitary pulmonary disease, making it an important competing hypothesis. However, examine the complete pattern. This client has chronic dysphagia, poor dentition, copious foul-smelling sputum, a dependent pulmonary cavitary lesion with an air-fluid level, and neutrophilic leukocytosis. That cluster more strongly supports an aspiration-associated lung abscess. The nurse should still follow prescribed diagnostic and infection-control evaluation if tuberculosis is clinically suspected; one pattern does not eliminate every competing diagnosis.
 
-**NCLEX KEYS Reasoning**
+**Nursing Exam Keys Reasoning**
 
 Ask: What is the real problem? Do not stop at "the client has pneumonia." The CT shows something more destructive — pulmonary tissue necrosis with cavity formation. Then ask: Why did this happen? Look backward through the chart. Previous stroke → dysphagia → aspiration risk. Poor dentition → contaminated oropharyngeal material enters the lungs → infection progresses → tissue destruction → abscess formation. That is clinical reasoning.
 
-**NCLEX KEYS Imaging Pearl**
+**Nursing Exam Keys Imaging Pearl**
 
 When NCLEX gives you a cavitary lesion, do not automatically choose one diagnosis. A pulmonary cavity has a differential, and the surrounding cues determine what is most likely. Lung abscess pattern: aspiration risk, fever, copious purulent or foul sputum, leukocytosis, cavity with air-fluid level. Tuberculosis pattern: chronic constitutional symptoms with imaging and epidemiologic or exposure findings guiding suspicion. Cavitating malignancy: cancer risk factors, persistent lesion, and other imaging characteristics. The imaging finding is important; the clinical context interprets it.
 
-**NCLEX KEYS Safety Priority**
+**Nursing Exam Keys Safety Priority**
 
 The client currently has SpO2 91%, RR 26/min, fever, and significant pulmonary infection. The nurse should monitor closely for deterioration such as increasing oxygen requirement, increasing respiratory distress, new confusion, hypotension, rapidly increasing respiratory rate, or worsening hemoptysis. A localized infection can become a systemic emergency.
 
-**NCLEX KEYS Treatment Connection**
+**Nursing Exam Keys Treatment Connection**
 
 Management commonly includes prolonged prescribed antimicrobial therapy directed at the infectious process, along with respiratory support and management of the underlying aspiration risk. But there is another major nursing issue: Why is the client aspirating? Treating the infection without addressing dysphagia leaves the client vulnerable to another aspiration event. The care plan may therefore involve swallowing evaluation and aspiration-prevention strategies in addition to treatment of the pulmonary infection.
 
-**NCLEX KEYS Final Takeaway**
+**Nursing Exam Keys Final Takeaway**
 
 Recognize the chain: Stroke → dysphagia → aspiration risk → pulmonary infection → tissue necrosis → cavitary lesion → air-fluid level → copious foul-smelling sputum → think lung abscess. The strongest questions are not only "What does the CT show?" but also "What caused this pulmonary process?" That is how you move from recognizing a finding to understanding the whole client.`
   };

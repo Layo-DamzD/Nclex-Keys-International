@@ -21,7 +21,7 @@ import useFaceDetection from '../hooks/useFaceDetection';
 
 const MAX_ATTEMPTS = 3;
 const SUPPORT_WHATSAPP = '2347038377480'; // same number used for account lock
-const SUPPORT_EMAIL = 'nclexkeysintl.academy@gmail.com';
+const SUPPORT_EMAIL = 'nursingexamkeys@gmail.com';
 
 export default function NewDeviceFaceVerify({ loginResponse, onComplete, onCancel }) {
   const navigate = useNavigate();
@@ -200,7 +200,7 @@ export default function NewDeviceFaceVerify({ loginResponse, onComplete, onCance
   };
 
   const whatsappLink = `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(
-    'Hello, I am having trouble with face verification on my NCLEX KEYS International Institute account. Please assist.'
+    'Hello, I am having trouble with face verification on my Nursing Exam Keys International Institute account. Please assist.'
   )}`;
   const emailLink = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Face Verification Issue')}`;
 

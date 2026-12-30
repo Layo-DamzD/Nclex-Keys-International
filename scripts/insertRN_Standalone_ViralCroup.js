@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Priority: Viral Croup — Impending Upper Airway Obstruction
  * 
- * Case Study 48 of 50 — NCLEX Keys platform
+ * Case Study 48 of 50 — Nursing Exam Keys platform
  * Standalone NGN multiple-choice question.
  * 
  * Usage:
@@ -84,7 +84,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — students may want to visualize the airway, but NCLEX asks whether that information is worth the physiologic cost in a child who already has significant obstruction. Do not provoke unnecessary distress when the clinical diagnosis is clear and the airway is at risk.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: Croup causes subglottic mucosal edema that narrows the upper airway. Nebulized epinephrine reduces this edema and improves airflow. Keeping the child calm minimizes oxygen consumption and prevents further airway narrowing from agitation. TRAPS: If drooling, tripod positioning, and toxic appearance were present, think epiglottitis — but those findings are absent here. Supine positioning is never the answer for a child with upper-airway obstruction.`
   };
 

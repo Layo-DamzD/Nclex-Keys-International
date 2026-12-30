@@ -4,7 +4,7 @@ import axios from 'axios';
 import SEO from '../components/SEO';
 
 const PACKAGE_OPTIONS = [
-  { value: 'general', label: 'General Class', description: '30-day access to all NCLEX KEYS learning materials.' },
+  { value: 'general', label: 'General Class', description: '30-day access to all Nursing Exam Keys learning materials.' },
   { value: 'general_plus_one', label: 'General Class Plus a Personal Tutor', description: '30-day access + a dedicated personal tutor for one-on-one guidance.' }
 ];
 
@@ -102,7 +102,7 @@ const StudentRenewal = () => {
 
   return (
     <div className="lamp-login-page lamp-on intro-dismissed">
-      <SEO title="Renew Subscription" description="Renew your NCLEX KEYS International Institute subscription to continue accessing practice tests and study materials." canonicalPath="/renew" />
+      <SEO title="Renew Subscription" description="Renew your Nursing Exam Keys International Institute subscription to continue accessing practice tests and study materials." canonicalPath="/renew" />
 
       <div className="lamp-login-bg-noise" aria-hidden="true" />
       <div className="lamp-login-vignette" aria-hidden="true" />
@@ -247,7 +247,7 @@ const StudentRenewal = () => {
               signup page uses for access codes). */}
           <div className="text-center mt-3 small">
             <a
-              href={`https://wa.me/2347037367480?text=${encodeURIComponent('Hello NCLEX KEYS, I need help renewing my subscription.')}`}
+              href={`https://wa.me/2347037367480?text=${encodeURIComponent('Hello Nursing Exam Keys, I need help renewing my subscription.')}`}
               target="_blank" rel="noreferrer" className="lamp-login-link-accent"
             >
               <i className="fab fa-whatsapp me-1"></i>

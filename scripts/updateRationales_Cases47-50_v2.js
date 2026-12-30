@@ -6,7 +6,7 @@
  *   CORRECT OPTION(S)
  *   INCORRECT OPTION(S)
  *   CLOSEST DISTRACTOR
- *   NCLEX KEYS REASONING (everything else goes here)
+ *   NURSING EXAM KEYS REASONING (everything else goes here)
  * 
  * Usage:
  *   cd server && NODE_PATH=./node_modules node ../scripts/updateRationales_Cases47-50_v2.js            # dry-run
@@ -38,7 +38,7 @@ INCORRECT OPTION
 CLOSEST DISTRACTOR
 Fever — students may select it because it is abnormal, but NCLEX requires distinguishing findings that need urgent intervention from those that merely support the diagnosis. The five correct findings represent the two priority problems: respiratory compromise and fluid-volume deficit.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: RSV causes inflammation and obstruction of the small airways, producing tachypnea, retractions, hypoxemia, and increased work of breathing. Increased respiratory effort impairs coordinated sucking and swallowing, leading to inadequate oral intake and fluid-volume deficit from the combination of poor feeding and increased insensible losses from tachypnea and fever.`;
 
 const case47Q2 = `MAJOR CONCEPT
@@ -57,7 +57,7 @@ INCORRECT OPTIONS (Not Routinely Appropriate)
 CLOSEST DISTRACTOR
 Corticosteroids — the infant is wheezing, so students may reflexively associate steroids with wheezing. NCLEX requires distinguishing bronchiolitis wheezing (inflammatory obstruction) from asthma wheezing (reversible bronchospasm).
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: Wheezing in bronchiolitis is from airway inflammation and obstruction from the viral infection itself, not from bronchospasm as in asthma. This is why steroids are not routinely effective. TRAPS: Do not reflexively give steroids for wheezing in infants — the underlying mechanism is different from asthma.`;
 
 const case47Q3 = `MAJOR CONCEPT
@@ -76,7 +76,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 "Complete resolution of wheezing" — students may think quieter sounds = improvement, but in obstructive airway disease, fading wheezing means airflow is decreasing.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: Louder is not always worse and quieter is not always better. This principle applies to asthma, bronchiolitis, and any obstructive airway disease. TRAPS: A falling RR with shallow irregular respirations in the context of prior tachypnea = exhaustion, not recovery. Continued progression leads to respiratory muscle fatigue, decreased effort, ventilation failure, and respiratory arrest.`;
 
 const case47Q4 = `MAJOR CONCEPT
@@ -93,7 +93,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — the number 42 looks better than 70. A nurse who evaluates only the rate without synthesizing the full picture may incorrectly conclude improvement.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: A falling RR in the context of worsening oxygenation, decreasing LOC, and apnea = cardinal sign of respiratory muscle fatigue and impending respiratory failure. TRAPS: NCLEX requires pattern recognition — falling RR + shallow irregular respirations + apnea + hypoxemia + decreased responsiveness + diminished breath sounds = exhaustion, not recovery. Do not treat the number; treat the patient.`;
 
 const case47Q5 = `MAJOR CONCEPT
@@ -108,7 +108,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 None specific — this is a calculation question. Common errors include wrong multiplication or confusing dose with rate.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 TRAPS: The question asks for total volume, not a pump rate or infusion time. Read the prescription carefully before calculating. PEARLS: Always confirm the units match (mL/kg × kg = mL) and verify the result makes clinical sense for a 6.4 kg infant.`;
 
 const case47Q6 = `MAJOR CONCEPT
@@ -128,7 +128,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Placing infection prevention (hand hygiene) higher — students may think prevention is the highest priority, but NCLEX prioritizes immediate life threats first in discharge teaching.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PEARLS: NCLEX prioritization for discharge teaching = same as clinical prioritization: life-threatening first, then early warning signs, then ongoing management, then prevention. This framework applies to all discharge teaching questions.`;
 
 // ── Case 48 ──
@@ -147,7 +147,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — students may want to visualize the airway, but NCLEX asks whether that information is worth the physiologic cost in a child who already has significant obstruction.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: Croup causes subglottic mucosal edema that narrows the upper airway. Nebulized epinephrine reduces this edema and improves airflow. Keeping the child calm minimizes oxygen consumption and prevents further airway narrowing from agitation. TRAPS: If drooling, tripod positioning, and toxic appearance were present, think epiglottitis — but those findings are absent here. Supine positioning is never the answer for a child with upper-airway obstruction. Do not provoke unnecessary distress when the clinical diagnosis is clear and the airway is at risk.`;
 
 // ── Case 49 ──
@@ -168,7 +168,7 @@ INCORRECT OPTIONS (Not Appropriate)
 CLOSEST DISTRACTOR
 Assuming no fever means mild infection — students may find the normal temperature reassuring, but a 7-week-old with confirmed pertussis and witnessed apnea is not "mild" by any clinical standard.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: Bordetella pertussis produces toxins that paralyze cilia and cause airway inflammation. In young infants, this manifests as apnea rather than the classic whoop. The infant's immature respiratory control center makes apnea the primary threat. TRAPS: Priority is determined by threat to airway and breathing, not by which vital sign looks most abnormal. A normal temperature does not rule out life-threatening pertussis in a young infant.`;
 
 // ── Case 50 ──
@@ -191,7 +191,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Cardiogenic pulmonary edema — both produce crackles, hypoxemia, and frothy sputum. However, no cardiac disease, no JVD, no edema, and deterioration directly after rapid ascent to altitude point to HAPE. The environmental clue is diagnostic, not decorative.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: Hypobaric hypoxia at altitude causes pulmonary vasoconstriction, which increases capillary hydrostatic pressure and forces fluid into the alveoli. The heart is normal, but the lungs fill with fluid from pressure generated in the pulmonary vasculature. TRAPS: The hypoxic drive concept applies to COPD patients at baseline, NOT to an acutely hypoxemic client at altitude with SpO₂ 74%. Restricting oxygen here would be fatal. PEARLS: Descent is the definitive treatment for HAPE — it increases ambient oxygen pressure and removes the physiologic trigger. Oxygen is a critical bridge while descent is arranged.`;
 
 // ── Main ──

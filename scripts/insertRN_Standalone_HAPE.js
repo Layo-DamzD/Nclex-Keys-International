@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Bow-Tie: High-Altitude Pulmonary Edema (HAPE)
  * 
- * Case Study 50 of 50 — NCLEX Keys platform
+ * Case Study 50 of 50 — Nursing Exam Keys platform
  * Standalone NGN bow-tie question.
  * 
  * Usage:
@@ -121,7 +121,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Acute cardiogenic pulmonary edema — both produce crackles, hypoxemia, and frothy sputum. However, no cardiac disease, no JVD, no edema, and deterioration directly after rapid ascent to altitude point to HAPE. The environmental clue is diagnostic, not decorative.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: Hypobaric hypoxia at altitude causes pulmonary vasoconstriction, which increases capillary hydrostatic pressure and forces fluid into the alveoli. The result is noncardiogenic pulmonary edema — the heart is normal, but the lungs fill with fluid from pressure generated in the pulmonary vasculature. TRAPS: The hypoxic drive concept applies to COPD patients at baseline, NOT to an acutely hypoxemic client at altitude with SpO\u2082 74%. Restricting oxygen here would be fatal.`
       }
     ],
@@ -147,7 +147,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Acute cardiogenic pulmonary edema — both produce crackles, hypoxemia, and frothy sputum. However, no cardiac disease, no JVD, no edema, and deterioration directly after rapid ascent to altitude point to HAPE. The environmental clue is diagnostic, not decorative.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: Hypobaric hypoxia at altitude causes pulmonary vasoconstriction, which increases capillary hydrostatic pressure and forces fluid into the alveoli. The result is noncardiogenic pulmonary edema — the heart is normal, but the lungs fill with fluid from pressure generated in the pulmonary vasculature. TRAPS: The hypoxic drive concept applies to COPD patients at baseline, NOT to an acutely hypoxemic client at altitude with SpO\u2082 74%. Restricting oxygen here would be fatal.`
   };
 

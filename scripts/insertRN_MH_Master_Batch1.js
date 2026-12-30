@@ -1,7 +1,7 @@
 /**
  * Insert RN Mental Health Master Question Bank — BATCH 1 (Questions 1–10)
  *
- * NCLEX Keys platform — Mental Health / Psychosocial Integrity batch.
+ * Nursing Exam Keys platform — Mental Health / Psychosocial Integrity batch.
  * Types: 2 cloze-dropdown, 2 SATA, 2 matrix, 4 multiple-choice.
  *
  * Usage:
@@ -88,7 +88,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Blank 1: A panic attack; Blank 2: Acute stress disorder. Both are plausible because the client has intense fear following trauma. The distinguishing cues are vivid reliving (flashback, not panic) and symptoms lasting longer than one month (PTSD, not ASD).
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Identify the most specific symptom rather than choosing an answer based only on anxiety. Reliving trauma suggests a flashback. Trauma symptoms persisting beyond one month support PTSD. Duration is the single most reliable discriminator between acute stress disorder and PTSD — 3 days to 1 month is ASD, beyond 1 month is PTSD.`
   },
 
@@ -142,7 +142,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Encouraging avoidance of traumatic discussions. This may appear protective because trauma reminders produce distress. However, permanently reinforcing avoidance differs from respecting the client's readiness and boundaries.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Choose interventions that promote recovery, autonomy, safety, and healthy coping. Do not confuse avoiding forced disclosure with encouraging permanent avoidance — trauma-focused therapy is structured and consensual, while avoidance as a lifestyle maintains the disorder. SSRIs (sertraline, paroxetine) are first-line pharmacotherapy for PTSD.`
   },
 
@@ -192,7 +192,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Increased alcohol consumption. Alcohol misuse can increase suicide risk and cause serious complications. However, the client's direct expression of hopelessness makes immediate safety assessment particularly important.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 When psychiatric findings compete for priority, identify cues suggesting possible imminent harm. Hopelessness does not prove suicidal intent, but it requires direct assessment. Asking directly about suicidal thoughts does not plant the idea — it opens the door to safety. The formula: hopelessness plus traumatic loss plus substance use equals assess for suicide now.`
   },
 
@@ -250,7 +250,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Insisting on discussing the traumatic event. Processing trauma is important in treatment, but forcing disclosure during an acute nursing interaction is not trauma-informed care.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Support the client's sense of control. Promote safety without forcing emotional disclosure. Assess suicide risk directly when warning signs are present — waiting for spontaneous disclosure is never the answer. During a flashback, the nurse grounds the client in the present ("You are safe. This is the hospital. It is 2026.") rather than asking questions about the trauma.`
   },
 
@@ -337,7 +337,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Blank 1: Ask the client to contact a family member. Support systems are beneficial, but immediate nursing presence and safety take priority.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 During panic, stabilize first and educate later. Use calm communication, reduce stimulation, and assess safety. The sequence is: stay with the client, speak in short simple sentences, acknowledge the fear, and never say "calm down" — instead name and validate ("I can see this is frightening. I am staying with you."). Teaching, trigger exploration, and group exposure come only after the panic subsides.`
   },
 
@@ -393,7 +393,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Avoiding the accident location. The decision may appear to be a reasonable safety measure. However, when avoidance is driven by persistent trauma-related fear and interferes with functioning, it may reflect continued PTSD symptoms.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Improvement does not require complete disappearance of symptoms. Look for improved functioning, emotional control, and healthier coping. The keyword in the avoidance statement is "never... because I cannot tolerate remembering" — that is fear-driven avoidance (PTSD symptom cluster), not a rational lifestyle choice.`
   },
 
@@ -447,7 +447,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Suppress distressing memories. Although avoiding painful memories may temporarily reduce anxiety, persistent avoidance can interfere with recovery.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Prioritize safety, healthy coping, emotional support, and appropriate referral. Do not minimize distress or encourage permanent avoidance. Normalize the reaction ("stress reactions after trauma are real and treatable") without dismissing the severity. In any acute trauma presentation, suicide-risk assessment and substance-use screening are always appropriate.`
   },
 
@@ -493,7 +493,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 B — A client refusing two meals. Poor nutritional intake may become dangerous, but the client is currently described as medically stable.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Prioritize immediate safety threats. Do not assume that common psychiatric symptoms are harmless, but distinguish expected manifestations from warning signs requiring urgent assessment. In psychiatric prioritization, the hierarchy is: suicide/homicide risk first, then physiological instability, then everything else. Words like "hopeless" and "life is not worthwhile" are suicide red flags regardless of the admitting diagnosis.`
   },
 
@@ -543,7 +543,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 D — Primary psychotic disorder. The client's statement about being back at the scene may be confused with a hallucination. However, trauma-related re-experiencing is more consistent with a flashback.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Identify symptom clusters and their relationship to the precipitating event. Do not classify every altered perception as primary psychosis. The PTSD diagnostic clusters are: (1) intrusion — flashbacks, nightmares, intrusive memories; (2) avoidance; (3) negative alterations in cognition and mood — detachment, guilt; (4) hyperarousal — hypervigilance, exaggerated startle. A flashback is triggered, reality-connected distress — not a hallucination.`
   },
 
@@ -589,7 +589,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 C — Trauma-related symptoms 14 days after an accident. Both adjustment disorder and acute stress disorder can occur after stressful experiences. However, acute stress disorder is associated with qualifying trauma and a characteristic symptom pattern lasting from 3 days to 1 month.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Differentiate psychiatric conditions using three major cues: (1) nature of the precipitating event, (2) pattern of symptoms, (3) duration and degree of functional impairment. Adjustment disorder is not diagnosed solely because symptoms follow a stressful event — other psychiatric conditions must be considered. The breakup is a stressor, not a qualifying trauma, and the symptom pattern lacks intrusion/avoidance clusters.`
   }
 

@@ -466,7 +466,7 @@ async function handleWebsiteTokenLink(msg, token) {
       `✅ Account connected: ${user.email}\n` +
       `📚 Program: ${user.program || 'NCLEX'}\n` +
       `👥 Group access: CONFIRMED\n\n` +
-      `Welcome to the NCLEX Keys International Institute family! 💪🩺\n\n` +
+      `Welcome to the Nursing Exam Keys International Institute family! 💪🩺\n\n` +
       `Send /status anytime to check your subscription.`
     );
 
@@ -479,7 +479,7 @@ async function handleWebsiteTokenLink(msg, token) {
         expire_date: Math.floor(Date.now() / 1000) + 86400, // 24h
       });
       await bot.sendMessage(chatId,
-        `👉 Tap here to join the NCLEX Keys student group:\n${invite.invite_link}\n\n` +
+        `👉 Tap here to join the Nursing Exam Keys student group:\n${invite.invite_link}\n\n` +
         `Tap the link → you're in! The group is where daily motivation, practice reminders, and student discussions happen. 🩺`
       );
     } catch (e) {
@@ -592,7 +592,7 @@ connectDB().then(async () => {
 
           try {
             await bot.sendMessage(member.id,
-              `Hi ${name}, your NCLEX Keys International Institute subscription is currently inactive.\n\n` +
+              `Hi ${name}, your Nursing Exam Keys International Institute subscription is currently inactive.\n\n` +
               `You've been removed from the group. Renew at nclexkeysintl.com and you'll be able to rejoin right away! 💪`
             );
           } catch (dmErr) { /* can't DM, fine */ }
@@ -613,7 +613,7 @@ connectDB().then(async () => {
       // Group welcome — short, nurse-proof, with the one-tap button
       try {
         await bot.sendMessage(GROUP_CHAT_ID,
-          `🎉 Welcome to NCLEX Keys International Institute, ${name}! 🩺🎓\n\n` +
+          `🎉 Welcome to Nursing Exam Keys International Institute, ${name}! 🩺🎓\n\n` +
           `You're almost in — just ONE quick step:\n\n` +
           `👇 TAP THE BUTTON BELOW to connect your student account.\n` +
           `It takes 10 seconds — no typing, no stress! 😄\n\n` +
@@ -719,7 +719,7 @@ connectDB().then(async () => {
           try {
             await bot.sendMessage(tgUserId,
               `⏰ Your ${LINK_DEADLINE_HOURS}-hour connection deadline has expired.\n\n` +
-              `You've been removed from the NCLEX Keys International Institute group.\n\n` +
+              `You've been removed from the Nursing Exam Keys International Institute group.\n\n` +
               `To rejoin (takes 10 seconds):\n` +
               `1️⃣ Tap the CONNECT button below\n` +
               `2️⃣ Log in on the website\n` +
@@ -1126,7 +1126,7 @@ connectDB().then(async () => {
         `Email: ${user.email}\n` +
         `Program: ${user.program || 'N/A'}\n` +
         `Status: Active ✅\n\n` +
-        `Welcome to NCLEX Keys International Institute! Your group access is confirmed. 💪🩺`,
+        `Welcome to Nursing Exam Keys International Institute! Your group access is confirmed. 💪🩺`,
         isPrivate ? {} : { reply_to_message_id: msg.message_id }
       );
 
@@ -1138,7 +1138,7 @@ connectDB().then(async () => {
             expire_date: Math.floor(Date.now() / 1000) + 86400,
           });
           await bot.sendMessage(tgUser.id,
-            `You're back in! Click to rejoin the NCLEX Keys International Institute group:\n${invite.invite_link}`
+            `You're back in! Click to rejoin the Nursing Exam Keys International Institute group:\n${invite.invite_link}`
           );
         } catch (e) { /* ignore */ }
       }
@@ -1181,7 +1181,7 @@ connectDB().then(async () => {
         : 'N/A';
 
       bot.sendMessage(chatId,
-        `Your NCLEX Keys International Institute Status\n\n` +
+        `Your Nursing Exam Keys International Institute Status\n\n` +
         `Name: ${user.name}\n` +
         `Email: ${user.email}\n` +
         `Program: ${user.program || 'N/A'}\n` +
@@ -1263,8 +1263,8 @@ connectDB().then(async () => {
     let summary;
     try {
       summary = await dmBlast(
-        (n) => `📢 ANNOUNCEMENT — NCLEX Keys International Institute\n\n${text}\n\n(You're receiving this because your account is connected. Send /status anytime.)`,
-        (n) => `📢 ANNOUNCEMENT — NCLEX Keys International Institute\n\n${text}\n\n⚠️ Your account is NOT connected yet — kindly connect it now (button below).`,
+        (n) => `📢 ANNOUNCEMENT — Nursing Exam Keys International Institute\n\n${text}\n\n(You're receiving this because your account is connected. Send /status anytime.)`,
+        (n) => `📢 ANNOUNCEMENT — Nursing Exam Keys International Institute\n\n${text}\n\n⚠️ Your account is NOT connected yet — kindly connect it now (button below).`,
         connectButton()
       );
     } catch (e) {

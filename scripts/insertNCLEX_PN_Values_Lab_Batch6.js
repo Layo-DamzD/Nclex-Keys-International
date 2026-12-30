@@ -20,7 +20,7 @@
  *
  * NOTE: The source commentary line ("Absolutely. I'll keep each original
  *   question...") is EXCLUDED. The "BATCH 6 HIGH-YIELD LAB VALUES" and
- *   "NCLEX KEYS MASTER TAKEAWAYS" summary sections at the end are also EXCLUDED.
+ *   "Nursing Exam Keys MASTER TAKEAWAYS" summary sections at the end are also EXCLUDED.
  *
  * All questions:
  *   - type: 'multiple-choice'
@@ -33,7 +33,7 @@
  *   **CORRECT OPTION**       -> plain "C. text" (NO bullet, NO dash)
  *   **INCORRECT OPTIONS**    -> each option prefixed with "- A. text" (WITH bullet)
  *   **CLOSEST DISTRACTOR**   -> pure prose (no bullet, no letter prefix)
- *   **NCLEX KEYS REASONING**
+ *   **NURSING EXAM KEYS REASONING**
  *
  * Idempotent: skips insertion if a question with the same questionText already exists.
  *
@@ -93,7 +93,7 @@ function composeRationale({
   closestDistractor.split(/\n\n+/).forEach((p) => {
     if (p.trim()) { lines.push(p.trim()); lines.push(''); }
   });
-  lines.push('**NCLEX KEYS REASONING**');
+  lines.push('**NURSING EXAM KEYS REASONING**');
   lines.push('');
   nclexKeysReasoning.split(/\n\n+/).forEach((p) => {
     if (p.trim()) { lines.push(p.trim()); lines.push(''); }
@@ -1091,7 +1091,7 @@ async function main() {
   log('Insert NCLEX-PN Values & Laboratory Master Bank \u2014 BATCH 6 (Q101\u2013Q120)');
   log(`Mode: ${APPLY ? 'APPLY (will insert)' : 'DRY-RUN (no writes)'}`);
   log(`Questions to insert: ${questions.length}`);
-  log('NOTE: Source commentary line and "BATCH 6 HIGH-YIELD LAB VALUES" / "NCLEX KEYS MASTER TAKEAWAYS" summary sections EXCLUDED.');
+  log('NOTE: Source commentary line and "BATCH 6 HIGH-YIELD LAB VALUES" / "Nursing Exam Keys MASTER TAKEAWAYS" summary sections EXCLUDED.');
   log('NOTE: Q108 revised per source (B changed from 4.5 to 3.0 so C=6.0 is the single unambiguous answer).');
   log('NOTE: This batch uses different source section headers (Major Concept, Why X Is Correct, etc.); OUTPUT rationale format is unchanged.');
 

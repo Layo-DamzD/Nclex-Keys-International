@@ -127,7 +127,7 @@ const TelegramBot = require(path.resolve(__dirname, '../telegram-bot/node_module
       expire_date: Math.floor(Date.now() / 1000) + 86400, // 24h
     });
     const dmText =
-      `🎉 Welcome to NCLEX Keys, ${user.name}! 🩺\n\n` +
+      `🎉 Welcome to Nursing Exam Keys, ${user.name}! 🩺\n\n` +
       `✅ Your account is now connected: ${user.email}\n\n` +
       `👉 Tap this link to (re)join the Telegram group:\n${invite.invite_link}\n\n` +
       `Your spot in the group is now locked in — no further action needed. 💪`;

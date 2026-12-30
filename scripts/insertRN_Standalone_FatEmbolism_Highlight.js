@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Highlight: Fat Embolism Syndrome
  * 
- * Case 32 — NCLEX Keys platform
+ * Case 32 — Nursing Exam Keys platform
  * Standalone NGN highlight question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -98,19 +98,19 @@ Temperature 38.3\u00B0C is compatible with FES and adds to the overall picture, 
 
 This is the major NCLEX trap. The client has recent surgery, immobility, tachycardia, acute dyspnea, and hypoxemia. Those findings absolutely make thrombotic PE a reasonable competing hypothesis. But PE does not explain the entire pattern as well as FES. PE may produce sudden dyspnea, pleuritic chest pain, tachycardia, hypoxemia, possible DVT findings, and right-heart strain in severe cases. The petechiae, neurologic changes, long-bone fracture timing, and thrombocytopenia push this case strongly toward FES.
 
-**NCLEX KEYS Reasoning**
+**Nursing Exam Keys Reasoning**
 
 Do not reason: \u201CLow oxygen after surgery = PE.\u201D That is anchoring. Instead, collect the cues. What happened first? Major femur fracture. When did deterioration occur? 36 hours later. Which organs are affected? Lungs and brain. What unusual physical finding appeared? Petechiae. What laboratory trend supports the pattern? Platelets dropped substantially. Now the diagnosis becomes much clearer.
 
-**NCLEX KEYS Pathophysiology**
+**Nursing Exam Keys Pathophysiology**
 
 Two major mechanisms help explain FES. Mechanical component: Fat from injured marrow enters the circulation \u2192 fat reaches the pulmonary microvasculature \u2192 pulmonary perfusion and microvascular function are disrupted. Inflammatory/biochemical component: Fat breakdown and inflammatory mediators contribute to endothelial injury \u2192 pulmonary capillary permeability increases \u2192 interstitial and alveolar injury develops \u2192 gas exchange deteriorates \u2192 hypoxemia occurs. Systemic microvascular effects can also contribute to neurologic and cutaneous manifestations.
 
-**NCLEX KEYS Treatment Pearl**
+**Nursing Exam Keys Treatment Pearl**
 
 Do not see the word embolism and automatically think: \u201CGive anticoagulation to dissolve the fat.\u201D Fat embolism syndrome is not the same process as a thrombotic pulmonary embolism. Management is primarily supportive, including rapid recognition and appropriate support of oxygenation, ventilation when necessary, hemodynamics, and associated organ dysfunction. Early stabilization of major fractures is also important in prevention and overall trauma management. The nurse should rapidly escalate care when respiratory or neurologic deterioration develops.
 
-**NCLEX KEYS Final Takeaway**
+**Nursing Exam Keys Final Takeaway**
 
 Remember this pattern: Long-bone fracture \u2192 24\u201372 hours later \u2192 respiratory distress and hypoxemia, neurologic deterioration, petechial rash \u2192 think FAT EMBOLISM SYNDROME. The petechiae are memorable, but do not depend on the rash alone. The strongest NCLEX reasoning comes from recognizing the multisystem pattern.`
   };

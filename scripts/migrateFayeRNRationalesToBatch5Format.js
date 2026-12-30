@@ -21,7 +21,7 @@
  *   <LETTER>. <option text>
  *   <explanation paragraphs>
  *
- *   **NCLEX KEYS REASONING**
+ *   **NURSING EXAM KEYS REASONING**
  *   <reasoning paragraphs>
  *
  * HANDLES TWO SOURCE FORMATS:
@@ -32,15 +32,15 @@
  *    **DETAILED RATIONALE** (narrative explanation about correct option)
  *    **INCORRECT OPTIONS** (already in correct format)
  *    **CLOSEST DISTRACTOR**
- *    **NCLEX KEYS REASONING**
+ *    **NURSING EXAM KEYS REASONING**
  *
  *    Transformer: Reorders sections to put MAJOR CONCEPT first, then merges
  *    CORRECT ANSWER + DETAILED RATIONALE into the new CORRECT OPTION section.
- *    Keeps INCORRECT OPTIONS, CLOSEST DISTRACTOR, NCLEX KEYS REASONING verbatim.
+ *    Keeps INCORRECT OPTIONS, CLOSEST DISTRACTOR, NURSING EXAM KEYS REASONING verbatim.
  *
  * 2. "mixedcase" format (8 Q) — has mixed-case headers:
  *    **Major Concept**, **Correct Answer** (with explanation paragraphs),
- *    **Incorrect Answers**, **Closest Distractor**, **NCLEX Keys Reasoning**
+ *    **Incorrect Answers**, **Closest Distractor**, **Nursing Exam Keys Reasoning**
  *
  *    Transformer: Pure header relabeling — uppercase everything and rename
  *    "Correct Answer" → "CORRECT OPTION", "Incorrect Answers" → "INCORRECT OPTIONS".
@@ -101,7 +101,7 @@ function migrateDetailed(rationale) {
   const detailedRationale = s['DETAILED RATIONALE'] || '';
   const incorrectOptions = s['INCORRECT OPTIONS'] || '';
   const closestDistractor = s['CLOSEST DISTRACTOR'] || '';
-  const nclexKeysReasoning = s['NCLEX KEYS REASONING'] || '';
+  const nclexKeysReasoning = s['NURSING EXAM KEYS REASONING'] || '';
 
   // Build new rationale
   const lines = [];
@@ -153,9 +153,9 @@ function migrateDetailed(rationale) {
       .forEach((p) => { lines.push(p); lines.push(''); });
   }
 
-  // NCLEX KEYS REASONING
+  // NURSING EXAM KEYS REASONING
   if (nclexKeysReasoning) {
-    lines.push('**NCLEX KEYS REASONING**');
+    lines.push('**NURSING EXAM KEYS REASONING**');
     lines.push('');
     nclexKeysReasoning
       .split(/\n/)
@@ -177,7 +177,7 @@ function migrateMixedcase(rationale) {
     .replace(/\*\*Correct Answer\*\*/g, '**CORRECT OPTION**')
     .replace(/\*\*Incorrect Answers\*\*/g, '**INCORRECT OPTIONS**')
     .replace(/\*\*Closest Distractor\*\*/g, '**CLOSEST DISTRACTOR**')
-    .replace(/\*\*NCLEX Keys Reasoning\*\*/g, '**NCLEX KEYS REASONING**');
+    .replace(/\*\*Nursing Exam Keys Reasoning\*\*/g, '**NURSING EXAM KEYS REASONING**');
 }
 
 // ── Main ────────────────────────────────────────────────────────────────

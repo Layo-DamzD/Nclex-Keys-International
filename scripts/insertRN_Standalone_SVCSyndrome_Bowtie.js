@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Bow-Tie: SVC Syndrome — The Client With Lung Cancer Whose Face Is Suddenly Swollen
  * 
- * Case Study 36 of 50 — NCLEX Keys platform
+ * Case Study 36 of 50 — Nursing Exam Keys platform
  * Standalone NGN bow-tie question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -175,19 +175,19 @@ Normally, upper-body venous blood flows through the SVC into the right atrium. B
 
 Why is it tempting? The client has dyspnea, hypoxemia, edema, and visible venous distention. But look at where the edema is. SVC syndrome produces edema in the face, neck, upper chest, and upper extremities. Systemic venous congestion from heart failure produces dependent lower-extremity edema, possible abdominal congestion, JVD, and weight gain. The distribution tells you where the plumbing problem is.
 
-**NCLEX KEYS Reasoning**
+**Nursing Exam Keys Reasoning**
 
 Ask: What is the REAL problem? Do not stop at “The client has edema.” Ask: Where is the edema? The swelling is concentrated above the heart. Then ask: What vessel drains that territory? The superior vena cava. Now connect the next clue: What could obstruct it? A large mediastinal/hilar malignancy. The CT confirms exactly that.
 
-**NCLEX KEYS Anatomy Pearl**
+**Nursing Exam Keys Anatomy Pearl**
 
 Think geographically. The SVC drains the head, neck, arms, and upper thorax. So SVC obstruction produces congestion primarily in the head, neck, arms, and upper thorax. That is why the physical distribution is so useful. You do not need to memorize an isolated list if you understand the anatomy.
 
-**NCLEX KEYS Priority Trap**
+**Nursing Exam Keys Priority Trap**
 
 The client's blood pressure is 138/82 mmHg. That does not mean the situation is harmless. SVC syndrome can become dangerous through progressive airway compromise, severe cerebral venous congestion, and worsening respiratory dysfunction. Do not wait for hypotension before recognizing serious deterioration.
 
-**NCLEX KEYS Final Takeaway**
+**Nursing Exam Keys Final Takeaway**
 
 Follow the chain: Mediastinal lung tumor compresses the SVC, upper-body venous return becomes obstructed, venous pressure rises, facial and neck edema develops, upper-extremity swelling occurs, distended neck/chest veins appear, headache and head pressure worsen, and dyspnea and possible airway compromise follow. When you see lung cancer plus swollen face plus distended upper-chest veins, think SUPERIOR VENA CAVA SYNDROME. Then ask the NCLEX priority question: Is the airway, breathing, or neurologic status beginning to deteriorate? Because that determines how urgently the client is moving from a serious complication toward a life-threatening emergency.`
       }
@@ -237,19 +237,19 @@ Normally, upper-body venous blood flows through the SVC into the right atrium. B
 
 Why is it tempting? The client has dyspnea, hypoxemia, edema, and visible venous distention. But look at where the edema is. SVC syndrome produces edema in the face, neck, upper chest, and upper extremities. Systemic venous congestion from heart failure produces dependent lower-extremity edema, possible abdominal congestion, JVD, and weight gain. The distribution tells you where the plumbing problem is.
 
-**NCLEX KEYS Reasoning**
+**Nursing Exam Keys Reasoning**
 
 Ask: What is the REAL problem? Do not stop at “The client has edema.” Ask: Where is the edema? The swelling is concentrated above the heart. Then ask: What vessel drains that territory? The superior vena cava. Now connect the next clue: What could obstruct it? A large mediastinal/hilar malignancy. The CT confirms exactly that.
 
-**NCLEX KEYS Anatomy Pearl**
+**Nursing Exam Keys Anatomy Pearl**
 
 Think geographically. The SVC drains the head, neck, arms, and upper thorax. So SVC obstruction produces congestion primarily in the head, neck, arms, and upper thorax. That is why the physical distribution is so useful. You do not need to memorize an isolated list if you understand the anatomy.
 
-**NCLEX KEYS Priority Trap**
+**Nursing Exam Keys Priority Trap**
 
 The client's blood pressure is 138/82 mmHg. That does not mean the situation is harmless. SVC syndrome can become dangerous through progressive airway compromise, severe cerebral venous congestion, and worsening respiratory dysfunction. Do not wait for hypotension before recognizing serious deterioration.
 
-**NCLEX KEYS Final Takeaway**
+**Nursing Exam Keys Final Takeaway**
 
 Follow the chain: Mediastinal lung tumor compresses the SVC, upper-body venous return becomes obstructed, venous pressure rises, facial and neck edema develops, upper-extremity swelling occurs, distended neck/chest veins appear, headache and head pressure worsen, and dyspnea and possible airway compromise follow. When you see lung cancer plus swollen face plus distended upper-chest veins, think SUPERIOR VENA CAVA SYNDROME. Then ask the NCLEX priority question: Is the airway, breathing, or neurologic status beginning to deteriorate? Because that determines how urgently the client is moving from a serious complication toward a life-threatening emergency.`
   };

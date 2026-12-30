@@ -1,7 +1,7 @@
 /**
  * Insert RN Mental Health Master Question Bank — BATCH 2 (Questions 11–20)
  *
- * NCLEX Keys platform — Mental Health / Trauma batch.
+ * Nursing Exam Keys platform — Mental Health / Trauma batch.
  * Types: 8 multiple-choice, 2 SATA.
  *
  * Usage:
@@ -68,7 +68,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 B — Acute stress disorder. Both disorders may involve intrusion, avoidance, and hyperarousal. Duration is the distinguishing factor.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Identify the traumatic event, symptom clusters, and duration. Do not diagnose based on anxiety alone. The trigger-specific re-experiencing ("machinery operating" = trauma reminder) is re-experiencing, not panic — panic disorder attacks are unexpected and not tied to a specific traumatic stimulus.`
   },
 
@@ -112,7 +112,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 C — The client with symptoms 12 days after an accident. Both conditions may follow stressful experiences. However, the characteristic trauma-specific symptoms and timing favor acute stress disorder.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Analyze the nature of the stressor, symptom characteristics, duration, and functional impairment. A divorce is a psychosocial stressor, not a qualifying trauma — with emotional/behavioral symptoms and no intrusion-avoidance cluster, adjustment disorder is the best fit.`
   },
 
@@ -156,7 +156,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 B — Severe sleep disturbance. Sleep deprivation can increase psychiatric vulnerability, but giving away belongings combined with a concerning statement presents a more urgent safety issue.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 When prioritizing psychiatric clients, identify new behaviors suggesting preparation for self-harm. Never dismiss indirect statements about death or disappearance. "Giving away possessions" is a classic NCLEX suicide red flag — it signals putting affairs in order.`
   },
 
@@ -200,7 +200,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Anxiety following a loud noise. The response may be intense, but the reported behavior in option B suggests a potentially life-threatening risk.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Compare current behavior with previous functioning. A new pattern suggesting suicidal preparation outweighs expected PTSD manifestations. "Everyone would be better off if I disappeared" is perceived burdensomeness — one of the strongest predictors of suicidal intent (Joiner's interpersonal theory).`
   },
 
@@ -252,7 +252,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Encouraging immediate complete disclosure. Discussing trauma can be therapeutically valuable, but timing, consent, and emotional readiness are essential.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Trauma-informed nursing care is collaborative rather than coercive. The client should experience increased safety and control throughout treatment. Never promise memory elimination — the goal is changing the response to memories, not erasing them.`
   },
 
@@ -300,7 +300,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Explain the delayed onset of sertraline. The statement is pharmacologically reasonable, but education must not delay suicide-risk assessment.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 When a client identifies a possible suicide method, safety assessment takes priority over medication teaching. Additional pearl: early SSRI treatment can temporarily increase energy before mood improves — this window is when suicide risk may actually rise, because the client gains the energy to act on existing suicidal thoughts.`
   },
 
@@ -348,7 +348,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 B — Posttraumatic stress disorder. The symptoms overlap substantially. The major distinguishing cue is duration.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Do not diagnose PTSD solely because the client has flashbacks or nightmares. Always analyze the time elapsed since trauma: 3 days to 1 month = acute stress disorder; beyond 1 month = PTSD. Dissociative symptoms (detachment from the body) are permitted within ASD — they do not automatically mean a separate dissociative disorder.`
   },
 
@@ -394,7 +394,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Interpreting the experience as hallucinations. Both dissociation and hallucinations involve unusual subjective experiences, but depersonalization is characterized by detachment from oneself rather than necessarily perceiving external stimuli without a source.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Recognize dissociation. Respond with validation, grounding, and assessment rather than confrontation. The phrase "I know I am actually here" is the key cue — intact reality testing rules out psychosis and points to a dissociative experience.`
   },
 
@@ -446,7 +446,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Grounding exercises before bedtime. Although some clients require individualized coping techniques, grounding is generally therapeutic rather than a warning sign.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Evaluate the combined effects of medications, alcohol use, and client behaviors. A prescribed medication can still produce clinically significant adverse effects. Pearls: paroxetine has one of the highest discontinuation-syndrome rates among SSRIs; prazosin is given at bedtime for trauma nightmares — first-dose orthostatic hypotension is the classic teaching point; benzodiazepines plus alcohol use disorder is a dangerous combination (cross-tolerance, respiratory depression).`
   },
 
@@ -494,7 +494,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 C — Touching the client's shoulder. Physical reassurance may seem comforting, but unexpected contact during a flashback can increase fear or provoke a defensive reaction.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 During acute traumatic re-experiencing: prioritize safety, maintain personal space, use calm simple communication, promote orientation to the present, and avoid confrontation and forced trauma disclosure. Never touch a flashback client without warning — the body may interpret contact as part of the trauma.`
   }
 

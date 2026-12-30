@@ -1,5 +1,5 @@
 /**
- * Maps ISO 3166-1 alpha-2 country codes (e.g. "US", "NG", "GB") to NCLEX KEYS
+ * Maps ISO 3166-1 alpha-2 country codes (e.g. "US", "NG", "GB") to Nursing Exam Keys
  * pricing buckets.
  *
  * Bucket definitions:

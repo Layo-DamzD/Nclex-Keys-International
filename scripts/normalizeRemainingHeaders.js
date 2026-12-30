@@ -5,8 +5,8 @@
  * to all-caps in questions that are already in screenshot format.
  *
  * Fixes:
- *   **NCLEX KEYS Reasoning** → **NCLEX KEYS REASONING**
- *   **NCLEX Keys Reasoning** → **NCLEX KEYS REASONING**
+ *   **Nursing Exam Keys Reasoning** → **NURSING EXAM KEYS REASONING**
+ *   **Nursing Exam Keys Reasoning** → **NURSING EXAM KEYS REASONING**
  *   **Major Concept** → **MAJOR CONCEPT**
  *   **Closest Distractor** → **CLOSEST DISTRACTOR**
  *
@@ -23,9 +23,9 @@ const APPLY = argv.includes('--apply');
 const log = (...args) => console.log(`[normalize-headers]`, ...args);
 
 const HEADER_FIXES = [
-  [/\*\*NCLEX KEYS Reasoning\*\*/g, '**NCLEX KEYS REASONING**'],
-  [/\*\*NCLEX Keys Reasoning\*\*/g, '**NCLEX KEYS REASONING**'],
-  [/\*\*Nclex Keys Reasoning\*\*/g, '**NCLEX KEYS REASONING**'],
+  [/\*\*Nursing Exam Keys Reasoning\*\*/g, '**NURSING EXAM KEYS REASONING**'],
+  [/\*\*Nursing Exam Keys Reasoning\*\*/g, '**NURSING EXAM KEYS REASONING**'],
+  [/\*\*Nursing Exam Keys Reasoning\*\*/g, '**NURSING EXAM KEYS REASONING**'],
   [/\*\*Major Concept\*\*/g, '**MAJOR CONCEPT**'],
   [/\*\*Closest Distractor\*\*/g, '**CLOSEST DISTRACTOR**'],
   [/\*\*Correct Answer\*\*/g, '**CORRECT**'],

@@ -2,7 +2,7 @@
  * insertEO_AC_Batch.js
  *
  * Inserts 20 parsed questions (Evaluate Outcomes Q21–30 + Analyze Cues Q1–10)
- * from scripts/_parsed_eo_ac_batch.json into the NCLEX Keys bank.
+ * from scripts/_parsed_eo_ac_batch.json into the Nursing Exam Keys bank.
  *
  * Usage:
  *   cd server && NODE_PATH=./node_modules node ../scripts/insertEO_AC_Batch.js          # dry-run

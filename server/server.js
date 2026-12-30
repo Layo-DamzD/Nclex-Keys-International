@@ -299,7 +299,7 @@ app.listen(PORT, () => {
   // ── Start daily subscription expiry sweep (Task 50) ──
   // Runs once immediately on boot (60s delay) + once every 24h.
   // Deactivates any student whose subscriptionEndDate has passed and
-  // sends expiry emails to both student and NCLEX Keys admin.
+  // sends expiry emails to both student and Nursing Exam Keys admin.
   try {
     const { startExpiryCron } = require('./services/subscriptionExpiryService');
     startExpiryCron();

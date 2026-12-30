@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 /*
  * Tracks students who joined the Telegram group but haven't linked their
- * NCLEX Keys account yet (via /link). Persisted in MongoDB so the 24-hour
+ * Nursing Exam Keys account yet (via /link). Persisted in MongoDB so the 24-hour
  * link deadline SURVIVES bot restarts (the old in-memory Map was wiped on
  * every deploy/restart, so nobody ever got warned or kicked).
  */

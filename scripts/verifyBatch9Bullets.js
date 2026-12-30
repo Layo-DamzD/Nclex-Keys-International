@@ -53,7 +53,7 @@ async function main() {
     }
 
     // Check 5 bold headings present
-    const headings = ['**MAJOR CONCEPT**', '**CORRECT OPTION**', '**INCORRECT OPTIONS**', '**CLOSEST DISTRACTOR**', '**NCLEX KEYS REASONING**'];
+    const headings = ['**MAJOR CONCEPT**', '**CORRECT OPTION**', '**INCORRECT OPTIONS**', '**CLOSEST DISTRACTOR**', '**NURSING EXAM KEYS REASONING**'];
     const present = headings.filter(h => q.rationale.includes(h));
     console.log(`  Bold headings: ${present.length}/5`);
 

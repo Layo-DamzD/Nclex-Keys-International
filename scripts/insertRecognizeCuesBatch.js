@@ -29,7 +29,7 @@
  *   ## Closest Distractor
  *   **A. text**
  *   [explanation paragraphs]
- *   ## NCLEX KEYS REASONING
+ *   ## NURSING EXAM KEYS REASONING
  *   [paragraphs]
  *   ---
  *
@@ -52,7 +52,7 @@
  *
  *   [closest distractor text]
  *
- *   **NCLEX KEYS REASONING**
+ *   **NURSING EXAM KEYS REASONING**
  *
  *   [reasoning text]
  *
@@ -350,10 +350,10 @@ function assembleRationale(q) {
     out.push('**CLOSEST DISTRACTOR**', '', distractorText, '');
   }
 
-  // NCLEX KEYS REASONING
+  // NURSING EXAM KEYS REASONING
   const reasoningText = tidy(q.nclexReasoning.join('\n'));
   if (reasoningText) {
-    out.push('**NCLEX KEYS REASONING**', '', reasoningText, '');
+    out.push('**NURSING EXAM KEYS REASONING**', '', reasoningText, '');
   }
 
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();

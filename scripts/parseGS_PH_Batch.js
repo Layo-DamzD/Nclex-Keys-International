@@ -209,8 +209,8 @@ function finalize(cur) {
   // (source has a blank line after every sentence; we want one paragraph per
   // logical block, separated by a single blank line). Section headers like
   // "MAJOR CONCEPT", "CORRECT OPTIONS", "INCORRECT OPTIONS", "CLOSEST
-  // DISTRACTOR", "NCLEX KEYS REASONING" always start a new paragraph.
-  const SECTION_RE = /^(MAJOR CONCEPT|CORRECT OPTION[S]?|INCORRECT OPTIONS?|CLOSEST DISTRACTOR|NCLEX KEYS REASONING)\b/;
+  // DISTRACTOR", "NURSING EXAM KEYS REASONING" always start a new paragraph.
+  const SECTION_RE = /^(MAJOR CONCEPT|CORRECT OPTION[S]?|INCORRECT OPTIONS?|CLOSEST DISTRACTOR|NURSING EXAM KEYS REASONING)\b/;
   const rawRat = cur.rationaleLines.map((l) => l.replace(/\*\*/g, ''));
   const paragraphs = [];
   let buf = [];

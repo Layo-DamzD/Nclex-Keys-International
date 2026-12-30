@@ -18,7 +18,7 @@ import preloadLandingImages from '../utils/preloadLandingImages';
 // NEW section order — short, scannable, click-through oriented:
 //   1. Hero          — headline + 2-3 lines + 3 benefits + GET STARTED button
 //   2. Stats         — credibility (Nurses Trained / Pass Rate / Questions / 24/7)
-//   3. Three teasers — Why Choose NCLEX KEYS? / Meet the Brainiacs / Success Stories
+//   3. Three teasers — Why Choose Nursing Exam Keys? / Meet the Brainiacs / Success Stories
 //                      (each teaser = short text + click-through button to its
 //                       own dedicated page where the full content lives)
 //   4. Final CTA     — "Ready to Start Your NCLEX Journey?" → Get Started
@@ -45,7 +45,7 @@ const FallbackContent = () => (
       <div className="container">
         <div className="text-center mb-5">
           <h2 style={{ fontFamily: "'Roboto Slab', serif", color: '#1d3557', fontWeight: 700, marginBottom: 8 }}>
-            Explore NCLEX KEYS International Institute
+            Explore Nursing Exam Keys International Institute
           </h2>
           <p style={{ color: '#457b9d', maxWidth: '640px', margin: '0 auto' }}>
             Three ways to discover what makes our program different.
@@ -55,8 +55,8 @@ const FallbackContent = () => (
           <div className="col-md-4">
             <SectionTeaser
               iconClass="fas fa-bullseye"
-              heading="Why Choose NCLEX KEYS?"
-              description="Strategic, intensive coaching from NCLEX KEYS International Institute that transforms NCLEX preparation into confident success."
+              heading="Why Choose Nursing Exam Keys?"
+              description="Strategic, intensive coaching from Nursing Exam Keys International Institute that transforms NCLEX preparation into confident success."
               buttonText="Learn More"
               buttonTo="/why-choose-nclex-keys"
               variant="light"
@@ -67,7 +67,7 @@ const FallbackContent = () => (
             <SectionTeaser
               iconClass="fas fa-user-graduate"
               heading="Meet the Brainiacs"
-              description="Meet the expert nurses and educators behind NCLEX KEYS International Institute."
+              description="Meet the expert nurses and educators behind Nursing Exam Keys International Institute."
               buttonText="Meet Our Team"
               buttonTo="/brainiac"
               variant="brand"
@@ -110,7 +110,7 @@ const FallbackContent = () => (
           margin: '0 auto 32px',
           opacity: 0.9,
         }}>
-          Join thousands of nurses who passed their NCLEX-RN/PN with NCLEX KEYS International Institute. Your success story starts here.
+          Join thousands of nurses who passed their NCLEX-RN/PN with Nursing Exam Keys International Institute. Your success story starts here.
         </p>
         <Link to="/signup" className="btn btn-light btn-lg" style={{
           padding: '14px 40px',
@@ -290,18 +290,18 @@ const Home = () => {
             <div className="container">
               <div className="text-center mb-5" data-aos="fade-down">
                 <h2 style={{ fontFamily: "'Roboto Slab', serif", color: '#1d3557', fontWeight: 700, marginBottom: 8 }}>
-                  Explore NCLEX KEYS International Institute
+                  Explore Nursing Exam Keys International Institute
                 </h2>
                 <p style={{ color: '#457b9d', maxWidth: '640px', margin: '0 auto' }}>
                   Three ways to discover what makes our program different.
                 </p>
               </div>
               <div className="row g-4 justify-content-center">
-                {/* Why Choose NCLEX KEYS? */}
+                {/* Why Choose Nursing Exam Keys? */}
                 <div className="col-md-4" data-aos="zoom-in" data-aos-delay="80">
                   <SectionTeaser
                     iconClass="fas fa-bullseye"
-                    heading="Why Choose NCLEX KEYS?"
+                    heading="Why Choose Nursing Exam Keys?"
                     description="Strategic, intensive coaching that transforms NCLEX preparation into confident success."
                     buttonText="Learn More"
                     buttonTo="/why-choose-nclex-keys"
@@ -316,7 +316,7 @@ const Home = () => {
                   <SectionTeaser
                     iconClass="fas fa-user-graduate"
                     heading="Meet the Brainiacs"
-                    description="Meet the expert nurses and educators behind NCLEX KEYS."
+                    description="Meet the expert nurses and educators behind Nursing Exam Keys."
                     buttonText="Meet Our Team"
                     buttonTo="/brainiac"
                     variant="brand"
@@ -373,7 +373,7 @@ const Home = () => {
                 data-aos="fade-up"
                 data-aos-delay="100"
               >
-                Join thousands of nurses who passed their NCLEX-RN/PN with NCLEX KEYS International Institute. Your success story starts here.
+                Join thousands of nurses who passed their NCLEX-RN/PN with Nursing Exam Keys International Institute. Your success story starts here.
               </p>
               <Link
                 to="/signup"

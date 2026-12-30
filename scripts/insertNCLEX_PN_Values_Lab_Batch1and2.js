@@ -16,7 +16,7 @@
  *   **CORRECT OPTION**       → plain "C. text" (NO bullet, NO dash)
  *   **INCORRECT OPTIONS**    → each option prefixed with "- A. text" (WITH bullet)
  *   **CLOSEST DISTRACTOR**   → pure prose (no bullet, no letter prefix)
- *   **NCLEX KEYS REASONING**
+ *   **NURSING EXAM KEYS REASONING**
  *
  * NOTE (2026-08-18): User clarified — INCORRECT options KEEP the bullet,
  * CORRECT option does NOT have a bullet. Earlier draft had both plain;
@@ -80,7 +80,7 @@ function composeRationale({
   closestDistractor.split(/\n\n+/).forEach((p) => {
     if (p.trim()) { lines.push(p.trim()); lines.push(''); }
   });
-  lines.push('**NCLEX KEYS REASONING**');
+  lines.push('**NURSING EXAM KEYS REASONING**');
   lines.push('');
   nclexKeysReasoning.split(/\n\n+/).forEach((p) => {
     if (p.trim()) { lines.push(p.trim()); lines.push(''); }

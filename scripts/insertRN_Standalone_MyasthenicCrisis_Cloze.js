@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Cloze Drop-Down: Myasthenic Crisis / Respiratory Failure
  * 
- * Case 30 of 50 — NCLEX Keys platform
+ * Case 30 of 50 — Nursing Exam Keys platform
  * Standalone NGN cloze-dropdown question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -114,7 +114,7 @@ Labs: WBC 16,800/μL | K 4.1 mEq/L | Na 138 mEq/L | Glucose 126 mg/dL | Cr 0.9 m
 
     options: [],
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 **Major Concept**: Infection triggers myasthenia gravis exacerbation → neuromuscular transmission fails → respiratory and bulbar muscles weaken → ventilation and airway protection threatened simultaneously.
 

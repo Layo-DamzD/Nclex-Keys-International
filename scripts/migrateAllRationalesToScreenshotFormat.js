@@ -19,7 +19,7 @@
  *   **D. <option text>**
  *   <explanation paragraphs>
  *
- *   **NCLEX KEYS REASONING**
+ *   **NURSING EXAM KEYS REASONING**
  *   <content as-is>
  *
  * HANDLES FOUR SOURCE FORMATS:
@@ -136,7 +136,7 @@ function parseCommon(rationale, correctAnswer, sourceFormat) {
 
   const majorConcept = getSection(sections, 'MAJOR CONCEPT', 'Major Concept');
   const closestDistractorRaw = getSection(sections, 'CLOSEST DISTRACTOR', 'Closest Distractor');
-  const nclexKeysReasoning = getSection(sections, 'NCLEX KEYS REASONING', 'NCLEX Keys Reasoning');
+  const nclexKeysReasoning = getSection(sections, 'NURSING EXAM KEYS REASONING', 'Nursing Exam Keys Reasoning');
 
   let correctOptions = [];
   let incorrectOptions = [];
@@ -284,9 +284,9 @@ function renderScreenshot(parsed) {
     if (lines[lines.length - 1] !== '') lines.push('');
   }
 
-  // NCLEX KEYS REASONING
+  // NURSING EXAM KEYS REASONING
   if (parsed.nclexKeysReasoning) {
-    lines.push('**NCLEX KEYS REASONING**');
+    lines.push('**NURSING EXAM KEYS REASONING**');
     parsed.nclexKeysReasoning
       .split(/\n/)
       .map((l) => l.trim())

@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Matrix: Case 27 — Choking / Airway Foreign-Body Obstruction
  * 
- * Case 27 of 50 — NCLEX Keys platform
+ * Case 27 of 50 — Nursing Exam Keys platform
  * Standalone NGN matrix question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -103,7 +103,7 @@ For each action, indicate whether it is Appropriate or Inappropriate for this cl
       }
     ],
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 **Major Concept**
 Client progressed from effective coughing \u2192 weak cough \u2192 silent \u2192 unable to speak \u2192 minimal air movement \u2192 cyanosis. The critical NCLEX concept: do not mistake silence for improvement. Less noise may mean less airflow, not less obstruction.

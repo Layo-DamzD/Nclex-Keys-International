@@ -3,7 +3,7 @@
  * ───────────────────────────────
  * Spot-check 6 inserted Batch 3 questions to confirm:
  *   - 5/5 bold headings present (**MAJOR CONCEPT**, **CORRECT OPTION**,
- *     **INCORRECT OPTIONS**, **CLOSEST DISTRACTOR**, **NCLEX KEYS REASONING**)
+ *     **INCORRECT OPTIONS**, **CLOSEST DISTRACTOR**, **NURSING EXAM KEYS REASONING**)
  *   - CORRECT OPTION line is plain "C. text" (NO bullet prefix)
  *   - Each INCORRECT OPTION line is "- A. text" (WITH bullet)
  *   - CLOSEST DISTRACTOR is prose (no bullet, no letter prefix)
@@ -33,7 +33,7 @@ const REQUIRED_HEADINGS = [
   '**CORRECT OPTION**',
   '**INCORRECT OPTIONS**',
   '**CLOSEST DISTRACTOR**',
-  '**NCLEX KEYS REASONING**',
+  '**NURSING EXAM KEYS REASONING**',
 ];
 
 async function main() {

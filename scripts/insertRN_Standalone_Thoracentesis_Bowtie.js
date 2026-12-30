@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Bow-Tie: Thoracentesis Complications — Iatrogenic Pneumothorax
  * 
- * Case Study 13 of 50 — NCLEX Keys platform
+ * Case Study 13 of 50 — Nursing Exam Keys platform
  * Standalone NGN bow-tie question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -102,7 +102,7 @@ The client has increased work of breathing. Chest expansion is reduced on the ri
         clientNeed: 'Reduction of Risk Potential',
         category: 'Adult Health',
 
-        rationale: `NCLEX KEYS REASONING
+        rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: Thoracentesis can improve dyspnea by removing fluid that has accumulated within the pleural space and compressed the underlying lung. However, the procedure carries complications. One important complication is pneumothorax. Air may enter the pleural space if the visceral pleura or lung is inadvertently injured during the procedure. When air accumulates between the visceral and parietal pleura, normal negative intrapleural pressure is disrupted. The affected lung may partially or completely collapse.
 
@@ -131,11 +131,11 @@ B. Breath Sounds and Symmetry of Chest Expansion (index 1): These findings help 
 
 Incorrect Parameters: Bowel sounds/abdominal circumference (index 2), serum sodium (index 3), deep tendon reflexes (index 4), and oral intake/stool frequency (index 5) do not assess the acute pleural complication.
 
-NCLEX KEYS CLINICAL JUDGMENT POINT: Do not automatically label every pneumothorax as a tension pneumothorax. That distinction matters. Pneumothorax means air has entered the pleural space and impaired lung expansion. Tension pneumothorax means accumulating pleural pressure has progressed to compromise mediastinal structures, venous return, and circulation. This client has strong evidence of post-thoracentesis pneumothorax, but the current blood pressure and overall hemodynamic picture do not yet demonstrate tension physiology. The nurse's job is to recognize the complication before the client reaches cardiovascular collapse.`
+Nursing Exam Keys CLINICAL JUDGMENT POINT: Do not automatically label every pneumothorax as a tension pneumothorax. That distinction matters. Pneumothorax means air has entered the pleural space and impaired lung expansion. Tension pneumothorax means accumulating pleural pressure has progressed to compromise mediastinal structures, venous return, and circulation. This client has strong evidence of post-thoracentesis pneumothorax, but the current blood pressure and overall hemodynamic picture do not yet demonstrate tension physiology. The nurse's job is to recognize the complication before the client reaches cardiovascular collapse.`
       }
     ],
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: Thoracentesis can improve dyspnea by removing fluid that has accumulated within the pleural space and compressed the underlying lung. However, the procedure carries complications. One important complication is pneumothorax. Air may enter the pleural space if the visceral pleura or lung is inadvertently injured during the procedure. When air accumulates between the visceral and parietal pleura, normal negative intrapleural pressure is disrupted. The affected lung may partially or completely collapse.
 
@@ -164,7 +164,7 @@ B. Breath Sounds and Symmetry of Chest Expansion (index 1): These findings help 
 
 Incorrect Parameters: Bowel sounds/abdominal circumference (index 2), serum sodium (index 3), deep tendon reflexes (index 4), and oral intake/stool frequency (index 5) do not assess the acute pleural complication.
 
-NCLEX KEYS CLINICAL JUDGMENT POINT: Do not automatically label every pneumothorax as a tension pneumothorax. That distinction matters. Pneumothorax means air has entered the pleural space and impaired lung expansion. Tension pneumothorax means accumulating pleural pressure has progressed to compromise mediastinal structures, venous return, and circulation. This client has strong evidence of post-thoracentesis pneumothorax, but the current blood pressure and overall hemodynamic picture do not yet demonstrate tension physiology. The nurse's job is to recognize the complication before the client reaches cardiovascular collapse.`
+Nursing Exam Keys CLINICAL JUDGMENT POINT: Do not automatically label every pneumothorax as a tension pneumothorax. That distinction matters. Pneumothorax means air has entered the pleural space and impaired lung expansion. Tension pneumothorax means accumulating pleural pressure has progressed to compromise mediastinal structures, venous return, and circulation. This client has strong evidence of post-thoracentesis pneumothorax, but the current blood pressure and overall hemodynamic picture do not yet demonstrate tension physiology. The nurse's job is to recognize the complication before the client reaches cardiovascular collapse.`
   };
 
   const bowtieQ = questionData.questions[0];

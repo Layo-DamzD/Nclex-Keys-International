@@ -152,7 +152,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 Before initiating a spontaneous breathing trial, the nurse evaluates whether the client meets standard weaning readiness criteria. Multiple physiologic systems must support the transition from full ventilatory support to spontaneous breathing.
 
@@ -160,7 +160,7 @@ Before initiating a spontaneous breathing trial, the nurse evaluates whether the
 
 **F is incorrect** — Severe uncompensated respiratory acidosis (low pH with elevated PaCO2) would indicate the client cannot maintain adequate alveolar ventilation and is not a candidate for SBT.
 
-**NCLEX KEYS REASONING:** The ABG pH 7.40 and PaCO2 41 are normal. Combine normal ABG with hemodynamic stability, adequate oxygenation, neurologic status, and airway clearance ability — all five criteria are met.`
+**NURSING EXAM KEYS REASONING:** The ABG pH 7.40 and PaCO2 41 are normal. Combine normal ABG with hemodynamic stability, adequate oxygenation, neurologic status, and airway clearance ability — all five criteria are met.`
   },
 
   // ── LAYER 2: Analyze Cues — Matrix ──
@@ -186,7 +186,7 @@ Before initiating a spontaneous breathing trial, the nurse evaluates whether the
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 During an SBT, the nurse assesses for signs that the client is tolerating or not tolerating spontaneous breathing. The data presented are from 30 minutes into the trial, which is an appropriate assessment point.
 
@@ -194,7 +194,7 @@ During an SBT, the nurse assesses for signs that the client is tolerating or not
 
 **Suggests Intolerance:** New severe agitation — may indicate hypoxemia, hypercapnia, or anxiety from air hunger. Progressive tachypnea with shallow breathing — increasing respiratory rate without adequate tidal volume suggests worsening ventilatory failure and respiratory muscle fatigue.
 
-**NCLEX KEYS REASONING:** The six actual findings all support tolerance. The last two rows represent findings that were NOT observed but serve as the intolerance distractors. The candidate must distinguish the client's actual data from hypothetical concerning findings.`
+**NURSING EXAM KEYS REASONING:** The six actual findings all support tolerance. The last two rows represent findings that were NOT observed but serve as the intolerance distractors. The candidate must distinguish the client's actual data from hypothetical concerning findings.`
   },
 
   // ── LAYER 3: Prioritize Hypotheses — Cloze Drop-Down ──
@@ -232,7 +232,7 @@ During an SBT, the nurse assesses for signs that the client is tolerating or not
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 The cuff-leak test evaluates for upper-airway patency. When the endotracheal tube cuff is deflated, air should flow freely around the tube. Minimal or absent airflow suggests narrowing of the trachea or larynx, most commonly from edema related to prolonged intubation.
 
@@ -242,7 +242,7 @@ The cuff-leak test evaluates for upper-airway patency. When the endotracheal tub
 
 **Incorrect options:** Recurrent pneumonia is a lower-airway concern, not suggested by a cuff-leak finding. Pulmonary embolism is unrelated to cuff-leak assessment. Chronic hypercapnic respiratory failure and pleural hemorrhage are not sequelae of upper-airway edema.
 
-**NCLEX KEYS REASONING:** The cuff-leak test bridges weaning and extubation. A poor cuff leak does not mean the client cannot be extubated, but it signals that the team should prepare for possible airway difficulty and consider risk-reduction strategies such as corticosteroids before extubation.`
+**NURSING EXAM KEYS REASONING:** The cuff-leak test bridges weaning and extubation. A poor cuff leak does not mean the client cannot be extubated, but it signals that the team should prepare for possible airway difficulty and consider risk-reduction strategies such as corticosteroids before extubation.`
   },
 
   // ── LAYER 4: Generate Solutions — Drag-Drop (Ordered Response) ──
@@ -261,7 +261,7 @@ The cuff-leak test evaluates for upper-airway patency. When the endotracheal tub
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 A faint inspiratory noise after extubation in a client with a known poor cuff leak is a critical early warning sign of upper-airway obstruction. The nurse must act with escalating urgency.
 
@@ -277,7 +277,7 @@ A faint inspiratory noise after extubation in a client with a known poor cuff le
 
 **6th (F) Document** — Documentation is essential but never takes priority over active assessment, escalation, and intervention in a potentially deteriorating airway.
 
-**NCLEX KEYS CLINICAL JUDGMENT:** A faint inspiratory sound in a high-risk client is not a minor finding. The nurse must connect the pre-extubation cuff-leak concern with the new clinical sign and act before the airway closes.`
+**Nursing Exam Keys CLINICAL JUDGMENT:** A faint inspiratory sound in a high-risk client is not a minor finding. The nurse must connect the pre-extubation cuff-leak concern with the new clinical sign and act before the airway closes.`
   },
 
   // ── LAYER 5: Take Action — Bow-Tie ──
@@ -311,7 +311,7 @@ A faint inspiratory noise after extubation in a client with a known poor cuff le
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 This layer presents a critical clinical pitfall. The stridor becomes quieter — but that is not improvement. Air movement is markedly reduced, SpO2 has fallen to 80%, and the client is exhausted. Quieter stridor with decreasing air movement means the obstruction is nearing complete. The client is running out of airway.
 
@@ -323,7 +323,7 @@ This layer presents a critical clinical pitfall. The stridor becomes quieter —
 
 **Correct Parameters:** Air movement, respiratory effort, and LOC (index 0) — these are the most sensitive indicators of whether the airway is still patent. SpO2 and response to interventions (index 1) — tracks oxygenation and determines whether rescue measures are effective.
 
-**NCLEX KEYS REASONING:** The transition from loud stridor to quiet stridor with reduced air movement is one of the most dangerous clinical patterns in airway management. Silence does not mean improvement — it means the obstruction may be nearly complete.`
+**NURSING EXAM KEYS REASONING:** The transition from loud stridor to quiet stridor with reduced air movement is one of the most dangerous clinical patterns in airway management. Silence does not mean improvement — it means the obstruction may be nearly complete.`
   },
 
   // ── LAYER 6: Evaluate Outcomes — Matrix ──
@@ -349,7 +349,7 @@ This layer presents a critical clinical pitfall. The stridor becomes quieter —
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 The client has been successfully re-extubated after further treatment. The nurse must evaluate the current findings to determine which indicate recovery and which warrant ongoing vigilance.
 
@@ -357,7 +357,7 @@ The client has been successfully re-extubated after further treatment. The nurse
 
 **Requires Continued Follow-Up:** Mild persistent hoarseness — may indicate residual laryngeal edema or vocal cord dysfunction. Although not immediately dangerous, it should be monitored because worsening could signal recurrent obstruction. History of failed initial extubation — this client has demonstrated vulnerability to post-extubation airway obstruction. The nurse should maintain heightened vigilance for recurrence, ensure emergency airway equipment remains accessible, and advocate for close monitoring even as the client appears stable.
 
-**NCLEX KEYS REASONING:** Recovery and vulnerability coexist. The client meets all the reassuring criteria now, but the history of failure means the nurse should not become complacent. Six positive findings and two items requiring follow-up reflect the real-world complexity of post-extubation care.`
+**NURSING EXAM KEYS REASONING:** Recovery and vulnerability coexist. The client meets all the reassuring criteria now, but the history of failure means the nurse should not become complacent. Six positive findings and two items requiring follow-up reflect the real-world complexity of post-extubation care.`
   }
 ];
 

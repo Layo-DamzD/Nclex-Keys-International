@@ -8,7 +8,7 @@
  *   - Lines under **CORRECT OPTION** heading → leave as-is (NO bullet).
  *   - Lines under **INCORRECT OPTIONS** heading that match `^[A-D]\. ` → prefix with "- ".
  *   - Explanation paragraphs following each incorrect option → leave as-is (NO bullet).
- *   - Everything else (MAJOR CONCEPT, CLOSEST DISTRACTOR, NCLEX KEYS REASONING, etc.) → leave as-is.
+ *   - Everything else (MAJOR CONCEPT, CLOSEST DISTRACTOR, NURSING EXAM KEYS REASONING, etc.) → leave as-is.
  *
  * Idempotent: re-running on already-migrated rationales is safe because the
  * regex anchors on lines that start with `^[A-D]\. ` (no leading "- ").

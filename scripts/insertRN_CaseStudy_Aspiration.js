@@ -149,13 +149,13 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Stroke can impair several components of swallowing. A client may have difficulty controlling food in the oral cavity, initiating an effective swallow, protecting the airway, or clearing material that enters the pharynx. The nurse should not rely on the client's statement that swallowing is normal. Neurologic injury can impair awareness of deficits, and aspiration can occur even when the client does not recognize the problem. All six findings form a cluster strongly concerning for dysphagia with aspiration risk.
 
 A. Repeated coughing after liquids indicates material may have entered or approached the airway. B. Wet, gurgling voice suggests retained secretions or liquid near laryngeal structures. C. Pocketing food indicates impaired oral motor control from facial weakness. D. Multiple swallow attempts suggest inefficient swallowing. E. Liquid leaking indicates poor lip seal from facial weakness. F. Decreasing SpO2 during a meal alongside coughing increases concern for aspiration.
 
-NCLEX KEYS REASONING: Do not anchor on the fact that the client previously passed a swallowing screen. Neurologic function can change. A screen does not guarantee that every food consistency will remain safe. The current bedside findings override earlier reassurance.`
+NURSING EXAM KEYS REASONING: Do not anchor on the fact that the client previously passed a swallowing screen. Neurologic function can change. A screen does not guarantee that every food consistency will remain safe. The current bedside findings override earlier reassurance.`
   },
 
   // ── LAYER 2: Analyze Cues — Matrix ──
@@ -181,7 +181,7 @@ NCLEX KEYS REASONING: Do not anchor on the fact that the client previously passe
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The immediate coughing episode has ended, but the aspiration risk has not disappeared. The priority is preventing additional aspiration while determining the severity and mechanism of the swallowing impairment.
 
@@ -225,13 +225,13 @@ CLOSEST DISTRACTOR: Resume thin liquids. The client feels better and is no longe
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The clinical picture has changed. Layer 1 demonstrated aspiration risk. Layer 2 focused on preventing additional aspiration. Layer 3 provides evidence of a pulmonary infectious complication. The strongest cues are: documented aspiration-type event, new fever, leukocytosis, productive cough, purulent-appearing secretions, focal crackles, new dependent infiltrate, worsening hypoxemia. Together, these findings strongly support aspiration pneumonia. Aspiration pneumonia develops when contaminated oropharyngeal or gastric material enters the lower respiratory tract. Neurologic impairment and dysphagia significantly increase risk. Dependent lung regions are commonly affected because aspirated material follows gravity. The new right lower lobe infiltrate is clinically compatible with aspiration into a dependent pulmonary region.
 
 Incorrect options: Cardiogenic pulmonary edema is more commonly associated with bilateral findings and evidence of cardiac congestion. The fever, leukocytosis, purulent secretions, focal infiltrate, and preceding aspiration event make pneumonia more likely. Spontaneous pneumothorax would cause sudden dyspnea, unilateral diminished or absent breath sounds, and possibly hyperresonance. It does not explain the fever, leukocytosis, productive cough, and focal infiltrate.
 
-NCLEX KEYS REASONING: Follow the timeline. Stroke, dysphagia, aspiration event, material enters dependent lung region, inflammatory and infectious response develops, fever plus leukocytosis plus secretions plus infiltrate plus hypoxemia. The timeline is part of the diagnosis.`
+NURSING EXAM KEYS REASONING: Follow the timeline. Stroke, dysphagia, aspiration event, material enters dependent lung region, inflammatory and infectious response develops, fever plus leukocytosis plus secretions plus infiltrate plus hypoxemia. The timeline is part of the diagnosis.`
   },
 
   // ── LAYER 4: Generate Solutions — Drag-Drop (Ordered Response) ──
@@ -250,13 +250,13 @@ NCLEX KEYS REASONING: Follow the timeline. Stroke, dysphagia, aspiration event, 
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The nurse prioritizes immediate threats using airway and breathing principles. The client is acutely hypoxemic. Culture collection and antimicrobial administration are important but neither takes priority over immediate respiratory stabilization.
 
 1st (C) Position upright and assess airway: Promotes lung expansion and reduces the likelihood that secretions will further compromise ventilation. 2nd (D) Apply supplemental oxygen: SpO2 of 85% represents significant hypoxemia. Oxygenation must be supported immediately. 3rd (E) Secretion clearance: Retained secretions can worsen ventilation-perfusion mismatch and airway obstruction. 4th (B) Reassess: Determine whether interventions improved SpO2, respiratory effort, air movement, breath sounds, and mental status. 5th (F) Obtain sputum specimen: Ideally obtained before antimicrobial regimen substantially affects culture yield, but must never delay stabilization. 6th (A) Administer antimicrobial therapy: Should be initiated promptly after immediate respiratory priorities and appropriate cultures.
 
-NCLEX KEYS CLINICAL JUDGMENT: Never prioritize a diagnostic specimen over an unstable client's airway and breathing.`
+Nursing Exam Keys CLINICAL JUDGMENT: Never prioritize a diagnostic specimen over an unstable client's airway and breathing.`
   },
 
   // ── LAYER 5: Take Action — Bow-Tie ──
@@ -290,7 +290,7 @@ NCLEX KEYS CLINICAL JUDGMENT: Never prioritize a diagnostic specimen over an uns
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This layer deliberately changes the meaning of the respiratory rate. Earlier, the client was tachypneic with a PaCO2 of 32 mmHg. The low PaCO2 showed that the client was still able to increase ventilation and eliminate carbon dioxide. Now the client remains tachypneic but PaCO2 has risen to 51 mmHg. That is dangerous. A severely distressed client who should be hyperventilating but instead begins retaining carbon dioxide may be losing the ability to sustain adequate alveolar ventilation. Combine that with shallow respirations, increasing fatigue, confusion, persistent hypoxemia, and falling pH. The pattern supports impending acute respiratory failure.
 
@@ -328,7 +328,7 @@ CLOSEST DISTRACTOR: Stable aspiration pneumonia responding to treatment. The dia
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Successful treatment should improve both the infection and the respiratory failure. This client demonstrates substantial improvement but not complete resolution. The nurse should recognize both facts simultaneously.
 
@@ -336,7 +336,7 @@ Improvement: Awake and follows commands (earlier confusion resolved with improve
 
 Requires Continued Follow-Up: Persistent right-basilar crackles (residual crackles suggest the affected pulmonary region has not completely recovered; continue respiratory assessment and prescribed pulmonary hygiene). Continued supplemental oxygen requirement (oxygenation has improved but the client has not yet returned fully to baseline; continue and reassess as prescribed).
 
-NCLEX KEYS REASONING: Compare the dangerous point with the recovery point. During deterioration: PaCO2 51, pH 7.31, PaO2 59, confusion, shallow breathing, increasing oxygen requirement. After treatment: PaCO2 40, pH 7.40, PaO2 78, awake, RR 20, reduced oxygen requirement. The direction of change is what tells the story.`
+NURSING EXAM KEYS REASONING: Compare the dangerous point with the recovery point. During deterioration: PaCO2 51, pH 7.31, PaO2 59, confusion, shallow breathing, increasing oxygen requirement. After treatment: PaCO2 40, pH 7.40, PaO2 78, awake, RR 20, reduced oxygen requirement. The direction of change is what tells the story.`
   }
 ];
 

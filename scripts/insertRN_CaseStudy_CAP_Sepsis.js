@@ -146,7 +146,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This 72-year-old client presents with a 4-day history of worsening respiratory symptoms and systemic illness. The nurse must identify all findings that indicate the client is experiencing significant respiratory compromise and possible systemic infection. In older adults, the combination of infection, hypoxemia, tachypnea, tachycardia, and altered mental status creates a high-risk clinical picture that requires immediate intervention.
 
@@ -188,7 +188,7 @@ The critical pattern is: an older adult with infection, hypoxemia, tachypnea, ta
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial', 'layer2-diagnostics'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This question requires the nurse to distinguish findings that are relatively specific to pneumonia and impaired gas exchange from findings that can occur with many forms of physiologic stress. This distinction matters because the more specific findings help establish the diagnosis, while the nonspecific findings help assess severity but do not identify the cause.
 
@@ -257,7 +257,7 @@ The closest distractor is lactate. Lactate is critically important in this case 
     difficulty: 'hard',
     visibleSectionIds: ['layer2-diagnostics', 'layer3-worsening'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The ABG interpretation is critical for understanding this client's respiratory status and trajectory.
 
@@ -286,7 +286,7 @@ The closest distractor for blank 2 is adequate resolution of the pneumonia. A ca
     difficulty: 'hard',
     visibleSectionIds: ['layer3-worsening', 'layer4-shock'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This client now has two simultaneous life-threatening conditions: acute respiratory failure from severe pneumonia and septic shock. The nurse must address both threats simultaneously.
 
@@ -310,7 +310,7 @@ The closest distractor is D. A candidate might think that reducing the respirato
     difficulty: 'hard',
     visibleSectionIds: ['layer5-medication'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 To determine the infusion pump rate in mL/hr, divide the total volume by the infusion time in hours.
 
@@ -342,7 +342,7 @@ Electronic infusion pumps are programmed in mL/hr. The nurse must always convert
     difficulty: 'hard',
     visibleSectionIds: ['layer6-recovery'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This question asks the nurse to organize recovery findings along two axes: systemic perfusion recovery (the sepsis/shock axis) and pulmonary infection recovery (the pneumonia axis). The ordering moves from systemic hemodynamic restoration through organ-level recovery and finally to resolution of the primary pulmonary infection.
 

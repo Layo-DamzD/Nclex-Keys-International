@@ -26,7 +26,7 @@ function composeRationale(questionData) {
   parts.push(`CORRECT OPTION(S)\n${correctOptions}`);
   if (incorrectOptions) parts.push(`INCORRECT OPTION(S)\n${incorrectOptions}`);
   if (closestDistractor) parts.push(`CLOSEST DISTRACTOR\n${closestDistractor}`);
-  parts.push(`NCLEX KEYS REASONING\n${nclexKeysReasoning}`);
+  parts.push(`NURSING EXAM KEYS REASONING\n${nclexKeysReasoning}`);
   return parts.join('\n\n');
 }
 

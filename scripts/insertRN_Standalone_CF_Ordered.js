@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Drag-Drop (Ordered Response): Cystic Fibrosis — Respiratory Treatment Sequencing
  * 
- * Case Study 37 of 50 — NCLEX Keys platform
+ * Case Study 37 of 50 — Nursing Exam Keys platform
  * Standalone NGN drag-drop / ordered response question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -144,7 +144,7 @@ The prescribed inhaled antibiotic comes after airway clearance in this client's 
 
 Hypertonic Saline Before the Bronchodilator. A candidate may reason, \u201CThe mucus is thick, so loosen it immediately.\u201D But look at the entire chart. The client also has expiratory wheezing. And the provider specifically prescribed albuterol before the airway-clearance regimen. The bronchodilator comes first.
 
-**NCLEX KEYS Reasoning**
+**Nursing Exam Keys Reasoning**
 
 Ask: What is the REAL problem? The client has mucus that is thick, difficult to mobilize, and difficult to clear.
 
@@ -156,23 +156,23 @@ Now ask what each intervention accomplishes:
 
 That gives you the sequence without relying on random memorization.
 
-**NCLEX KEYS Pathophysiology**
+**Nursing Exam Keys Pathophysiology**
 
 Cystic fibrosis results from dysfunction of the CFTR protein. Abnormal chloride and water movement across epithelial surfaces contributes to dehydrated, thick secretions. In the respiratory system: thick mucus accumulates → mucociliary clearance becomes impaired → secretions remain in the airways → bacteria can persist → recurrent infection and inflammation develop → airway damage progresses → bronchiectasis can develop. This creates a cycle: mucus → infection → inflammation → airway injury → more secretion problems. Airway clearance is therefore a major component of respiratory management.
 
-**NCLEX KEYS Pseudomonas Pearl**
+**Nursing Exam Keys Pseudomonas Pearl**
 
 The client's history of recurrent Pseudomonas aeruginosa is clinically important. Chronic or recurrent respiratory infection with organisms such as Pseudomonas can occur in cystic fibrosis because abnormal mucus clearance creates an environment in which organisms can persist. But do not make this mistake: green sputum does not automatically mean Pseudomonas. Sputum appearance alone cannot identify the organism. Culture data and the clinical picture guide antimicrobial management.
 
-**NCLEX KEYS Nutrition Connection**
+**Nursing Exam Keys Nutrition Connection**
 
 Notice another medication on the MAR: pancreatic enzymes. Cystic fibrosis is not only a lung disease. Thick secretions can obstruct pancreatic ducts and contribute to pancreatic insufficiency. The client may therefore have difficulty digesting and absorbing nutrients, particularly fats. Pancreatic enzyme replacement is administered with meals or snacks as prescribed so the enzymes are available when food reaches the gastrointestinal tract. That means the nurse should coordinate the client's respiratory treatments, breakfast, and enzyme administration thoughtfully.
 
-**NCLEX KEYS Priority Trap**
+**Nursing Exam Keys Priority Trap**
 
 Do not become so focused on completing scheduled treatments that you stop assessing the client. This client is currently stable enough to participate in the planned regimen. But suppose the chart instead showed SpO2 rapidly falling, severe respiratory distress, altered mental status, exhaustion, or inability to clear the airway. Then the priority changes. You would no longer ask, \u201CWhich scheduled nebulizer comes first?\u201D You would ask, \u201CWhat does this client need right now to maintain airway and breathing?\u201D Scheduled sequencing applies to a sufficiently stable client. Instability always changes priority.
 
-**NCLEX KEYS Final Takeaway**
+**Nursing Exam Keys Final Takeaway**
 
 For the regimen prescribed in this case, remember: OPEN → HYDRATE → CLEAR → TREAT
 

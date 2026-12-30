@@ -128,7 +128,7 @@ function MaintenancePage() {
           flexWrap: 'wrap',
         }}>
           <a
-            href="mailto:support@nclexkeys.com"
+            href="mailto:nursingexamkeys@gmail.com"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -162,7 +162,7 @@ function MaintenancePage() {
           color: '#475569',
           marginTop: '40px',
         }}>
-          NCLEX KEYS International Institute
+          Nursing Exam Keys International Institute
         </p>
       </div>
     </div>

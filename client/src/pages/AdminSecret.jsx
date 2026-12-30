@@ -30,14 +30,14 @@ const AdminSecret = () => {
           <div className="warning-box">
             <i className="fas fa-exclamation-triangle"></i>
             <div className="warning-text">
-              <strong>Security Notice:</strong> This portal is restricted to authorized NCLEX KEYS International Institute administrators only.
+              <strong>Security Notice:</strong> This portal is restricted to authorized Nursing Exam Keys International Institute administrators only.
               All access attempts are logged and monitored.
             </div>
           </div>
         </div>
 
         <div className="secret-footer">
-          © 2026 NCLEX KEYS International Institute • <Link to="/">Return to Public Site</Link>
+          © 2026 Nursing Exam Keys International Institute • <Link to="/">Return to Public Site</Link>
         </div>
       </div>
     </div>

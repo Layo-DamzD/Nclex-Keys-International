@@ -280,18 +280,18 @@ const SignupVerify = () => {
   // ── Render ──
   const renderBody = () => {
     // ── Signup success screen (shown BEFORE redirect to /login) ──
-    // "An NCLEX KEYS International Institute rep will reach out to you within 24 hours."
+    // "An Nursing Exam Keys International Institute rep will reach out to you within 24 hours."
     if (signupComplete) {
       return (
         <div className="text-center">
           <i className="fas fa-check-circle fa-4x text-success mb-3"></i>
           <h2 className="h4 mb-3">Registration Successful!</h2>
           <p className="text-muted mb-4">
-            Welcome to NCLEX KEYS International Institute. Your account has been created and your subscription is now active.
+            Welcome to Nursing Exam Keys International Institute. Your account has been created and your subscription is now active.
           </p>
           <div className="alert alert-info" style={{ background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e40af' }}>
             <i className="fas fa-headset me-2"></i>
-            <strong>An NCLEX KEYS International Institute representative will reach out to you within 24 hours.</strong>
+            <strong>An Nursing Exam Keys International Institute representative will reach out to you within 24 hours.</strong>
             <div className="small mt-2" style={{ opacity: 0.8 }}>
               You'll be redirected to the login page shortly, or click the button below to continue now.
             </div>
@@ -514,8 +514,8 @@ const SignupVerify = () => {
   return (
     <div className="signup-clean-page" style={{ minHeight: '100vh', paddingTop: '60px', paddingBottom: '60px' }}>
       <SEO
-        title="Verify Your Signup - NCLEX KEYS"
-        description="Enter the OTP sent to your email to complete your NCLEX KEYS International Institute student signup."
+        title="Verify Your Signup - Nursing Exam Keys"
+        description="Enter the OTP sent to your email to complete your Nursing Exam Keys International Institute student signup."
         canonicalPath="/signup/verify"
       />
       <div className="signup-clean-card-shell" style={{ maxWidth: '500px', margin: '0 auto', padding: '0 16px' }}>

@@ -178,7 +178,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Following blunt chest trauma, the nurse must rapidly identify injuries that interfere with ventilation or circulation. This client's findings strongly suggest air accumulating in the right pleural space. Normally, the pleural space maintains negative pressure that helps keep the lung expanded. If air enters this space, the negative pressure is lost and the affected lung begins to collapse. At this stage, the client has findings compatible with a significant traumatic pneumothorax. The critical question is whether pressure will continue increasing and convert the injury into a tension pneumothorax. The nurse should therefore recognize the early pattern before hypotension and cardiovascular collapse occur.
 
@@ -220,7 +220,7 @@ Start with the mechanism: blunt chest trauma â†’ air enters the pleural space â†
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The important feature of this layer is the trend. The client initially had diminished right-sided breath sounds, moderate hypoxemia, and preserved blood pressure. Now breath sounds are completely absent on the right, oxygenation is worsening despite oxygen, tachypnea and tachycardia have intensified, and blood pressure is beginning to fall. This suggests that pleural pressure is increasing. The process may be evolving from a simple pneumothorax into a tension physiology.
 
@@ -278,7 +278,7 @@ Compare the two assessments. Earlier: diminished breath sounds, SpO2 90%, BP 118
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The client has now developed the classic physiologic progression of tension pneumothorax. A tension pneumothorax occurs when air enters the pleural space but cannot escape effectively. With each breath, additional air becomes trapped. Intrapleural pressure rises progressively. Initially, the affected lung collapses. As pressure continues increasing, mediastinal structures are displaced. The increasing intrathoracic pressure then compresses the great veins and interferes with venous return to the heart. Cardiac preload falls. Cardiac output decreases. Profound hypotension develops. Therefore, tension pneumothorax is both a respiratory emergency and an obstructive shock state.
 
@@ -309,7 +309,7 @@ Do not stop at "collapsed lung." Follow the cardiovascular consequences: trapped
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Tension pneumothorax is treated by rapidly relieving the trapped pleural pressure. The definitive principle is decompression. Oxygen and monitoring are essential supportive measures, but neither can remove the mechanical obstruction causing the client's shock.
 
@@ -359,7 +359,7 @@ Do not let supportive treatment delay definitive treatment. Oxygen supports the 
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The water-seal chamber allows air to leave the pleural space while helping prevent atmospheric air from returning to the client. Intermittent bubbling may occur when pleural air is being evacuated, particularly with coughing or expiration depending on the system and clinical situation. However, continuous bubbling in the water-seal chamber suggests an ongoing air leak. The leak may originate from the client, the insertion site, the tubing, a loose connection, or another part of the drainage system. The nurse should systematically assess the system and the client.
 
@@ -407,7 +407,7 @@ Serum sodium, bowel sounds, pupillary accommodation, and urine ketones do not ev
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Successful treatment of tension pneumothorax should improve both respiratory function and circulation. This is because tension pneumothorax produces two simultaneous physiologic problems. First, the affected lung is compressed, impairing ventilation and oxygenation. Second, excessive intrathoracic pressure decreases venous return, reducing cardiac output and causing obstructive shock. Therefore, effective decompression should produce improvement in oxygenation, breath sounds, respiratory effort, blood pressure, heart rate, mental status, and peripheral perfusion. The nurse should evaluate all of these rather than relying on a single measurement.
 

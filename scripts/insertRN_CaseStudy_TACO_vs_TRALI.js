@@ -145,7 +145,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Transfusion-associated circulatory overload (TACO) occurs when the cardiovascular system cannot accommodate the intravascular volume load from a blood transfusion. The result is hydrostatic pulmonary edema — fluid is pushed into the pulmonary interstitium and alveoli because circulatory pressure exceeds the capacity of the pulmonary vasculature and the heart to manage the additional volume.
 
@@ -189,7 +189,7 @@ The key distinction: identify what makes the client vulnerable to volume overloa
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial', 'layer2-reaction'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The nurse must distinguish findings that specifically support TACO from findings that can occur in many conditions, including other transfusion reactions.
 
@@ -258,7 +258,7 @@ The closest distractor pattern is TRALI, which can also cause dyspnea, hypoxemia
     difficulty: 'hard',
     visibleSectionIds: ['layer2-reaction', 'layer3-differentiation'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This question requires the nurse to synthesize clinical findings into a diagnosis and understand the pathophysiologic mechanism that distinguishes TACO from TRALI.
 
@@ -289,7 +289,7 @@ The NCLEX nurse must be able to identify: (1) the most likely diagnosis from the
     difficulty: 'hard',
     visibleSectionIds: ['layer3-differentiation', 'layer4-crisis'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The transfusion has already been stopped. The immediate problem is severe pulmonary edema with hypoxemia and respiratory distress. The nurse must prioritize the most life-threatening issue, which is respiratory compromise from volume overload.
 
@@ -315,7 +315,7 @@ The priority sequence is: stop the transfusion (already done), position upright,
     difficulty: 'hard',
     visibleSectionIds: ['layer5-medication'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Step 1: Convert weight from pounds to kilograms.
 154 lb divided by 2.2 = 70 kg.
@@ -347,7 +347,7 @@ The nurse should administer 3.5 mL of furosemide 10 mg/mL.`
     difficulty: 'hard',
     visibleSectionIds: ['layer6-recovery'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 After a TACO episode, the nurse must understand how to prevent recurrence if a future transfusion becomes necessary. The strategies follow a logical sequence from pre-transfusion assessment through post-transfusion monitoring.
 

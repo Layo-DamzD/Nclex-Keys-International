@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Matrix: Pulmonary Fibrosis — Restrictive vs Obstructive Pattern
  * 
- * Case Study 33 of 50 — NCLEX Keys platform
+ * Case Study 33 of 50 — Nursing Exam Keys platform
  * Standalone NGN matrix question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -213,7 +213,7 @@ Instead, this client has: FEV1/FVC 0.86 (preserved), low TLC, low FVC, markedly 
 
 ---
 
-**NCLEX KEYS Reasoning:**
+**Nursing Exam Keys Reasoning:**
 
 What is the REAL problem? This client is not primarily struggling to push air through narrowed bronchi. The problem is that the lungs have become stiff and inefficient at transferring oxygen.
 
@@ -225,7 +225,7 @@ That explains why the client can look relatively stable while sitting but become
 
 ---
 
-**NCLEX KEYS PFT Trap:**
+**Nursing Exam Keys PFT Trap:**
 
 Do not diagnose obstructive versus restrictive disease from the FEV1 alone. Look at the relationship.
 
@@ -236,7 +236,7 @@ A reduced FVC alone does not definitively prove restriction. A reduced TLC confi
 
 ---
 
-**NCLEX KEYS Oxygenation Trap:**
+**Nursing Exam Keys Oxygenation Trap:**
 
 The client's resting saturation is 95%. That number looks reassuring. But during walking: 82%. The disease reveals itself under increased physiologic demand. This is why assessment of a client with chronic pulmonary disease should include questions such as: \u201cWhat happens when you walk?\u201d \u201cCan you climb stairs?\u201d \u201cDo you have to stop to catch your breath?\u201d \u201cWhat activities can you no longer perform?\u201d
 
@@ -244,7 +244,7 @@ A resting snapshot may hide a major loss of pulmonary reserve.
 
 ---
 
-**NCLEX KEYS Final Takeaway:**
+**Nursing Exam Keys Final Takeaway:**
 
 Recognize the pattern: progressive exertional dyspnea, dry cough, fine bibasilar inspiratory crackles, digital clubbing, low FVC, low TLC, preserved/high FEV1/FVC, low DLCO, honeycombing, and severe exertional desaturation \u2192 FIBROTIC INTERSTITIAL LUNG DISEASE WITH RESTRICTIVE PHYSIOLOGY.
 

@@ -206,9 +206,9 @@ E. Recent IV opioid administration — Opioids suppress respiratory drive and in
 
 F. Temperature 36.8°C — A temperature of 36.8°C (98.2°F) is within the normal range and does not explain the acute respiratory deterioration. There is no evidence of hypothermia or infection at this point.
 
-**NCLEX KEYS REASONING:** Do not assess opioid safety using the pain score alone. The critical question is not whether the pain is controlled — it is whether the client can stay awake and breathe adequately. In a postoperative client with OSA receiving repeated IV opioids, the nurse must recognize that increasing somnolence, bradypnea, shallow respirations, and apneic pauses are interconnected warning signs of the same process: progressive opioid-induced ventilatory impairment compounded by upper-airway obstruction.
+**NURSING EXAM KEYS REASONING:** Do not assess opioid safety using the pain score alone. The critical question is not whether the pain is controlled — it is whether the client can stay awake and breathe adequately. In a postoperative client with OSA receiving repeated IV opioids, the nurse must recognize that increasing somnolence, bradypnea, shallow respirations, and apneic pauses are interconnected warning signs of the same process: progressive opioid-induced ventilatory impairment compounded by upper-airway obstruction.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT:** When multiple findings point toward the same dangerous trajectory, the nurse must recognize the pattern rather than evaluating each finding in isolation. The cluster — opioid exposure, falling respiratory rate, increasing sedation, and apneic pauses in a client with OSA — should trigger immediate escalation before the client progresses to respiratory arrest.`
+**Nursing Exam Keys CLINICAL JUDGMENT POINT:** When multiple findings point toward the same dangerous trajectory, the nurse must recognize the pattern rather than evaluating each finding in isolation. The cluster — opioid exposure, falling respiratory rate, increasing sedation, and apneic pauses in a client with OSA — should trigger immediate escalation before the client progresses to respiratory arrest.`
   },
 
   // ── LAYER 2: Analyze Cues — Matrix ──
@@ -253,9 +253,9 @@ SpO2 94% on supplemental oxygen — The saturation number appears acceptable, bu
 
 Bilateral breath sounds — The presence of bilateral breath sounds indicates that air is moving into both lungs and there is no obvious large-airway obstruction, pneumothorax, or pleural effusion. This is reassuring in that it excludes certain acute pulmonary catastrophes. However, it does not exclude hypoventilation. Air can be moving bilaterally with each shallow, slow breath while total alveolar ventilation remains grossly inadequate.
 
-**NCLEX KEYS REASONING:** The closest distractor is SpO2 94%. That number looks comfortable. But it is being measured while the client receives supplemental oxygen. Oxygen can improve the saturation while doing nothing to reverse opioid-induced suppression of ventilation. Oxygenation and ventilation are related — but they are not the same thing.
+**NURSING EXAM KEYS REASONING:** The closest distractor is SpO2 94%. That number looks comfortable. But it is being measured while the client receives supplemental oxygen. Oxygen can improve the saturation while doing nothing to reverse opioid-induced suppression of ventilation. Oxygenation and ventilation are related — but they are not the same thing.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT:** A nurse who relies on pulse oximetry alone in a postoperative client receiving opioids will miss the most dangerous problem. Capnography (EtCO2) provides direct, real-time information about ventilation. In opioid-induced ventilatory impairment, the SpO2 may remain near-normal for a prolonged period while CO2 silently accumulates to life-threatening levels. The nurse must monitor ventilation, not just oxygenation.`
+**Nursing Exam Keys CLINICAL JUDGMENT POINT:** A nurse who relies on pulse oximetry alone in a postoperative client receiving opioids will miss the most dangerous problem. Capnography (EtCO2) provides direct, real-time information about ventilation. In opioid-induced ventilatory impairment, the SpO2 may remain near-normal for a prolonged period while CO2 silently accumulates to life-threatening levels. The nurse must monitor ventilation, not just oxygenation.`
   },
 
   // ── LAYER 3: Prioritize Hypotheses — Cloze Dropdown ──
@@ -311,9 +311,9 @@ Hypertension preventing adequate ventilation — Hypertension does not impair ve
 
 Surgical incision producing primary respiratory acidosis — While surgical pain can cause splinting and shallow breathing, the degree of respiratory failure seen here (pH 7.25, PaCO2 64, RR 6) far exceeds what would be expected from incisional pain alone, especially given the temporal relationship to repeated opioid dosing.
 
-**NCLEX KEYS REASONING:** Ask: What changed before the client deteriorated? Repeated opioid doses are a major clue. The client went from RR 9/min to 8/min to 6/min over 15 minutes, with a parallel rise in EtCO2 from 62 to 68 mmHg and a falling pH. The timeline directly corresponds to opioid absorption and peak effect.
+**NURSING EXAM KEYS REASONING:** Ask: What changed before the client deteriorated? Repeated opioid doses are a major clue. The client went from RR 9/min to 8/min to 6/min over 15 minutes, with a parallel rise in EtCO2 from 62 to 68 mmHg and a falling pH. The timeline directly corresponds to opioid absorption and peak effect.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT:** The nurse must connect the temporal sequence: repeated IV opioid doses → worsening sedation → declining respiratory rate → rising CO2 → falling pH → decreasing responsiveness. When the pieces fit this pattern, the diagnosis is opioid-induced ventilatory failure. The presence of OSA does not change the primary diagnosis; it explains why the client is more vulnerable than a patient without OSA would be.`
+**Nursing Exam Keys CLINICAL JUDGMENT POINT:** The nurse must connect the temporal sequence: repeated IV opioid doses → worsening sedation → declining respiratory rate → rising CO2 → falling pH → decreasing responsiveness. When the pieces fit this pattern, the diagnosis is opioid-induced ventilatory failure. The presence of OSA does not change the primary diagnosis; it explains why the client is more vulnerable than a patient without OSA would be.`
   },
 
   // ── LAYER 4: Generate Solutions — SATA ──
@@ -350,9 +350,9 @@ F. Anticipate recurrent respiratory depression after initial improvement — Nal
 
 D. Administer another opioid dose to prevent acute withdrawal — This is unsafe in a client with severe opioid-induced respiratory depression. The priority is restoring adequate ventilation, not preventing withdrawal. The client received only two postoperative doses and is not chronically opioid-dependent, so acute withdrawal is not an immediate concern. Administering another opioid dose to a client in respiratory failure from opioids would be life-threatening.
 
-**NCLEX KEYS REASONING:** Naloxone is not the entire plan. The priority is to restore adequate breathing. Naloxone is one component of a broader response that includes airway management, continuous monitoring, holding the offending agent, and preparing for recurrence. The nurse who gives naloxone and then steps back is making a clinical judgment error.
+**NURSING EXAM KEYS REASONING:** Naloxone is not the entire plan. The priority is to restore adequate breathing. Naloxone is one component of a broader response that includes airway management, continuous monitoring, holding the offending agent, and preparing for recurrence. The nurse who gives naloxone and then steps back is making a clinical judgment error.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT:** The nurse must think beyond the initial reversal. The dangerous period is not just before naloxone — it is the hours after naloxone, when the opioid may outlast the antagonist. Continued monitoring, a plan for recurrence, and communication with the team about the risk are all part of safe management.`
+**Nursing Exam Keys CLINICAL JUDGMENT POINT:** The nurse must think beyond the initial reversal. The dangerous period is not just before naloxone — it is the hours after naloxone, when the opioid may outlast the antagonist. Continued monitoring, a plan for recurrence, and communication with the team about the risk are all part of safe management.`
   },
 
   // ── LAYER 5: Take Action — Drag-Drop (Ordered Response) ──
@@ -387,9 +387,9 @@ D. Administer another opioid dose to prevent acute withdrawal — This is unsafe
 
 6th (F) Document the event, interventions, and response — Documentation is essential but is performed after the immediate clinical priorities are addressed. The nurse documents the respiratory emergency, all interventions performed (including naloxone administration, airway support, and monitoring), the client's response, communication with the team, the revised pain management plan, and ongoing monitoring requirements.
 
-**NCLEX KEYS REASONING:** Immediately treating severe pain with another opioid may feel compassionate and appropriate. But the same client just had RR 6, PaCO2 64, pH 7.25, and severe somnolence. The pain plan must now be redesigned around both analgesia and respiratory safety.
+**NURSING EXAM KEYS REASONING:** Immediately treating severe pain with another opioid may feel compassionate and appropriate. But the same client just had RR 6, PaCO2 64, pH 7.25, and severe somnolence. The pain plan must now be redesigned around both analgesia and respiratory safety.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT:** The key prioritization principle is that safety precedes comfort. The nurse who immediately gives another opioid to treat pain in a client who just required naloxone for respiratory failure is repeating the error that caused the crisis. Monitoring, communication, and a redesigned pain plan come before comfort. The nurse must also recognize that OSA management (CPAP) is a relevant part of the safety plan in this context.`
+**Nursing Exam Keys CLINICAL JUDGMENT POINT:** The key prioritization principle is that safety precedes comfort. The nurse who immediately gives another opioid to treat pain in a client who just required naloxone for respiratory failure is repeating the error that caused the crisis. Monitoring, communication, and a redesigned pain plan come before comfort. The nurse must also recognize that OSA management (CPAP) is a relevant part of the safety plan in this context.`
   },
 
   // ── LAYER 6: Evaluate Outcomes — Matrix ──
@@ -437,9 +437,9 @@ History of OSA — The client still has OSA. This is a chronic condition that do
 
 Recent naloxone reversal for opioid-induced respiratory depression — The client recently required naloxone for severe opioid-induced ventilatory impairment. This is a critical safety event. Respiratory depression may recur depending on the duration and amount of opioid exposure relative to the reversal agent. Naloxone's effect may wear off while hydromorphone is still active. Continued surveillance for recurrent sedation, bradypnea, and rising CO2 is essential. Additionally, the client's pain management plan must be permanently adjusted to prevent recurrence.
 
-**NCLEX KEYS REASONING:** The dangerous progression was: OSA → Postoperative opioid exposure → Respiratory drive decreases → Upper-airway obstruction worsens during sleep → Breaths become slow and shallow → Alveolar ventilation decreases → CO2 accumulates → PaCO2 rises → pH falls → Consciousness decreases → Respiratory arrest becomes possible. Improvement addresses the acute episode but does not eliminate the underlying vulnerabilities.
+**NURSING EXAM KEYS REASONING:** The dangerous progression was: OSA → Postoperative opioid exposure → Respiratory drive decreases → Upper-airway obstruction worsens during sleep → Breaths become slow and shallow → Alveolar ventilation decreases → CO2 accumulates → PaCO2 rises → pH falls → Consciousness decreases → Respiratory arrest becomes possible. Improvement addresses the acute episode but does not eliminate the underlying vulnerabilities.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT:** The most deceptive number in this case was SpO2 94% on oxygen. Meanwhile, RR was 8, EtCO2 was 62, and the client could barely stay awake. The nurse must remember that not every respiratory emergency begins with a terrible oxygen saturation. Sometimes the earliest and most dangerous problem is ventilation. In a postoperative client receiving opioids — especially one with OSA — watch closely for the cascade: increasing sedation → slower respiratory rate → shallower breaths → apnea → rising EtCO2/PaCO2 → respiratory acidosis → declining consciousness. Do not treat the pulse oximeter. Treat the patient.`
+**Nursing Exam Keys CLINICAL JUDGMENT POINT:** The most deceptive number in this case was SpO2 94% on oxygen. Meanwhile, RR was 8, EtCO2 was 62, and the client could barely stay awake. The nurse must remember that not every respiratory emergency begins with a terrible oxygen saturation. Sometimes the earliest and most dangerous problem is ventilation. In a postoperative client receiving opioids — especially one with OSA — watch closely for the cascade: increasing sedation → slower respiratory rate → shallower breaths → apnea → rising EtCO2/PaCO2 → respiratory acidosis → declining consciousness. Do not treat the pulse oximeter. Treat the patient.`
   }
 ];
 

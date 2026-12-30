@@ -92,7 +92,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Upper abdominal surgery places the client at high risk for postoperative pulmonary complications because the surgical site is near the diaphragm. Incisional pain causes voluntary splinting of the abdominal muscles, which reduces diaphragmatic excursion. The result is shallow respirations that are insufficient to fully inflate alveoli, particularly in the lower lung fields. When alveoli are not adequately inflated, distal airways may close, and retained secretions cannot be mobilized effectively. This creates the conditions for mucus plugging and subsequent atelectasis.
 
@@ -134,7 +134,7 @@ The chain of causation is: upper abdominal surgery causes pain, pain causes spli
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial', 'layer2-deterioration'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The nurse must differentiate between findings that specifically support mucus plug with lobar atelectasis and findings that are either nonspecific or more consistent with another diagnosis. A mucus plug obstructs a bronchus, preventing air from entering the distal lung. The trapped air is gradually absorbed by the bloodstream, the affected lobe collapses, and volume loss develops. This produces a characteristic set of clinical and radiographic findings.
 
@@ -203,7 +203,7 @@ The closest distractor is attributing no tracheal deviation to mucus plug/lobar 
     difficulty: 'hard',
     visibleSectionIds: ['layer2-deterioration', 'layer3-imaging'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The chest x-ray shows left lower-lobe volume loss, elevated left hemidiaphragm, crowding of pulmonary markings on the left, and mild mediastinal shift toward the left. These findings form a characteristic pattern for lobar atelectasis caused by bronchial obstruction.
 
@@ -230,7 +230,7 @@ The closest distractor is tension pneumothorax. Both conditions cause unilateral
     difficulty: 'hard',
     visibleSectionIds: ['layer3-imaging', 'layer4-failure'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This client has failed conservative airway clearance measures. The SpO\u2082 remains 86% on supplemental oxygen, the respiratory rate is 36/min, the client is increasingly exhausted, the cough remains weak, left lower-lung breath sounds are markedly diminished, thick secretions cannot be expectorated, and the ABG shows respiratory acidosis with hypoxemia. The diagnosis is complete bronchial obstruction by a mucus plug causing lobar atelectasis, and conservative measures have not resolved the obstruction. The provider has planned urgent therapeutic bronchoscopy.
 
@@ -254,7 +254,7 @@ The closest distractor is A. The nurse should understand that incentive spiromet
     difficulty: 'hard',
     visibleSectionIds: ['layer5-medication'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Step 1: Convert pounds to kilograms.
 176 lb divided by 2.2 equals 80 kg.
@@ -286,7 +286,7 @@ Safety note: Midazolam is a benzodiazepine that causes central nervous system de
     difficulty: 'hard',
     visibleSectionIds: ['layer6-recovery'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 After the mucus plug has been removed and the client is recovering, the nurse must implement a systematic approach to prevent recurrent secretion retention and atelectasis. The ordering principle is to address the barrier that prevented effective participation in pulmonary measures first, then progressively build on each intervention.
 

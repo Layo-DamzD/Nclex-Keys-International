@@ -27,7 +27,7 @@ const testPayload = {
   payment_options: 'card',
   redirect_url: 'https://nclexkeysintl.com/signup/verify?ref=test',
   customizations: {
-    title: 'NCLEX KEYS International',
+    title: 'Nursing Exam Keys International Institute',
     description: 'Direct backend test — General Class — Nigeria tier',
     logo: 'https://nclexkeysintl.com/logo.png'
   }

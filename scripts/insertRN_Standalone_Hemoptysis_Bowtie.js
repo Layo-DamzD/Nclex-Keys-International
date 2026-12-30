@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Bow-Tie: Bronchiectasis / Massive Hemoptysis
  * 
- * Case 21 of 50 — NCLEX Keys platform
+ * Case 21 of 50 — Nursing Exam Keys platform
  * Standalone NGN bow-tie question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -114,7 +114,7 @@ Coarse gurgling respirations are present.`,
         clientNeed: 'Physiological Adaptation',
         category: 'Adult Health',
 
-        rationale: `NCLEX KEYS REASONING
+        rationale: `NURSING EXAM KEYS REASONING
 
 **Major Concept**: Severe hemoptysis kills through airway obstruction and asphyxiation, not only blood loss. Blood in the tracheobronchial tree obstructs airways, fills lung regions, and prevents ventilation. Even a moderate volume of blood can be fatal if it compromises the airway. The nurse must recognize that the immediate threat is loss of the airway and gas exchange, not hemorrhagic shock.
 
@@ -146,11 +146,11 @@ Coarse gurgling respirations are present.`,
 
 **B. SpO2, Hemodynamic Status, and Amount/Rate of Ongoing Bleeding (index 1)**: SpO2 tracks oxygenation adequacy. Hemodynamic status (HR, BP) monitors for both shock from blood loss and compensatory tachycardia. The amount and rate of bleeding guide the urgency of intervention — ongoing large-volume bleeding requires more aggressive management than slowing bleeding.
 
-NCLEX KEYS CLINICAL JUDGMENT POINT: The most important NCLEX distinction in this case is the positioning principle. \"Good lung down\" applies to V/Q mismatch conditions. \"Bleeding lung down\" applies to hemoptysis. If you place the healthy lung dependent during massive hemoptysis, blood drains into it and the client loses the only functioning lung. Additionally, recognize that the immediate cause of death in massive hemoptysis is asphyxiation from airway obstruction, not exsanguination. The nurse's first priority is the airway.`
+Nursing Exam Keys CLINICAL JUDGMENT POINT: The most important NCLEX distinction in this case is the positioning principle. \"Good lung down\" applies to V/Q mismatch conditions. \"Bleeding lung down\" applies to hemoptysis. If you place the healthy lung dependent during massive hemoptysis, blood drains into it and the client loses the only functioning lung. Additionally, recognize that the immediate cause of death in massive hemoptysis is asphyxiation from airway obstruction, not exsanguination. The nurse's first priority is the airway.`
       }
     ],
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 **Major Concept**: Severe hemoptysis kills through airway obstruction and asphyxiation, not only blood loss. Blood in the tracheobronchial tree obstructs airways, fills lung regions, and prevents ventilation. Even a moderate volume of blood can be fatal if it compromises the airway. The nurse must recognize that the immediate threat is loss of the airway and gas exchange, not hemorrhagic shock.
 
@@ -182,7 +182,7 @@ NCLEX KEYS CLINICAL JUDGMENT POINT: The most important NCLEX distinction in this
 
 **B. SpO2, Hemodynamic Status, and Amount/Rate of Ongoing Bleeding (index 1)**: SpO2 tracks oxygenation adequacy. Hemodynamic status (HR, BP) monitors for both shock from blood loss and compensatory tachycardia. The amount and rate of bleeding guide the urgency of intervention — ongoing large-volume bleeding requires more aggressive management than slowing bleeding.
 
-NCLEX KEYS CLINICAL JUDGMENT POINT: The most important NCLEX distinction in this case is the positioning principle. \"Good lung down\" applies to V/Q mismatch conditions. \"Bleeding lung down\" applies to hemoptysis. If you place the healthy lung dependent during massive hemoptysis, blood drains into it and the client loses the only functioning lung. Additionally, recognize that the immediate cause of death in massive hemoptysis is asphyxiation from airway obstruction, not exsanguination. The nurse's first priority is the airway.`
+Nursing Exam Keys CLINICAL JUDGMENT POINT: The most important NCLEX distinction in this case is the positioning principle. \"Good lung down\" applies to V/Q mismatch conditions. \"Bleeding lung down\" applies to hemoptysis. If you place the healthy lung dependent during massive hemoptysis, blood drains into it and the client loses the only functioning lung. Additionally, recognize that the immediate cause of death in massive hemoptysis is asphyxiation from airway obstruction, not exsanguination. The nurse's first priority is the airway.`
   };
 
   const bowtieQ = questionData.questions[0];

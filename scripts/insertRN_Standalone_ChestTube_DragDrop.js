@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Drag-Drop (Ordered Response): Chest Tube Drainage — Impaired Drainage
  * 
- * Case Study 14 of 50 — NCLEX Keys platform
+ * Case Study 14 of 50 — Nursing Exam Keys platform
  * Standalone NGN drag-drop / ordered response question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -69,7 +69,7 @@ The nurse suspects impaired chest-tube drainage. Place the nursing actions in th
 
     correctAnswer: 'Maintain prescribed oxygen and position the client to support ventilation while performing an immediate respiratory assessment.|Inspect the entire chest-tube system from the client\'s chest to the drainage unit for kinking, compression, dependent loops, or disconnection.|Straighten the dependent tubing and remove the obstruction to gravity drainage without aggressively stripping the tube.|Reassess the client\'s respiratory status, oxygen saturation, and chest-tube function after correcting the tubing problem.|Notify the provider promptly if drainage and respiratory status do not improve or if the client continues to deteriorate.|Prepare for urgent escalation if the client develops severe hypoxemia, hemodynamic instability, or findings suggesting a rapidly expanding pneumothorax.',
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: A sudden cessation of chest-tube drainage is not automatically reassuring. It can mean that the pleural problem has resolved and there is simply nothing left to drain. But it can also mean that the drainage pathway has become obstructed. The nurse must interpret the drainage change in relation to the client's clinical condition. This client simultaneously develops: Sudden dyspnea, Restlessness, Increasing respiratory effort, SpO2 decrease from 95% to 88%, Markedly diminished right-sided breath sounds, Abrupt cessation of previously active drainage, Loss of tidaling, A dependent tubing loop containing fluid. That combination strongly suggests impaired chest-tube function rather than normal resolution.
 
@@ -89,7 +89,7 @@ Correct Priority Sequence:
 
 Closest Distractor: "No Tidaling Means the Lung Has Re-Expanded." Tidaling may diminish or stop when the lung has fully re-expanded. But it may also stop when the tubing is kinked, compressed, occluded, or dependent. The key question is: What is happening to the client at the same time? If the client is comfortable and oxygenation is stable, absent tidaling may be expected. If the client suddenly becomes hypoxemic and dyspneic with diminished unilateral breath sounds and drainage abruptly stops, obstruction must be considered.
 
-NCLEX KEYS CLINICAL JUDGMENT POINT: Chest-tube questions become much easier when you stop memorizing isolated chamber rules and ask three questions: What changed in the client? What changed in the drainage system? Did those changes happen together? A chest-tube abnormality plus acute respiratory deterioration requires immediate assessment and troubleshooting. Never routinely clamp a chest tube simply because drainage has stopped. Clamping can trap air inside the pleural space and potentially contribute to tension physiology if an air leak is present.`
+Nursing Exam Keys CLINICAL JUDGMENT POINT: Chest-tube questions become much easier when you stop memorizing isolated chamber rules and ask three questions: What changed in the client? What changed in the drainage system? Did those changes happen together? A chest-tube abnormality plus acute respiratory deterioration requires immediate assessment and troubleshooting. Never routinely clamp a chest tube simply because drainage has stopped. Clamping can trap air inside the pleural space and potentially contribute to tension physiology if an air leak is present.`
   };
 
   // Summary

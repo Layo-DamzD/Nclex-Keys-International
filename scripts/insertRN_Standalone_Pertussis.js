@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Matrix: Pertussis in a Young Infant — Apnea and Transmission Precautions
  * 
- * Case Study 49 of 50 — NCLEX Keys platform
+ * Case Study 49 of 50 — Nursing Exam Keys platform
  * Standalone NGN matrix question.
  * 
  * Usage:
@@ -96,7 +96,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Assuming no fever means mild infection — students may find the normal temperature reassuring, but a 7-week-old with confirmed pertussis and witnessed apnea is not "mild" by any clinical standard.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: Bordetella pertussis produces toxins that paralyze cilia and cause airway inflammation. In young infants, this manifests as apnea rather than the classic whoop. The infant's immature respiratory control center makes apnea the primary threat. TRAPS: Priority is determined by threat to airway and breathing, not by which vital sign looks most abnormal.`
   };
 

@@ -1,5 +1,5 @@
 /**
- * Pricing matrix — IP-locked pricing for NCLEX KEYS student signup.
+ * Pricing matrix — IP-locked pricing for Nursing Exam Keys student signup.
  * ----------------------------------------------------------------
  * Buckets (4):
  *   - nigeria       → pays in NGN (₦30,000 / ₦60,000)
@@ -22,7 +22,7 @@
 const PACKAGES = {
   general: {
     label: 'General Class',
-    description: '30-day access to all NCLEX KEYS learning materials, practice tests, and study resources.'
+    description: '30-day access to all Nursing Exam Keys learning materials, practice tests, and study resources.'
   },
   general_plus_one: {
     label: 'General Class Plus a Personal Tutor',

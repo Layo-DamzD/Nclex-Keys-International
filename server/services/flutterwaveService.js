@@ -73,7 +73,7 @@ async function initPayment({ txRef, amount, currency, email, customerName, packa
     payment_options: paymentOptions || 'card,banktransfer,account',
     redirect_url: `${getFrontendUrl()}${redirectPath || '/signup/verify'}?ref=${encodeURIComponent(txRef)}`,
     customizations: {
-      title: 'NCLEX KEYS International',
+      title: 'Nursing Exam Keys International Institute',
       description: `${packageLabel} — ${bucketLabel} tier`,
       logo: 'https://nclexkeysintl.com/logo.png'
     }

@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Bow-Tie: COPD / Oxygen Therapy / Carbon Dioxide Retention
  * 
- * Case Study 15 of 50 — NCLEX Keys platform
+ * Case Study 15 of 50 — Nursing Exam Keys platform
  * Standalone NGN bow-tie question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -128,7 +128,7 @@ HCO3: 32 mEq/L`,
         clientNeed: 'Physiological Adaptation',
         category: 'Adult Health',
 
-        rationale: `NCLEX KEYS REASONING
+        rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: This case contains several findings that superficially look reassuring. The oxygen saturation has increased. The heart rate has decreased. The respiratory rate has fallen. The client is less anxious. The wheezing is quieter. The client appears to be sleeping. But the nurse must ask a much more important question: Is the client improving, or is the client losing the ability to ventilate?
 
@@ -155,11 +155,11 @@ A. Level of Consciousness and Respiratory Effort (index 0): As hypercapnia worse
 
 B. PaCO2, pH, and Oxygenation Trend (index 1): PaCO2 provides critical information about alveolar ventilation. pH shows the physiologic impact of carbon dioxide accumulation. SpO2 and PaO2 help determine whether oxygenation is adequate, but oxygenation values should never be interpreted without considering ventilation.
 
-NCLEX KEYS CLINICAL JUDGMENT POINT: Do not use any one of these findings alone to declare that a COPD client is improving: lower respiratory rate, less wheezing, less anxiety, higher SpO2, sleeping. Instead ask: What is happening to ventilation? The dangerous combination is: Rising PaCO2 + falling pH + shallow breathing + decreasing consciousness. And remember: Pulse oximetry measures oxygen saturation. It does not measure carbon dioxide clearance. A client can have an apparently acceptable SpO2 while progressing toward hypercapnic respiratory arrest.`
+Nursing Exam Keys CLINICAL JUDGMENT POINT: Do not use any one of these findings alone to declare that a COPD client is improving: lower respiratory rate, less wheezing, less anxiety, higher SpO2, sleeping. Instead ask: What is happening to ventilation? The dangerous combination is: Rising PaCO2 + falling pH + shallow breathing + decreasing consciousness. And remember: Pulse oximetry measures oxygen saturation. It does not measure carbon dioxide clearance. A client can have an apparently acceptable SpO2 while progressing toward hypercapnic respiratory arrest.`
       }
     ],
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: This case contains several findings that superficially look reassuring. The oxygen saturation has increased. The heart rate has decreased. The respiratory rate has fallen. The client is less anxious. The wheezing is quieter. The client appears to be sleeping. But the nurse must ask a much more important question: Is the client improving, or is the client losing the ability to ventilate?
 
@@ -186,7 +186,7 @@ A. Level of Consciousness and Respiratory Effort (index 0): As hypercapnia worse
 
 B. PaCO2, pH, and Oxygenation Trend (index 1): PaCO2 provides critical information about alveolar ventilation. pH shows the physiologic impact of carbon dioxide accumulation. SpO2 and PaO2 help determine whether oxygenation is adequate, but oxygenation values should never be interpreted without considering ventilation.
 
-NCLEX KEYS CLINICAL JUDGMENT POINT: Do not use any one of these findings alone to declare that a COPD client is improving: lower respiratory rate, less wheezing, less anxiety, higher SpO2, sleeping. Instead ask: What is happening to ventilation? The dangerous combination is: Rising PaCO2 + falling pH + shallow breathing + decreasing consciousness. And remember: Pulse oximetry measures oxygen saturation. It does not measure carbon dioxide clearance. A client can have an apparently acceptable SpO2 while progressing toward hypercapnic respiratory arrest.`
+Nursing Exam Keys CLINICAL JUDGMENT POINT: Do not use any one of these findings alone to declare that a COPD client is improving: lower respiratory rate, less wheezing, less anxiety, higher SpO2, sleeping. Instead ask: What is happening to ventilation? The dangerous combination is: Rising PaCO2 + falling pH + shallow breathing + decreasing consciousness. And remember: Pulse oximetry measures oxygen saturation. It does not measure carbon dioxide clearance. A client can have an apparently acceptable SpO2 while progressing toward hypercapnic respiratory arrest.`
   };
 
   const bowtieQ = questionData.questions[0];

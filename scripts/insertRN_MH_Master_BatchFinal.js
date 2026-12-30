@@ -1,7 +1,7 @@
 /**
  * Insert RN Mental Health Master Question Bank — FINAL BATCH (Questions 31–38)
  *
- * NCLEX Keys platform — Mental Health batch: personality disorders
+ * Nursing Exam Keys platform — Mental Health batch: personality disorders
  * (schizoid, borderline, dependent, OCPD, paranoid, histrionic) + Cluster A matrix.
  * Types: 6 multiple-choice, 1 SATA, 1 matrix (multi-correct columns per row).
  *
@@ -69,7 +69,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Seeking reassurance about appearance. Reassurance-seeking reflects dependence and need for approval, which contradicts the emotional indifference and detachment seen in schizoid personality disorder.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Schizoid personality disorder involves detachment and restricted affect, not suspiciousness or magical thinking. Differentiate the Cluster A disorders: schizoid = voluntary detachment WITHOUT oddness; paranoid = distrust and suspicion of others' motives; schizotypal = schizoid-like detachment PLUS magical thinking, odd beliefs, and eccentric behavior. A client who prefers being alone but shows no odd beliefs or suspiciousness is schizoid.`
   },
 
@@ -115,7 +115,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 C — Acknowledging the spouse's distress. Empathy is appropriate, but safety assessment takes priority over supportive reflection when self-injury is occurring.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Safety takes priority over therapeutic exploration when self-injury is reported. Never accept a family member's minimization ("no real danger") as a substitute for assessment — non-suicidal self-injury and suicidal intent can coexist, and only direct evaluation distinguishes them. Assess wound severity, suicidal ideation, and access to means, then refer for prompt clinical evaluation.`
   },
 
@@ -161,7 +161,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Defending the competence of other nurses. Although factually true, this response argues with the client instead of addressing the splitting dynamic.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Maintain consistency, professional boundaries, and coordinated communication among staff. Splitting only succeeds when staff members respond inconsistently — all staff must follow the same plan and expectations. The goal is a stable, predictable environment in which the client learns to tolerate ambivalence rather than divide caregivers into "all good" and "all bad."`
   },
 
@@ -205,7 +205,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 B — Positive feelings about treatment. Expressing satisfaction does not demonstrate behavioral change; improvement is measured by independent functioning.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Effective treatment increases independence and decision-making ability. Look for statements in which the client initiates action, solves problems, and tolerates autonomous functioning. Nursing strategies include offering gradual opportunities for decision-making and reinforcing independent achievements — never taking over tasks or encouraging reliance on others.`
   },
 
@@ -251,7 +251,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Anger about the appointment change. The anger in this disorder stems from loss of control over plans rather than suspicion of persecution.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Obsessive-compulsive personality disorder is characterized by perfectionism, orderliness, rigidity, and control. Distinguish it from obsessive-compulsive disorder: the personality disorder is ego-syntonic rigidity and need for order, while OCD involves ego-dystonic obsessions and compulsions. When caring for these clients, provide advance notice of changes, involve them in scheduling decisions, and allow time to reorganize.`
   },
 
@@ -297,7 +297,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Auditory hallucinations. The client describes a false belief about the food, not a sensory perception occurring without an external stimulus.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Suspicious beliefs and hallucinations are not the same. A delusion is a fixed false belief; a hallucination is a perception without a stimulus. Assess reality testing and maintain a calm, nonconfrontational approach. Do not argue with the belief and do not confirm it — acknowledge the feeling ("You seem frightened"), keep communication honest and straightforward, and maintain consistency to build trust.`
   },
 
@@ -339,7 +339,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 B — Seeking reassurance. Both dependent and histrionic clients engage attention, but the histrionic client seeks to be the center of attention, whereas the dependent client seeks to be taken care of.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Histrionic personality disorder emphasizes dramatic emotional expression and attention-seeking, whereas dependent personality disorder emphasizes reliance on others. Compare the dramatic-cluster patterns: histrionic = dramatic and attention-seeking; narcissistic = grandiose and admiration-seeking; borderline = unstable relationships with abandonment fear; antisocial = disregard for the rights of others.`
   },
 
@@ -400,7 +400,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Schizoid versus schizotypal personality disorder. Both may involve social isolation and restricted affect. However, schizotypal personality disorder additionally involves eccentric behavior, unusual beliefs, and cognitive-perceptual disturbances.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Schizoid = social detachment and restricted affect. Paranoid = distrust and suspiciousness. Schizotypal = eccentric behavior, magical thinking, and social discomfort. Remember: matrix rows may map to more than one disorder — select every disorder the finding is consistent with, not only the best single fit.`
   }
 

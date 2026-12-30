@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Cloze Drop-Down: Case 25 — TB Treatment Vision Changes
  * 
- * Case 25 of 50 — NCLEX Keys platform
+ * Case 25 of 50 — Nursing Exam Keys platform
  * Standalone NGN cloze-dropdown question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -108,7 +108,7 @@ Labs: AST 35, ALT 38, Total bilirubin 0.8, Cr 0.9, Hgb 13.8.`,
 
     options: [],
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 **Major Concept**: Separating expected medication effects from potentially serious adverse effects. The client takes multiple antitubercular medications — the nurse must identify which drug matches which finding and prioritize the dangerous one.
 

@@ -107,7 +107,7 @@ Sudden dyspnea (A) is the most common presenting symptom of PE. Pleuritic chest 
 **Source Clue**
 Unilateral warm enlarged calf (E) suggests deep vein thrombosis, the most frequent source of pulmonary emboli. Recent surgery with limited mobility (F) is a major VTE risk factor.
 
-**NCLEX KEYS REASONING:** All six findings form a coherent clinical cluster pointing toward acute PE. The nurse must recognize the combined significance rather than evaluating each finding in isolation.`
+**NURSING EXAM KEYS REASONING:** All six findings form a coherent clinical cluster pointing toward acute PE. The nurse must recognize the combined significance rather than evaluating each finding in isolation.`
   },
 
   // ── LAYER 2: Analyze Cues — Matrix ──
@@ -138,7 +138,7 @@ Pleuritic chest pain, hypoxemia (PaO2 59), respiratory alkalosis (PaCO2 29, pH 7
 **Alternative Pathology Distractors**
 Diffuse crackles with pink frothy sputum characterize acute cardiogenic pulmonary edema, a left-sided heart failure process. High fever with copious purulent sputum suggests pneumonia, an infectious alveolar process.
 
-**NCLEX KEYS REASONING:** PE is a vascular problem. The lungs may sound clear because ventilation is often preserved while perfusion is obstructed. This distinguishes PE from conditions that produce airway or alveolar pathology.`
+**NURSING EXAM KEYS REASONING:** PE is a vascular problem. The lungs may sound clear because ventilation is often preserved while perfusion is obstructed. This distinguishes PE from conditions that produce airway or alveolar pathology.`
   },
 
   // ── LAYER 3: Prioritize Hypotheses — Cloze Drop-Down ──
@@ -185,7 +185,7 @@ The embolic obstruction acutely increases pulmonary vascular resistance. The rig
 **Incorrect Options**
 Isolated uncomplicated DVT does not explain the acute cardiopulmonary collapse or CT-PA findings. Acute left-sided pulmonary edema involves LV failure, not RV pressure overload with septal flattening. Excessive LV preload and primary bronchial obstruction are not the pathophysiologic drivers.
 
-**NCLEX KEYS REASONING:** Obstructive shock from massive PE is a mechanical problem. The RV fails because it cannot push blood through blocked pulmonary arteries, and the LV fails because it receives insufficient preload from the struggling RV.`
+**NURSING EXAM KEYS REASONING:** Obstructive shock from massive PE is a mechanical problem. The RV fails because it cannot push blood through blocked pulmonary arteries, and the LV fails because it receives insufficient preload from the struggling RV.`
   },
 
   // ── LAYER 4: Generate Solutions — SATA ──
@@ -210,7 +210,7 @@ Maintain oxygenation and prepare for escalation (A): The client is hypoxemic and
 **Incorrect Action**
 Encourage ambulation (D): The client is in obstructive shock with falling BP, altered perfusion, and an active massive PE. Ambulation is contraindicated and dangerous.
 
-**NCLEX KEYS REASONING:** In high-risk PE, the nurse must simultaneously stabilize, monitor, and prepare for definitive intervention. The window for reperfusion is narrow.`
+**NURSING EXAM KEYS REASONING:** In high-risk PE, the nurse must simultaneously stabilize, monitor, and prepare for definitive intervention. The window for reperfusion is narrow.`
   },
 
   // ── LAYER 5: Take Action — Bow-Tie ──
@@ -256,7 +256,7 @@ Encourage oral fluids/ambulation (index 2): The client is hemodynamically unstab
 **Correct Parameters**
 BP, perfusion, mental status, urine output (index 0): These directly reflect shock severity and end-organ perfusion. SpO2, respiratory effort, response to respiratory support (index 1): The client remains hypoxemic; respiratory status must be continuously assessed.
 
-**NCLEX KEYS REASONING:** The bow-tie requires the nurse to identify the correct clinical problem, select the most urgent actions, and choose parameters that reflect the pathophysiology. Obstructive shock demands simultaneous circulatory and respiratory support with immediate reperfusion preparation.`
+**NURSING EXAM KEYS REASONING:** The bow-tie requires the nurse to identify the correct clinical problem, select the most urgent actions, and choose parameters that reflect the pathophysiology. Obstructive shock demands simultaneous circulatory and respiratory support with immediate reperfusion preparation.`
   },
 
   // ── LAYER 6: Evaluate Outcomes — Matrix ──
@@ -288,7 +288,7 @@ BP 116/70: Restored from 72/42 — the obstructive shock has resolved. HR 96: Do
 **Requires Continued Follow-Up**
 Recent emergency reperfusion therapy: The client received a high-acuity intervention for massive PE. This requires ongoing monitoring for complications including bleeding, recurrence, and residual thrombus burden, even though the current trajectory is positive.
 
-**NCLEX KEYS REASONING:** Compare the nadir with the current state. Nadir: BP 72/42, HR 142, SpO2 84%, lactate 4.3, confused, minimal urine output. Current: BP 116/70, HR 96, SpO2 95%, lactate 1.8, oriented, adequate urine output. The direction of every parameter confirms improvement. However, recent reperfusion warrants continued vigilance.`
+**NURSING EXAM KEYS REASONING:** Compare the nadir with the current state. Nadir: BP 72/42, HR 142, SpO2 84%, lactate 4.3, confused, minimal urine output. Current: BP 116/70, HR 96, SpO2 95%, lactate 1.8, oriented, adequate urine output. The direction of every parameter confirms improvement. However, recent reperfusion warrants continued vigilance.`
   }
 ];
 

@@ -99,7 +99,7 @@ const MarkdownToolbar = ({ textareaRef, onChange, style, questionContext }) => {
     }
     const formatted = formatRationale(value);
     if (!formatted) {
-      alert('Could not detect any standard sections (Major Concept / Correct Option / Incorrect Options / Closest Distractor / NCLEX Keys Reasoning) in the text, so nothing was changed.');
+      alert('Could not detect any standard sections (Major Concept / Correct Option / Incorrect Options / Closest Distractor / Nursing Exam Keys Reasoning) in the text, so nothing was changed.');
       return;
     }
     ta.focus();
@@ -278,18 +278,18 @@ const MarkdownToolbar = ({ textareaRef, onChange, style, questionContext }) => {
         type="button"
         style={{ ...btnStyle(), width: 'auto', padding: '0 10px', gap: '5px' }}
         onClick={formatExisting}
-        title="Format the rationale already typed below into the standard structure (Major Concept / Correct Option / Incorrect Options / Closest Distractor / NCLEX Keys Reasoning) with bold headings and bold options"
+        title="Format the rationale already typed below into the standard structure (Major Concept / Correct Option / Incorrect Options / Closest Distractor / Nursing Exam Keys Reasoning) with bold headings and bold options"
       >
         <i className="fas fa-magic" style={{ fontSize: '0.78rem' }}></i>
         <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>Format</span>
       </button>
 
-      {/* NCLEX Keys rationale skeleton — prefilled with the real options */}
+      {/* Nursing Exam Keys rationale skeleton — prefilled with the real options */}
       <button
         type="button"
         style={{ ...btnStyle(), width: 'auto', padding: '0 10px', gap: '5px' }}
         onClick={insertTemplate}
-        title="Insert the standard rationale structure pre-filled with this question's options (Major Concept / Correct Option / Incorrect Options / Closest Distractor / NCLEX Keys Reasoning)"
+        title="Insert the standard rationale structure pre-filled with this question's options (Major Concept / Correct Option / Incorrect Options / Closest Distractor / Nursing Exam Keys Reasoning)"
       >
         <i className="fas fa-clipboard-list" style={{ fontSize: '0.78rem' }}></i>
         <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>Rationale template</span>

@@ -3921,7 +3921,7 @@ html[data-app-theme='dark'] .weekly-review-modal {
 }
 
 .exam-runtime-question-panel::before {
-  content: 'Nclex Keys';
+  content: 'Nursing Exam Keys';
   position: absolute;
   inset: 22% 0 auto 0;
   text-align: center;

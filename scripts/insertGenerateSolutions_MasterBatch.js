@@ -1,7 +1,7 @@
 /**
- * Insert NCLEX Keys — Generate Solutions Master Batch (2 NGN Bow-Tie + 15 SATA)
+ * Insert Nursing Exam Keys — Generate Solutions Master Batch (2 NGN Bow-Tie + 15 SATA)
  *
- * NCLEX Keys platform — clientNeed: "Generate Solutions" (and the two
+ * Nursing Exam Keys platform — clientNeed: "Generate Solutions" (and the two
  * bow-tie items use the matching physiological/safety client needs of the scenario).
  *
  * Structure:
@@ -156,7 +156,7 @@ D — Fetal heart rate alone is the deliberate distractor: fetal surveillance is
 CLOSEST DISTRACTOR
 A — Acute pyelonephritis with dehydration and starvation ketosis. The UTI is genuine, but the metabolic pattern (pH 7.27, HCO₃⁻ 14, anion gap 19, beta-hydroxybutyrate 4.2 in a type-1 diabetic with insulin interruption) is much more consistent with DKA than uncomplicated starvation ketosis. Interpret the infection as a precipitant, not the sole diagnosis.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Do NOT anchor on glucose. In pregnancy, DKA can occur with glucose below 200 mg/dL. Build the pattern: Type 1 DM + insulin interruption + pH 7.27 + HCO₃⁻ 14 + anion gap 19 + beta-hydroxybutyrate 4.2 = DKA despite glucose 186 mg/dL. Treatment priorities: fluids restore volume, IV insulin stops ketogenesis, dextrose lets insulin continue safely, and serial ketones/bicarbonate/anion gap plus potassium define recovery — not glucose alone.`
       }
     ]
@@ -269,7 +269,7 @@ D — Return of bowel sounds as the PRIMARY indicator of infection control: peri
 CLOSEST DISTRACTOR
 A — Acute pancreatitis with SIRS and intravascular volume depletion. A strong distractor because the client has vomiting, hypotension, tachycardia, elevated lipase (~2.75× ULN), and reduced bowel sounds. However, pancreatitis classically produces severe epigastric pain radiating to the back, NOT periumbilical pain migrating to the RLQ then becoming generalized. NCLEX requires identifying the finding with the greatest diagnostic specificity — the pain trajectory.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Do NOT let an abnormal lab value (elevated lipase) override a more specific clinical pattern. The decisive sequence is: periumbilical pain → RLQ pain → generalized abdominal pain, combined with rigidity + rebound + shock. That pattern = PERFORATION → GENERALIZED PERITONITIS → SYSTEMIC HYPOPERFUSION. When a client is in shock, monitor what tells you whether organs are being perfused: MAP and urine output. Resuscitation and source control proceed concurrently — do not delay treatment to chase the mildly elevated pancreatic enzymes.`
       }
     ]
@@ -330,7 +330,7 @@ E — Discontinuing insulin as soon as glucose falls below 250 mg/dL treats the 
 CLOSEST DISTRACTOR
 D — Administer sodium bicarbonate routinely. The client does have significant acidosis, making bicarbonate appear appropriate; however, the treatment priority is insulin, fluids, and electrolyte management rather than routine bicarbonate administration.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Generate Solutions asks: what interventions actually correct the problem? For DKA — fluids restore circulating volume, insulin stops ketogenesis, potassium requires close surveillance, and dextrose allows insulin to continue safely when glucose falls. Do not stop treatment simply because the glucose number improves.`
   },
 
@@ -388,7 +388,7 @@ F — Place the client flat. Supine positioning increases venous return and may 
 CLOSEST DISTRACTOR
 D — Rapid normal saline infusion. In hypotensive shock, a fluid bolus may be appropriate; this client is hypertensive with clear evidence of cardiogenic pulmonary congestion.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Generate interventions from the pathophysiology. Fluid is backing up into the lungs, so the nurse should improve oxygenation, improve ventilation, reduce excess volume, and reduce cardiac filling pressures. Do not add more fluid to an already congested circulation.`
   },
 
@@ -446,7 +446,7 @@ F — Encourage unrestricted oral fluid intake. Severe preeclampsia risks pulmon
 CLOSEST DISTRACTOR
 F — Encourage fluids to improve placental perfusion. Improving circulation sounds appropriate, but aggressive fluid administration can contribute to pulmonary edema in severe preeclampsia.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Ask what complications must be prevented: seizure risk → magnesium and seizure precautions; severe hypertension → antihypertensive therapy; magnesium therapy → monitor reflexes, respirations, and urine output. The safest plan addresses both the disease and the treatment risks.`
   },
 
@@ -503,7 +503,7 @@ F — Encourage ambulation to assess orthostatic hypotension. The client is alre
 CLOSEST DISTRACTOR
 F — Assess orthostatic hypotension. Orthostatic assessment can help evaluate volume depletion in stable clients; this client is already clearly unstable, making ambulation unsafe and unnecessary.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 The client is bleeding and losing circulating volume. Generate solutions that restore perfusion, prepare to stop the bleeding, and monitor whether organs are receiving enough blood. Do not perform low-priority diagnostic maneuvers while the client is unstable.`
   },
 
@@ -553,7 +553,7 @@ E — Obtain a throat culture before airway management. Diagnostic procedures mu
 CLOSEST DISTRACTOR
 E — Obtain a throat culture. Identifying the causative organism is clinically useful, but not before the airway is secured in a child at risk of sudden obstruction.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Generate the safest plan from the immediate threat: the threat is airway obstruction. Therefore keep the child calm, do not manipulate the throat, provide oxygen carefully, prepare for airway control, and treat infection after airway safety is established.`
   },
 
@@ -612,7 +612,7 @@ E — Restrict IV fluids because pulmonary infection is present. Pneumonia does 
 CLOSEST DISTRACTOR
 E — Restrict IV fluids. Sounds reasonable because pulmonary disease raises concern for fluid overload, but the immediate threat is severe systemic hypoperfusion. Correct strategy: appropriate resuscitation while reassessing response and tolerance, not avoiding fluids entirely.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Generate Solutions requires matching interventions to pathophysiology. This client has infection + vasodilation/capillary leak + hypotension/organ hypoperfusion, so the plan restores volume, treats infection, supports vascular tone if needed, and monitors whether organs actually receive blood flow.`
   },
 
@@ -668,7 +668,7 @@ F — Give aspirin immediately before hemorrhage is excluded. Antiplatelet thera
 CLOSEST DISTRACTOR
 D — Rapidly lower the blood pressure. The BP is elevated, which often makes aggressive treatment seem appropriate; however, acute ischemic stroke is a situation where excessive BP reduction may cause harm by reducing cerebral perfusion.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 The key is to protect salvageable brain tissue. Generate solutions that establish symptom timing, distinguish ischemia from hemorrhage, protect against aspiration, preserve eligibility for reperfusion, and avoid interventions that could worsen cerebral perfusion or bleeding.`
   },
 
@@ -724,7 +724,7 @@ F — Administer large volumes of hypotonic IV fluid. Hypotonic fluid would incr
 CLOSEST DISTRACTOR
 D — Encourage water intake. In many conditions increasing fluids is beneficial; in SIADH, water retention is the central problem, so additional free water worsens the disorder.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Ask what is excessive. In SIADH the client has too much retained water relative to sodium, so the plan limits free water, protects against seizures, monitors the brain, and corrects sodium cautiously. Do not add more hypotonic fluid.`
   },
 
@@ -780,7 +780,7 @@ E — Delay intervention until a full pain assessment is completed. Stridor and 
 CLOSEST DISTRACTOR
 B — Administer oxygen. Oxygen is necessary but not sufficient; a mechanically narrowing airway requires rapid intervention to maintain patency and address the hematoma.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 The priority problem is not simply bleeding — the bleeding is dangerous because it is compressing the airway. Think: neck swelling + frequent swallowing + stridor = possible expanding hematoma with impending airway obstruction. Generate solutions that protect the airway and remove the cause.`
   },
 
@@ -834,7 +834,7 @@ F — Delay treatment until repeat potassium confirms the result. ECG changes st
 CLOSEST DISTRACTOR
 F — Repeat the potassium before treatment. Lab confirmation may sometimes be appropriate when pseudohyperkalemia is suspected; however, this client has compatible ECG abnormalities. Severe potassium elevation plus conduction changes requires immediate treatment.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Break hyperkalemia treatment into three goals: protect the heart, shift potassium into cells, remove potassium from the body. Then monitor continuously for dysrhythmia. The presence of ECG changes converts the laboratory abnormality into a cardiac emergency.`
   },
 
@@ -891,7 +891,7 @@ F — Use alcohol-based hand sanitizer as the preferred method after contact wit
 CLOSEST DISTRACTOR
 F — Alcohol-based hand sanitizer. Alcohol-based hand rub is usually strongly emphasized in infection prevention, which makes this option tempting; the key exception is the spore-forming nature of C. difficile.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Generate Solutions asks how to interrupt transmission. For C. difficile: block contact transmission, remove spores from hands, prevent equipment sharing, and kill spores in the environment. Think beyond medication treatment — infection control requires breaking the chain of transmission.`
   },
 
@@ -941,7 +941,7 @@ F — Use droplet precautions. Tuberculosis requires airborne precautions, not s
 CLOSEST DISTRACTOR
 F — Droplet precautions. The client is coughing, which may make droplet precautions seem reasonable; the distinction is based on the organism's mode of transmission, not simply the presence of respiratory symptoms.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Ask how the organism travels. Tuberculosis travels through airborne particles, so use a negative-pressure room, respiratory protection, mask the client during transport, and limit unnecessary movement.`
   },
 
@@ -996,7 +996,7 @@ F — Use sterile gloves for all routine contact. Sterile gloves are not require
 CLOSEST DISTRACTOR
 F — Sterile gloves for all care. The client is highly immunocompromised, so maximal sterility may seem safest; however, routine care does not become sterile simply because the client is neutropenic. Correct hand hygiene and appropriate aseptic technique are more important.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Neutropenia changes the question from "what infection signs are present?" to "how can infection be prevented and detected before it becomes obvious?" Protect barriers, reduce exposure, and watch closely for subtle change.`
   },
 
@@ -1046,7 +1046,7 @@ F — Open the system to allow air circulation. The system should remain closed 
 CLOSEST DISTRACTOR
 E — Routine catheter replacement. Replacing equipment may sound like a way to prevent contamination; however, unnecessary line replacement creates new insertion risks and does not replace proper maintenance practices.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Think of the central line as a direct pathway to the bloodstream; every access is an opportunity for contamination. Reduce infection by cleaning hands, cleaning hubs, protecting the insertion site, keeping the system closed, and removing the line when it is no longer needed.`
   },
 
@@ -1096,7 +1096,7 @@ F — Wait for culture confirmation before isolation. Delaying isolation could e
 CLOSEST DISTRACTOR
 D — Negative-pressure isolation. Meningitis feels like a highly dangerous infection, which may make the most restrictive isolation seem appropriate; NCLEX expects matching precautions to the actual transmission route rather than the severity of the disease.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Do not choose isolation precautions based on how dangerous the infection sounds — choose them based on how it spreads. Meningococcus spreads by respiratory droplets, so use droplet precautions, a surgical mask, prompt antibiotics, and protection of exposed close contacts.`
   }
 

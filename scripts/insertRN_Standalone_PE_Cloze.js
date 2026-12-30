@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Cloze Drop-Down: Pulmonary Embolism
  * 
- * Case Study 9 of 50 — NCLEX Keys platform
+ * Case Study 9 of 50 — Nursing Exam Keys platform
  * Standalone NGN cloze-dropdown question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -90,7 +90,7 @@ async function main() {
 
     options: [],
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: Recognizing pulmonary embolism in a postoperative client by synthesizing risk factors, clinical presentation, and ABG interpretation — and understanding why clear lung sounds do not rule out life-threatening hypoxemia.
 

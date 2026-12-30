@@ -34,7 +34,7 @@ const mergeUniqueCards = (baseCards = [], incomingCards = []) => {
 };
 
 const DEFAULT_CONTENT = {
-  heading: 'Why Choose NCLEX KEYS?',
+  heading: 'Why Choose Nursing Exam Keys?',
   subheading: 'Strategic, intensive coaching that transforms NCLEX preparation into confident success.',
   cards: [
     {
@@ -89,7 +89,7 @@ const DEFAULT_CONTENT = {
       {
         icon: 'fa-bullseye',
         title: 'Mission',
-        text: 'NCLEX KEYS International Institute is dedicated to empowering future nurses by providing intensive, results-driven coaching and strategic mentorship.'
+        text: 'Nursing Exam Keys International Institute is dedicated to empowering future nurses by providing intensive, results-driven coaching and strategic mentorship.'
       },
       {
         icon: 'fa-people-arrows',

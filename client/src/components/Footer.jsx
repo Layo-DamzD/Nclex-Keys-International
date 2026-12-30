@@ -11,12 +11,12 @@ const DEFAULT_CONTENT = {
     youtube: 'https://youtube.com/yourpage',
   },
   contact: {
-    email: 'nclexkeysintl.academy@gmail.com',
+    email: 'nursingexamkeys@gmail.com',
     phone: '+2347037367480',
   },
   legal: {
     copyrightText:
-      '© 2026 NCLEX KEYS International Institute. All rights reserved.',
+      '© 2026 Nursing Exam Keys International Institute. All rights reserved.',
     privacyUrl: '/documents/privacy-policy.pdf',
     termsUrl: '/documents/terms-of-service.pdf',
   },
@@ -68,7 +68,7 @@ const Footer = ({ content = {} }) => {
               >
                 <img
                   src="/images/logo.png.jpg"
-                  alt="NCLEX KEYS International Institute"
+                  alt="Nursing Exam Keys International Institute"
                   width="50"
                   height="50"
                   style={{ objectFit: 'contain', marginRight: '12px' }}

@@ -1,8 +1,8 @@
 /**
- * Update Rationales for Cases 47-50 with NCLEX KEYS REASONING headers
+ * Update Rationales for Cases 47-50 with NURSING EXAM KEYS REASONING headers
  * 
  * All 4 cases already exist in the DB. This script patches their rationales
- * to include trimmed NCLEX KEYS REASONING format with concise sub-headers.
+ * to include trimmed NURSING EXAM KEYS REASONING format with concise sub-headers.
  * 
  * Usage:
  *   cd server && NODE_PATH=./node_modules node ../scripts/updateRationales_Cases47-50.js            # dry-run
@@ -20,7 +20,7 @@ const APPLY = process.argv.includes('--apply');
 
 const case47Rationales = [
   // Q1: SATA
-  `NCLEX KEYS REASONING
+  `NURSING EXAM KEYS REASONING
 
 MAJOR CONCEPT
 This infant has two interconnected problems: worsening respiratory distress from RSV bronchiolitis and inadequate hydration from inability to feed while struggling to breathe. RSV inflames the small airways, increasing resistance and work of breathing. The same increased effort makes coordinated sucking/swallowing difficult, so intake drops and dehydration develops.
@@ -42,7 +42,7 @@ CLOSEST DISTRACTOR
 Fever \u2014 students may select it because it is abnormal, but NCLEX requires distinguishing findings that need urgent intervention from those that merely support the diagnosis. The five correct findings represent the two priority problems: respiratory compromise and fluid-volume deficit.`,
 
   // Q2: Matrix
-  `NCLEX KEYS REASONING
+  `NURSING EXAM KEYS REASONING
 
 MAJOR CONCEPT
 Bronchiolitis treatment is primarily supportive. Expect interventions that maintain airway patency, correct hypoxemia, ensure hydration, and allow close monitoring.
@@ -64,7 +64,7 @@ CLOSEST DISTRACTOR
 Corticosteroids \u2014 the infant is wheezing, so students may reflexively associate steroids with wheezing. NCLEX requires distinguishing bronchiolitis wheezing (inflammatory obstruction) from asthma wheezing (reversible bronchospasm).`,
 
   // Q3: Cloze
-  `NCLEX KEYS REASONING
+  `NURSING EXAM KEYS REASONING
 
 MAJOR CONCEPT
 Worsening retractions, head bobbing, and tachypnea = increasing respiratory effort through more obstructed airways. The more dangerous finding is fainter breath sounds \u2014 wheezing requires airflow to produce sound. As obstruction worsens and airflow diminishes, wheezing becomes quieter ("silent chest"), signaling critical airway obstruction, NOT improvement.
@@ -81,7 +81,7 @@ TRAPS
 \u2022 A falling RR with shallow irregular respirations in the context of prior tachypnea = exhaustion, not recovery.`,
 
   // Q4: MC
-  `NCLEX KEYS REASONING
+  `NURSING EXAM KEYS REASONING
 
 MAJOR CONCEPT
 This is the respiratory exhaustion trap. The infant's RR fell from 70/min to 42/min, but every other finding indicates deterioration: shallow irregular respirations, SpO\u2082 84% despite oxygen, difficult to arouse, weak cry, decreased tone, markedly diminished breath sounds, intermittent apnea. The infant is exhausted, not improving.
@@ -101,7 +101,7 @@ CLOSEST DISTRACTOR
 A \u2014 the number 42 looks better than 70. A nurse who evaluates only the rate without synthesizing the full picture may incorrectly conclude improvement. NCLEX requires pattern recognition: falling RR + shallow irregular respirations + apnea + hypoxemia + decreased responsiveness + diminished breath sounds = exhaustion, not recovery.`,
 
   // Q5: Fill-Blank
-  `NCLEX KEYS REASONING
+  `NURSING EXAM KEYS REASONING
 
 CALCULATION
 20 mL/kg \u00d7 6.4 kg = 128 mL. The nurse should prepare 128 mL of 0.9% sodium chloride for the prescribed IV bolus.
@@ -110,7 +110,7 @@ TRAPS
 \u2022 The question asks for total volume, not a pump rate or infusion time. Read the prescription carefully before calculating.`,
 
   // Q6: Drag-Drop
-  `NCLEX KEYS REASONING
+  `NURSING EXAM KEYS REASONING
 
 MAJOR CONCEPT
 Discharge teaching priorities follow the same framework as clinical care: address the most dangerous possibility first.
@@ -127,7 +127,7 @@ PEARLS
 \u2022 NCLEX prioritization for discharge teaching = same as clinical prioritization: life-threatening first, then early warning signs, then ongoing management, then prevention.`
 ];
 
-const case48Rationale = `NCLEX KEYS REASONING
+const case48Rationale = `NURSING EXAM KEYS REASONING
 
 MAJOR CONCEPT
 This child has moderate-to-severe croup with significant upper-airway narrowing. Stridor at rest, retractions, decreased air movement, and hypoxemia indicate the subglottic airway is dangerously narrowed. The priority is keeping the child calm while treating the airway \u2014 agitation, crying, and struggling increase oxygen demand and worsen airflow through an already narrowed airway.
@@ -150,7 +150,7 @@ TRAPS
 CLOSEST DISTRACTOR
 A \u2014 students may want to visualize the airway, but NCLEX asks whether that information is worth the physiologic cost in a child who already has significant obstruction. Do not provoke unnecessary distress when the clinical diagnosis is clear and the airway is at risk.`;
 
-const case49Rationale = `NCLEX KEYS REASONING
+const case49Rationale = `NURSING EXAM KEYS REASONING
 
 MAJOR CONCEPT
 Pertussis is especially dangerous in young infants because the classic "whoop" may be absent. The dominant manifestation can be apnea, cyanosis, and respiratory compromise. This infant's witnessed 12-second apnea episode is the most important danger signal and the primary reason for hospitalization and close monitoring.
@@ -174,7 +174,7 @@ TRAPS
 CLOSEST DISTRACTOR
 Assuming no fever means mild infection \u2014 students may find the normal temperature reassuring, but a 7-week-old with confirmed pertussis and witnessed apnea is not "mild" by any clinical standard.`;
 
-const case50Rationale = `NCLEX KEYS REASONING
+const case50Rationale = `NURSING EXAM KEYS REASONING
 
 MAJOR CONCEPT
 Rapid ascent to 3,600 m + severe hypoxemia (SpO\u2082 74%) + dyspnea at rest + diffuse crackles + cyanosis + pink frothy sputum + no cardiac history + no JVD/edema = HAPE, a life-threatening noncardiogenic pulmonary edema caused by hypoxic pulmonary vasoconstriction and capillary leakage.

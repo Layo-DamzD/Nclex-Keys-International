@@ -164,7 +164,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ['layer1-assessment', 'layer1-vitals'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 A client with severe COPD may have chronic dyspnea, reduced exercise tolerance, abnormal breath sounds, and lower baseline oxygen saturation than a healthy adult. The nurse must therefore determine which findings represent the client's usual condition and which represent acute deterioration. This client's current findings strongly suggest an acute COPD exacerbation with worsening gas exchange and increasing risk for respiratory failure. An acute COPD exacerbation typically involves worsening dyspnea, increased sputum volume, increased sputum purulence, or a combination of these findings.
 
@@ -209,7 +209,7 @@ The key is change from baseline. The pattern is: chronic COPD, followed by possi
     difficulty: 'hard',
     visibleSectionIds: ['layer1-assessment', 'layer1-vitals', 'layer2-treatment', 'layer2-abg'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This client has more than one respiratory process occurring simultaneously. The client has severe chronic COPD with chronic carbon dioxide retention and renal bicarbonate compensation. A new lower respiratory infection has triggered worsening airflow obstruction. The client is now developing an acute respiratory acidosis superimposed on chronic compensated hypercapnia. This pattern is often described clinically as acute-on-chronic hypercapnic respiratory failure.
 
@@ -269,7 +269,7 @@ Interpret the ABG as a story. Chronic COPD leads to chronic CO2 retention, which
     difficulty: 'hard',
     visibleSectionIds: ['layer1-assessment', 'layer1-vitals', 'layer2-treatment', 'layer2-abg', 'layer3-deterioration'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The client's PaCO2 has increased from 68 to 76 mmHg while the pH has fallen from 7.28 to 7.24. This is objective evidence that ventilation is worsening despite initial treatment. The client is retaining more carbon dioxide and becoming more acidemic. The elevated bicarbonate confirms that chronic compensation exists, but chronic compensation cannot prevent deterioration when the acute ventilatory burden becomes too severe.
 
@@ -298,7 +298,7 @@ The closest distractor is removing supplemental oxygen. Candidates sometimes inc
     difficulty: 'hard',
     visibleSectionIds: ['layer3-deterioration', 'layer4-nippv'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Noninvasive positive-pressure ventilation is useful only while the client can tolerate the interface and maintain sufficient airway protection. The nurse must continually evaluate whether the treatment is improving ventilation or whether the client is progressing toward invasive airway management.
 
@@ -326,7 +326,7 @@ The closest distractor is D. Comfort matters, but respiratory stabilization has 
     difficulty: 'medium',
     visibleSectionIds: ['layer5-medication'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Use the desired dose divided by the available dose multiplied by the available volume.
 
@@ -354,7 +354,7 @@ Keep units aligned. The dose requested and available dose are both expressed in 
     difficulty: 'hard',
     visibleSectionIds: ['layer6-post-nippv'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 The client has failed noninvasive ventilation. This conclusion should not be based on one number alone. The nurse should recognize the complete pattern: the client is increasingly difficult to arouse, the cough is weak, secretions are pooling, the respiratory rate has fallen from 32 to 12/min, respirations are shallow, the pH has fallen to 7.17, and PaCO2 has risen to 88 mmHg. The client is no longer protecting the airway reliably and is unable to maintain adequate ventilation. At this stage, continuing noninvasive ventilation can delay necessary definitive airway management.
 

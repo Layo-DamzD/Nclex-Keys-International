@@ -43,7 +43,7 @@ const morningMessages = [
 
   '💡 Morning!\n\nThe NCLEX is a minimum competency exam — meaning you don\'t need to be perfect. You just need to be SAFE. Focus on safe, effective, caring care and you\'ll pass! 🎯',
 
-  '🌟 Good morning!\n\nYou\'re part of the NCLEX Keys International Institute family now, and families don\'t let each other quit. We\'re in this together. Now go make us proud today! 🤝',
+  '🌟 Good morning!\n\nYou\'re part of the Nursing Exam Keys International Institute family now, and families don\'t let each other quit. We\'re in this together. Now go make us proud today! 🤝',
 
   '🔥 Rise and shine!\n\nThink about it: in a few short weeks, this will all be behind you. The late nights, the practice questions, the anxiety — ALL of it. Keep your eyes on the prize! 🏅',
 
@@ -76,7 +76,7 @@ const welcomeMessages = [
     `No typing. No stress. 😄`,
 
   (name) => `👋 Hi ${name}! Great to have you here! 🩺\n\n` +
-    `To stay in the NCLEX Keys International Institute group, connect your student account:\n\n` +
+    `To stay in the Nursing Exam Keys International Institute group, connect your student account:\n\n` +
     `1️⃣ Tap the blue button below ⬇️\n` +
     `2️⃣ Log in to the website like normal\n` +
     `3️⃣ Tap "Join Telegram Group" on your dashboard — DONE! ✅\n\n` +
@@ -91,11 +91,11 @@ const welcomeMessages = [
 ];
 
 const removedMessages = [
-  (name) => `👋 ${name}, your NCLEX Keys International Institute subscription has expired.\n\nNo wahala 😄 — renew at nclexkeysintl.com and you\'ll be added right back to the group automatically!\n\nWe\'ll be here waiting. Come back stronger! 💪🔥`,
+  (name) => `👋 ${name}, your Nursing Exam Keys International Institute subscription has expired.\n\nNo wahala 😄 — renew at nclexkeysintl.com and you\'ll be added right back to the group automatically!\n\nWe\'ll be here waiting. Come back stronger! 💪🔥`,
 ];
 
 const welcomeBackMessages = [
-  (name) => `🎉 Welcome BACK, ${name}! 🎉\n\nYour NCLEX Keys International Institute subscription is active again and your group access is confirmed!\n\nLet\'s pick up right where you left off — your NCLEX journey continues NOW! 💪🩺🔥`,
+  (name) => `🎉 Welcome BACK, ${name}! 🎉\n\nYour Nursing Exam Keys International Institute subscription is active again and your group access is confirmed!\n\nLet\'s pick up right where you left off — your NCLEX journey continues NOW! 💪🩺🔥`,
 
   (name) => `✨ ${name} is BACK in the building! ✨\n\nSubscription renewed — group access restored! We missed you!\n\nTime to get back to grinding. Those practice questions aren\'t going to answer themselves! 📚🚀`,
 ];
@@ -103,17 +103,17 @@ const welcomeBackMessages = [
 // OFFICIAL welcome message (written by the Institute) — sent by the bot
 // when a student starts the bot / joins. Keep the text VERBATIM.
 const officialWelcome =
-  `🌟 WELCOME TO NCLEX KEYS 🌟\n\n` +
-  `You are humbly and warmly welcome to the NCLEX KEYS family.\n\n` +
+  `🌟 WELCOME TO Nursing Exam Keys 🌟\n\n` +
+  `You are humbly and warmly welcome to the Nursing Exam Keys family.\n\n` +
   `We truly appreciate you choosing to study with us on your journey toward NCLEX success. By the grace of God, with adequate preparation, consistent practice, and focused drilling, it will end in a PASS!\n\n` +
-  `At NCLEX KEYS, we are committed to giving you the knowledge, strategies, confidence, and essential keys you need to prepare effectively and pass your NCLEX exam, even at your first sitting.\n\n` +
+  `At Nursing Exam Keys, we are committed to giving you the knowledge, strategies, confidence, and essential keys you need to prepare effectively and pass your NCLEX exam, even at your first sitting.\n\n` +
   `Be confident in the grace of God at work throughout this journey. Stay focused, remain committed, trust the process, and keep believing.\n\n` +
   `Very soon, your testimony of success will be heard globally. Amen! 🙏\n\n` +
   `You are valued.\n` +
   `You are supported.\n` +
   `You are cherished. ❤️\n\n` +
-  `Welcome once again to NCLEX KEYS.\n\n` +
-  `🔑 NCLEX KEYS: UNLOCK YOUR NURSING LICENSE.`;
+  `Welcome once again to Nursing Exam Keys.\n\n` +
+  `🔑 Nursing Exam Keys: UNLOCK YOUR NURSING LICENSE.`;
 
 // Short connect instruction appended below the official welcome where the
 // student still needs to link their account (functional step).
@@ -133,11 +133,11 @@ const connectStep =
 // message as the group arrival announcement, so students see ONE
 // consistent set of instructions everywhere.
 const connectGuideMessage =
-  `📢 JOIN THE NCLEX KEYS TELEGRAM GROUP — 2 EASY WAYS\n\n` +
+  `📢 JOIN THE Nursing Exam Keys TELEGRAM GROUP — 2 EASY WAYS\n\n` +
   `1️⃣ Tap the button below 👇\n` +
   `2️⃣ OR log into your account at nclexkeysintl.com and tap the green "Join Telegram Group" button on your dashboard\n\n` +
   `That's it — pick whichever works on your phone! 📱\n\n` +
-  `🔑 NCLEX KEYS: UNLOCK YOUR NURSING LICENSE.`;
+  `🔑 Nursing Exam Keys: UNLOCK YOUR NURSING LICENSE.`;
 
 // SHORT announcement — posted in the group + DM'd to unconnected
 // students. Only 2 ways to connect, both no-typing:
@@ -148,24 +148,24 @@ const connectGuideMessage =
 // because it was confusing students — especially iPhone users, who sometimes
 // can't see the inline button under bot messages. Two clean paths is enough.
 const groupAddedAnnouncement = (deadlineHours) =>
-  `📢 JOIN THE NCLEX KEYS TELEGRAM GROUP — 2 EASY WAYS\n\n` +
+  `📢 JOIN THE Nursing Exam Keys TELEGRAM GROUP — 2 EASY WAYS\n\n` +
   `1️⃣ Tap the button below 👇\n` +
   `2️⃣ OR log into your account at nclexkeysintl.com and tap the green "Join Telegram Group" button on your dashboard\n\n` +
   `That's it — pick whichever works on your phone! 📱\n\n` +
   `⏰ You have ${deadlineHours} hours to connect, or you'll be removed from the group.\n\n` +
-  `🔑 NCLEX KEYS: UNLOCK YOUR NURSING LICENSE.`;
+  `🔑 Nursing Exam Keys: UNLOCK YOUR NURSING LICENSE.`;
 
 // DM sent to students ALREADY connected when the bot joins the main group
 const announceConnectedDM = (name) =>
   `Hi ${name}! 👋\n\n` +
-  `The NCLEX Keys bot is now live in the main group. 🎉\n\n` +
+  `The Nursing Exam Keys bot is now live in the main group. 🎉\n\n` +
   `✅ Your account is already connected — nothing to do. You're all set!\n\n` +
   `See you in the group! 💪🩺`;
 
 // DM sent to students NOT YET connected when the bot joins the main group
 const announceNotConnectedDM = (name, deadlineHours) =>
   `Hi ${name}! 👋\n\n` +
-  `The NCLEX Keys bot is now live in the main group, and connecting your student account is COMPULSORY.\n\n` +
+  `The Nursing Exam Keys bot is now live in the main group, and connecting your student account is COMPULSORY.\n\n` +
   `👇 KINDLY CONNECT YOUR ACCOUNT NOW (10 seconds, no typing):\n\n` +
   `1️⃣ Tap the button below ⬇️\n` +
   `2️⃣ Log in on the website\n` +
@@ -216,7 +216,7 @@ Connect RIGHT NOW: button below → log in → "Join Telegram Group" ✅`,
 // Renewal nudge — DM'd once a day when an ACTIVE subscription is about to
 // expire, so renewal happens BEFORE the kick, not after.
 const renewNudgeMessage = (name, daysLeft, expiryStr) =>
-  `⏳ Hi ${name}! Your NCLEX Keys International Institute subscription expires ${daysLeft <= 1 ? 'TODAY' : `in ~${daysLeft} day(s)`} (${expiryStr}).
+  `⏳ Hi ${name}! Your Nursing Exam Keys International Institute subscription expires ${daysLeft <= 1 ? 'TODAY' : `in ~${daysLeft} day(s)`} (${expiryStr}).
 
 ` +
   `Renew now so your group access and practice tests don't stop:

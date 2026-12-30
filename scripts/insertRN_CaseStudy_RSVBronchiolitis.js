@@ -96,7 +96,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 F — students may select it because it is abnormal, but NCLEX requires distinguishing findings that need urgent intervention from those that merely support the diagnosis. The five correct findings represent the two priority problems: respiratory compromise and fluid-volume deficit.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: RSV causes inflammation and obstruction of the small airways, producing tachypnea, retractions, hypoxemia, and increased work of breathing. Increased respiratory effort impairs coordinated feeding, leading to inadequate oral intake and fluid-volume deficit from the combination of poor feeding and increased insensible losses.`
   },
 
@@ -137,7 +137,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Corticosteroids — the infant is wheezing, so students may reflexively associate steroids with wheezing. NCLEX requires distinguishing bronchiolitis wheezing (inflammatory obstruction) from asthma wheezing (reversible bronchospasm).
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: Wheezing in bronchiolitis is from airway inflammation and obstruction from the viral infection itself, not from bronchospasm as in asthma. This is why steroids (which target inflammation in asthma) are not routinely effective.`
   },
 
@@ -195,7 +195,7 @@ CORRECT OPTIONS
 \u2022 Blank 2: Decreasing air movement through severely narrowed airways — fainter sounds mean less airflow, not resolution.
 \u2022 Blank 3: Respiratory muscle fatigue and respiratory failure — the end result if obstruction and effort continue unchecked.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: Louder is not always worse and quieter is not always better. Fainter breath sounds + increasing effort = working harder but moving less air. Continued progression leads to respiratory muscle fatigue, decreased effort, ventilation failure, and respiratory arrest. This principle applies to asthma, bronchiolitis, and any obstructive airway disease. TRAPS: A falling RR with shallow irregular respirations in the context of prior tachypnea = exhaustion, not recovery.`
   },
 
@@ -227,7 +227,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — the number 42 looks better than 70. A nurse who evaluates only the rate without synthesizing the full picture may incorrectly conclude improvement. NCLEX requires pattern recognition: falling RR + shallow irregular respirations + apnea + hypoxemia + decreased responsiveness + diminished breath sounds = exhaustion, not recovery.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PATHOPHYSIOLOGY: A falling RR in the context of worsening oxygenation, decreasing LOC, and apnea = cardinal sign of respiratory muscle fatigue and impending respiratory failure.`
   },
 
@@ -240,7 +240,7 @@ PATHOPHYSIOLOGY: A falling RR in the context of worsening oxygenation, decreasin
     difficulty: 'hard',
     visibleSectionIds: ['layer5-fluid'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 CALCULATION: 20 mL/kg \u00d7 6.4 kg = 128 mL. The nurse should prepare 128 mL of 0.9% sodium chloride for the prescribed IV bolus. TRAPS: The question asks for total volume, not a pump rate or infusion time. Read the prescription carefully before calculating.`
   },
 
@@ -271,7 +271,7 @@ CORRECT OPTIONS
 5. Offer smaller, more frequent feedings while recovering, as tolerated — maintains intake while recovering.
 6. Perform careful hand hygiene and reduce exposure to respiratory illness and tobacco smoke — infection prevention and airway protection.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 PEARLS: NCLEX prioritization for discharge teaching = same as clinical prioritization: life-threatening first, then early warning signs, then ongoing management, then prevention.`
   }
 ];

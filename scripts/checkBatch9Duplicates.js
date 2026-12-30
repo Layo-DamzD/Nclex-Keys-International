@@ -32,7 +32,7 @@ async function main() {
       console.log(`    correctAnswer: ${m.correctAnswer}`);
       console.log(`    options[0]: ${(m.options && m.options[0]) ? m.options[0].substring(0, 80) : 'N/A'}...`);
       console.log(`    rationale length: ${m.rationale ? m.rationale.length : 0} chars`);
-      console.log(`    rationale has 5 bold headings: ${m.rationale && m.rationale.includes('**MAJOR CONCEPT**') && m.rationale.includes('**CORRECT OPTION**') && m.rationale.includes('**INCORRECT OPTIONS**') && m.rationale.includes('**CLOSEST DISTRACTOR**') && m.rationale.includes('**NCLEX KEYS REASONING**')}`);
+      console.log(`    rationale has 5 bold headings: ${m.rationale && m.rationale.includes('**MAJOR CONCEPT**') && m.rationale.includes('**CORRECT OPTION**') && m.rationale.includes('**INCORRECT OPTIONS**') && m.rationale.includes('**CLOSEST DISTRACTOR**') && m.rationale.includes('**NURSING EXAM KEYS REASONING**')}`);
       console.log(`    createdAt: ${m.createdAt}`);
     }
   }

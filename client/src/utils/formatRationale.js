@@ -1,9 +1,9 @@
 /**
  * formatRationale — restructures an existing rationale text into the standard
- * NCLEX Keys section format:
+ * Nursing Exam Keys section format:
  *
  *   **MAJOR CONCEPT** → **CORRECT OPTION** → **INCORRECT OPTIONS** →
- *   **CLOSEST DISTRACTOR** → **NCLEX KEYS REASONING**
+ *   **CLOSEST DISTRACTOR** → **NURSING EXAM KEYS REASONING**
  *
  * with option lines ("A. text", "b) text") converted to bold bullets.
  * Used by the "Format" button on the rationale toolbar.
@@ -24,8 +24,8 @@ const SECTION_PATTERNS = [
   { key: 'distractor', heading: 'CLOSEST DISTRACTOR', re: /^(?:closest\s*distractor|best\s*distractor|second\s*best|most\s*tempting)\s*[:\-–—]?\s*/i },
   {
     key: 'keys',
-    heading: 'NCLEX KEYS REASONING',
-    re: /^(?:nclex\s*keys?\s*(?:reasoning|rationale|insight|tips?)?|keys?\s*reasoning|test[-\s]?taking\s*(?:tips?|strategy)?|final\s*(?:rationale|thoughts?)|nclex\s*insight)\s*[:\-–—]?\s*/i,
+    heading: 'NURSING EXAM KEYS REASONING',
+    re: /^(?:nursing\s*exam\s*keys?\s*(?:reasoning|rationale|insight|tips?)?|nekil\s*(?:reasoning|rationale|insight|tips?)?|nclex\s*keys?\s*(?:reasoning|rationale|insight|tips?)?|keys?\s*reasoning|test[-\s]?taking\s*(?:tips?|strategy)?|final\s*(?:rationale|thoughts?)|nclex\s*insight)\s*[:\-–—]?\s*/i,
   },
 ];
 
@@ -135,8 +135,8 @@ const GENERIC_RATIONALE_TEMPLATE = [
   '**CLOSEST DISTRACTOR**',
   'The wrong option that tempts students the most, and why it is still wrong...',
   '',
-  '**NCLEX KEYS REASONING**',
-  'The NCLEX Keys test-taking insight for this question...',
+  '**NURSING EXAM KEYS REASONING**',
+  'The Nursing Exam Keys test-taking insight for this question...',
 ].join('\n');
 
 /**
@@ -170,8 +170,8 @@ function buildRationaleTemplate(questionContext) {
   lines.push(
     '', '**CLOSEST DISTRACTOR**',
     'The wrong option that tempts students the most, and why it is still wrong...',
-    '', '**NCLEX KEYS REASONING**',
-    'The NCLEX Keys test-taking insight for this question...',
+    '', '**NURSING EXAM KEYS REASONING**',
+    'The Nursing Exam Keys test-taking insight for this question...',
   );
   return lines.join('\n');
 }

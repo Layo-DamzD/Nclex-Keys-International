@@ -137,7 +137,7 @@ function finalize(cur) {
     correctAnswer = m ? m[1] : '';
   }
 
-  const SECTION_RE = /^(MAJOR CONCEPT|CORRECT OPTION[S]?|INCORRECT OPTIONS?|CLOSEST DISTRACTOR|NCLEX KEYS REASONING)\b/;
+  const SECTION_RE = /^(MAJOR CONCEPT|CORRECT OPTION[S]?|INCORRECT OPTIONS?|CLOSEST DISTRACTOR|NURSING EXAM KEYS REASONING)\b/;
   const rawRat = cur.rationaleLines.map((l) => l.replace(/\*\*/g, ''));
   const paragraphs = [];
   let buf = [];

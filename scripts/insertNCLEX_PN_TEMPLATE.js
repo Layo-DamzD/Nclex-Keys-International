@@ -6,7 +6,7 @@
  * Copy this file → rename to insertNCLEX_PN_<Topic>_Batch<N>.js
  * Replace the `questions` array with the new batch's questions.
  * Each question follows the structured rationale format:
- *   MAJOR CONCEPT → CORRECT OPTION → INCORRECT OPTIONS → CLOSEST DISTRACTOR → NCLEX KEYS REASONING
+ *   MAJOR CONCEPT → CORRECT OPTION → INCORRECT OPTIONS → CLOSEST DISTRACTOR → NURSING EXAM KEYS REASONING
  *
  * All questions are auto-attributed to the super admin account
  * (oluwalayomi2011@gmail.com by default) so uploads count toward
@@ -64,7 +64,7 @@ function composeRationale({
   lines.push(`${closestDistractor.letter.toUpperCase()}. ${closestDistractor.text}`);
   lines.push(closestDistractor.explanation);
   lines.push('');
-  lines.push('**NCLEX KEYS REASONING**');
+  lines.push('**NURSING EXAM KEYS REASONING**');
   for (const point of nclexKeysReasoning) {
     lines.push(`• ${point}`);
   }

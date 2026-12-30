@@ -37,7 +37,7 @@ async function main() {
       console.log(`  options=${(q.options || []).length} | correctAnswer=${JSON.stringify(q.correctAnswer)}`);
     }
     const rat = q.rationale || '';
-    const checks = ['MAJOR CONCEPT', 'CORRECT OPTION', 'INCORRECT OPTIONS', 'CLOSEST DISTRACTOR', 'NCLEX KEYS REASONING'];
+    const checks = ['MAJOR CONCEPT', 'CORRECT OPTION', 'INCORRECT OPTIONS', 'CLOSEST DISTRACTOR', 'NURSING EXAM KEYS REASONING'];
     const missing = checks.filter(c => !rat.includes(c));
     console.log(`  rationale=${rat.length} chars ${missing.length ? 'MISSING: ' + missing.join(',') : '(all sections present ✓)'}`);
     console.log('');

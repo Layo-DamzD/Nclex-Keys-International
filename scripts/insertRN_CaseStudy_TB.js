@@ -146,9 +146,9 @@ E. Recent residence in a crowded congregate setting — TB transmission requires
 
 F. Failure of symptoms to resolve after treatment for presumed bacterial pneumonia — Community-acquired pneumonia caused by typical bacterial pathogens should respond to appropriate oral antibiotics. Failure to improve suggests an alternative or additional diagnosis, and TB is a leading consideration when the clinical picture includes chronic cough, constitutional symptoms, and risk factors.
 
-**NCLEX KEYS REASONING:** The nurse does not need to wait for confirmatory testing before recognizing that the clinical picture is concerning for TB. Early recognition of the pattern — prolonged cough, hemoptysis, weight loss, night sweats, exposure risk, and treatment failure — triggers appropriate infection-control measures and diagnostic workup. The cluster matters more than any single finding.
+**NURSING EXAM KEYS REASONING:** The nurse does not need to wait for confirmatory testing before recognizing that the clinical picture is concerning for TB. Early recognition of the pattern — prolonged cough, hemoptysis, weight loss, night sweats, exposure risk, and treatment failure — triggers appropriate infection-control measures and diagnostic workup. The cluster matters more than any single finding.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT:** When a client has multiple concurrent findings consistent with a serious communicable disease, the nurse's role is to recognize the pattern and escalate. Delaying action because no single finding is definitive puts others at risk.`
+**Nursing Exam Keys CLINICAL JUDGMENT POINT:** When a client has multiple concurrent findings consistent with a serious communicable disease, the nurse's role is to recognize the pattern and escalate. Delaying action because no single finding is definitive puts others at risk.`
   },
 
   // ── LAYER 2: Analyze Cues — Drag-Drop (Ordered Response) ──
@@ -183,9 +183,9 @@ F. Failure of symptoms to resolve after treatment for presumed bacterial pneumon
 
 6th (A) Arrange collection of respiratory specimens — Diagnostic specimens are critical for confirming TB, but collection does not supersede the infection-control priorities. The client must be isolated and the team notified before diagnostic activities are arranged.
 
-**NCLEX KEYS REASONING:** The question tests the principle that protecting others from a transmissible pathogen takes priority over diagnostics and education. The order follows a logical chain: stop the source, remove the hazard, activate the system, protect staff, educate the client, and then proceed with diagnostics.
+**NURSING EXAM KEYS REASONING:** The question tests the principle that protecting others from a transmissible pathogen takes priority over diagnostics and education. The order follows a logical chain: stop the source, remove the hazard, activate the system, protect staff, educate the client, and then proceed with diagnostics.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT:** The critical thinking error to avoid is placing specimen collection or client education before source control and isolation. No matter how important diagnosis and understanding are, they cannot be done safely until the client is no longer exposing others.`
+**Nursing Exam Keys CLINICAL JUDGMENT POINT:** The critical thinking error to avoid is placing specimen collection or client education before source control and isolation. No matter how important diagnosis and understanding are, they cannot be done safely until the client is no longer exposing others.`
   },
 
   // ── LAYER 3: Prioritize Hypotheses — Cloze Dropdown ──
@@ -241,9 +241,9 @@ Acute gastric ulcer perforation — TB does not directly cause gastric ulcer per
 
 Upper airway obstruction through tonsillar enlargement — TB can cause tonsillar involvement, but the mechanism of hemorrhage described here is vessel erosion within cavitary lung disease, not tonsillar obstruction.
 
-**NCLEX KEYS REASONING:** The distinction between hemoptysis and hematemesis is clinically important because the differential diagnosis, urgency, and management differ. The key is to identify the source of bleeding by the clinical context: coughing, sputum, and cavitary lung disease point to hemoptysis.
+**NURSING EXAM KEYS REASONING:** The distinction between hemoptysis and hematemesis is clinically important because the differential diagnosis, urgency, and management differ. The key is to identify the source of bleeding by the clinical context: coughing, sputum, and cavitary lung disease point to hemoptysis.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT:** When a client with confirmed cavitary TB develops new bleeding, the nurse should anticipate that the bleeding may worsen. The structural damage is progressive. Even if the initial volume is modest, the underlying mechanism — vessel erosion within a cavity — has the potential for life-threatening hemorrhage.`
+**Nursing Exam Keys CLINICAL JUDGMENT POINT:** When a client with confirmed cavitary TB develops new bleeding, the nurse should anticipate that the bleeding may worsen. The structural damage is progressive. Even if the initial volume is modest, the underlying mechanism — vessel erosion within a cavity — has the potential for life-threatening hemorrhage.`
   },
 
   // ── LAYER 4: Generate Solutions — SATA ──
@@ -280,11 +280,11 @@ D. Encourage the client to repeatedly swallow the blood to reduce coughing — S
 
 F. Delay emergency interventions until a chest radiograph confirms the bleeding source — The client is actively hemorrhaging and becoming hypoxemic. Waiting for imaging is inappropriate in an unstable client. Stabilization and airway management take absolute priority over diagnostic confirmation.
 
-**NCLEX KEYS REASONING:** This question tests the nurse's ability to simultaneously manage two problems: a life-threatening hemorrhage and an infectious disease. The correct actions address both. The incorrect actions either fail to protect the airway (D) or delay necessary care for diagnostics (F).
+**NURSING EXAM KEYS REASONING:** This question tests the nurse's ability to simultaneously manage two problems: a life-threatening hemorrhage and an infectious disease. The correct actions address both. The incorrect actions either fail to protect the airway (D) or delay necessary care for diagnostics (F).
 
 **CLOSEST DISTRACTOR:** Option D may appeal to candidates who focus narrowly on "stopping the cough" without considering what happens to swallowed blood. The correct principle is that airway protection requires keeping the airway clear, not diverting blood to the stomach.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT:** In emergencies involving an infectious disease, the nurse must maintain infection control without allowing it to delay life-saving interventions. The correct response integrates both priorities simultaneously.`
+**Nursing Exam Keys CLINICAL JUDGMENT POINT:** In emergencies involving an infectious disease, the nurse must maintain infection control without allowing it to delay life-saving interventions. The correct response integrates both priorities simultaneously.`
   },
 
   // ── LAYER 5: Take Action — Multiple-Choice ──
@@ -315,9 +315,9 @@ D. Trendelenburg — Head-down positioning would increase the risk of blood drai
 
 **CLOSEST DISTRACTOR:** Left side down (B). Candidates who have studied oxygenation optimization may recall that placing the "good lung down" improves ventilation-perfusion matching in conditions like unilateral pneumonia or atelectasis. However, massive hemoptysis creates a different problem: the risk is not V/Q mismatch — it is blood flooding the healthy lung and destroying its function. In hemoptysis, the goal is to keep blood out of the healthy lung, so the bleeding lung goes down. Applying a principle from one clinical scenario to a different scenario is a common NCLEX distractor strategy.
 
-**NCLEX KEYS REASONING:** The key distinction is between protecting oxygenation (good lung down) and protecting the airway from blood (bleeding lung down). These are different clinical problems with different positional strategies. The nurse must match the intervention to the specific problem.
+**NURSING EXAM KEYS REASONING:** The key distinction is between protecting oxygenation (good lung down) and protecting the airway from blood (bleeding lung down). These are different clinical problems with different positional strategies. The nurse must match the intervention to the specific problem.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT:** When a candidate recognizes a familiar principle (good lung down for oxygenation) but the clinical situation involves a different threat (hemorrhage into the healthy lung), the candidate must adjust. Rigidly applying a principle outside its context is a judgment error.`
+**Nursing Exam Keys CLINICAL JUDGMENT POINT:** When a candidate recognizes a familiar principle (good lung down for oxygenation) but the clinical situation involves a different threat (hemorrhage into the healthy lung), the candidate must adjust. Rigidly applying a principle outside its context is a judgment error.`
   },
 
   // ── LAYER 6: Evaluate Outcomes — Matrix ──
@@ -365,9 +365,9 @@ Client believes feeling better means airborne precautions can automatically stop
 
 Ongoing assessment of infectiousness is still required — The client has been on therapy for only 48 hours. Conversion from infectious to non-infectious status typically requires weeks of effective multidrug therapy and documented negative sputum studies. The nurse must continue to enforce precautions and monitor for infectiousness.
 
-**NCLEX KEYS REASONING:** Clinical improvement and resolution of infectiousness are related but not identical concepts. A client can feel markedly better while still harboring viable, transmissible organisms. The nurse evaluates two separate questions: Is the client medically improving? And is the client still a transmission risk? Both must be answered independently.
+**NURSING EXAM KEYS REASONING:** Clinical improvement and resolution of infectiousness are related but not identical concepts. A client can feel markedly better while still harboring viable, transmissible organisms. The nurse evaluates two separate questions: Is the client medically improving? And is the client still a transmission risk? Both must be answered independently.
 
-**NCLEX KEYS CLINICAL JUDGMENT POINT:** The nurse must not allow the client's subjective improvement to become the standard for discontinuing precautions. The evidence-based criteria — serial negative sputum studies — determine when airborne precautions can be safely removed. Client education about this distinction is part of the nurse's evaluative role.`
+**Nursing Exam Keys CLINICAL JUDGMENT POINT:** The nurse must not allow the client's subjective improvement to become the standard for discontinuing precautions. The evidence-based criteria — serial negative sputum studies — determine when airborne precautions can be safely removed. Client education about this distinction is part of the nurse's evaluative role.`
   }
 ];
 

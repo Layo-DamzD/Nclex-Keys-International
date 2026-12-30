@@ -22,7 +22,7 @@ const REQUIRED_HEADINGS = [
   '**CORRECT OPTION**',
   '**INCORRECT OPTIONS**',
   '**CLOSEST DISTRACTOR**',
-  '**NCLEX KEYS REASONING**',
+  '**NURSING EXAM KEYS REASONING**',
 ];
 
 async function main() {

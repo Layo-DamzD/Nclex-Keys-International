@@ -1918,7 +1918,7 @@ const TestSession = () => {
 
     return (
       <div className="test-session case-study-session app-no-copy" style={{ position: 'relative' }}>
-        {/* Nclex Keys Watermark */}
+        {/* Nursing Exam Keys Watermark */}
         <div style={{
           position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
           pointerEvents: 'none', zIndex: 9999, overflow: 'hidden',
@@ -1932,7 +1932,7 @@ const TestSession = () => {
               fontSize: '3rem', fontWeight: 800, color: '#000',
               whiteSpace: 'nowrap', fontFamily: "'Inter', sans-serif",
               letterSpacing: '2px',
-            }}>Nclex Keys</div>
+            }}>Nursing Exam Keys</div>
           ))}
         </div>
         <div className="test-header">
@@ -2699,7 +2699,7 @@ const TestSession = () => {
       {/* Proctoring violation banner — sticky at top */}
       <ProctoringViolationBanner proctor={proctor} />
 
-      {/* Nclex Keys Watermark */}
+      {/* Nursing Exam Keys Watermark */}
       <div style={{
         position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
         pointerEvents: 'none', zIndex: 9999, overflow: 'hidden',
@@ -2713,7 +2713,7 @@ const TestSession = () => {
             fontSize: '3rem', fontWeight: 800, color: '#000',
             whiteSpace: 'nowrap', fontFamily: "'Inter', sans-serif",
             letterSpacing: '2px',
-          }}>Nclex Keys</div>
+          }}>Nursing Exam Keys</div>
         ))}
       </div>
       <div className="test-header">

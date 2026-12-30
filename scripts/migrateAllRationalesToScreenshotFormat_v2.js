@@ -21,7 +21,7 @@
  *   **D. <option text>**
  *   <explanation paragraphs>
  *
- *   **NCLEX KEYS REASONING**
+ *   **NURSING EXAM KEYS REASONING**
  *   <content>
  *
  * USAGE:
@@ -62,7 +62,7 @@ const SECTION_NAMES = [
   'INCORRECT ANSWER', 'Incorrect Answer', 'INCORRECT ANSWERS', 'Incorrect Answers',
   'INCORRECT',
   'CLOSEST DISTRACTOR', 'Closest Distractor',
-  'NCLEX KEYS REASONING', 'NCLEX Keys Reasoning', 'NCLEX KEYS', 'NCLEX Keys',
+  'NURSING EXAM KEYS REASONING', 'Nursing Exam Keys Reasoning', 'Nursing Exam Keys', 'Nursing Exam Keys',
 ];
 
 function parseSections(rationale) {
@@ -111,7 +111,7 @@ function canonicalSectionName(name) {
   if (upper === 'DETAILED RATIONALE') return 'detailedRationale';
   if (upper.startsWith('INCORRECT OPTION') || upper.startsWith('INCORRECT ANSWER') || upper === 'INCORRECT') return 'incorrect';
   if (upper === 'CLOSEST DISTRACTOR') return 'closestDistractor';
-  if (upper.startsWith('NCLEX KEYS')) return 'nclexKeysReasoning';
+  if (upper.startsWith('Nursing Exam Keys')) return 'nclexKeysReasoning';
   return null;
 }
 
@@ -421,9 +421,9 @@ function renderScreenshot(parsed) {
     if (lines[lines.length - 1] !== '') lines.push('');
   }
 
-  // NCLEX KEYS REASONING
+  // NURSING EXAM KEYS REASONING
   if (parsed.nclexKeysReasoning) {
-    lines.push('**NCLEX KEYS REASONING**');
+    lines.push('**NURSING EXAM KEYS REASONING**');
     parsed.nclexKeysReasoning
       .split(/\n/)
       .map((l) => l.trim())

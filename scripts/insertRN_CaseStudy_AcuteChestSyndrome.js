@@ -133,7 +133,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: Recognition of acute chest syndrome in a client hospitalized for vaso-occlusive crisis. Acute chest syndrome is the second most common cause of hospitalization and a leading cause of death in clients with sickle cell disease. It involves a new pulmonary infiltrate on chest imaging accompanied by at least one of the following: fever, chest pain, tachypnea, wheezing, or cough. The syndrome is caused by vaso-occlusion, infection, fat embolism from bone marrow infarction, or pulmonary infarction. Early recognition is critical because acute chest syndrome can progress rapidly to respiratory failure.
 
@@ -153,7 +153,7 @@ F. Fine crackles at the right lung base — Crackles suggest fluid, inflammation
 
 Closest Distractor: None of these options are distractors. Every listed finding is clinically significant and consistent with a developing pulmonary complication in this client. The key NCLEX challenge is recognizing that the combination of new chest pain, new cough, fever, hypoxemia, tachypnea, and crackles in a client with sickle cell disease represents the classic presentation of acute chest syndrome requiring urgent intervention.
 
-NCLEX KEYS Reasoning: The nurse must connect the client's underlying sickle cell disease with the new pulmonary findings. Clients with sickle cell disease are at high risk for acute chest syndrome, particularly during or after vaso-occlusive pain episodes. The pattern of new chest pain, fever, cough, tachypnea, hypoxemia, and crackles is the hallmark presentation. The combination of findings is more important than any single finding. The nurse should immediately notify the health care provider, obtain pulse oximetry and vital signs, and prepare for diagnostic evaluation including chest radiograph and laboratory studies.`
+Nursing Exam Keys Reasoning: The nurse must connect the client's underlying sickle cell disease with the new pulmonary findings. Clients with sickle cell disease are at high risk for acute chest syndrome, particularly during or after vaso-occlusive pain episodes. The pattern of new chest pain, fever, cough, tachypnea, hypoxemia, and crackles is the hallmark presentation. The combination of findings is more important than any single finding. The nurse should immediately notify the health care provider, obtain pulse oximetry and vital signs, and prepare for diagnostic evaluation including chest radiograph and laboratory studies.`
   },
 
   // ── Q2: LAYER 2 — Analyze Cues (Matrix) ──
@@ -179,7 +179,7 @@ NCLEX KEYS Reasoning: The nurse must connect the client's underlying sickle cell
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial', 'layer2-diagnostics'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: Distinguishing findings that specifically support acute chest syndrome from findings that are present in sickle cell disease more generally. Acute chest syndrome is defined as a new pulmonary infiltrate on chest imaging with at least one additional feature such as fever, chest pain, tachypnea, wheezing, or cough. The nurse must understand which findings are diagnostic criteria versus which are consistent with sickle cell disease or its complications in general.
 
@@ -203,7 +203,7 @@ Chronic sickle cell disease — The underlying diagnosis of sickle cell disease 
 
 WBC 17,600/mm\u00b3 — Leukocytosis is common in sickle cell disease even at baseline because of chronic inflammation, ongoing hemolysis, and stress responses to vaso-occlusion. While infection can contribute to leukocytosis in acute chest syndrome, an elevated WBC alone is not specific for acute chest syndrome and must be interpreted alongside pulmonary-specific findings.
 
-NCLEX KEYS Reasoning: The key distinction is between findings that represent new pulmonary pathology (acute chest syndrome criteria) and findings that reflect the client's underlying sickle cell disease or general stress response. The diagnostic criteria for acute chest syndrome require a new pulmonary infiltrate plus at least one additional feature such as fever, chest pain, tachypnea, wheezing, or cough. The nurse should focus on identifying what is new and pulmonary-specific rather than attributing all abnormalities to sickle cell disease. This distinction guides appropriate urgency of intervention and notification.`
+Nursing Exam Keys Reasoning: The key distinction is between findings that represent new pulmonary pathology (acute chest syndrome criteria) and findings that reflect the client's underlying sickle cell disease or general stress response. The diagnostic criteria for acute chest syndrome require a new pulmonary infiltrate plus at least one additional feature such as fever, chest pain, tachypnea, wheezing, or cough. The nurse should focus on identifying what is new and pulmonary-specific rather than attributing all abnormalities to sickle cell disease. This distinction guides appropriate urgency of intervention and notification.`
   },
 
   // ── Q3: LAYER 3 — Prioritize Hypotheses (Cloze Dropdown) ──
@@ -252,7 +252,7 @@ NCLEX KEYS Reasoning: The key distinction is between findings that represent new
     difficulty: 'hard',
     visibleSectionIds: ['layer1-initial', 'layer2-diagnostics', 'layer3-treatment'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: Recognizing clinical progression and identifying the most dangerous immediate risk in acute chest syndrome. Acute chest syndrome can worsen rapidly despite appropriate initial treatment. The nurse must be able to interpret serial clinical and radiographic findings to determine whether the client is improving, stabilizing, or deteriorating.
 
@@ -266,7 +266,7 @@ Isolated chronic anemia is incorrect. While the client does have chronic anemia 
 
 Closest Distractor: Uncomplicated vaso-occlusive pain. The client was originally admitted for vaso-occlusive pain, and the nurse must recognize that the clinical picture has evolved well beyond this initial problem. The transition from isolated pain to a life-threatening pulmonary syndrome is the critical conceptual shift.
 
-NCLEX KEYS Reasoning: In acute chest syndrome, serial assessment is essential. The nurse should compare current findings to previous findings at every reassessment. Worsening oxygen requirements, spread of infiltrates on imaging, declining SpO\u2082, and increasing tachypnea are all indicators of deterioration. The nurse must anticipate potential respiratory failure, ensure that the provider is notified promptly of worsening findings, and prepare for possible escalation to intensive care, advanced respiratory support, and transfusion therapy.`
+Nursing Exam Keys Reasoning: In acute chest syndrome, serial assessment is essential. The nurse should compare current findings to previous findings at every reassessment. Worsening oxygen requirements, spread of infiltrates on imaging, declining SpO\u2082, and increasing tachypnea are all indicators of deterioration. The nurse must anticipate potential respiratory failure, ensure that the provider is notified promptly of worsening findings, and prepare for possible escalation to intensive care, advanced respiratory support, and transfusion therapy.`
   },
 
   // ── Q4: LAYER 4 — Take Action (Multiple Choice / Priority) ──
@@ -283,7 +283,7 @@ NCLEX KEYS Reasoning: In acute chest syndrome, serial assessment is essential. T
     difficulty: 'hard',
     visibleSectionIds: ['layer3-treatment', 'layer4-deterioration'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: The nurse must prioritize actions for a client with acute chest syndrome who is deteriorating despite treatment. The client has severe hypoxemia (SpO\u2082 82% on high-concentration oxygen), marked tachypnea (RR 38/min), tachycardia (HR 132/min), increasing work of breathing, difficulty speaking full sentences, bilateral crackles, bilateral infiltrates, and a dropping hemoglobin (6.9 g/dL). This client is in acute respiratory distress and is failing current management.
 
@@ -301,7 +301,7 @@ D. Administer additional sedating analgesic medication and reassess in 1 hour �
 
 Closest Distractor: C. Fluid management is important in sickle cell disease, and the nurse might reason that improving hydration reduces sickling. However, the timing is wrong. A client with bilateral pulmonary infiltrates and impending respiratory failure is at high risk for fluid overload. The immediate priority is addressing the respiratory failure and preparing for transfusion, not aggressively pushing fluids.
 
-NCLEX KEYS Reasoning: Use the ABC (Airway-Breathing-Circulation) framework. This client's breathing is failing. The nurse must address the most life-threatening problem first. Escalating respiratory support and preparing for transfusion addresses both the immediate oxygenation failure and the underlying sickling pathophysiology. The pattern of deterioration over hours despite treatment is the critical signal that the current management level is insufficient and the client needs higher-level intervention. Waiting, delaying reassessment, or performing non-urgent actions in a deteriorating client is unsafe.`
+Nursing Exam Keys Reasoning: Use the ABC (Airway-Breathing-Circulation) framework. This client's breathing is failing. The nurse must address the most life-threatening problem first. Escalating respiratory support and preparing for transfusion addresses both the immediate oxygenation failure and the underlying sickling pathophysiology. The pattern of deterioration over hours despite treatment is the critical signal that the current management level is insufficient and the client needs higher-level intervention. Waiting, delaying reassessment, or performing non-urgent actions in a deteriorating client is unsafe.`
   },
 
   // ── Q5: LAYER 5 — Dosage Calculation (Fill Blank) ──
@@ -313,7 +313,7 @@ NCLEX KEYS Reasoning: Use the ABC (Airway-Breathing-Circulation) framework. This
     difficulty: 'hard',
     visibleSectionIds: ['layer5-transfusion'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 To determine the infusion pump rate, divide the total volume by the total infusion time.
 
@@ -345,7 +345,7 @@ In clinical practice, the nurse should also consider the client's cardiovascular
     difficulty: 'hard',
     visibleSectionIds: ['layer6-recovery'],
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: Prioritizing discharge teaching for a client recovering from acute chest syndrome in sickle cell disease. The teaching priorities follow a logical sequence from the most immediately life-saving action (recognizing and responding to warning signs) through acute self-management during hospitalization, to ongoing maintenance and prevention strategies.
 
@@ -361,7 +361,7 @@ Priority 5: Follow recommended vaccination and infection-prevention measures —
 
 Priority 6: Keep scheduled hematology and primary-care follow-up appointments — Regular follow-up with hematology and primary care providers ensures ongoing monitoring, adjustment of disease-modifying therapy, and preventive care. This is important for long-term disease management but is the least immediately urgent of the teaching priorities. It supports continuity of care and comprehensive management.
 
-NCLEX KEYS Reasoning: The ordering principle is from most immediately life-saving to most general and long-term. The client who has just survived acute chest syndrome needs to know the warning signs that require emergency evaluation before anything else. Then the client needs specific techniques for preventing recurrence during future hospitalizations. Then broader maintenance strategies. Then general preventive care. Then routine follow-up. This is the Maslow-inspired and urgency-based prioritization sequence that NCLEX testing consistently rewards.`
+Nursing Exam Keys Reasoning: The ordering principle is from most immediately life-saving to most general and long-term. The client who has just survived acute chest syndrome needs to know the warning signs that require emergency evaluation before anything else. Then the client needs specific techniques for preventing recurrence during future hospitalizations. Then broader maintenance strategies. Then general preventive care. Then routine follow-up. This is the Maslow-inspired and urgency-based prioritization sequence that NCLEX testing consistently rewards.`
   }
 ];
 

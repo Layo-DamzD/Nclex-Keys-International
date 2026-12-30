@@ -1,5 +1,5 @@
 /**
- * useProctoring — top-notch proctoring hook for NCLEX Keys International Institute.
+ * useProctoring — top-notch proctoring hook for Nursing Exam Keys International Institute.
  *
  * ============================================================================
  * 🛑 GLOBAL KILL SWITCH — PROCTORING DISABLED

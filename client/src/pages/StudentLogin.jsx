@@ -54,8 +54,8 @@ const StudentLogin = () => {
   const techOfficerWhatsappLink = techOfficerWhatsAppDigits
     ? `https://wa.me/${techOfficerWhatsAppDigits}?text=${encodeURIComponent(
       isSubscriptionExpiredError
-        ? 'Hello, my NCLEX KEYS International Institute subscription has expired and I need to renew it.'
-        : 'Hello Tech Officer, my NCLEX KEYS International Institute account was suspended and I need help logging in.'
+        ? 'Hello, my Nursing Exam Keys International Institute subscription has expired and I need to renew it.'
+        : 'Hello Tech Officer, my Nursing Exam Keys International Institute account was suspended and I need help logging in.'
     )}`
     : '';
 
@@ -114,7 +114,7 @@ const StudentLogin = () => {
 
   return (
     <div className={`lamp-login-page ${lampOn ? 'lamp-on' : 'lamp-off'} ${introDismissed ? 'intro-dismissed' : ''}`}>
-      <SEO title="Student Login" description="Log in to your NCLEX KEYS International Institute student account to access practice tests, study materials, and AI-powered study tools." canonicalPath="/login" />
+      <SEO title="Student Login" description="Log in to your Nursing Exam Keys International Institute student account to access practice tests, study materials, and AI-powered study tools." canonicalPath="/login" />
 
       {/* ── NEW DEVICE FACE VERIFICATION MODAL ── */}
       {faceVerifyData && (
@@ -188,7 +188,7 @@ const StudentLogin = () => {
             </div>
             <div>
               <h1>Welcome</h1>
-              <p>Access your NCLEX KEYS International Institute account</p>
+              <p>Access your Nursing Exam Keys International Institute account</p>
             </div>
           </div>
 

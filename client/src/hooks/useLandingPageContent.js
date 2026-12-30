@@ -27,7 +27,7 @@ const getDefaultFallbackConfig = (pageKey) => {
         titleBefore: 'Unlock Your ',
         titleHighlight: 'NCLEX Success',
         titleAfter: ' with Expert Coaching',
-        description: 'NCLEX KEYS International Institute provides comprehensive training for nursing graduates to pass the NCLEX-RN/PN exams with confidence.',
+        description: 'Nursing Exam Keys International Institute provides comprehensive training for nursing graduates to pass the NCLEX-RN/PN exams with confidence.',
         features: ['Personalized Study Plans', '10,000+ Practice Questions', 'Live Virtual Classes'],
         ctaText: 'Get Started',
         ctaUrl: '/signup',
@@ -43,7 +43,7 @@ const getDefaultFallbackConfig = (pageKey) => {
         ]
       },
       program: {
-        heading: 'Why Choose NCLEX KEYS?',
+        heading: 'Why Choose Nursing Exam Keys?',
         subheading: 'Strategic, intensive coaching that transforms NCLEX preparation into confident success.',
         cards: [
           { icon: 'fa-bullseye', title: 'Strategic Coaching', text: 'Intensive, results-driven coaching that meticulously decodes NCLEX exam logic.' },
@@ -59,7 +59,7 @@ const getDefaultFallbackConfig = (pageKey) => {
         missionVision: {
           heading: 'Our Mission & Vision',
           cards: [
-            { icon: 'fa-bullseye', title: 'Mission', text: 'NCLEX KEYS International Institute is dedicated to empowering future nurses by providing intensive, results-driven coaching and strategic mentorship.' },
+            { icon: 'fa-bullseye', title: 'Mission', text: 'Nursing Exam Keys International Institute is dedicated to empowering future nurses by providing intensive, results-driven coaching and strategic mentorship.' },
             { icon: 'fa-people-arrows', title: 'Vision', text: 'To be the globally recognized premier standard for strategic NCLEX preparation, transforming aspiring nurses into confident, licensed clinicians.' }
           ]
         }

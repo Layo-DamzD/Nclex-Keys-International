@@ -1,4 +1,4 @@
-# NCLEX KEYS INTERNATIONAL — COMPLETE PLATFORM REFERENCE
+# Nursing Exam Keys INTERNATIONAL — COMPLETE PLATFORM REFERENCE
 ## Every Feature, Function, Sidebar Section, Language & Hosting Detail
 
 ---

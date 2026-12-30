@@ -121,7 +121,7 @@ const LinkRequired = () => {
           fontWeight: 700,
           marginBottom: '24px',
         }}>
-          You MUST connect your Telegram account before you can use NCLEX Keys.
+          You MUST connect your Telegram account before you can use Nursing Exam Keys.
         </p>
 
         <div style={{

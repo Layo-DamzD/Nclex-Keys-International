@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Matrix: Pulmonary Hypertension / Right Ventricular Failure
  * 
- * Case 23 of 50 — NCLEX Keys platform
+ * Case 23 of 50 — Nursing Exam Keys platform
  * Standalone NGN matrix question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -108,7 +108,7 @@ For each finding below, indicate whether it primarily supports Acute Decompensat
       }
     ],
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 **Major Concept**: This client has acute decompensated right ventricular (RV) failure from severe pulmonary hypertension — NOT left-sided heart failure. The critical distinction: blood backs up into the systemic venous circulation (JVD, hepatomegaly, ascites, peripheral edema) while the left ventricle is underfilled due to reduced forward pulmonary blood flow. The LV has not failed — it simply receives too little blood.
 

@@ -2,7 +2,7 @@
  * insertGS_PH_Batch.js
  *
  * Inserts 45 parsed questions (GS Q16–30 SATA + PH Q1–30 MC) from
- * scripts/_parsed_gs_ph_batch.json into the NCLEX Keys bank.
+ * scripts/_parsed_gs_ph_batch.json into the Nursing Exam Keys bank.
  *
  * Each parsed question already has: type, category, clientNeed, difficulty,
  * questionText, options[], correctAnswer, rationale. We add the admin /

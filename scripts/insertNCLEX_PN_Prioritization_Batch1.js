@@ -34,7 +34,7 @@ const log = (...args) => console.log(`[insert-pn-batch1]`, ...args);
 // ── Compose the rationale as a single string with clear section headers ──
 // The structure follows the user's specified format:
 //   MAJOR CONCEPT → CORRECT OPTION (with explanation) → INCORRECT OPTIONS
-//   (with explanations) → CLOSEST DISTRACTOR → NCLEX KEYS REASONING
+//   (with explanations) → CLOSEST DISTRACTOR → NURSING EXAM KEYS REASONING
 function composeRationale({
   majorConcept,
   correctOption,
@@ -60,7 +60,7 @@ function composeRationale({
   lines.push(`${closestDistractor.letter.toUpperCase()}. ${closestDistractor.text}`);
   lines.push(closestDistractor.explanation);
   lines.push('');
-  lines.push('**NCLEX KEYS REASONING**');
+  lines.push('**NURSING EXAM KEYS REASONING**');
   for (const point of nclexKeysReasoning) {
     lines.push(`• ${point}`);
   }

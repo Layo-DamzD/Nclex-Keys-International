@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Bow-Tie: Ventilated Client — Tension Pneumothorax
  * 
- * Case Study 8 of 50 — NCLEX Keys platform
+ * Case Study 8 of 50 — Nursing Exam Keys platform
  * Standalone NGN bow-tie question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -94,7 +94,7 @@ async function main() {
         clientNeed: 'Physiological Adaptation',
         category: 'Adult Health',
 
-        rationale: `NCLEX KEYS REASONING
+        rationale: `NURSING EXAM KEYS REASONING
 
 High-Pressure Alarm Is Not a Diagnosis
 
@@ -181,7 +181,7 @@ Never allow a plausible first explanation to prevent recognition of a more dange
       }
     ],
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 High-Pressure Alarm Is Not a Diagnosis
 

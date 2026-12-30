@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Highlight: Tracheostomy Emergency
  * 
- * Case Study 11 of 50 — NCLEX Keys platform
+ * Case Study 11 of 50 — Nursing Exam Keys platform
  * Standalone NGN highlight question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -73,7 +73,7 @@ The suction catheter advances only a short distance before meeting resistance.`,
 
     options: [],
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Major Concept: A tracheostomy bypasses the client's normal upper-airway humidification system. Normally, inspired air is warmed and humidified as it travels through the nose and upper airway. A client breathing through a tracheostomy loses much of this natural conditioning. Without adequate humidification and hydration, respiratory secretions may become thick and tenacious. Those secretions can accumulate within the inner cannula or tracheostomy tube and progressively obstruct airflow. A partial obstruction can rapidly become complete.
 
@@ -109,7 +109,7 @@ Respiratory Rate 32/min — Tachypnea is clinically important but nonspecific. M
 
 Closest Distractor: Restlessness and Diaphoresis. These are genuine warning signs, but the candidate must choose the most discriminating cues rather than highlighting every abnormal finding. The strongest clues are those that establish the mechanism: thick secretions plus reduced airflow plus ineffective cough plus inability to pass the suction catheter with increasing respiratory effort and severe hypoxemia.
 
-NCLEX KEYS CLINICAL JUDGMENT POINT: When a tracheostomy client suddenly deteriorates, think: Is the tube patent? Do not assume that oxygen therapy will solve every falling SpO2. If the airway is blocked, the oxygen cannot effectively reach the alveoli. A particularly dangerous combination is: Respiratory distress + reduced tracheostomy airflow + inability to pass a suction catheter. That combination should immediately raise concern for an obstructed or mechanically compromised tracheostomy airway.`
+Nursing Exam Keys CLINICAL JUDGMENT POINT: When a tracheostomy client suddenly deteriorates, think: Is the tube patent? Do not assume that oxygen therapy will solve every falling SpO2. If the airway is blocked, the oxygen cannot effectively reach the alveoli. A particularly dangerous combination is: Respiratory distress + reduced tracheostomy airflow + inability to pass a suction catheter. That combination should immediately raise concern for an obstructed or mechanically compromised tracheostomy airway.`
   };
 
   // Summary

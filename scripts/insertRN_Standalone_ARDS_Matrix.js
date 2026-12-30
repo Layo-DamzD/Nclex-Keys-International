@@ -1,7 +1,7 @@
 /**
  * Insert RN Standalone Matrix: ARDS vs Cardiogenic Pulmonary Edema Differentiation
  * 
- * Case Study 10 of 50 — NCLEX Keys platform
+ * Case Study 10 of 50 — Nursing Exam Keys platform
  * Standalone NGN matrix question (no CaseStudy document, no linked question).
  * 
  * Usage:
@@ -98,7 +98,7 @@ For each finding, indicate whether it primarily Supports Acute Respiratory Distr
       }
     ],
 
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Distinguishing ARDS From Cardiogenic Pulmonary Edema — Not Just Recognizing Fluid in the Lungs
 

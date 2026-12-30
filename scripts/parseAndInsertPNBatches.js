@@ -35,7 +35,7 @@
  *   CLOSEST DISTRACTOR
  *   <text + explanation>
  *
- *   NCLEX KEYS REASONING
+ *   NURSING EXAM KEYS REASONING
  *   <paragraphs>
  *
  * The script reconstructs the rationale as a single string in the user's
@@ -219,12 +219,12 @@ function parseQuestionBlock(text, qNum) {
   // The rationale starts after "CORRECT ANSWER:" line. Sections are
   // delimited by ALL-CAPS headers on their own line:
   //   MAJOR CONCEPT / CORRECT OPTION / INCORRECT OPTIONS /
-  //   CLOSEST DISTRACTOR / NCLEX KEYS REASONING
+  //   CLOSEST DISTRACTOR / NURSING EXAM KEYS REASONING
   const rationaleStartMatch = text.match(/^(MAJOR CONCEPT)\s*$/m);
   if (!rationaleStartMatch) throw new Error(`Q${qNum}: missing MAJOR CONCEPT section`);
 
   // Find all section headers and slice the rationale into sections
-  const headerRegex = /^(MAJOR CONCEPT|CORRECT OPTION|INCORRECT OPTIONS|CLOSEST DISTRACTOR|NCLEX KEYS REASONING)\s*$/gm;
+  const headerRegex = /^(MAJOR CONCEPT|CORRECT OPTION|INCORRECT OPTIONS|CLOSEST DISTRACTOR|NURSING EXAM KEYS REASONING)\s*$/gm;
   const headers = [];
   let hm;
   while ((hm = headerRegex.exec(text)) !== null) {
@@ -239,7 +239,7 @@ function parseQuestionBlock(text, qNum) {
   }
 
   // Required sections
-  const required = ['MAJOR CONCEPT', 'CORRECT OPTION', 'INCORRECT OPTIONS', 'CLOSEST DISTRACTOR', 'NCLEX KEYS REASONING'];
+  const required = ['MAJOR CONCEPT', 'CORRECT OPTION', 'INCORRECT OPTIONS', 'CLOSEST DISTRACTOR', 'NURSING EXAM KEYS REASONING'];
   for (const r of required) {
     if (!sections[r]) throw new Error(`Q${qNum}: missing rationale section "${r}"`);
   }
@@ -265,9 +265,9 @@ function parseQuestionBlock(text, qNum) {
   lines.push('');
   splitParagraphs(sections['CLOSEST DISTRACTOR']).forEach((p) => { lines.push(p); lines.push(''); });
 
-  lines.push('**NCLEX KEYS REASONING**');
+  lines.push('**NURSING EXAM KEYS REASONING**');
   lines.push('');
-  splitParagraphs(sections['NCLEX KEYS REASONING']).forEach((p) => { lines.push(p); lines.push(''); });
+  splitParagraphs(sections['NURSING EXAM KEYS REASONING']).forEach((p) => { lines.push(p); lines.push(''); });
 
   while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
   const rationale = lines.join('\n');

@@ -13,7 +13,7 @@
 
 import axios from 'axios';
 
-// NCLEX KEYS admin message number (same as Footer / access-code help).
+// Nursing Exam Keys admin message number (same as Footer / access-code help).
 const WHATSAPP_NUMBER = '2347037367480';
 
 // ISO 3166-1 alpha-2 → English country name ("GB" → "United Kingdom").
@@ -47,7 +47,7 @@ export function countryNameFromIso(iso) {
 export function buildEnquiryMessage(enquiry, fallbackPackageLabel) {
   if (!enquiry) {
     return [
-      'Hello NCLEX KEYS Academy.',
+      'Hello Nursing Exam Keys International Institute.',
       '',
       `I am interested in the ${fallbackPackageLabel || 'NCLEX preparation classes'}.`,
       '',
@@ -55,7 +55,7 @@ export function buildEnquiryMessage(enquiry, fallbackPackageLabel) {
     ].join('\n');
   }
   return [
-    'Hello NCLEX KEYS Academy.',
+    'Hello Nursing Exam Keys International Institute.',
     '',
     `I am interested in the ${enquiry.packageLabel}.`,
     '',

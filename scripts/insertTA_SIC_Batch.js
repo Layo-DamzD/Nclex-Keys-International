@@ -2,7 +2,7 @@
  * insertTA_SIC_Batch.js
  *
  * Inserts 40 parsed questions (Take Actions Q1–30 + Safety & Infection Control
- * Q1–10) from scripts/_parsed_ta_sic_batch.json into the NCLEX Keys bank.
+ * Q1–10) from scripts/_parsed_ta_sic_batch.json into the Nursing Exam Keys bank.
  *
  * Usage:
  *   cd server && NODE_PATH=./node_modules node ../scripts/insertTA_SIC_Batch.js          # dry-run

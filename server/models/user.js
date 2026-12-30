@@ -17,7 +17,7 @@ const userSchema = new mongoose.Schema({
   // subscriptionEndDate is set when the account is verified (i.e. when payment
   // is captured and OTP verified). The daily expiry sweep cron deactivates
   // any user whose subscriptionEndDate has passed and sends expiry emails
-  // to both the student and NCLEX Keys admin.
+  // to both the student and Nursing Exam Keys admin.
   subscriptionEndDate: { type: Date, default: null },
   subscriptionExpiredAt: { type: Date, default: null }, // when cron deactivated
   // IP-detected at signup (CF-IPCountry). Drives pricing — NOT the user-

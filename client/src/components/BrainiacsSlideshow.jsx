@@ -4,7 +4,7 @@
  *
  * Spec (from user):
  *   - Appears BEFORE the story (Hero) section on the landing page
- *   - First slide is always a title slide reading "Meet NCLEX KEYS Super Team"
+ *   - First slide is always a title slide reading "Meet Nursing Exam Keys Super Team"
  *   - Auto-advances every 5 seconds per slide
  *   - User can manually navigate forward/backward with the prev/next buttons
  *   - User will send the Brainiacs content (tutors) later — until then, the
@@ -30,7 +30,7 @@ const SLIDE_INTERVAL_MS = 5000; // 5 seconds per slide (per user spec)
 const TITLE_SLIDE = {
   id: '__title_slide__',
   isTitleSlide: true,
-  title: 'Meet the NCLEX KEYS International Institute Super Team',
+  title: 'Meet the Nursing Exam Keys International Institute Super Team',
   subtitle: 'The brains behind your NCLEX success.',
 };
 

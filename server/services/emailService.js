@@ -76,12 +76,12 @@ const parseSender = (raw) => {
 // Brevo (formerly Sendinblue) provides a REST API at https://api.brevo.com
 // that runs over HTTPS (port 443). This is NOT blocked by Render's free tier,
 // unlike SMTP (ports 587/465). Free plan: 300 emails/day = ~9,000/month,
-// which is far more than NCLEX Keys will ever need for OTPs.
+// which is far more than Nursing Exam Keys will ever need for OTPs.
 //
 // Setup (one-time):
 //   1. Sign up at https://www.brevo.com (free)
 //   2. Go to Settings → SMTP & API → Generate API key (v3)
-//   3. Add the sender email (nclexkeysintl.academy@gmail.com) under
+//   3. Add the sender email (nursingexamkeys@gmail.com) under
 //      Settings → Senders & IP → Add a Sender. Brevo sends a confirmation
 //      email; click the link to verify.
 //   4. Set BREVO_API_KEY on Render (and locally in server/.env if testing)
@@ -325,7 +325,7 @@ const sendPasswordResetEmail = async ({
 
   const resetUrl = buildResetUrl(resetPath);
   const displayName = name || 'there';
-  const subject = `NCLEX KEYS International Institute - ${accountLabel} password reset`;
+  const subject = `Nursing Exam Keys International Institute - ${accountLabel} password reset`;
   const text = [
     `Hello ${displayName},`,
     '',
@@ -335,12 +335,12 @@ const sendPasswordResetEmail = async ({
     '',
     'If you did not request this, please ignore this email.',
     '',
-    'NCLEX KEYS International Institute'
+    'Nursing Exam Keys International Institute'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">Nursing Exam Keys International Institute</h2>
       <p>Hello ${displayName},</p>
       <p>We received a request to reset your <strong>${accountLabel}</strong> password.</p>
       <p>This link expires in <strong>5 minutes</strong>.</p>
@@ -351,7 +351,7 @@ const sendPasswordResetEmail = async ({
       </p>
       <p style="word-break:break-all;color:#4b5563;">If the button does not work, copy and paste this link:<br>${resetUrl}</p>
       <p>If you did not request this, you can ignore this email.</p>
-      <p style="margin-top:24px;">NCLEX KEYS International Institute</p>
+      <p style="margin-top:24px;">Nursing Exam Keys International Institute</p>
     </div>
   `;
 
@@ -392,7 +392,7 @@ const sendPasswordResetOtpEmail = async ({
   }
 
   const displayName = name || 'there';
-  const subject = `NCLEX KEYS International Institute - ${accountLabel} reset OTP`;
+  const subject = `Nursing Exam Keys International Institute - ${accountLabel} reset OTP`;
   const text = [
     `Hello ${displayName},`,
     '',
@@ -401,12 +401,12 @@ const sendPasswordResetOtpEmail = async ({
     '',
     'If you did not request this, please ignore this email.',
     '',
-    'NCLEX KEYS International Institute'
+    'Nursing Exam Keys International Institute'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">Nursing Exam Keys International Institute</h2>
       <p>Hello ${displayName},</p>
       <p>Use this OTP to reset your <strong>${accountLabel}</strong> password:</p>
       <div style="display:inline-block;font-size:28px;letter-spacing:6px;font-weight:700;background:#eef2ff;color:#1d4ed8;padding:12px 16px;border-radius:8px;">
@@ -414,7 +414,7 @@ const sendPasswordResetOtpEmail = async ({
       </div>
       <p style="margin-top:16px;">This OTP expires in <strong>10 minutes</strong>.</p>
       <p>If you did not request this, you can ignore this email.</p>
-      <p style="margin-top:24px;">NCLEX KEYS International Institute</p>
+      <p style="margin-top:24px;">Nursing Exam Keys International Institute</p>
     </div>
   `;
 
@@ -454,7 +454,7 @@ const sendAdminSignupVerificationEmail = async ({
   }
 
   const displayName = name || 'there';
-  const subject = 'NCLEX KEYS International Institute - Admin signup verification';
+  const subject = 'Nursing Exam Keys International Institute - Admin signup verification';
   const text = [
     `Hello ${displayName},`,
     '',
@@ -467,12 +467,12 @@ const sendAdminSignupVerificationEmail = async ({
     '',
     'Verification code expires in 10 minutes.',
     '',
-    'NCLEX KEYS International Institute'
+    'Nursing Exam Keys International Institute'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">Nursing Exam Keys International Institute</h2>
       <p>Hello ${displayName},</p>
       <p>Use this verification code to complete your admin signup:</p>
       <div style="display:inline-block;font-size:28px;letter-spacing:6px;font-weight:700;background:#eef2ff;color:#1d4ed8;padding:12px 16px;border-radius:8px;">
@@ -482,7 +482,7 @@ const sendAdminSignupVerificationEmail = async ({
         ${accessCode ? `Your permanent access code: <strong>${accessCode}</strong>` : 'Your account does not require an access code.'}
       </p>
       <p>Verification code expires in <strong>10 minutes</strong>.</p>
-      <p style="margin-top:24px;">NCLEX KEYS International Institute</p>
+      <p style="margin-top:24px;">Nursing Exam Keys International Institute</p>
     </div>
   `;
 
@@ -521,7 +521,7 @@ const sendAdminAccessCodeEmail = async ({
   }
 
   const displayName = name || 'there';
-  const subject = 'NCLEX KEYS International Institute - Your admin access code';
+  const subject = 'Nursing Exam Keys International Institute - Your admin access code';
   const text = [
     `Hello ${displayName},`,
     '',
@@ -530,12 +530,12 @@ const sendAdminAccessCodeEmail = async ({
     '',
     'Keep this code private. You will need it during admin login after approval.',
     '',
-    'NCLEX KEYS International Institute'
+    'Nursing Exam Keys International Institute'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">Nursing Exam Keys International Institute</h2>
       <p>Hello ${displayName},</p>
       <p>Your admin account was created successfully.</p>
       <p>Your permanent admin access code is:</p>
@@ -543,7 +543,7 @@ const sendAdminAccessCodeEmail = async ({
         ${accessCode || 'N/A'}
       </div>
       <p style="margin-top:16px;">Keep this code private. You will need it during admin login after approval.</p>
-      <p style="margin-top:24px;">NCLEX KEYS International Institute</p>
+      <p style="margin-top:24px;">Nursing Exam Keys International Institute</p>
     </div>
   `;
 
@@ -569,7 +569,7 @@ const sendAdminAccessCodeEmail = async ({
 
 
 const sendExamSupportUsageEmail = async ({
-  to = 'nclexkeysintl.academy@gmail.com',
+  to = 'nursingexamkeys@gmail.com',
   studentName,
   studentEmail,
   sessionId,
@@ -584,7 +584,7 @@ const sendExamSupportUsageEmail = async ({
     return { sent: false, reason: 'transporter_unavailable' };
   }
 
-  const subject = `NCLEX KEYS International Institute - Exam Support Alert (${studentName || 'Student'})`;
+  const subject = `Nursing Exam Keys International Institute - Exam Support Alert (${studentName || 'Student'})`;
   const text = [
     'A student has started using exam support.',
     '',
@@ -596,7 +596,7 @@ const sendExamSupportUsageEmail = async ({
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:640px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">Nursing Exam Keys International Institute</h2>
       <p style="margin:0 0 12px;">A student has started using exam support.</p>
       <table cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
         <tr><td style="font-weight:700;width:160px;">Student</td><td>${studentName || 'Unknown'}</td></tr>
@@ -628,7 +628,7 @@ const sendExamSupportUsageEmail = async ({
 };
 
 const sendPublicTestLeadEmail = async ({
-  to = process.env.PUBLIC_TEST_LEAD_TO || 'nclexkeysintl.academy@gmail.com',
+  to = process.env.PUBLIC_TEST_LEAD_TO || 'nursingexamkeys@gmail.com',
   name,
   email,
   ip = 'Unknown',
@@ -643,7 +643,7 @@ const sendPublicTestLeadEmail = async ({
     return { sent: false, reason: 'transporter_unavailable' };
   }
 
-  const subject = `NCLEX KEYS International Institute - Public Test Lead (${name || 'Unknown'})`;
+  const subject = `Nursing Exam Keys International Institute - Public Test Lead (${name || 'Unknown'})`;
   const text = [
     'New public test submission received.',
     '',
@@ -655,7 +655,7 @@ const sendPublicTestLeadEmail = async ({
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:640px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">Nursing Exam Keys International Institute</h2>
       <p style="margin:0 0 12px;">New public test submission received.</p>
       <table cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
         <tr><td style="font-weight:700;width:160px;">Name</td><td>${name || 'Unknown'}</td></tr>
@@ -702,11 +702,11 @@ const sendStudentWelcomeEmail = async ({
   }
 
   const displayName = name || 'there';
-  const subject = 'Welcome to NCLEX KEYS International Institute - Your Journey Starts Here!';
+  const subject = 'Welcome to Nursing Exam Keys International Institute - Your Journey Starts Here!';
   const text = [
     `Hello ${displayName},`,
     '',
-    'Welcome to NCLEX KEYS International Institute! We are thrilled to have you on board.',
+    'Welcome to Nursing Exam Keys International Institute! We are thrilled to have you on board.',
     '',
     'Your NCLEX journey starts here. We are committed to supporting your success every step of the way.',
     '',
@@ -718,12 +718,12 @@ const sendStudentWelcomeEmail = async ({
     'If you have any questions, our support team is here to help.',
     '',
     'Best regards,',
-    'The NCLEX KEYS International Institute Team'
+    'The Nursing Exam Keys International Institute Team'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">Welcome to NCLEX KEYS International Institute! 🎉</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">Welcome to Nursing Exam Keys International Institute! 🎉</h2>
       <p>Hello ${displayName},</p>
       <p>We are thrilled to have you on board. Your NCLEX journey starts here!</p>
       <p>We are committed to supporting your success every step of the way.</p>
@@ -734,7 +734,7 @@ const sendStudentWelcomeEmail = async ({
         <li style="margin:8px 0;">Explore our study materials and resources</li>
       </ol>
       <p style="margin-top:20px;">If you have any questions, our support team is here to help.</p>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The Nursing Exam Keys International Institute Team</p>
     </div>
   `;
 
@@ -774,11 +774,11 @@ const sendStudentOtpEmail = async ({
   }
 
   const displayName = name || 'there';
-  const subject = 'NCLEX KEYS International Institute - Verify Your Email';
+  const subject = 'Nursing Exam Keys International Institute - Verify Your Email';
   const text = [
     `Hello ${displayName},`,
     '',
-    'Thank you for signing up with NCLEX KEYS International Institute!',
+    'Thank you for signing up with Nursing Exam Keys International Institute!',
     '',
     `Your email verification code is: ${otp}`,
     '',
@@ -787,21 +787,21 @@ const sendStudentOtpEmail = async ({
     'If you did not create an account, please ignore this email.',
     '',
     'Best regards,',
-    'The NCLEX KEYS International Institute Team'
+    'The Nursing Exam Keys International Institute Team'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">Nursing Exam Keys International Institute</h2>
       <p>Hello ${displayName},</p>
-      <p>Thank you for signing up with NCLEX KEYS International Institute!</p>
+      <p>Thank you for signing up with Nursing Exam Keys International Institute!</p>
       <p>Please verify your email address using the code below:</p>
       <div style="display:inline-block;font-size:28px;letter-spacing:6px;font-weight:700;background:#eef2ff;color:#1d4ed8;padding:12px 16px;border-radius:8px;margin:16px 0;">
         ${otp}
       </div>
       <p style="margin-top:16px;">This code expires in <strong>10 minutes</strong>.</p>
       <p style="color:#6b7280;">If you did not create an account, please ignore this email.</p>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The Nursing Exam Keys International Institute Team</p>
     </div>
   `;
 
@@ -845,7 +845,7 @@ const sendTestAssignmentEmail = async ({
   }
 
   const displayName = studentName || 'there';
-  const subject = `NCLEX KEYS International Institute - New Test Assigned: ${testTitle}`;
+  const subject = `Nursing Exam Keys International Institute - New Test Assigned: ${testTitle}`;
   const proctoringTextBlock = proctored ? [
     '',
     '⚠️  PROCTORED EXAM — IMPORTANT RULES:',
@@ -877,7 +877,7 @@ const sendTestAssignmentEmail = async ({
     '',
     'Good luck!',
     '',
-    'NCLEX KEYS International Institute'
+    'Nursing Exam Keys International Institute'
   ].join('\n');
 
   const baseUrl = getClientBaseUrl();
@@ -908,7 +908,7 @@ const sendTestAssignmentEmail = async ({
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#1d4ed8;">NCLEX KEYS International Institute</h2>
+      <h2 style="margin:0 0 12px;color:#1d4ed8;">Nursing Exam Keys International Institute</h2>
       <p>Hello ${displayName},</p>
       <p><strong>${adminName}</strong> has assigned a new test to you:</p>
       <table cellpadding="10" cellspacing="0" style="width:100%;border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin:16px 0;">
@@ -930,7 +930,7 @@ const sendTestAssignmentEmail = async ({
       </p>
       <p style="color:#6b7280;">If the button does not work, go to: ${baseUrl}/login</p>
       <p style="margin-top:20px;">Good luck with your test!</p>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The Nursing Exam Keys International Institute Team</p>
     </div>
   `;
 
@@ -956,7 +956,7 @@ const sendTestAssignmentEmail = async ({
 
 // Email notification when a chat is escalated to human support
 const sendChatEscalationEmail = async ({
-  to = process.env.CHAT_ESCALATION_EMAIL_TO || 'nclexkeysintl.academy@gmail.com',
+  to = process.env.CHAT_ESCALATION_EMAIL_TO || 'nursingexamkeys@gmail.com',
   visitorName = 'Unknown',
   visitorEmail = '',
   sessionId,
@@ -976,7 +976,7 @@ const sendChatEscalationEmail = async ({
   const baseUrl = getClientBaseUrl();
   const adminChatUrl = `${baseUrl}/admin/dashboard`;
 
-  const subject = `[URGENT] NCLEX KEYS - Chat Escalation from ${visitorName}`;
+  const subject = `[URGENT] Nursing Exam Keys - Chat Escalation from ${visitorName}`;
   const text = [
     'A visitor/student has escalated a chat conversation to human support.',
     '',
@@ -990,7 +990,7 @@ const sendChatEscalationEmail = async ({
     'Please log in to the admin dashboard to view the full conversation and respond.',
     adminChatUrl,
     '',
-    'NCLEX KEYS International Institute'
+    'Nursing Exam Keys International Institute'
   ].filter(Boolean).join('\n');
 
   const html = `
@@ -1038,7 +1038,7 @@ const sendChatEscalationEmail = async ({
         Go to <strong>Live Chat Support</strong> in the admin sidebar to view and respond to this conversation.
       </p>
       <p style="margin-top:24px;padding-top:16px;border-top:1px solid #e5e7eb;color:#94a3b8;font-size:0.8rem;">
-        NCLEX KEYS International Institute &mdash; Automated Escalation Alert
+        Nursing Exam Keys International Institute &mdash; Automated Escalation Alert
       </p>
     </div>
   `;
@@ -1085,14 +1085,14 @@ const sendStudyMaterialUpdateEmail = async ({
 
   const displayName = name || 'there';
   const actionText = action === 'added' ? 'New Study Material Available' : 'Study Material Updated';
-  const subject = `NCLEX KEYS International Institute - ${actionText}: ${materialTitle}`;
+  const subject = `Nursing Exam Keys International Institute - ${actionText}: ${materialTitle}`;
   const baseUrl = getClientBaseUrl();
   const loginUrl = `${baseUrl}/login`;
 
   const text = [
     `Hello ${displayName},`,
     '',
-    `Great news! A study material has been ${action} on NCLEX KEYS International Institute.`,
+    `Great news! A study material has been ${action} on Nursing Exam Keys International Institute.`,
     '',
     `Title: ${materialTitle}`,
     `Category: ${materialCategory}`,
@@ -1104,7 +1104,7 @@ const sendStudyMaterialUpdateEmail = async ({
     'Keep up the great work!',
     '',
     'Best regards,',
-    'The NCLEX KEYS International Institute Team'
+    'The Nursing Exam Keys International Institute Team'
   ].filter(Boolean).join('\n');
 
   const html = `
@@ -1113,7 +1113,7 @@ const sendStudyMaterialUpdateEmail = async ({
         <h2 style="margin:0;color:#ffffff;font-size:18px;">${action === 'added' ? '&#x1F4DA; New Study Material Available!' : '&#x1F504; Study Material Updated!'}</h2>
       </div>
       <p>Hello ${displayName},</p>
-      <p>Great news! A study material has been <strong>${action}</strong> on NCLEX KEYS International Institute.</p>
+      <p>Great news! A study material has been <strong>${action}</strong> on Nursing Exam Keys International Institute.</p>
       <table cellpadding="10" cellspacing="0" style="width:100%;border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin:16px 0;">
         <tr>
           <td style="font-weight:700;width:140px;border-bottom:1px solid #e5e7eb;color:#475569;">Title</td>
@@ -1136,7 +1136,7 @@ const sendStudyMaterialUpdateEmail = async ({
       <p style="color:#6b7280;">If the button does not work, go to: ${loginUrl}</p>
       <p style="margin-top:20px;color:#374151;">Keep up the great work with your NCLEX preparation!</p>
       <p style="margin-top:24px;padding-top:16px;border-top:1px solid #e5e7eb;color:#94a3b8;font-size:0.8rem;">
-        Best regards,<br>The NCLEX KEYS International Institute Team
+        Best regards,<br>The Nursing Exam Keys International Institute Team
       </p>
     </div>
   `;
@@ -1204,12 +1204,12 @@ const sendAccountLockedEmail = async ({
   } catch {}
 
   const roleLabel = role === 'admin' ? 'admin' : 'student';
-  const subject = `Security Alert — Your NCLEX KEYS ${role === 'admin' ? 'Admin ' : ''}Account Was Temporarily Locked`;
+  const subject = `Security Alert — Your Nursing Exam Keys ${role === 'admin' ? 'Admin ' : ''}Account Was Temporarily Locked`;
 
   const text = [
     `Hello ${displayName},`,
     '',
-    `We detected ${failedAttempts} failed login attempts on your NCLEX KEYS International Institute ${roleLabel} account.`,
+    `We detected ${failedAttempts} failed login attempts on your Nursing Exam Keys International Institute ${roleLabel} account.`,
     '',
     'For your protection, we have temporarily locked the account.',
     '',
@@ -1230,20 +1230,20 @@ const sendAccountLockedEmail = async ({
     'A few tips to keep your account safe:',
     '  • Use a strong, unique password you don\'t reuse on other sites.',
     '  • Never share your password or access code with anyone.',
-    '  • NCLEX KEYS staff will never ask for your password.',
+    '  • Nursing Exam Keys staff will never ask for your password.',
     '',
     'If you continue to have trouble, please contact support.',
     '',
     'Best regards,',
-    'The NCLEX KEYS International Institute Security Team'
+    'The Nursing Exam Keys International Institute Security Team'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#b91c1c;">NCLEX KEYS International Institute</h2>
+      <h2 style="margin:0 0 12px;color:#b91c1c;">Nursing Exam Keys International Institute</h2>
       <h3 style="margin:0 0 16px;color:#b91c1c;font-size:1.1rem;">Security Alert: Account Temporarily Locked</h3>
       <p>Hello ${displayName},</p>
-      <p>We detected <strong>${failedAttempts} failed login attempts</strong> on your NCLEX KEYS International Institute ${roleLabel} account. For your protection, we have temporarily locked it.</p>
+      <p>We detected <strong>${failedAttempts} failed login attempts</strong> on your Nursing Exam Keys International Institute ${roleLabel} account. For your protection, we have temporarily locked it.</p>
       <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:14px 16px;margin:16px 0;">
         <p style="margin:0 0 6px;"><strong>🔒 Account locked</strong></p>
         <p style="margin:0;color:#374151;">The account will automatically unlock at <strong>${unlockDisplay}</strong> (in about ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'}).</p>
@@ -1269,10 +1269,10 @@ const sendAccountLockedEmail = async ({
         <ul style="margin:0;padding-left:20px;color:#374151;">
           <li>Use a strong, unique password you don't reuse on other sites.</li>
           <li>Never share your password or access code with anyone.</li>
-          <li>NCLEX KEYS staff will never ask for your password.</li>
+          <li>Nursing Exam Keys staff will never ask for your password.</li>
         </ul>
       </div>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Security Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The Nursing Exam Keys International Institute Security Team</p>
     </div>
   `;
 
@@ -1334,12 +1334,12 @@ const sendNewDeviceFaceVerifyFailedEmail = async ({
     month: 'short', day: 'numeric', year: 'numeric'
   });
 
-  const subject = 'NCLEX KEYS International Institute - New device login attempt blocked';
+  const subject = 'Nursing Exam Keys International Institute - New device login attempt blocked';
 
   const text = [
     `Hello ${displayName},`,
     '',
-    'Someone tried to log in to your NCLEX KEYS International Institute student account from a NEW device and failed our face-verification check 3 times.',
+    'Someone tried to log in to your Nursing Exam Keys International Institute student account from a NEW device and failed our face-verification check 3 times.',
     '',
     'Good news: the login was BLOCKED. The new device was NOT given access to your account, and your account is still safe.',
     '',
@@ -1360,20 +1360,20 @@ const sendNewDeviceFaceVerifyFailedEmail = async ({
     'A few tips to keep your account safe:',
     '  • Use a strong, unique password you don\'t reuse on other sites.',
     '  • Never share your password or access code with anyone.',
-    '  • NCLEX KEYS staff will never ask for your password.',
+    '  • Nursing Exam Keys staff will never ask for your password.',
     '',
     'If you continue to have trouble, please contact support.',
     '',
     'Best regards,',
-    'The NCLEX KEYS International Institute Security Team'
+    'The Nursing Exam Keys International Institute Security Team'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#b91c1c;">NCLEX KEYS International Institute</h2>
+      <h2 style="margin:0 0 12px;color:#b91c1c;">Nursing Exam Keys International Institute</h2>
       <h3 style="margin:0 0 16px;color:#b91c1c;font-size:1.1rem;">Security Alert: New device login attempt blocked</h3>
       <p>Hello ${displayName},</p>
-      <p>Someone tried to log in to your NCLEX KEYS International Institute student account from a <strong>new device</strong> and failed our face-verification check <strong>3 times</strong>.</p>
+      <p>Someone tried to log in to your Nursing Exam Keys International Institute student account from a <strong>new device</strong> and failed our face-verification check <strong>3 times</strong>.</p>
       <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:14px 16px;margin:16px 0;">
         <p style="margin:0 0 6px;"><strong>✓ Login blocked</strong></p>
         <p style="margin:0;color:#374151;">The new device was <strong>NOT</strong> given access to your account. Your account is still safe.</p>
@@ -1399,10 +1399,10 @@ const sendNewDeviceFaceVerifyFailedEmail = async ({
         <ul style="margin:0;padding-left:20px;color:#374151;">
           <li>Use a strong, unique password you don't reuse on other sites.</li>
           <li>Never share your password or access code with anyone.</li>
-          <li>NCLEX KEYS staff will never ask for your password.</li>
+          <li>Nursing Exam Keys staff will never ask for your password.</li>
         </ul>
       </div>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Security Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The Nursing Exam Keys International Institute Security Team</p>
     </div>
   `;
 
@@ -1505,7 +1505,7 @@ const sendCPRReportEmail = async ({
   const weaknesses = cnRows.slice(0, 2).filter(r => r.pct < 70);
 
   // Subject + plain text
-  const subject = `Your NCLEX KEYS Performance Report — ${passLabel} (${testLabel})`;
+  const subject = `Your Nursing Exam Keys Performance Report — ${passLabel} (${testLabel})`;
   const text = [
     `Hello ${displayName},`,
     '',
@@ -1525,7 +1525,7 @@ const sendCPRReportEmail = async ({
     '',
     'Log in to your dashboard to review detailed rationales for each question.',
     '',
-    'NCLEX KEYS International Institute'
+    'Nursing Exam Keys International Institute'
   ].filter(Boolean).join('\n');
 
   // HTML email
@@ -1552,7 +1552,7 @@ const sendCPRReportEmail = async ({
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:640px;margin:0 auto;padding:24px;">
       <div style="background:linear-gradient(135deg,#1d4ed8,#7c3aed);padding:20px 24px;border-radius:12px 12px 0 0;margin:-24px -24px 20px;">
-        <h2 style="margin:0;color:#ffffff;font-size:20px;">NCLEX KEYS International Institute</h2>
+        <h2 style="margin:0;color:#ffffff;font-size:20px;">Nursing Exam Keys International Institute</h2>
         <p style="margin:4px 0 0;color:#dbeafe;font-size:13px;">Clinical Performance Report (CPR)</p>
       </div>
 
@@ -1626,7 +1626,7 @@ const sendCPRReportEmail = async ({
       <p style="color:#6b7280;font-size:13px;">If the button does not work, go to: ${baseUrl}/student/dashboard</p>
 
       <p style="margin-top:20px;">Keep practicing — consistency is the key to NCLEX success!</p>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The Nursing Exam Keys International Institute Team</p>
     </div>
   `;
 
@@ -1665,11 +1665,11 @@ const sendSubscriptionExpiredStudentEmail = async ({ to, name }) => {
   if (!transporter) return { sent: false, reason: 'transporter_unavailable' };
 
   const displayName = name || 'there';
-  const subject = 'Your NCLEX KEYS Subscription Has Expired';
+  const subject = 'Your Nursing Exam Keys Subscription Has Expired';
   const text = [
     `Hello ${displayName},`,
     '',
-    'Your NCLEX KEYS International Institute subscription has expired.',
+    'Your Nursing Exam Keys International Institute subscription has expired.',
     'As a result, your access to our learning materials, practice tests, and study resources has been revoked.',
     '',
     'To restore your access, please log in to your account and complete a renewal payment.',
@@ -1678,17 +1678,17 @@ const sendSubscriptionExpiredStudentEmail = async ({ to, name }) => {
     'If you have any questions or need assistance, our support team is available to help.',
     '',
     'Best regards,',
-    'The NCLEX KEYS International Institute Team'
+    'The Nursing Exam Keys International Institute Team'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
       <h2 style="margin:0 0 12px;color:#dc2626;">Your Subscription Has Expired</h2>
       <p>Hello ${displayName},</p>
-      <p>Your NCLEX KEYS International Institute subscription has expired. As a result, your access to our learning materials, practice tests, and study resources has been revoked.</p>
+      <p>Your Nursing Exam Keys International Institute subscription has expired. As a result, your access to our learning materials, practice tests, and study resources has been revoked.</p>
       <p>To restore your access, please log in to your account and complete a renewal payment. Once your renewal payment is confirmed, your access will be restored automatically, typically within a few minutes.</p>
       <p>If you have any questions or need assistance, our support team is available to help.</p>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The Nursing Exam Keys International Institute Team</p>
     </div>
   `;
 
@@ -1702,7 +1702,7 @@ const sendSubscriptionExpiredStudentEmail = async ({ to, name }) => {
 };
 
 /**
- * Email to NCLEX KEYS ADMIN when a new student successfully completes signup.
+ * Email to Nursing Exam Keys ADMIN when a new student successfully completes signup.
  * Sent right after OTP verification + account creation.
  * Says: "New student signup: <name> <<email>> completed registration with the
  * <package> package. <bucket>/<amount> <currency>. IP: <ipCountry>. Reach out
@@ -1753,7 +1753,7 @@ const sendNewStudentSignupAdminEmail = async ({
   const expiryIso = (subscriptionEndDate instanceof Date ? subscriptionEndDate : new Date()).toISOString();
   const subject = `[New Student Signup] ${studentName} <${studentEmail}> — ${packageLabel} — ${detectedCountryDisplay}`;
   const text = [
-    'Hello NCLEX KEYS Admin,',
+    'Hello Nursing Exam Keys Admin,',
     '',
     'A new student has successfully completed signup and payment.',
     '',
@@ -1772,18 +1772,18 @@ const sendNewStudentSignupAdminEmail = async ({
     '',
     isPlusTutor
       ? 'ACTION REQUIRED: This student purchased the "Plus a Personal Tutor" package. Please assign them a dedicated tutor and reach out within 24 hours as promised on signup.'
-      : 'ACTION: As promised on signup, an NCLEX KEYS rep should reach out to this student within 24 hours.',
+      : 'ACTION: As promised on signup, an Nursing Exam Keys rep should reach out to this student within 24 hours.',
     '',
     'This notification was sent automatically when the student completed OTP verification.',
     '',
     'Best regards,',
-    'NCLEX KEYS International Institute — Automated System'
+    'Nursing Exam Keys International Institute — Automated System'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
       <h2 style="margin:0 0 12px;color:#1d4ed8;">New Student Signup — ${studentName}</h2>
-      <p>Hello NCLEX KEYS Admin,</p>
+      <p>Hello Nursing Exam Keys Admin,</p>
       <p>A new student has successfully completed signup and payment.</p>
       <h3 style="margin-top:20px;color:#111827;">Student details</h3>
       <table style="margin:12px 0;border-collapse:collapse;">
@@ -1803,10 +1803,10 @@ const sendNewStudentSignupAdminEmail = async ({
         <strong>⚠️ Action required:</strong>
         ${isPlusTutor
           ? 'This student purchased the "Plus a Personal Tutor" package. Please assign them a dedicated tutor and reach out within 24 hours as promised on signup.'
-          : 'As promised on signup, an NCLEX KEYS rep should reach out to this student within 24 hours.'}
+          : 'As promised on signup, an Nursing Exam Keys rep should reach out to this student within 24 hours.'}
       </div>
       <p style="margin-top:16px;color:#6b7280;">This notification was sent automatically when the student completed OTP verification.</p>
-      <p style="margin-top:8px;color:#6b7280;">Best regards,<br>NCLEX KEYS International Institute — Automated System</p>
+      <p style="margin-top:8px;color:#6b7280;">Best regards,<br>Nursing Exam Keys International Institute — Automated System</p>
     </div>
   `;
 
@@ -1820,7 +1820,7 @@ const sendNewStudentSignupAdminEmail = async ({
 };
 
 /**
- * Email to NCLEX KEYS ADMIN when a student's subscription expires.
+ * Email to Nursing Exam Keys ADMIN when a student's subscription expires.
  * Says: "<Name> student's subscription has expired. Please remove them from any
  * active cohorts / chat groups. The account has been deactivated automatically."
  */
@@ -1832,7 +1832,7 @@ const sendSubscriptionExpiredAdminEmail = async ({ to, studentName, studentEmail
   const expiryIso = (expiredAt instanceof Date ? expiredAt : new Date()).toISOString();
   const subject = `[Action Required] Student Subscription Expired — ${studentName} <${studentEmail}>`;
   const text = [
-    'Hello NCLEX KEYS Admin,',
+    'Hello Nursing Exam Keys Admin,',
     '',
     'This is an automated notification that a student\'s subscription has expired.',
     '',
@@ -1848,13 +1848,13 @@ const sendSubscriptionExpiredAdminEmail = async ({ to, studentName, studentEmail
     'If the student completes a renewal payment, their account will be reactivated automatically and you will receive a separate notification.',
     '',
     'Best regards,',
-    'NCLEX KEYS International Institute — Automated System'
+    'Nursing Exam Keys International Institute — Automated System'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
       <h2 style="margin:0 0 12px;color:#dc2626;">Student Subscription Expired — Action Required</h2>
-      <p>Hello NCLEX KEYS Admin,</p>
+      <p>Hello Nursing Exam Keys Admin,</p>
       <p>This is an automated notification that a student's subscription has expired.</p>
       <h3 style="margin-top:20px;color:#111827;">Student details</h3>
       <table style="margin:12px 0;border-collapse:collapse;">
@@ -1866,7 +1866,7 @@ const sendSubscriptionExpiredAdminEmail = async ({ to, studentName, studentEmail
       <h3 style="margin-top:20px;color:#111827;">Action required</h3>
       <p>The student account has been automatically deactivated and can no longer access learning materials, practice tests, or proctoring. Please remove the student from any active instructor-led cohorts, group chats, or study groups they may have been added to, as appropriate.</p>
       <p>If the student completes a renewal payment, their account will be reactivated automatically and you will receive a separate notification.</p>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>NCLEX KEYS International Institute — Automated System</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>Nursing Exam Keys International Institute — Automated System</p>
     </div>
   `;
 
@@ -1895,15 +1895,15 @@ const sendSubscriptionExpiringSoonStudentEmail = async ({ to, name, daysRemainin
   const displayName = name || 'there';
   const expiryDate = (subscriptionEndDate instanceof Date ? subscriptionEndDate : new Date()).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   const subject = daysRemaining === 1
-    ? 'URGENT: Your NCLEX KEYS Subscription Expires Tomorrow'
-    : `Reminder: Your NCLEX KEYS Subscription Expires in ${daysRemaining} Days`;
+    ? 'URGENT: Your Nursing Exam Keys Subscription Expires Tomorrow'
+    : `Reminder: Your Nursing Exam Keys Subscription Expires in ${daysRemaining} Days`;
 
   const text = [
     `Hello ${displayName},`,
     '',
     daysRemaining === 1
-      ? 'This is a reminder that your NCLEX KEYS International Institute subscription will expire TOMORROW.'
-      : `This is a reminder that your NCLEX KEYS International Institute subscription will expire in ${daysRemaining} days.`,
+      ? 'This is a reminder that your Nursing Exam Keys International Institute subscription will expire TOMORROW.'
+      : `This is a reminder that your Nursing Exam Keys International Institute subscription will expire in ${daysRemaining} days.`,
     '',
     `Your subscription end date: ${expiryDate}`,
     '',
@@ -1914,7 +1914,7 @@ const sendSubscriptionExpiringSoonStudentEmail = async ({ to, name, daysRemainin
     'If you have any questions or need assistance, our support team is available to help.',
     '',
     'Best regards,',
-    'The NCLEX KEYS International Institute Team'
+    'The Nursing Exam Keys International Institute Team'
   ].join('\n');
 
   const urgencyColor = daysRemaining <= 2 ? '#dc2626' : daysRemaining <= 4 ? '#d97706' : '#2563eb';
@@ -1923,8 +1923,8 @@ const sendSubscriptionExpiringSoonStudentEmail = async ({ to, name, daysRemainin
       <h2 style="margin:0 0 12px;color:${urgencyColor};">${daysRemaining === 1 ? '⚠️ Your Subscription Expires Tomorrow!' : `Your Subscription Expires in ${daysRemaining} Days`}</h2>
       <p>Hello ${displayName},</p>
       <p>${daysRemaining === 1
-        ? 'This is a reminder that your <strong>NCLEX KEYS International Institute subscription will expire <span style="color:#dc2626;font-weight:bold;">TOMORROW</span></strong>.'
-        : `This is a reminder that your <strong>NCLEX KEYS International Institute subscription will expire in <span style="color:${urgencyColor};font-weight:bold;">${daysRemaining} days</span></strong>.`}</p>
+        ? 'This is a reminder that your <strong>Nursing Exam Keys International Institute subscription will expire <span style="color:#dc2626;font-weight:bold;">TOMORROW</span></strong>.'
+        : `This is a reminder that your <strong>Nursing Exam Keys International Institute subscription will expire in <span style="color:${urgencyColor};font-weight:bold;">${daysRemaining} days</span></strong>.`}</p>
       <div style="margin:16px 0;padding:16px;border-radius:8px;background:#f0f9ff;border:1px solid #bae6fd;">
         <p style="margin:0 0 4px;"><strong>Subscription end date:</strong></p>
         <p style="margin:0;font-size:1.1rem;font-weight:bold;color:#0369a1;">${expiryDate}</p>
@@ -1932,7 +1932,7 @@ const sendSubscriptionExpiringSoonStudentEmail = async ({ to, name, daysRemainin
       <p>Once your subscription expires, your access to <strong>all learning materials, practice tests, live classes, and study resources</strong> will be terminated.</p>
       <p>To avoid any interruption, please log in to your account and complete a renewal payment before your subscription ends.</p>
       <p style="margin-top:16px;color:#6b7280;">If you have any questions or need assistance, our support team is available to help.</p>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The NCLEX KEYS International Institute Team</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>The Nursing Exam Keys International Institute Team</p>
     </div>
   `;
 
@@ -1968,7 +1968,7 @@ const sendExpiringTomorrowAdminDigestEmail = async ({ to, students }) => {
   });
 
   const text = [
-    'Hello NCLEX KEYS Admin,',
+    'Hello Nursing Exam Keys Admin,',
     '',
     `The following ${count} student subscription(s) will expire TOMORROW. Please prepare to remove them from active classes if they do not renew.`,
     '',
@@ -1977,7 +1977,7 @@ const sendExpiringTomorrowAdminDigestEmail = async ({ to, students }) => {
     'These students have been receiving daily reminder emails to renew. If any of them complete a renewal payment, their account will be reactivated automatically and you will receive a separate notification.',
     '',
     'Best regards,',
-    'NCLEX KEYS International Institute — Automated System'
+    'Nursing Exam Keys International Institute — Automated System'
   ].join('\n');
 
   const tableRows = students.map(s => {
@@ -1995,7 +1995,7 @@ const sendExpiringTomorrowAdminDigestEmail = async ({ to, students }) => {
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:700px;margin:0 auto;padding:24px;">
       <h2 style="margin:0 0 12px;color:#d97706;">⚠️ ${count} Student Subscription(s) Expiring Tomorrow</h2>
-      <p>Hello NCLEX KEYS Admin,</p>
+      <p>Hello Nursing Exam Keys Admin,</p>
       <p>The following student subscription(s) will expire <strong>tomorrow</strong>. Please prepare to remove them from active classes if they do not renew.</p>
       <table style="margin:16px 0;border-collapse:collapse;width:100%;border:1px solid #e5e7eb;border-radius:8px;">
         <thead>
@@ -2010,7 +2010,7 @@ const sendExpiringTomorrowAdminDigestEmail = async ({ to, students }) => {
         <tbody>${tableRows}</tbody>
       </table>
       <p style="color:#6b7280;font-size:0.9rem;">These students have been receiving daily reminder emails to renew. If any of them complete a renewal payment, their account will be reactivated automatically and you will receive a separate notification.</p>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>NCLEX KEYS International Institute — Automated System</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>Nursing Exam Keys International Institute — Automated System</p>
     </div>
   `;
 
@@ -2052,7 +2052,7 @@ const sendRenewalPaymentAdminEmail = async ({
   const subject = `[Renewal Payment] ${studentName} <${studentEmail}> — ${packageLabel} — ${detectedCountryDisplay}`;
 
   const text = [
-    'Hello NCLEX KEYS Admin,',
+    'Hello Nursing Exam Keys Admin,',
     '',
     'An existing student has completed a renewal payment.',
     '',
@@ -2071,13 +2071,13 @@ const sendRenewalPaymentAdminEmail = async ({
     'The student account has been reactivated automatically. No further action is required unless they have the tutor package — in that case, confirm their tutor assignment is still valid.',
     '',
     'Best regards,',
-    'NCLEX KEYS International Institute — Automated System'
+    'Nursing Exam Keys International Institute — Automated System'
   ].join('\n');
 
   const html = `
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827;max-width:600px;margin:0 auto;padding:24px;">
       <h2 style="margin:0 0 12px;color:#16a34a;">Renewal Payment — ${studentName}</h2>
-      <p>Hello NCLEX KEYS Admin,</p>
+      <p>Hello Nursing Exam Keys Admin,</p>
       <p>An existing student has completed a <strong>renewal payment</strong>. Their account has been reactivated automatically.</p>
       <h3 style="margin-top:20px;color:#111827;">Student details</h3>
       <table style="margin:12px 0;border-collapse:collapse;">
@@ -2093,7 +2093,7 @@ const sendRenewalPaymentAdminEmail = async ({
         <tr><td style="padding:4px 16px 4px 0;font-weight:bold;">New subscription ends:</td><td>${expiryIso}</td></tr>
       </table>
       <div style="margin-top:16px;padding:12px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;">Account reactivated automatically. No further action required unless the student has the tutor package.</div>
-      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>NCLEX KEYS International Institute — Automated System</p>
+      <p style="margin-top:24px;color:#6b7280;">Best regards,<br>Nursing Exam Keys International Institute — Automated System</p>
     </div>
   `;
 

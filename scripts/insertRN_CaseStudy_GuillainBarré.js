@@ -118,7 +118,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 Guillain-Barré syndrome causes ascending demyelination that can weaken the diaphragm, intercostal muscles, and bulbar muscles. The nurse must detect neuromuscular respiratory compromise early, before SpO2 falls. In neuromuscular weakness, oxygenation (SpO2) may remain adequate even as ventilatory capacity declines, because alveolar gas exchange itself is not yet impaired — the problem is insufficient muscle force to move air.
 
@@ -126,7 +126,7 @@ Guillain-Barré syndrome causes ascending demyelination that can weaken the diap
 
 **F. SpO2 96% (incorrect)** — a normal SpO2 can be falsely reassuring in neuromuscular weakness. Oxygenation may remain adequate until ventilatory failure is advanced. The nurse must recognize the pattern of clinical weakness, not anchor on a single normal value.
 
-**NCLEX KEYS REASONING:** In Guillain-Barré, the trap is relying on SpO2. Ventilatory muscle weakness can progress to respiratory failure while SpO2 looks acceptable. The nurse must trend muscle strength, speech, cough, and respiratory measurements.`
+**NURSING EXAM KEYS REASONING:** In Guillain-Barré, the trap is relying on SpO2. Ventilatory muscle weakness can progress to respiratory failure while SpO2 looks acceptable. The nurse must trend muscle strength, speech, cough, and respiratory measurements.`
   },
 
   // ── LAYER 2: Analyze Cues — Matrix ──
@@ -151,7 +151,7 @@ Guillain-Barré syndrome causes ascending demyelination that can weaken the diap
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 The nurse must distinguish findings that directly reflect worsening respiratory muscle and airway-protection weakness from those that, in isolation, do not confirm deterioration.
 
@@ -159,7 +159,7 @@ The nurse must distinguish findings that directly reflect worsening respiratory 
 
 **Potentially Reassuring Alone:** SpO2 95% — though slightly lower than earlier, this value alone does not confirm worsening neuromuscular respiratory failure. Oxygenation may be maintained even as muscle strength declines. Client remains alert — consciousness is important to monitor, but an alert client does not rule out progressing respiratory muscle weakness.
 
-**NCLEX KEYS REASONING:** The clinical picture is formed by the pattern of objective respiratory measurements, cough strength, and secretion management — not by a single SpO2 value or level of consciousness alone.`
+**NURSING EXAM KEYS REASONING:** The clinical picture is formed by the pattern of objective respiratory measurements, cough strength, and secretion management — not by a single SpO2 value or level of consciousness alone.`
   },
 
   // ── LAYER 3: Prioritize Hypotheses — Cloze Drop-Down ──
@@ -197,7 +197,7 @@ The nurse must distinguish findings that directly reflect worsening respiratory 
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 Guillain-Barré syndrome is an acute immune-mediated polyradiculoneuropathy. Ascending weakness can progress to involve the diaphragm and intercostal muscles, causing neuromuscular respiratory failure. Bulbar involvement impairs cough, swallowing, and airway protection.
 
@@ -207,7 +207,7 @@ Guillain-Barré syndrome is an acute immune-mediated polyradiculoneuropathy. Asc
 
 **Incorrect options:** Cardiogenic pulmonary edema would present with bilateral crackles, S3, JVD, and pulmonary congestion — not ascending weakness, bulbar dysfunction, and declining VC/NIF. Pulmonary embolism would present with sudden dyspnea, pleuritic chest pain, tachycardia, and possibly hypoxemia — not progressive muscle weakness and declining respiratory measurements.
 
-**NCLEX KEYS REASONING:** The key distinction is that the primary problem is the muscle, not the lung. Treatment requires ventilatory support, not bronchodilators or diuretics.`
+**NURSING EXAM KEYS REASONING:** The key distinction is that the primary problem is the muscle, not the lung. Treatment requires ventilatory support, not bronchodilators or diuretics.`
   },
 
   // ── LAYER 4: Generate Solutions — SATA ──
@@ -226,7 +226,7 @@ Guillain-Barré syndrome is an acute immune-mediated polyradiculoneuropathy. Asc
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 Guillain-Barré can progress rapidly. The nurse must anticipate deterioration and prepare for intubation before an emergency develops.
 
@@ -234,7 +234,7 @@ Guillain-Barré can progress rapidly. The nurse must anticipate deterioration an
 
 **D. Give thin liquids (incorrect)** — the client has impaired swallowing and airway protection. Thin liquids are the most difficult consistency for clients with dysphagia and create the highest aspiration risk.
 
-**NCLEX KEYS REASONING:** In Guillain-Barré, the nurse does not wait for SpO2 to fall before escalating. The trend in VC, NIF, and clinical signs of respiratory muscle fatigue guide timing of intubation.`
+**NURSING EXAM KEYS REASONING:** In Guillain-Barré, the nurse does not wait for SpO2 to fall before escalating. The trend in VC, NIF, and clinical signs of respiratory muscle fatigue guide timing of intubation.`
   },
 
   // ── LAYER 5: Take Action — Bow-Tie ──
@@ -268,7 +268,7 @@ Guillain-Barré can progress rapidly. The nurse must anticipate deterioration an
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 This layer presents the critical trap: a decreasing respiratory rate. In most conditions, a falling RR seems reassuring. In neuromuscular respiratory failure, a decreasing RR while clinical status worsens signals that the respiratory muscles are failing — the client can no longer sustain the effort of breathing.
 
@@ -282,7 +282,7 @@ This layer presents the critical trap: a decreasing respiratory rate. In most co
 
 **Correct Parameters:** Level of consciousness, respiratory effort, airway protection (index 0) — declining consciousness is a late and ominous sign of hypercapnia. PaCO2, pH, oxygenation (index 1) — ABG trend confirms ventilatory failure and guides treatment response.
 
-**NCLEX KEYS REASONING:** A decreasing RR in Guillain-Barré is not comfort. It is collapse.`
+**NURSING EXAM KEYS REASONING:** A decreasing RR in Guillain-Barré is not comfort. It is collapse.`
   },
 
   // ── LAYER 6: Evaluate Outcomes — Matrix ──
@@ -307,7 +307,7 @@ This layer presents the critical trap: a decreasing respiratory rate. In most co
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `**NCLEX KEYS REASONING**
+    rationale: `**NURSING EXAM KEYS REASONING**
 
 Mechanical ventilation has stabilized the client, but the underlying disease process has not resolved. The nurse must recognize improvement while acknowledging that continued intensive monitoring and care remain essential.
 
@@ -315,7 +315,7 @@ Mechanical ventilation has stabilized the client, but the underlying disease pro
 
 **Requires Continued Follow-Up:** Underlying neuromuscular weakness remains — GBS follows a predictable course: progressive phase (days to weeks), plateau phase, then recovery. The client is still in the active disease process; weakness may continue to worsen before plateauing. Client still requires mechanical ventilation — ventilatory support is needed because respiratory muscles remain too weak. The nurse must continue monitoring respiratory measurements, assess for complications of mechanical ventilation, and watch for any signs of autonomic instability common in GBS.
 
-**NCLEX KEYS REASONING:** Improvement on the ventilator does not mean the client is recovering from Guillain-Barré. It means the ventilator is doing the work the muscles cannot. The nurse evaluates both the stability achieved and the ongoing risks of the underlying disease.`
+**NURSING EXAM KEYS REASONING:** Improvement on the ventilator does not mean the client is recovering from Guillain-Barré. It means the ventilator is doing the work the muscles cannot. The nurse evaluates both the stability achieved and the ongoing risks of the underlying disease.`
   }
 ];
 

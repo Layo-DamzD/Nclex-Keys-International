@@ -66,7 +66,7 @@ function splitBlocks(text) {
 
 // ── section splitting (plain-header format) ───────────────────────────
 const SECTION_HEADERS = ['CORRECT ANSWER', 'MAJOR CONCEPT', 'CORRECT OPTION', 'CORRECT OPTIONS',
-  'INCORRECT OPTIONS', 'CLOSEST DISTRACTOR', 'NCLEX KEYS REASONING'];
+  'INCORRECT OPTIONS', 'CLOSEST DISTRACTOR', 'NURSING EXAM KEYS REASONING'];
 const HEADER_RE = new RegExp('^(' + SECTION_HEADERS.map(escRe).join('|') + ')$');
 
 function splitSections(body) {
@@ -141,7 +141,7 @@ function buildRationale(sections) {
   if (co) push(sections['CORRECT OPTION'] ? 'CORRECT OPTION' : 'CORRECT OPTIONS', bulletize(co));
   if (sections['INCORRECT OPTIONS']) push('INCORRECT OPTIONS', bulletize(sections['INCORRECT OPTIONS']));
   if (sections['CLOSEST DISTRACTOR']) push('CLOSEST DISTRACTOR', bulletize(sections['CLOSEST DISTRACTOR']));
-  if (sections['NCLEX KEYS REASONING']) push('NCLEX KEYS REASONING', proseize(sections['NCLEX KEYS REASONING']));
+  if (sections['NURSING EXAM KEYS REASONING']) push('NURSING EXAM KEYS REASONING', proseize(sections['NURSING EXAM KEYS REASONING']));
   return parts.join('\n\n');
 }
 

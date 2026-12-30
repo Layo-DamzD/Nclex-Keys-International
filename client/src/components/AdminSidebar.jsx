@@ -131,13 +131,13 @@ const AdminSidebar = ({
         <div className="logo">
           <div className="logo-icon" style={{ padding: 0, overflow: 'hidden', background: '#fff' }}>
             <img
-              src="/logo.png.jpg"
-              alt="NCLEX KEYS International Institute Logo"
+              src="/images/logo.png.jpg"
+              alt="Nursing Exam Keys International Institute Logo"
               style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
             />
           </div>
           <div>
-            <div>NCLEX KEYS</div>
+            <div>Nursing Exam Keys</div>
             <div className="domain">International Institute · Admin</div>
           </div>
         </div>

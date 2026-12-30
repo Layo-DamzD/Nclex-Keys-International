@@ -310,7 +310,7 @@ const AdminDashboard = () => {
               {SECTION_HEADERS[activeSection] ? (
                 SECTION_HEADERS[activeSection]
               ) : (
-                <>Welcome to <span>NCLEX KEYS International Institute</span> Admin</>
+                <>Welcome to <span>Nursing Exam Keys International Institute</span> Admin</>
               )}
             </h1>
             <p style={{ color: '#64748b', marginTop: '8px' }}>

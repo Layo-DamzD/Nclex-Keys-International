@@ -1,7 +1,7 @@
 /**
  * Insert RN Mental Health Master Question Bank — BATCH 3 (Questions 21–30)
  *
- * NCLEX Keys platform — Mental Health batch: personality disorders, coping,
+ * Nursing Exam Keys platform — Mental Health batch: personality disorders, coping,
  * therapeutic communication, prazosin safety, dissociation.
  * Types: 6 multiple-choice, 1 SATA, 2 matrix, 1 bow-tie (case-study), 1 highlight.
  *
@@ -70,7 +70,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Alcohol allows the client to leave home. The client appears more functional, but the improvement depends on a potentially harmful substance.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Do not confuse temporary symptom relief with therapeutic improvement. Evaluate whether the coping mechanism improves long-term safety, independence, and functioning. Self-medication with alcohol is one of the most common comorbidities in PTSD — screen every PTSD client for substance use (CAGE audit) without judgment.`
   },
 
@@ -118,7 +118,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 C — Explaining that accidents happen. The statement may appear reassuring, but it does not help the client explore the underlying belief about responsibility.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Acknowledge feelings before examining beliefs. Avoid dismissive reassurance, judgment, and instructions to forget traumatic experiences. The NCLEX pattern for therapeutic communication: reflect the feeling first ("It sounds as though..."), then invite exploration — never correct, minimize, or instruct the client to stop feeling.`
   },
 
@@ -170,7 +170,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 A — Avoiding anxiety-provoking situations. Avoidance may temporarily reduce distress, but indefinite avoidance can maintain PTSD-related impairment.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 A safe discharge plan must address what the client will do when symptoms recur, how treatment will continue, and what support is available. A suicide safety plan is not optional for psychiatric discharges — it is a standard of care.`
   },
 
@@ -226,7 +226,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 D — Explaining that dizziness is expected. An adverse effect may be predictable without being safe to ignore.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Medication adverse effect plus symptomatic vital-sign deterioration requires assessment and protective intervention. Remember the orthostatic definition: drop of \u226520 systolic OR \u226510 diastolic within 3 minutes of standing. Compensatory tachycardia (82 \u2192 112) confirms true volume/pressure instability. First-line response to symptomatic orthostasis is always: lower the client, safety, reassess, notify.`
   },
 
@@ -280,7 +280,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Avoiding all stressful situations. Avoidance may provide immediate relief, but long-term recovery requires improved coping and functioning rather than progressive restriction of daily activities.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Evaluate coping according to safety, independence, symptom management, and daily functioning. The pattern: grounding, symptom tracking, therapy participation, and gradual re-engagement are always effective; avoidance, self-directed medication changes, and substance use are always ineffective.`
   },
 
@@ -376,7 +376,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Alcohol withdrawal delirium — both conditions can involve fear and altered perception, but the trauma trigger and retained responsiveness support a trauma-related episode.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Identify the triggering event, altered perception, level of awareness, and immediate safety needs. "Everything feels unreal" is derealization; "I feel like I am back at the accident" is a flashback-type re-experiencing. Grounding + reduced stimulation is the universal intervention pair for dissociation. The client staying responsive to the nurse is the key safety cue.`
       }
     ],
@@ -403,7 +403,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Alcohol withdrawal delirium — both conditions can involve fear and altered perception, but the trauma trigger and retained responsiveness support a trauma-related episode.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Identify the triggering event, altered perception, level of awareness, and immediate safety needs. "Everything feels unreal" is derealization; "I feel like I am back at the accident" is a flashback-type re-experiencing. Grounding + reduced stimulation is the universal intervention pair for dissociation. The client staying responsive to the nurse is the key safety cue.`
   },
 
@@ -447,7 +447,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 C — Increased distress following psychotherapy. This may indicate difficulty tolerating treatment, but the acquisition of a lethal means accompanied by a concerning statement requires more urgent intervention.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Suicide-risk assessment takes priority over expected psychiatric symptoms and nonurgent medication adverse effects. Access to a firearm multiplies suicide lethality more than any other single factor — "recently obtained" signals active preparation, which escalates the risk level from ideation to potential plan.`
   },
 
@@ -500,7 +500,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 Flamboyant appearance and rapid speech. These behaviors may coexist with borderline personality disorder but are less diagnostically specific than abandonment fears, self-harm, and emotional instability.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Cluster the findings involving self-injury, emotional regulation, and unstable relationships. Do not identify a personality disorder from appearance alone. The BPD tetrad to memorize: self-harm, suicidality, emotional dysregulation, abandonment fear with splitting (idealization \u2194 devaluation: "I hate her now" seconds after crying over the missed call).`
   },
 
@@ -544,7 +544,7 @@ INCORRECT OPTIONS
 CLOSEST DISTRACTOR
 D — Narcissistic personality disorder. Both disorders may involve attention-seeking behavior. However, histrionic personality disorder emphasizes dramatic emotional expression and perceived relationship intimacy, whereas narcissistic personality disorder emphasizes grandiosity, admiration, and entitlement.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Differentiate personality disorders by their dominant interpersonal patterns rather than isolated behaviors. Quick cluster map: dramatic/emotional cluster (B) = histrionic — "life of the party" who calls a stranger their best friend; grandiose/entitled = narcissistic; rigid/perfectionistic = obsessive-compulsive; suspicious/distrustful = paranoid.`
   },
 
@@ -601,7 +601,7 @@ CORRECT OPTIONS
 CLOSEST DISTRACTOR
 Schizoid versus schizotypal personality disorder. Both may involve social isolation. Schizoid primarily involves detachment and limited interest in relationships. Schizotypal involves interpersonal difficulties accompanied by unusual beliefs, perceptions, or eccentric behavior.
 
-NCLEX KEYS REASONING
+NURSING EXAM KEYS REASONING
 Schizoid: social detachment and restricted emotional expression — content WITHOUT people. Paranoid: distrust and suspicious interpretation of others' motives. Schizotypal: eccentric behavior, magical thinking, odd beliefs, and social discomfort — "schizoid plus oddness." A personality disorder diagnosis requires a persistent, pervasive pattern rather than one isolated behavior.`
   }
 

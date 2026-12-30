@@ -39,7 +39,7 @@ const DEFAULT_HOME_CONFIG = {
       titleHighlightColor: '#22c55e',
       titleAfter: ' with Expert Coaching',
       description:
-        'NCLEX KEYS International Institute provides comprehensive training for nursing graduates to pass the NCLEX-RN/PN exams with confidence. Join thousands of successful nurses.',
+        'Nursing Exam Keys International Institute provides comprehensive training for nursing graduates to pass the NCLEX-RN/PN exams with confidence. Join thousands of successful nurses.',
       features: ['Personalized Study Plans', '10,000+ Practice Questions', 'Live Virtual Classes'],
       ctaText: 'Get Started',
       ctaUrl: '/signup',
@@ -57,7 +57,7 @@ const DEFAULT_HOME_CONFIG = {
       ],
     },
     program: {
-      heading: 'Why Choose NCLEX KEYS?',
+      heading: 'Why Choose Nursing Exam Keys?',
       subheading: 'Strategic, intensive coaching that transforms NCLEX preparation into confident success.',
       cards: [
         {
@@ -102,7 +102,7 @@ const DEFAULT_HOME_CONFIG = {
           {
             icon: 'fa-bullseye',
             title: 'Mission',
-            text: 'NCLEX KEYS International Institute is dedicated to empowering future nurses by providing intensive, results-driven coaching and strategic mentorship.',
+            text: 'Nursing Exam Keys International Institute is dedicated to empowering future nurses by providing intensive, results-driven coaching and strategic mentorship.',
           },
           {
             icon: 'fa-people-arrows',
@@ -128,11 +128,11 @@ const DEFAULT_HOME_CONFIG = {
         youtube: 'https://youtube.com/yourpage',
       },
       contact: {
-        email: 'nclexkeysintl.academy@gmail.com',
+        email: 'nursingexamkeys@gmail.com',
         phone: '+2347037367480',
       },
       legal: {
-        copyrightText: '© 2026 NCLEX KEYS International Institute. All rights reserved.',
+        copyrightText: '© 2026 Nursing Exam Keys International Institute. All rights reserved.',
         privacyUrl: '/documents/privacy-policy.pdf',
         termsUrl: '/documents/terms-of-service.pdf',
       },
@@ -496,7 +496,7 @@ const LandingPageStudio = () => {
       cards.push({
         icon: 'fa-star',
         title: 'New Reason',
-        text: 'Add another reason students should choose NCLEX KEYS International Institute.',
+        text: 'Add another reason students should choose Nursing Exam Keys International Institute.',
       });
       next.sections.program.cards = cards;
     });

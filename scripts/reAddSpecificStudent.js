@@ -58,7 +58,7 @@ const TelegramBot = require(path.resolve(__dirname, '../telegram-bot/node_module
     });
     inviteLink = invite.invite_link;
     const dmText =
-      `🎉 Good news! You've been unbanned from the NCLEX Keys International Institute Telegram group.\n\n` +
+      `🎉 Good news! You've been unbanned from the Nursing Exam Keys International Institute Telegram group.\n\n` +
       `👉 Tap this link to rejoin right now:\n${inviteLink}\n\n` +
       `After you rejoin, please tap the "✅ TAP HERE TO CONNECT" button to link your student account so you don't get removed again. 💪🩺`;
     await bot.sendMessage(tgUserId, dmText);

@@ -176,7 +176,7 @@ const questions = [
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Pulmonary embolism occurs when material, most commonly a thrombus originating in the deep venous system, travels through the venous circulation and obstructs part of the pulmonary arterial circulation. The presentation varies considerably depending on the size and location of the embolus, the client's cardiopulmonary reserve, and the amount of pulmonary vasculature obstructed. The nurse should not expect every client with pulmonary embolism to have dramatic abnormal lung sounds. In fact, one of the important clinical clues can be severe dyspnea and hypoxemia with relatively unimpressive pulmonary auscultation findings.
 
@@ -221,7 +221,7 @@ Build the pattern: orthopedic trauma and surgery, followed by immobility and ven
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 A significant pulmonary embolism creates two major physiologic problems that the candidate must understand. The first is impaired pulmonary gas exchange. The second is an abrupt increase in right ventricular workload. The embolus obstructs blood flow through part of the pulmonary vascular bed. Ventilation may continue in affected alveoli, but perfusion is reduced. This creates ventilation without adequate perfusion and increases physiologic dead space. At the same time, pulmonary vascular resistance rises. The right ventricle must suddenly pump against this increased resistance. Unlike the left ventricle, the normal right ventricle is relatively thin walled and is not designed to tolerate a sudden major increase in afterload. As right ventricular pressure rises, the ventricle can dilate and begin to fail. The nurse should therefore interpret the laboratory and imaging findings in terms of both pulmonary gas exchange and cardiovascular consequences.
 
@@ -279,7 +279,7 @@ Think of pulmonary embolism as more than a clot in the lung. The clot causes pul
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This client is progressing from pulmonary embolism with right ventricular strain to hemodynamic collapse. The key mechanism is mechanical obstruction of the pulmonary circulation. A large pulmonary embolic burden suddenly increases pulmonary vascular resistance. The right ventricle must generate substantially greater pressure to move blood through the obstructed pulmonary circulation. The right ventricle dilates as it begins to fail. Right ventricular output decreases. Less blood reaches the left side of the heart. Left ventricular preload falls. Systemic cardiac output then decreases. This produces hypotension and shock. This is classified as obstructive shock because blood flow is being mechanically obstructed despite the presence of circulating volume.
 
@@ -312,7 +312,7 @@ Progressive metabolic alkalosis is incorrect. The client's acid-base status is n
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 A client with pulmonary embolism and hemodynamic instability can deteriorate into cardiac arrest rapidly. The nurse's actions must simultaneously support oxygenation, circulation, emergency team activation, vascular access, airway preparedness, and definitive treatment of the pulmonary vascular obstruction.
 
@@ -340,7 +340,7 @@ Candidates may want to administer the definitive medication before preparing for
     difficulty: 'medium',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 This is a weight-based medication calculation. The nurse must first determine the prescribed number of units based on the client's weight, then convert those units into milliliters using the available concentration.
 
@@ -373,7 +373,7 @@ There are two steps. First determine how many units the client needs. Then conve
     difficulty: 'hard',
     visibleSectionIds: ALL_SECTION_IDS,
     visibleSectionVersions: [],
-    rationale: `NCLEX KEYS REASONING
+    rationale: `NURSING EXAM KEYS REASONING
 
 Successful treatment of a hemodynamically significant pulmonary embolism should produce improvement in both pulmonary oxygenation and systemic circulation. The nurse should not use oxygen saturation alone to determine whether the client has recovered from obstructive shock. The client previously had impaired right ventricular output, severe hypotension, altered mental status, hypoxemia, and evidence of systemic hypoperfusion. Effective treatment should therefore improve multiple organ systems.
 
