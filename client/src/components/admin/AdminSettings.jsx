@@ -30,6 +30,10 @@ const AdminSettings = ({ sidebarTheme = 'purple', onSidebarThemeChange }) => {
   const [deviceMessage, setDeviceMessage] = useState('');
   const [deviceError, setDeviceError] = useState('');
 
+  const [diagRunning, setDiagRunning] = useState(false);
+  const [diagResult, setDiagResult] = useState(null);
+  const [diagError, setDiagError] = useState('');
+
   const getHeaders = useCallback(() => ({
     Authorization: `Bearer ${token}`
   }), [token]);
@@ -137,6 +141,22 @@ const AdminSettings = ({ sidebarTheme = 'purple', onSidebarThemeChange }) => {
       setDeviceError(err?.response?.data?.message || 'Failed to clear device records');
     } finally {
       setClearingDevices(false);
+    }
+  };
+
+  const runPaystackDiag = async () => {
+    setDiagRunning(true);
+    setDiagError('');
+    setDiagResult(null);
+    try {
+      const response = await axios.get('/api/payment/diagnose', {
+        headers: getHeaders()
+      });
+      setDiagResult(response.data);
+    } catch (err) {
+      setDiagError(err?.response?.data?.message || 'Diagnostic failed — could not reach the server.');
+    } finally {
+      setDiagRunning(false);
     }
   };
 
@@ -278,6 +298,53 @@ const AdminSettings = ({ sidebarTheme = 'purple', onSidebarThemeChange }) => {
           {passwordSaving ? 'Updating...' : 'Update Password'}
         </button>
       </form>
+
+      <div className="form-card" style={{ marginBottom: '24px' }}>
+        <div className="admin-settings-device-head">
+          <h3 className="admin-section-title" style={{ marginBottom: 0 }}>Paystack Diagnostic</h3>
+          <button
+            type="button"
+            className="btn btn-outline-secondary"
+            onClick={runPaystackDiag}
+            disabled={diagRunning}
+          >
+            {diagRunning ? 'Testing...' : 'Run Paystack Test'}
+          </button>
+        </div>
+        <p style={{ color: '#64748b', fontSize: '0.85rem', marginTop: '14px', marginBottom: 0 }}>
+          Tests what this Paystack account accepts: the real NGN student checkout,
+          plus native USD and GBP checkouts. It creates three tiny unpaid checkouts
+          (₦100 / $1 / £1) that show as "Abandoned" on Paystack from
+          paystack-diagnostic@nclexkeysintl.com — safe to ignore.
+        </p>
+        {diagError && <div className="alert alert-danger" style={{ marginTop: '14px' }}>{diagError}</div>}
+        {diagResult && (
+          <div style={{ marginTop: '14px' }}>
+            <div style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '10px' }}>
+              Key mode: <strong>{diagResult.mode}</strong> · checked {new Date(diagResult.checkedAt).toLocaleString()}
+            </div>
+            {Object.entries(diagResult.results || {}).map(([key, value]) => (
+              <div
+                key={key}
+                className={value.ok ? 'alert alert-success' : 'alert alert-warning'}
+                style={{ marginBottom: '8px' }}
+              >
+                <strong>{value.label}:</strong> {value.ok ? 'ACCEPTED' : 'REJECTED'}
+                <div style={{ fontSize: '0.8rem', marginTop: '4px' }}>
+                  {value.ok ? value.note : value.error}
+                </div>
+              </div>
+            ))}
+            {diagResult.interpretation && (
+              <div style={{ fontSize: '0.85rem', color: '#334155', marginTop: '10px' }}>
+                {Object.entries(diagResult.interpretation).map(([key, text]) => (
+                  <p key={key} style={{ marginBottom: '6px' }}>{text}</p>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       <div className="form-card">
         <div className="admin-settings-device-head">

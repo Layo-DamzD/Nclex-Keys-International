@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { protect, adminOnly } = require('../middleware/authMiddleware');
 const {
   initPayment,
   initRenewalPayment,
@@ -8,7 +9,8 @@ const {
   getPaymentStatus,
   getQuote,
   debugIp,
-  health
+  health,
+  paystackDiagnose
 } = require('../controllers/paymentController');
 
 // ── Aggressive no-cache headers for ALL /api/payment/* responses ──
@@ -47,5 +49,9 @@ router.get('/quote', getQuote);
 
 // DEBUG endpoint — visit /api/payment/debug-ip in browser to see all IP headers + resolved country
 router.get('/debug-ip', debugIp);
+
+// Admin diagnostic — live probe of what this Paystack account accepts
+// (NGN student path + native USD/GBP). Creates tiny unpaid checkouts.
+router.get('/diagnose', protect, adminOnly, paystackDiagnose);
 
 module.exports = router;

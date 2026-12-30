@@ -311,8 +311,27 @@ function verifyWebhookSignature(rawBody, signatureHeader) {
   return crypto.timingSafeEqual(a, b);
 }
 
+/**
+ * Initialize a Paystack transaction WITHOUT currency conversion — used by
+ * the admin Paystack diagnostic to probe whether this merchant account can
+ * charge a native currency directly (USD/GBP). Nigerian merchant accounts
+ * without multi-currency enabled get "Currency not supported by merchant".
+ */
+async function initPaymentNative({ reference, amount, currency, email }) {
+  const subunits = Math.round(Number(amount) * 100);
+  const data = await psRequest('/transaction/initialize', {
+    method: 'POST',
+    body: { reference, amount: subunits, currency, email }
+  });
+  if (!data.authorization_url) {
+    throw new Error('Paystack did not return an authorization_url.');
+  }
+  return { paymentLink: data.authorization_url, reference: data.reference || reference };
+}
+
 module.exports = {
   initPayment,
+  initPaymentNative,
   verifyTransaction,
   verifyWebhookSignature,
   getSecretKey,

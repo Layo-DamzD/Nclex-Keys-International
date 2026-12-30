@@ -1272,3 +1272,88 @@ exports.getQuote = async (req, res) => {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 };
+
+// ─────────────────────────────────────────────────────────────────────
+// GET /api/payment/diagnose (admin only) — live Paystack capability probe.
+//
+// Initializes three tiny checkout sessions (₦100 / $1 / £1) that nobody
+// ever pays. They appear as "Abandoned" on the Paystack dashboard under
+// paystack-diagnostic@nclexkeysintl.com — safe to ignore/delete.
+//   ngn — through the real initPayment path (NGN conversion; what students get)
+//   usd — native USD, to see if the merchant can charge USD directly
+//   gbp — native GBP, same idea
+// No Payment docs are written; references use an NCX-DIAG-* prefix.
+// ─────────────────────────────────────────────────────────────────────
+exports.paystackDiagnose = async (req, res) => {
+  const email = 'paystack-diagnostic@nclexkeysintl.com';
+  const stamp = Date.now().toString(36).toUpperCase();
+  const results = {};
+
+  const probe = async (key, label, run) => {
+    try {
+      const r = await run();
+      results[key] = {
+        label,
+        ok: true,
+        reference: r.reference,
+        checkoutUrl: r.paymentLink,
+        note: 'Paystack ACCEPTED this checkout type.'
+      };
+    } catch (e) {
+      results[key] = {
+        label,
+        ok: false,
+        error: e.message,
+        note: 'Paystack REJECTED this checkout type.'
+      };
+    }
+  };
+
+  await probe('ngn', 'NGN checkout — the real student path (₦100)', () =>
+    paystackService.initPayment({
+      reference: `NCX-DIAG-NGN-${stamp}`,
+      amount: 100,
+      currency: 'NGN',
+      email,
+      packageLabel: 'Diagnostic',
+      bucketLabel: 'Diagnostic'
+    })
+  );
+
+  await probe('usd', 'Native USD checkout ($1, no NGN conversion)', () =>
+    paystackService.initPaymentNative({
+      reference: `NCX-DIAG-USD-${stamp}`,
+      amount: 1,
+      currency: 'USD',
+      email
+    })
+  );
+
+  await probe('gbp', 'Native GBP checkout (£1, no NGN conversion)', () =>
+    paystackService.initPaymentNative({
+      reference: `NCX-DIAG-GBP-${stamp}`,
+      amount: 1,
+      currency: 'GBP',
+      email
+    })
+  );
+
+  const key = String(process.env.PAYSTACK_SECRET_KEY || '');
+  res.json({
+    success: true,
+    mode: key.startsWith('sk_live') ? 'live' : key.startsWith('sk_test') ? 'test' : 'unknown',
+    checkedAt: new Date().toISOString(),
+    results,
+    interpretation: {
+      ngn: results.ngn.ok
+        ? 'Checkout works — students CAN reach the Paystack payment page.'
+        : 'Checkout is broken — check PAYSTACK_SECRET_KEY on Render.',
+      usd: results.usd.ok
+        ? 'This account CAN charge USD natively — US students could pay $60 directly instead of the ₦ equivalent.'
+        : 'This account is NGN-only for USD (normal for a Nigerian merchant without multi-currency). Foreign students see the ₦ equivalent.',
+      gbp: results.gbp.ok
+        ? 'This account CAN charge GBP natively — UK students could pay £35 directly.'
+        : 'This account is NGN-only for GBP too.'
+    }
+  });
+};
