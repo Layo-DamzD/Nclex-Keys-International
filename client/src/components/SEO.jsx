@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 const BASE_URL = 'https://nclexkeysintl.com';
 const DEFAULT_TITLE = 'Nursing Exam Keys International Institute - Pass Your NCLEX Exam with Confidence';
 const DEFAULT_DESCRIPTION = 'Nursing Exam Keys International Institute provides comprehensive NCLEX-RN and NCLEX-PN exam preparation. Expert tutors, practice tests, AI-powered study tools, and personalized learning paths.';
-const DEFAULT_OG_IMAGE = 'https://nclexkeysintl.com/og-image.png';
+const DEFAULT_OG_IMAGE = 'https://nclexkeysintl.com/og-image-nekil.png';
 
 /**
  * Reusable SEO component for per-route meta tags.
