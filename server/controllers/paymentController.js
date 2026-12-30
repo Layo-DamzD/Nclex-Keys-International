@@ -329,6 +329,14 @@ async function initGatewayWithFallback({ method, payment, txRef, amount, currenc
       reference: txRef, amount, currency, email, customerName, packageLabel, bucketLabel, redirectPath
     });
     payment.paystackAuthUrl = paymentLinkResult.paymentLink;
+    // Record what Paystack was ACTUALLY asked to charge (native USD/GBP when
+    // the merchant supports it, NGN equivalent otherwise) so webhook + status
+    // verification compare against the real charge, not the priced currency.
+    if (paymentLinkResult.chargeCurrency) {
+      payment.chargeCurrency = paymentLinkResult.chargeCurrency;
+      payment.chargeAmount = paymentLinkResult.chargeAmount;
+    }
+    await payment.save();
     return { paymentLinkResult, method, fellBack: false };
   } catch (psErr) {
     console.error(`[INIT] Paystack init failed (currency=${currency}) — falling back to Flutterwave: ${psErr.message}`);
@@ -985,13 +993,18 @@ exports.paystackWebhook = async (req, res) => {
       return;
     }
 
-    // Sanity check: amount + currency must match what we initiated
+    // Sanity check: amount + currency must match what we initiated.
+    // chargeAmount/chargeCurrency = what Paystack was actually asked to charge
+    // (native USD/GBP when supported, NGN equivalent otherwise); legacy
+    // records without them fall back to the priced amount/currency.
+    const expectedAmount = Number(payment.chargeAmount != null ? payment.chargeAmount : payment.amount);
+    const expectedCurrency = String(payment.chargeCurrency || payment.currency).toUpperCase();
     if (
-      Number(verified.amount) !== Number(payment.amount) ||
-      String(verified.currency).toUpperCase() !== String(payment.currency).toUpperCase()
+      Number(verified.amount) !== expectedAmount ||
+      String(verified.currency).toUpperCase() !== expectedCurrency
     ) {
       console.error(
-        `[PS-WEBHOOK] Amount/currency mismatch! Initiated ${payment.amount} ${payment.currency}, ` +
+        `[PS-WEBHOOK] Amount/currency mismatch! Initiated ${expectedAmount} ${expectedCurrency}, ` +
         `received ${verified.amount} ${verified.currency}`
       );
       payment.status = 'failed';
@@ -1043,8 +1056,8 @@ exports.getPaymentStatus = async (req, res) => {
           const lookup = await paystackService.verifyTransaction(txRef);
 
           if (lookup && lookup.status === 'successful' &&
-              Number(lookup.amount) === Number(payment.amount) &&
-              String(lookup.currency).toUpperCase() === String(payment.currency).toUpperCase()) {
+              Number(lookup.amount) === Number(payment.chargeAmount != null ? payment.chargeAmount : payment.amount) &&
+              String(lookup.currency).toUpperCase() === String(payment.chargeCurrency || payment.currency).toUpperCase()) {
             // Mark captured atomically (webhook may also race to do this)
             const claim = await Payment.updateOne(
               { txRef, status: 'pending' },

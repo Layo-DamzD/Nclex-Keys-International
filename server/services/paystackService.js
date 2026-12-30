@@ -224,13 +224,57 @@ function normalizeStatus(psStatus) {
  * @returns {Promise<{paymentLink: string, reference: string}>}
  */
 async function initPayment({ reference, amount, currency, email, customerName, packageLabel, bucketLabel, redirectPath }) {
-  // Convert to NGN — Paystack only supports NGN for this merchant.
-  // Exchange rate is fetched LIVE from open.er-api.com (cached 1 hour)
-  // so the NGN amount auto-adjusts as the dollar rate changes daily.
   const origCurrency = String(currency).toUpperCase();
+  const baseAmount = Number(amount);
+  const callbackUrl = `${getFrontendUrl()}${redirectPath || '/signup/verify'}?ref=${encodeURIComponent(reference)}`;
+
+  // ── 1) Native-currency attempt (USD/GBP) — the student sees THEIR OWN
+  //       price on Paystack's checkout. A ₦-equivalent page scares
+  //       international students away (100% of Paystack checkouts so far
+  //       were abandoned). If the merchant account cannot charge the
+  //       currency, Paystack rejects the init and we silently fall back to
+  //       the NGN conversion below — behavior can only improve.
+  if (origCurrency !== 'NGN') {
+    try {
+      const native = await psRequest('/transaction/initialize', {
+        method: 'POST',
+        body: {
+          reference,
+          amount: Math.round(baseAmount * 100),
+          currency: origCurrency,
+          email,
+          metadata: {
+            custom_fields: [
+              { display_name: 'Package', variable_name: 'package', value: packageLabel },
+              { display_name: 'Tier', variable_name: 'tier', value: bucketLabel },
+              { display_name: 'Student Name', variable_name: 'student_name', value: customerName || email },
+              { display_name: 'Original Price', variable_name: 'original_price', value: `${amount} ${origCurrency}` },
+              { display_name: 'Charged In', variable_name: 'charged_in', value: origCurrency }
+            ]
+          },
+          callback_url: callbackUrl
+        }
+      });
+      if (native.authorization_url) {
+        console.log(`[Paystack] Native ${origCurrency} checkout OK for ${reference} (${baseAmount} ${origCurrency})`);
+        return {
+          paymentLink: native.authorization_url,
+          reference: native.reference || reference,
+          chargeCurrency: origCurrency,
+          chargeAmount: baseAmount
+        };
+      }
+    } catch (e) {
+      console.warn(`[Paystack] Native ${origCurrency} init rejected (${e.message}) — falling back to NGN conversion`);
+    }
+  }
+
+  // ── 2) NGN conversion path (original behavior). Exchange rate is fetched
+  //       LIVE from open.er-api.com (cached 1 hour) so the NGN amount
+  //       auto-adjusts as the rate changes daily.
   const rates = await getNgRates();
   const rate = rates[origCurrency] || 1;
-  const ngnAmount = Math.round(Number(amount) * rate);
+  const ngnAmount = Math.round(baseAmount * rate);
   const subunits = ngnAmount * 100; // kobo
 
   const data = await psRequest('/transaction/initialize', {
@@ -238,7 +282,7 @@ async function initPayment({ reference, amount, currency, email, customerName, p
     body: {
       reference,
       amount: subunits,
-      currency: 'NGN', // ALWAYS NGN — Paystack handles international cards
+      currency: 'NGN', // ALWAYS NGN here — Paystack handles international cards
       email,
       metadata: {
         custom_fields: [
@@ -250,14 +294,19 @@ async function initPayment({ reference, amount, currency, email, customerName, p
           { display_name: 'Exchange Rate', variable_name: 'rate', value: `${rate} NGN per ${origCurrency}` }
         ]
       },
-      callback_url: `${getFrontendUrl()}${redirectPath || '/signup/verify'}?ref=${encodeURIComponent(reference)}`
+      callback_url: callbackUrl
     }
   });
 
   if (!data.authorization_url) {
     throw new Error('Paystack did not return an authorization_url.');
   }
-  return { paymentLink: data.authorization_url, reference: data.reference || reference };
+  return {
+    paymentLink: data.authorization_url,
+    reference: data.reference || reference,
+    chargeCurrency: 'NGN',
+    chargeAmount: ngnAmount
+  };
 }
 
 /**

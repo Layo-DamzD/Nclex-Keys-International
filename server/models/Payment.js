@@ -84,6 +84,13 @@ const paymentSchema = new mongoose.Schema({
   paystackAuthUrl: { type: String, default: null },  // hosted-checkout URL
   paystackTxId:    { type: String, default: null, index: true },  // Paystack numeric tx id
 
+  // What Paystack was ACTUALLY asked to charge. Native USD/GBP when the
+  // merchant supports it (student sees their own price), otherwise the NGN
+  // equivalent. Webhook + status verification compare against these when
+  // present; legacy records (null) fall back to amount/currency.
+  chargeAmount:   { type: Number, default: null },
+  chargeCurrency: { type: String, enum: ['NGN', 'USD', 'GBP', 'EUR'], default: null },
+
   // Lifecycle
   status: {
     type: String,
