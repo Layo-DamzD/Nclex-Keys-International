@@ -74,18 +74,18 @@ const Footer = ({ content = {} }) => {
                   style={{ objectFit: 'contain', marginRight: '12px' }}
                 />
                 <div>
-                  <span className="fw-bold fs-4">NCLEX</span>
+                  <span className="fw-bold fs-4">Nursing Exam</span>
                   <span
                     className="fw-bold fs-4"
                     style={{ color: '#28a745' }}
                   >
-                    KEYS
+                    &nbsp;Keys
                   </span>
                   <div
                     className="text-white-50 small"
                     style={{ fontSize: '0.8rem', lineHeight: 1.2 }}
                   >
-                    International
+                    International Institute
                   </div>
                 </div>
               </a>

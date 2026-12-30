@@ -11,16 +11,12 @@ const Navbar = () => {
   <div className="d-flex align-items-center">
     <img src="/images/logo.png.jpg" alt="Nursing Exam Keys International Institute" height="50" className="me-2 nki-navbar-logo" />
     <div>
-      <span className="fw-bold nki-navbar-brand-title nki-navbar-brand-nclex" style={{ fontSize: '1.8rem', color: '#1a5fb4', lineHeight: 1.2 }}>NCLEX</span>
-      <span className="fw-bold nki-navbar-brand-title nki-navbar-brand-keys" style={{ fontSize: '1.8rem', color: '#28a745', lineHeight: 1.2 }}>KEYS</span>
+      <span className="fw-bold nki-navbar-brand-title nki-navbar-brand-nclex" style={{ fontSize: '1.8rem', color: '#1a5fb4', lineHeight: 1.2 }}>Nursing Exam</span>
+      <span className="fw-bold nki-navbar-brand-title nki-navbar-brand-keys" style={{ fontSize: '1.8rem', color: '#28a745', lineHeight: 1.2 }}>&nbsp;Keys</span>
       <div className="text-muted small nki-navbar-brand-tagline" style={{ fontSize: '0.8rem', marginTop: '-5px' }}>International Institute</div>
     </div>
   </div>
 </Link>
-
-        <button className="navbar-toggler d-none d-lg-inline-flex" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-          <span className="navbar-toggler-icon"></span>
-        </button>
 
         {/* Mobile action bar - always visible below navbar on small screens (2-column grid) */}
         <div className="nki-mobile-action-bar d-lg-none">
