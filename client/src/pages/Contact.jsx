@@ -3,15 +3,14 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
-import { BOSSB_WHATSAPP, BOSSB_PHONE_DISPLAY } from '../config/bossb';
 
 const Contact = () => {
   const contactInfo = {
     email: 'nursingexamkeys@gmail.com',
-    // v1.4.90: Boss B's own WhatsApp — 09129147988 local. The old
-    // +234 703 736 7480 line was NOT her number (owner's correction).
-    phone: BOSSB_PHONE_DISPLAY,
-    whatsappLink: `https://wa.me/${BOSSB_WHATSAPP}`,
+    // The admin line — unchanged at the owner's instruction. Boss B is
+    // booked through the /book-boss-b page, not through this number.
+    phone: '+2347037367480',
+    whatsappLink: 'https://wa.me/2347037367480',
   };
 
   return (

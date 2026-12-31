@@ -129,8 +129,7 @@ const DEFAULT_HOME_CONFIG = {
       },
       contact: {
         email: 'nursingexamkeys@gmail.com',
-        // v1.4.90: Boss B's own WhatsApp — 09129147988 local.
-        phone: '+2349129147988',
+        phone: '+2347037367480',
       },
       legal: {
         copyrightText: '© 2026 Nursing Exam Keys International Institute. All rights reserved.',

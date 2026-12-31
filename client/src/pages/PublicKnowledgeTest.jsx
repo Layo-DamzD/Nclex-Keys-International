@@ -241,7 +241,7 @@ const PublicKnowledgeTest = () => {
   const [submitEmailLoading, setSubmitEmailLoading] = useState(false);
   const current = questions[currentIndex];
   const resultContactNumber = useMemo(
-    () => String(config?.sections?.footer?.contact?.phone || '+2349129147988').trim(),
+    () => String(config?.sections?.footer?.contact?.phone || '+2347037367480').trim(),
     [config]
   );
   const resultContactWaLink = useMemo(
