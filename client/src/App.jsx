@@ -20,6 +20,7 @@ import WhyChoosePage from './pages/WhyChoosePage';
 import PublicKnowledgeTest from './pages/PublicKnowledgeTest';
 import BookWithBossB from './pages/BookWithBossB';
 import ProtectedRoute from './components/ProtectedRoute';
+import BookFreeTicker from './components/BookFreeTicker';
 import TestSession from './components/TestSession';
 import CatSession from './components/CatSession';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -189,6 +190,7 @@ function AppLayout() {
     <AppThemeProvider>
       <PwaInstallPrompt />
       <CookieConsentBanner />
+      <BookFreeTicker />
       <Outlet />
     </AppThemeProvider>
   );

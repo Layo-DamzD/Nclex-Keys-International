@@ -353,9 +353,6 @@ const BookWithBossB = () => {
                     </>
                   )}
                 </button>
-                <p className="text-muted text-center mt-3 mb-0" style={{ fontSize: '0.9rem' }}>
-                  Prefer to chat first? WhatsApp Boss B directly on {BOSSB_PHONE_DISPLAY}.
-                </p>
               </div>
             </form>
           )}
