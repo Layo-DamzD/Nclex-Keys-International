@@ -6,6 +6,7 @@ import Hero from '../components/Hero';
 import Stats from '../components/Stats';
 import Footer from '../components/Footer';
 import SectionTeaser from '../components/SectionTeaser';
+import BossBConsultBanner from '../components/BossBConsultBanner';
 import LandingLayoutRenderer from '../components/LandingLayoutRenderer';
 import useLandingPageContent from '../hooks/useLandingPageContent';
 import preloadLandingImages from '../utils/preloadLandingImages';
@@ -88,6 +89,9 @@ const FallbackContent = () => (
         </div>
       </div>
     </section>
+    {/* Boss B consultation banner — the booking door sits right before the
+        final CTA so every visitor passes it on the way out */}
+    <BossBConsultBanner />
     {/* Final CTA */}
     <section className="home-final-cta" style={{
       padding: '100px 0',
@@ -255,6 +259,7 @@ const Home = () => {
             <LandingLayoutRenderer config={homeConfig} />
           </div>
         </div>
+        <BossBConsultBanner />
         <Footer />
       </>
     );
@@ -402,6 +407,7 @@ const Home = () => {
     <>
       <Navbar />
       {HOME_SECTION_ORDER.map(renderSection)}
+      <BossBConsultBanner />
       <Footer content={sections.footer} />
     </>
   );

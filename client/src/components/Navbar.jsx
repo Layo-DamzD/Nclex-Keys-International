@@ -27,7 +27,6 @@ const Navbar = () => {
             <i className="fas fa-sign-in-alt me-1"></i>Login
           </Link>
         </div>
-
         {/* Desktop navbar - collapsible, only on lg+ */}
         <div className="collapse navbar-collapse d-lg-flex" id="navbarNav">
           <ul className="navbar-nav ms-auto align-items-center nki-navbar-actions">
@@ -42,6 +41,22 @@ const Navbar = () => {
             <li className="nav-item">
               <Link className="btn btn-outline-success me-2 nki-navbar-knowledge-btn" to="/test-your-knowledge">
                 <i className="fas fa-clipboard-check me-1"></i>Test Your Knowledge
+              </Link>
+            </li>
+            <li className="nav-item">
+              <Link
+                className="btn me-2 nki-navbar-bossb-btn"
+                to="/book-boss-b"
+                style={{
+                  borderRadius: 25,
+                  fontWeight: 700,
+                  color: '#fff',
+                  background: 'linear-gradient(135deg, #6f42c1, #e83e8c)',
+                  border: 'none',
+                  padding: '8px 18px',
+                }}
+              >
+                <i className="fas fa-calendar-check me-1"></i>Book with Boss B
               </Link>
             </li>
             {/* Login button - solid blue, on right edge */}

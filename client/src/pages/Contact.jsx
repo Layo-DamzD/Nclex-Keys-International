@@ -3,12 +3,15 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
+import { BOSSB_WHATSAPP, BOSSB_PHONE_DISPLAY } from '../config/bossb';
 
 const Contact = () => {
   const contactInfo = {
     email: 'nursingexamkeys@gmail.com',
-    phone: '+2347037367480',
-    whatsappLink: 'https://wa.me/2347037367480',
+    // v1.4.90: Boss B's own WhatsApp — 09129147988 local. The old
+    // +234 703 736 7480 line was NOT her number (owner's correction).
+    phone: BOSSB_PHONE_DISPLAY,
+    whatsappLink: `https://wa.me/${BOSSB_WHATSAPP}`,
   };
 
   return (
@@ -37,6 +40,42 @@ const Contact = () => {
             <div className="col-lg-8">
               {/* Contact Cards */}
               <div className="row g-4 mb-5">
+                {/* Boss B Consultation Card */}
+                <div className="col-md-6">
+                  <div className="card h-100 border-0 shadow-sm" style={{ borderRadius: '16px' }}>
+                    <div className="card-body text-center p-4">
+                      <div style={{
+                        width: '70px',
+                        height: '70px',
+                        background: 'linear-gradient(135deg, #6f42c1, #e83e8c)',
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        margin: '0 auto 20px',
+                        color: '#fff',
+                        fontSize: '1.7rem',
+                        fontWeight: 700,
+                      }}>B</div>
+                      <h4 className="mb-3">Book with Boss B</h4>
+                      <p className="text-muted mb-3">Free 15-minute one-on-one consultation — pick your day and time</p>
+                      <Link
+                        to="/book-boss-b"
+                        className="btn text-white"
+                        style={{
+                          borderRadius: '25px',
+                          padding: '10px 30px',
+                          background: 'linear-gradient(135deg, #6f42c1, #e83e8c)',
+                          fontWeight: 700,
+                        }}
+                      >
+                        <i className="fas fa-calendar-check me-2"></i>
+                        Book a 15-Min Consultation
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Email Card */}
                 <div className="col-md-6">
                   <div className="card h-100 border-0 shadow-sm" style={{ borderRadius: '16px' }}>

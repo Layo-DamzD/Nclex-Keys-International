@@ -18,6 +18,7 @@ import Brainiac from './pages/Brainiac';
 import TestimonialsPage from './pages/TestimonialsPage';
 import WhyChoosePage from './pages/WhyChoosePage';
 import PublicKnowledgeTest from './pages/PublicKnowledgeTest';
+import BookWithBossB from './pages/BookWithBossB';
 import ProtectedRoute from './components/ProtectedRoute';
 import TestSession from './components/TestSession';
 import CatSession from './components/CatSession';
@@ -220,6 +221,8 @@ const router = createBrowserRouter([
       { path: '/', element: <Home /> },
       { path: '/about', element: <About /> },
       { path: '/contact', element: <Contact /> },
+      { path: '/book-boss-b', element: <BookWithBossB /> },
+      { path: '/book', element: <Navigate to="/book-boss-b" replace /> },
       { path: '/brainiac', element: <Brainiac /> },
       { path: '/testimonials', element: <TestimonialsPage /> },
       { path: '/why-choose-nclex-keys', element: <WhyChoosePage /> },

@@ -12,7 +12,9 @@ const DEFAULT_CONTENT = {
   },
   contact: {
     email: 'nursingexamkeys@gmail.com',
-    phone: '+2347037367480',
+    // v1.4.90: Boss B's own WhatsApp — 09129147988 local (+234 912 914 7988).
+    // The old +234 703 736 7480 line was NOT her number (owner's correction).
+    phone: '+2349129147988',
   },
   legal: {
     copyrightText:
@@ -23,7 +25,10 @@ const DEFAULT_CONTENT = {
 };
 
 const Footer = ({ content = {} }) => {
-  const ADMIN_MESSAGE_NUMBER = '+2347037367480';
+  // v1.4.90: Boss B's own WhatsApp — 09129147988 local (+234 912 914 7988).
+  // The old line was not her number; forced here so legacy saved config
+  // can't bring it back.
+  const ADMIN_MESSAGE_NUMBER = '+2349129147988';
   const data = {
     ...DEFAULT_CONTENT,
     ...content,
