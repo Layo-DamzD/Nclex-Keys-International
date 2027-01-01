@@ -35,6 +35,43 @@ const TIME_SLOTS = (() => {
   return slots;
 })();
 
+// The next 30 bookable days in Lagos time (UTC+1 all year): the Lagos date
+// is the UTC date of (now + 1h), so the chip strip and the bot's availability
+// map speak the same keys ("2027-01-15").
+const DAY_KEYS = (() => {
+  const keys = [];
+  const base = new Date(Date.now() + 3600000);
+  base.setUTCHours(0, 0, 0, 0);
+  for (let d = 1; d <= 30; d++) {
+    keys.push(new Date(base.getTime() + d * 86400000).toISOString().slice(0, 10));
+  }
+  return keys;
+})();
+
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function prettyDay(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return `${DAYS_SHORT[date.getUTCDay()]} ${d} ${MONTHS_SHORT[m - 1]}`;
+}
+
+// The blur styles for a busy day/time — visible, but clearly not pickable.
+const busyChipStyle = {
+  borderRadius: 12,
+  padding: '9px 6px',
+  fontWeight: 700,
+  fontSize: '0.92rem',
+  border: '1px solid #eceaf2',
+  background: '#f4f2f8',
+  color: '#b6b0c6',
+  cursor: 'not-allowed',
+  textDecoration: 'line-through',
+  filter: 'blur(0.4px)',
+  opacity: 0.75,
+};
+
 const inputStyle = {
   borderRadius: 12,
   padding: '12px 14px',
@@ -57,8 +94,14 @@ const BookWithBossB = () => {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);   // { ok, id?, message? }
   const [servicesLive, setServicesLive] = useState(false);
+  // v1.4.99 (site): Boss B's real availability from the bot — busy dates and
+  // busy times blur out and cannot be picked. The owner's order: "the pick a
+  // date on the website, boss b busy date should be blurred out... and even
+  // busy time". When the calendar is unwired or unreachable, every slot
+  // stays pickable and the bot's own gate still refuses clashes.
+  const [availability, setAvailability] = useState({ wired: false, days: {} });
 
-  // Pull the live service list from the bot — best effort.
+  // Pull the live service list AND the availability map from the bot — best effort.
   useEffect(() => {
     let alive = true;
     fetch(`${BOT_API_URL}/api/book`)
@@ -71,15 +114,27 @@ const BookWithBossB = () => {
         }
       })
       .catch(() => { /* the fallback list stays */ });
+    fetch(`${BOT_API_URL}/api/availability`)
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (alive && data?.ok && data.wired && data.days && Object.keys(data.days).length) {
+          setAvailability({ wired: true, days: data.days });
+        }
+      })
+      .catch(() => { /* everything stays pickable; the bot still gates */ });
     return () => { alive = false; };
   }, []);
 
-  // The calendar cannot offer yesterday.
-  const minDate = useMemo(() => {
-    const d = new Date();
-    const lagos = new Date(d.getTime() + (60 * 60 * 1000)); // UTC+1
-    return lagos.toISOString().slice(0, 10);
-  }, []);
+  const dayFree = (key) => {
+    if (!availability.wired) return true;
+    const free = availability.days[key];
+    return Array.isArray(free) && free.length > 0;
+  };
+  const timeFree = (slot) => {
+    if (!availability.wired || !form.date) return true;
+    const free = availability.days[form.date];
+    return Array.isArray(free) && free.includes(slot);
+  };
 
   const set = (field) => (event) => setForm(f => ({ ...f, [field]: event.target.value }));
   const pickSlot = (slot) => setForm(f => ({ ...f, time: slot }));
@@ -195,8 +250,8 @@ const BookWithBossB = () => {
                   Booking ID: <b>{result.id}</b>
                 </div>
                 <p className="text-muted mb-4">
-                  Boss B has received your request on WhatsApp and will confirm your
-                  slot shortly. Keep the booking ID for any changes.
+                  Boss B has been notified and she will get in touch shortly.
+                  Keep the booking ID for any changes.
                 </p>
                 <div className="d-flex gap-3 justify-content-center flex-wrap">
                   <Link to="/" className="btn btn-outline-primary" style={{ borderRadius: 25, padding: '10px 28px' }}>
@@ -264,34 +319,65 @@ const BookWithBossB = () => {
                   )}
                 </div>
 
-                <div className="row g-3 mb-1">
-                  <div className="col-md-6">
-                    <label className="form-label fw-semibold" htmlFor="bossb-date">Preferred Day</label>
-                    <input
-                      id="bossb-date"
-                      type="date"
-                      className="form-control"
-                      style={inputStyle}
-                      min={minDate}
-                      value={form.date}
-                      onChange={set('date')}
-                      required
-                    />
+                <div className="mb-1">
+                  <label className="form-label fw-semibold" htmlFor="bossb-notes">Notes (optional)</label>
+                  <input
+                    id="bossb-notes"
+                    className="form-control"
+                    style={inputStyle}
+                    placeholder="e.g. weekends only, evenings"
+                    value={form.notes}
+                    onChange={set('notes')}
+                    maxLength={300}
+                  />
+                </div>
+
+                <div className="mt-4 mb-2">
+                  <label className="form-label fw-semibold">Preferred Day</label>
+                  <input id="bossb-date" className="visually-hidden" value={form.date} onChange={() => {}} />
+                  <div style={{
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))',
+                    display: 'grid',
+                    gap: 8,
+                  }}>
+                    {DAY_KEYS.map(key => {
+                      const freeDay = dayFree(key);
+                      const active = form.date === key;
+                      if (!freeDay) {
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            disabled
+                            title="Boss B is fully booked this day"
+                            style={busyChipStyle}
+                          >
+                            {prettyDay(key)}
+                          </button>
+                        );
+                      }
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setForm(f => ({ ...f, date: key, time: '' }))}
+                          className="btn"
+                          style={{
+                            borderRadius: 12,
+                            padding: '9px 6px',
+                            fontWeight: 700,
+                            fontSize: '0.92rem',
+                            border: active ? '2px solid #6f42c1' : '1px solid #d7dce5',
+                            background: active ? '#6f42c1' : '#fff',
+                            color: active ? '#fff' : '#1d3557',
+                          }}
+                        >
+                          {prettyDay(key)}
+                        </button>
+                      );
+                    })}
                   </div>
-                  <div className="col-md-6 d-flex align-items-end">
-                    <div className="w-100">
-                      <label className="form-label fw-semibold" htmlFor="bossb-notes">Notes (optional)</label>
-                      <input
-                        id="bossb-notes"
-                        className="form-control"
-                        style={inputStyle}
-                        placeholder="e.g. weekends only, evenings"
-                        value={form.notes}
-                        onChange={set('notes')}
-                        maxLength={300}
-                      />
-                    </div>
-                  </div>
+                  <div className="form-text">Greyed-out days are already booked — only open days can be picked.</div>
                 </div>
 
                 <div className="mt-4 mb-2">
@@ -303,6 +389,20 @@ const BookWithBossB = () => {
                   }}>
                     {TIME_SLOTS.map(slot => {
                       const active = form.time === slot;
+                      const freeSlot = timeFree(slot);
+                      if (!freeSlot) {
+                        return (
+                          <button
+                            key={slot}
+                            type="button"
+                            disabled
+                            title="Already booked"
+                            style={busyChipStyle}
+                          >
+                            {slot}
+                          </button>
+                        );
+                      }
                       return (
                         <button
                           key={slot}
@@ -324,7 +424,10 @@ const BookWithBossB = () => {
                       );
                     })}
                   </div>
-                  <div className="form-text">All times are WAT — West Africa Time, Nigeria's clock (UTC+1).</div>
+                  <div className="form-text">
+                    All times are WAT — West Africa Time, Nigeria's clock (UTC+1).
+                    {form.date && ' Greyed-out times on the chosen day are already booked.'}
+                  </div>
                 </div>
 
                 {result && !result.ok && (
