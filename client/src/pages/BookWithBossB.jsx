@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
-import { BOSSB_WHATSAPP, BOT_API_URL } from '../config/bossb';
+import { BOT_API_URL } from '../config/bossb';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // BOOK A 15-MINUTE CONSULTATION WITH BOSS B
@@ -202,15 +202,6 @@ const BookWithBossB = () => {
                   <Link to="/" className="btn btn-outline-primary" style={{ borderRadius: 25, padding: '10px 28px' }}>
                     Back to Home
                   </Link>
-                  <a
-                    href={`https://wa.me/${BOSSB_WHATSAPP}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-success"
-                    style={{ borderRadius: 25, padding: '10px 28px' }}
-                  >
-                    <i className="fab fa-whatsapp me-2"></i>Message Boss B
-                  </a>
                 </div>
               </div>
             </div>
