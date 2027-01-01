@@ -8,4 +8,7 @@ export const BOSSB_PHONE_DISPLAY = '+234 912 914 7988';
 // (POST /api/book) and it alerts Boss B on WhatsApp the moment one lands,
 // then auto-replies the booker with her message. If the Render URL ever
 // changes, this one line is the only thing to touch.
-export const BOT_API_URL = 'https://damzd.onrender.com';
+// (v1.4.94 site: the old damzd.onrender.com URL answers 404 on everything —
+// it is NOT the bot. The live service with the /api/book CORS headers is
+// damzd-bot.onrender.com; every booking "network error" died right here.)
+export const BOT_API_URL = 'https://damzd-bot.onrender.com';
