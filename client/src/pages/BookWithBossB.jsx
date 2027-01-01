@@ -25,10 +25,11 @@ const FALLBACK_SERVICES = [
   'General Consultation',
 ];
 
-// Bookable windows (Africa/Lagos): 09:00 – 17:30, every 30 minutes.
+// Bookable windows (Africa/Lagos): 09:00 – 17:00, every 30 minutes — the
+// owner's "9am to 5pm". The last 15-minute slot starts 16:30.
 const TIME_SLOTS = (() => {
   const slots = [];
-  for (let h = 9; h <= 17; h++) {
+  for (let h = 9; h <= 16; h++) {
     slots.push(`${String(h).padStart(2, '0')}:00`);
     slots.push(`${String(h).padStart(2, '0')}:30`);
   }

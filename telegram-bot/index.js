@@ -336,7 +336,36 @@ process.on('unhandledRejection', (reason) => {
 // Keeps the instance awake & passes health checks.
 // ════════════════════════════════════════
 const PORT = process.env.PORT || 10000;
+const ALERT_TOKEN = process.env.PAIRING_ALERT_TOKEN || '';
 http.createServer((req, res) => {
+  // v1.4.101 relay: the WhatsApp bot POSTs here when a deploy boots WITHOUT
+  // its session — the news reaches the admin's Telegram DM, a channel that
+  // does not depend on the dead WhatsApp session ("she will have to
+  // reconnect and she will not know"). Shared secret via PAIRING_ALERT_TOKEN
+  // (set the SAME value on both services; empty token = open, dev only).
+  if (req.method === 'POST' && (req.url || '').split('?')[0] === '/pairing-alert') {
+    if (ALERT_TOKEN && (req.headers['x-alert-token'] || '') !== ALERT_TOKEN) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'bad token' }));
+      return;
+    }
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 4096) req.destroy(); });
+    req.on('end', async () => {
+      let payload = {};
+      try { payload = JSON.parse(body); } catch (e) { payload = {}; }
+      const outcome = String(payload.outcome || 'unknown');
+      const owner = payload.owner ? '+' + String(payload.owner).replace(/\D/g, '') : 'the line';
+      const dash = payload.dashboard ? `\nDashboard: ${payload.dashboard}` : '';
+      await notifyAdmin(bot,
+        `🚨 WhatsApp session needs re-pairing\n\n` +
+        `${owner} booted without its session (restore said: ${outcome}).\n` +
+        `Open the bot's dashboard and scan or request a code to relink it.${dash}`);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, relayed: Boolean(ADMIN_TELEGRAM_ID) }));
+    });
+    return;
+  }
   res.writeHead(200, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify({
     ok: true,
@@ -345,7 +374,7 @@ http.createServer((req, res) => {
     dbReady: mongooseReady(),
   }));
 }).listen(PORT, () => {
-  console.log(`[HEALTH] Health server listening on port ${PORT}`);
+  console.log(`[HEALTH] Health server listening on port ${PORT} (pairing-alert relay ${ALERT_TOKEN ? 'token-protected' : 'OPEN — set PAIRING_ALERT_TOKEN'})`);
 });
 
 function mongooseReady() {
