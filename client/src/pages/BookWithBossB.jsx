@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
-import { BOSSB_WHATSAPP, BOSSB_PHONE_DISPLAY, BOT_API_URL } from '../config/bossb';
+import { BOSSB_WHATSAPP, BOT_API_URL } from '../config/bossb';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // BOOK A 15-MINUTE CONSULTATION WITH BOSS B
@@ -93,31 +93,44 @@ const BookWithBossB = () => {
     }
     setSubmitting(true);
     setResult(null);
+    const payload = JSON.stringify({
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      service: form.service,
+      date: form.date,
+      time: form.time,
+      notes: form.notes.trim(),
+    });
+    const postBooking = () => fetch(`${BOT_API_URL}/api/book`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: payload,
+    }).then(async (r) => ({ res: r, data: await r.json().catch(() => null) }))
+      .catch(() => null);
     try {
-      const res = await fetch(`${BOT_API_URL}/api/book`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name.trim(),
-          phone: form.phone.trim(),
-          service: form.service,
-          date: form.date,
-          time: form.time,
-          notes: form.notes.trim(),
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (res.status === 201 && data?.ok) {
+      let outcome = await postBooking();
+      // Render's free tier sleeps the bot after idle minutes — the first POST
+      // can die in the cold-start window (or arrive as a 502/503). One quiet
+      // retry after a short wait covers the wake-up. And the "WhatsApp us
+      // instead" line stays gone for good: a failed attempt just asks for a
+      // second tap, nothing more.
+      if (!outcome || outcome.res.status >= 500) {
+        await new Promise(r => setTimeout(r, 4000));
+        outcome = await postBooking();
+      }
+      if (outcome?.res.status === 201 && outcome?.data?.ok) {
         setResult({
           ok: true,
-          id: data.id,
-          message: data.message || 'Booking received — Boss B has been notified.',
+          id: outcome.data.id,
+          message: outcome.data.message || 'Booking received — Boss B has been notified.',
         });
+      } else if (outcome?.data?.error) {
+        setResult({ ok: false, message: outcome.data.error });
+      } else if (outcome) {
+        setResult({ ok: false, message: `Booking failed (HTTP ${outcome.res.status}) — please try again.` });
       } else {
-        setResult({ ok: false, message: data?.error || `Booking failed (HTTP ${res.status}) — try again, or WhatsApp ${BOSSB_PHONE_DISPLAY}.` });
+        setResult({ ok: false, message: 'The booking service did not answer just now — please tap Book again in a few seconds.' });
       }
-    } catch (error) {
-      setResult({ ok: false, message: 'Network error reaching the booking service — please try again, or WhatsApp ' + BOSSB_PHONE_DISPLAY + ' directly.' });
     } finally {
       setSubmitting(false);
     }
@@ -291,7 +304,7 @@ const BookWithBossB = () => {
                 </div>
 
                 <div className="mt-4 mb-2">
-                  <label className="form-label fw-semibold" htmlFor="bossb-time">Preferred Time (Lagos time)</label>
+                  <label className="form-label fw-semibold" htmlFor="bossb-time">Preferred Time (WAT)</label>
                   <input id="bossb-time" className="visually-hidden" value={form.time} onChange={() => {}} />
                   <div className="d-grid gap-2" style={{
                     gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))',
@@ -320,6 +333,7 @@ const BookWithBossB = () => {
                       );
                     })}
                   </div>
+                  <div className="form-text">All times are WAT — West Africa Time, Nigeria's clock (UTC+1).</div>
                 </div>
 
                 {result && !result.ok && (
