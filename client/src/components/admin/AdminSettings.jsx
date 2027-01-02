@@ -327,10 +327,10 @@ const AdminSettings = ({ sidebarTheme = 'purple', onSidebarThemeChange }) => {
             {Object.entries(diagResult.results || {}).map(([key, value]) => (
               <div
                 key={key}
-                className={value.ok ? 'alert alert-success' : 'alert alert-warning'}
+                className={value.ok ? (value.informational ? 'alert alert-info' : 'alert alert-success') : 'alert alert-warning'}
                 style={{ marginBottom: '8px' }}
               >
-                <strong>{value.label}:</strong> {value.ok ? 'ACCEPTED' : 'REJECTED'}
+                <strong>{value.label}:</strong> {value.ok ? (value.informational ? 'INFO' : 'ACCEPTED') : 'REJECTED'}
                 <div style={{ fontSize: '0.8rem', marginTop: '4px' }}>
                   {value.ok ? value.note : value.error}
                 </div>

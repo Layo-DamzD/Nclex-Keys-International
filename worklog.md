@@ -2562,3 +2562,23 @@ copy the signing secret into STRIPE_WEBHOOK_SECRET. Diagnose button in Admin →
 Settings verifies everything live.
 
 Testing: client `npm run build` passed; node --check on all touched JS.
+
+### Task 35 — Ticker shows only at the door + Stripe inert until configured (2027-01-02)
+
+Owner follow-ups to Task 34:
+- Ticker whitelist ("only display at the door, not inside the house"):
+  BookFreeTicker now renders ONLY on the public marketing pages — Home,
+  /about, /contact, /testimonials, /why-choose-nclex-keys,
+  /test-your-knowledge, /brainiac. Login, signup, renew, dashboard, test/CAT
+  sessions, reviews, password pages, /portals admin area and the booking page
+  itself are all quiet. Whitelist (not blacklist) so any future internal page
+  is automatically ticker-free.
+- Stripe demoted from any visible role until configured: the gateway was
+  already env-gated (button/default only when STRIPE_SECRET_KEY exists —
+  verified), and the admin diagnostic now prints a neutral INFO line
+  ("Stripe gateway (optional — not configured yet)") instead of a REJECTED
+  box while the key is missing; Stripe probes run only once the key is set.
+  Student flow is Flutterwave/Paystack exactly as before Task 34 until the
+  owner adds the key. AdminSettings renders informational entries as
+  alert-info "INFO".
+- Client build passed; node --check on touched server file.

@@ -4,37 +4,43 @@ import { Link, useLocation } from 'react-router-dom';
 // The book-a-free-session ticker — Boss B's order (v2, the "hidden footer"
 // complaint). The old "Prefer to chat first?" line sat quietly at the foot
 // of the booking form where nobody ever saw it. This is the opposite: a
-// full-width overlay parked at the bottom of every public page, the message
-// gliding right-to-left across it non-stop — "Are you confused and don't
-// know where to start? Book a free session" — and the whole bar is one big
-// tap target straight into /book-boss-b. You cannot scroll past it; you can
-// only book, or read it again.
+// full-width overlay parked at the bottom of the page, the message gliding
+// right-to-left across it non-stop — "Are you confused and don't know where
+// to start? Book a free session" — and the whole bar is one big tap target
+// straight into /book-boss-b.
 //
-// Quiet by design on the pages where it would be noise: the booking page
-// itself (already booked — the bar would just shout at a convert), the admin
-// area (the gateway lives at /portals, not /admin — the owner complained the
-// marketing bar showed up inside the admin panel), and the student dashboard.
+// OWNER'S RULE: "it should only display at the door, not inside the house."
+// This is a WHITELIST of the public marketing pages a visitor walks through
+// BEFORE entering the app — Home, About, Contact, Testimonials, Why Choose,
+// the public knowledge test and Brainiac. Everything else is the house and
+// stays ticker-free: student login/signup, the dashboard, test + CAT
+// sessions, reviews, password pages, the whole admin area (/portals), the
+// renewal flow, and the booking page itself (the bar would just shout at a
+// convert). A whitelist on purpose — any new internal page is automatically
+// quiet without anyone remembering to blacklist it.
 //
 // Motion respects prefers-reduced-motion (the track simply holds still,
 // centered) and pauses while hovered so the text can be read calmly. The
 // animated track is aria-hidden; screen readers get one static sentence.
 const TICKER_MESSAGE = 'Are you confused and don\u2019t know where to start? Book a free session';
 
+// The doors. '/' matches Home ONLY (exact); the others also match subpaths.
+const TICKER_DOOR_PATHS = [
+  '/about',
+  '/contact',
+  '/testimonials',
+  '/why-choose-nclex-keys',
+  '/test-your-knowledge',
+  '/brainiac',
+];
+
 const BookFreeTicker = () => {
   const { pathname } = useLocation();
   const path = String(pathname || '/');
-  if (
-    path.startsWith('/book-boss-b') ||
-    path.startsWith('/book') ||
-    path.startsWith('/admin') ||
-    path.startsWith('/portals') ||
-    path === '/portal' ||
-    path.startsWith('/portal/') ||
-    path.startsWith('/dashboard') ||
-    path.startsWith('/login') ||
-    path.startsWith('/signup') ||
-    path.startsWith('/renew')
-  ) {
+  const atTheDoor = path === '/' || TICKER_DOOR_PATHS.some(
+    (door) => path === door || path.startsWith(door + '/')
+  );
+  if (!atTheDoor) {
     return null;
   }
 

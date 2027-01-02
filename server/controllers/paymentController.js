@@ -1600,11 +1600,15 @@ exports.paystackDiagnose = async (req, res) => {
 
   const stripeKey = String(process.env.STRIPE_SECRET_KEY || '');
   if (!stripeKey) {
+    // Stripe not configured yet (owner hasn't set it up — that is fine and
+    // expected). Do NOT run Stripe probes and do NOT paint a scary REJECTED
+    // box: Stripe is optional and completely inert until the key lands on
+    // Render — students see Flutterwave/Paystack exactly as before.
     results.stripe = {
-      label: 'Stripe gateway (international cards, native USD/GBP/EUR)',
-      ok: false,
-      error: 'STRIPE_SECRET_KEY is not set on Render yet.',
-      note: 'Add STRIPE_SECRET_KEY (sk_live_...) on Render → Environment, redeploy, and international students can pay in their own currency.'
+      label: 'Stripe gateway (optional — not configured yet)',
+      ok: true,
+      informational: true,
+      note: 'Not enabled yet — nothing on the student side mentions Stripe. Until you add STRIPE_SECRET_KEY on Render, international checkouts run through Paystack/Flutterwave exactly as before. When you are ready: add the key, register the webhook (https://<server>/api/payment/stripe-webhook) and rerun this test.'
     };
   } else {
     await probe('stripe_usd', 'Stripe USD checkout ($1, international cards)', () =>
@@ -1663,8 +1667,8 @@ exports.paystackDiagnose = async (req, res) => {
       eur: results.eur.ok
         ? 'Paystack CAN charge EUR natively.'
         : 'Paystack is NGN-only for EUR (the owner\'s test — expected).',
-      stripe: results.stripe
-        ? results.stripe.error || 'See the individual Stripe results above.'
+      stripe: results.stripe && results.stripe.informational
+        ? 'Stripe is not configured yet — that is fine. It stays completely hidden from students (Flutterwave/Paystack serve international checkouts) until you add STRIPE_SECRET_KEY on Render.'
         : (results.stripe_usd && results.stripe_gbp && results.stripe_eur &&
            results.stripe_usd.ok && results.stripe_gbp.ok && results.stripe_eur.ok)
           ? 'Stripe accepts USD + GBP + EUR — international students now pay in THEIR currency with cards that actually work. The Paystack rejections above no longer matter for them.'
