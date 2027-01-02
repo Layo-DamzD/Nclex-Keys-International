@@ -11,8 +11,9 @@ import { Link, useLocation } from 'react-router-dom';
 // only book, or read it again.
 //
 // Quiet by design on the pages where it would be noise: the booking page
-// itself (already booked — the bar would just shout at a convert), the
-// admin panel, and the student dashboard.
+// itself (already booked — the bar would just shout at a convert), the admin
+// area (the gateway lives at /portals, not /admin — the owner complained the
+// marketing bar showed up inside the admin panel), and the student dashboard.
 //
 // Motion respects prefers-reduced-motion (the track simply holds still,
 // centered) and pauses while hovered so the text can be read calmly. The
@@ -26,7 +27,13 @@ const BookFreeTicker = () => {
     path.startsWith('/book-boss-b') ||
     path.startsWith('/book') ||
     path.startsWith('/admin') ||
-    path.startsWith('/dashboard')
+    path.startsWith('/portals') ||
+    path === '/portal' ||
+    path.startsWith('/portal/') ||
+    path.startsWith('/dashboard') ||
+    path.startsWith('/login') ||
+    path.startsWith('/signup') ||
+    path.startsWith('/renew')
   ) {
     return null;
   }

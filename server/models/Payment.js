@@ -71,11 +71,14 @@ const paymentSchema = new mongoose.Schema({
   flutterwaveTxId:        { type: String, default: null, index: true },
   flutterwavePaymentLink: { type: String, default: null },
 
-  // Payment gateway used for THIS transaction ("flutterwave" | "paystack").
+  // Payment gateway used for THIS transaction ("flutterwave" | "paystack" | "stripe").
   // Paystack was added because Flutterwave declines US-issued cards.
+  // Stripe was added because BOTH of them failed international cards and
+  // native GBP/EUR (owner's test) — Stripe accepts global Visa/Mastercard and
+  // charges natively in USD/GBP/EUR with real currency display.
   method: {
     type: String,
-    enum: ['flutterwave', 'paystack'],
+    enum: ['flutterwave', 'paystack', 'stripe'],
     default: 'flutterwave',
     index: true
   },
@@ -90,6 +93,11 @@ const paymentSchema = new mongoose.Schema({
   // present; legacy records (null) fall back to amount/currency.
   chargeAmount:   { type: Number, default: null },
   chargeCurrency: { type: String, enum: ['NGN', 'USD', 'GBP', 'EUR'], default: null },
+
+  // Stripe-side data (method === 'stripe'). Stripe always charges the priced
+  // currency natively (USD/GBP/EUR), so chargeAmount/chargeCurrency above are
+  // set to the priced amount/currency at init.
+  stripeSessionId: { type: String, default: null, index: true }, // cs_... checkout session
 
   // Lifecycle
   status: {

@@ -30,6 +30,7 @@ const {
 const { mapCountryToBucket } = require('../config/countryBuckets');
 const flutterwaveService = require('../services/flutterwaveService');
 const paystackService = require('../services/paystackService');
+const stripeService = require('../services/stripeService');
 const { sendStudentOtpEmail, sendRenewalPaymentAdminEmail, isEmailConfigured, persistEmailFailure } = require('../services/emailService');
 
 // In-memory guard: track which txRefs we've already attempted proactive
@@ -190,6 +191,20 @@ exports.health = async (req, res) => {
       isLiveKey: (process.env.PAYSTACK_SECRET_KEY?.startsWith('sk_live-') || process.env.PAYSTACK_SECRET_KEY?.startsWith('sk_live_')),
       note: 'Optional — enables the Paystack gateway (US / Europe cards). Webhook URL: <server>/api/payment/paystack-webhook'
     },
+    STRIPE_SECRET_KEY: {
+      set: !!process.env.STRIPE_SECRET_KEY,
+      isPlaceholder: process.env.STRIPE_SECRET_KEY?.includes('REPLACE_WITH'),
+      preview: process.env.STRIPE_SECRET_KEY ? `${process.env.STRIPE_SECRET_KEY.slice(0, 10)}...${process.env.STRIPE_SECRET_KEY.slice(-4)}` : null,
+      isTestKey: process.env.STRIPE_SECRET_KEY?.startsWith('sk_test_'),
+      isLiveKey: process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_'),
+      note: 'Optional — enables the Stripe gateway for INTERNATIONAL cards (native USD/GBP/EUR display). Webhook URL: <server>/api/payment/stripe-webhook'
+    },
+    STRIPE_WEBHOOK_SECRET: {
+      set: !!process.env.STRIPE_WEBHOOK_SECRET,
+      isPlaceholder: process.env.STRIPE_WEBHOOK_SECRET?.includes('REPLACE_WITH'),
+      preview: process.env.STRIPE_WEBHOOK_SECRET ? `${process.env.STRIPE_WEBHOOK_SECRET.slice(0, 9)}...` : null,
+      note: 'Required for Stripe webhooks (whsec_... from the Stripe dashboard). Status polling still works without it.'
+    },
     FRONTEND_URL: {
       set: !!process.env.FRONTEND_URL,
       value: process.env.FRONTEND_URL || null,
@@ -292,15 +307,20 @@ function emailExactRegex(emailStr) {
 /**
  * Gateways that can be requested by the client for a transaction.
  * Paystack was added because Flutterwave (NG-registered) declines US cards.
+ * Stripe was added because BOTH of them then failed international cards and
+ * native GBP/EUR (the owner's diagnostic test) — Stripe accepts global
+ * Visa/Mastercard and charges natively in USD/GBP/EUR.
  *
  * NOTE (currency availability): Paystack CAN charge USD and EUR for Nigerian
  * merchants with International Payments enabled, but availability varies per
  * merchant account. We therefore ATTEMPT the requested gateway and — if the
- * initialize call is rejected — transparently fall back to the other one
+ * initialize call is rejected — transparently fall back to the next one
  * (see initGatewayWithFallback). The student always gets a working checkout.
  */
 function normalizeMethod(requested) {
-  return requested === 'paystack' ? 'paystack' : 'flutterwave';
+  if (requested === 'paystack') return 'paystack';
+  if (requested === 'stripe') return 'stripe';
+  return 'flutterwave';
 }
 
 /**
@@ -316,6 +336,31 @@ function normalizeMethod(requested) {
  * @returns {Promise<{paymentLinkResult: Object, method: string, fellBack: boolean}>}
  */
 async function initGatewayWithFallback({ method, payment, txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions, redirectPath }) {
+  if (method === 'stripe') {
+    try {
+      const paymentLinkResult = await stripeService.initCheckoutSession({
+        txRef, amount, currency, email, customerName, packageLabel, bucketLabel, redirectPath
+      });
+      payment.stripeSessionId = paymentLinkResult.sessionId;
+      // Stripe charges the PRICED currency natively (USD/GBP/EUR) — the
+      // student sees their own money. Record the real charge for the
+      // webhook + status sanity checks (same convention as Paystack).
+      payment.chargeCurrency = String(currency).toUpperCase();
+      payment.chargeAmount = Number(amount);
+      await payment.save();
+      return { paymentLinkResult, method, fellBack: false };
+    } catch (stripeErr) {
+      console.error(`[INIT] Stripe init failed (currency=${currency}) — falling back to Paystack: ${stripeErr.message}`);
+      payment.webhookPayloads = payment.webhookPayloads || [];
+      payment.webhookPayloads.push({
+        receivedAt: new Date(),
+        payload: { error: stripeErr.message, method: 'stripe', fallback: 'paystack' }
+      });
+      method = 'paystack';
+      payment.method = 'paystack';
+    }
+  }
+
   if (method !== 'paystack') {
     const paymentLinkResult = await flutterwaveService.initPayment({
       txRef, amount, currency, email, customerName, packageLabel, bucketLabel, paymentOptions, redirectPath
@@ -1021,6 +1066,132 @@ exports.paystackWebhook = async (req, res) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────
+// POST /api/payment/stripe-webhook
+// ---------------------------------------------------------------------
+// Stripe → server. Signed with HMAC-SHA256 of "<ts>.<rawBody>" using
+// STRIPE_WEBHOOK_SECRET (header: stripe-signature) — see
+// stripeService.verifyWebhookSignature. server.js stores the raw body
+// on req.rawBody via the express.json verify callback.
+//
+// Flow mirrors the other webhooks: ack fast → process async →
+// re-verify via API (anti-spoof) → amount/currency sanity → shared
+// fulfillCapturedPayment (renewal activation / signup OTP email).
+// ─────────────────────────────────────────────────────────────────────
+exports.stripeWebhook = async (req, res) => {
+  // Step 1: verify the webhook signature (HMAC-SHA256 of "t.raw")
+  let signatureValid = false;
+  try {
+    signatureValid = stripeService.verifyWebhookSignature(
+      req.rawBody,
+      req.headers['stripe-signature']
+    );
+  } catch (e) {
+    console.error('[STRIPE-WEBHOOK] Signature verify error:', e.message);
+  }
+
+  if (!signatureValid) {
+    console.warn('[STRIPE-WEBHOOK] Invalid signature — rejecting (stripe-signature mismatch or missing STRIPE_WEBHOOK_SECRET)');
+    return res.status(401).json({ message: 'Invalid signature' });
+  }
+
+  // Acknowledge to Stripe immediately so they don't retry
+  res.status(200).json({ received: true });
+
+  // Process the event asynchronously (after acknowledging)
+  try {
+    const { type, data } = req.body || {};
+    const session = data?.object;
+
+    if (!session || !session.id) {
+      console.warn('[STRIPE-WEBHOOK] No session object in payload');
+      return;
+    }
+
+    if (type === 'checkout.session.expired' || type === 'checkout.session.async_payment_failed') {
+      const txRef = session.client_reference_id || session.metadata?.txRef;
+      if (txRef) {
+        await Payment.updateOne(
+          { txRef, status: 'pending' },
+          { $set: { status: 'failed', failedAt: new Date() } }
+        );
+        console.log(`[STRIPE-WEBHOOK] Payment ${txRef} marked failed (${type})`);
+      }
+      return;
+    }
+
+    if (type !== 'checkout.session.completed' && type !== 'checkout.session.async_payment_succeeded') {
+      console.log(`[STRIPE-WEBHOOK] Ignoring event: ${type}`);
+      return;
+    }
+
+    const txRef = session.client_reference_id || session.metadata?.txRef;
+    if (!txRef) {
+      console.warn('[STRIPE-WEBHOOK] No client_reference_id / metadata.txRef on session', session.id);
+      return;
+    }
+
+    const payment = await Payment.findOne({ txRef });
+    if (!payment) {
+      console.warn(`[STRIPE-WEBHOOK] No payment found for txRef=${txRef}`);
+      return;
+    }
+
+    // Idempotency: Stripe may re-deliver — never double-fulfill
+    if (payment.status === 'captured') {
+      console.log(`[STRIPE-WEBHOOK] Payment ${txRef} already captured — skipping`);
+      return;
+    }
+
+    // Append webhook payload for audit (saved immediately so even a failed
+    // verify leaves the payload on record)
+    payment.webhookPayloads = payment.webhookPayloads || [];
+    payment.webhookPayloads.push({ receivedAt: new Date(), payload: req.body });
+    await payment.save();
+
+    // Re-verify via GET /v1/checkout/sessions/:id (anti-spoof step)
+    let verified;
+    try {
+      verified = await stripeService.retrieveSession(session.id);
+    } catch (verifyErr) {
+      console.error('[STRIPE-WEBHOOK] Verify call failed:', verifyErr.message);
+      // Fail-closed — don't mark captured (Stripe will retry the webhook)
+      return;
+    }
+
+    if (!verified || !verified.paid) {
+      console.warn(
+        `[STRIPE-WEBHOOK] Verify returned status=${verified ? verified.status : 'not-found'} / paid=${verified ? verified.paid : 'n/a'} (webhook said completed) — NOT marking captured`
+      );
+      return;
+    }
+
+    // Sanity check: amount + currency must match what we initiated.
+    // Stripe charges natively in the priced currency, so this compares
+    // directly against the Payment's amount/currency.
+    const expectedAmount = Number(payment.chargeAmount != null ? payment.chargeAmount : payment.amount);
+    const expectedCurrency = String(payment.chargeCurrency || payment.currency).toUpperCase();
+    if (
+      Number(verified.amount) !== expectedAmount ||
+      String(verified.currency).toUpperCase() !== expectedCurrency
+    ) {
+      console.error(
+        `[STRIPE-WEBHOOK] Amount/currency mismatch! Initiated ${expectedAmount} ${expectedCurrency}, ` +
+        `received ${verified.amount} ${verified.currency}`
+      );
+      payment.status = 'failed';
+      payment.failedAt = new Date();
+      await payment.save();
+      return;
+    }
+
+    // ── Captured + fulfillment (renewal / signup OTP) — shared with the others ──
+    await fulfillCapturedPayment(payment, verified.paymentIntent || verified.sessionId);
+  } catch (error) {
+    console.error('[STRIPE-WEBHOOK] Processing error:', error);
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────
 // GET /api/payment/status/:txRef
 // ─────────────────────────────────────────────────────────────────────
 // Proactive verification: if the payment is still "pending", this endpoint
@@ -1048,6 +1219,65 @@ exports.getPaymentStatus = async (req, res) => {
 
     if (shouldVerifyNow) {
       _proactiveVerifyAttempted.add(txRef);
+
+      // ═══ Stripe branch: verify by checkout session id (stored at init) ═══
+      if (payment.method === 'stripe') {
+        console.log(`[STATUS] Proactively verifying ${txRef} via Stripe (session lookup)`);
+        try {
+          let lookup = null;
+          if (payment.stripeSessionId) {
+            lookup = await stripeService.retrieveSession(payment.stripeSessionId);
+          } else {
+            console.warn(`[STATUS] Stripe payment ${txRef} has no stripeSessionId — cannot verify`);
+          }
+
+          if (lookup && lookup.paid &&
+              Number(lookup.amount) === Number(payment.chargeAmount != null ? payment.chargeAmount : payment.amount) &&
+              String(lookup.currency).toUpperCase() === String(payment.chargeCurrency || payment.currency).toUpperCase()) {
+            // Mark captured atomically (webhook may also race to do this)
+            const claim = await Payment.updateOne(
+              { txRef, status: 'pending' },
+              {
+                $set: {
+                  status: 'captured',
+                  flutterwaveTxId: String(lookup.paymentIntent || lookup.sessionId || ''), // legacy audit field — provider tx id
+                  capturedAt: new Date()
+                }
+              }
+            );
+            if (claim.nModified > 0 || claim.modifiedCount > 0) {
+              console.log(`[STATUS] Proactively captured Stripe payment ${txRef}`);
+              // Shared fulfillment (renewal / signup OTP) — needs the live doc
+              const doc = await Payment.findOne({ txRef });
+              await fulfillCapturedPayment(doc, lookup.paymentIntent || lookup.sessionId);
+            }
+          } else if (lookup && (lookup.status === 'expired' || lookup.status === 'open') && !lookup.paid) {
+            // open = still on the checkout page — leave pending (keep polling)
+            // expired = abandoned checkout
+            if (lookup.status === 'expired') {
+              await Payment.updateOne(
+                { txRef, status: 'pending' },
+                { $set: { status: 'failed', failedAt: new Date() } }
+              );
+            }
+          }
+          // unpaid + not expired → still pending, keep polling
+        } catch (verifyErr) {
+          console.warn(`[STATUS] Stripe proactive verify failed for ${txRef}:`, verifyErr.message);
+        }
+        const updatedSt = await Payment.findOne({ txRef }).lean();
+        return res.json({
+          txRef: updatedSt.txRef,
+          status: updatedSt.status,
+          email: updatedSt.email,
+          amount: updatedSt.amount,
+          currency: updatedSt.currency,
+          bucket: updatedSt.bucket,
+          package: updatedSt.package,
+          method: updatedSt.method,
+          capturedAt: updatedSt.capturedAt
+        });
+      }
 
       // ═══ Paystack branch: verify by reference (reference === txRef) ═══
       if (payment.method === 'paystack') {
@@ -1279,7 +1509,11 @@ exports.getQuote = async (req, res) => {
       amount: price.amount,
       currency: price.currency,
       formattedPrice: formatPrice(price),
-      durationDays: 30
+      durationDays: 30,
+      // Gateway availability flags for the client. Stripe handles
+      // international cards natively in USD/GBP/EUR — NGN students never
+      // see it (Stripe cannot charge NGN cross-border).
+      stripeAvailable: Boolean(process.env.STRIPE_SECRET_KEY) && stripeService.supportsCurrency(price.currency)
     });
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
@@ -1287,14 +1521,18 @@ exports.getQuote = async (req, res) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────
-// GET /api/payment/diagnose (admin only) — live Paystack capability probe.
+// GET /api/payment/diagnose (admin only) — live gateway capability probe.
 //
-// Initializes three tiny checkout sessions (₦100 / $1 / £1) that nobody
-// ever pays. They appear as "Abandoned" on the Paystack dashboard under
-// paystack-diagnostic@nclexkeysintl.com — safe to ignore/delete.
-//   ngn — through the real initPayment path (NGN conversion; what students get)
-//   usd — native USD, to see if the merchant can charge USD directly
-//   gbp — native GBP, same idea
+// Initializes tiny checkout sessions (₦100 / $1 / £1 / €1) that nobody
+// ever pays. They appear as "Abandoned" on the Paystack dashboard and as
+// expired sessions on Stripe under paystack-diagnostic@nclexkeysintl.com
+// — safe to ignore/delete.
+//   ngn  — through the real Paystack initPayment path (NGN conversion; what students get)
+//   usd  — native USD, to see if the merchant can charge USD directly
+//   gbp  — native GBP, same idea
+//   eur  — native EUR, same idea (owner reported EUR failing too)
+//   stripe_usd / stripe_gbp / stripe_eur — the Stripe gateway, which should
+//          accept ALL of them natively (the international-card fix).
 // No Payment docs are written; references use an NCX-DIAG-* prefix.
 // ─────────────────────────────────────────────────────────────────────
 exports.paystackDiagnose = async (req, res) => {
@@ -1310,19 +1548,19 @@ exports.paystackDiagnose = async (req, res) => {
         ok: true,
         reference: r.reference,
         checkoutUrl: r.paymentLink,
-        note: 'Paystack ACCEPTED this checkout type.'
+        note: 'Gateway ACCEPTED this checkout type.'
       };
     } catch (e) {
       results[key] = {
         label,
         ok: false,
         error: e.message,
-        note: 'Paystack REJECTED this checkout type.'
+        note: 'Gateway REJECTED this checkout type.'
       };
     }
   };
 
-  await probe('ngn', 'NGN checkout — the real student path (₦100)', () =>
+  await probe('ngn', 'Paystack NGN checkout — the real student path (₦100)', () =>
     paystackService.initPayment({
       reference: `NCX-DIAG-NGN-${stamp}`,
       amount: 100,
@@ -1333,7 +1571,7 @@ exports.paystackDiagnose = async (req, res) => {
     })
   );
 
-  await probe('usd', 'Native USD checkout ($1, no NGN conversion)', () =>
+  await probe('usd', 'Paystack native USD checkout ($1, no NGN conversion)', () =>
     paystackService.initPaymentNative({
       reference: `NCX-DIAG-USD-${stamp}`,
       amount: 1,
@@ -1342,7 +1580,7 @@ exports.paystackDiagnose = async (req, res) => {
     })
   );
 
-  await probe('gbp', 'Native GBP checkout (£1, no NGN conversion)', () =>
+  await probe('gbp', 'Paystack native GBP checkout (£1, no NGN conversion)', () =>
     paystackService.initPaymentNative({
       reference: `NCX-DIAG-GBP-${stamp}`,
       amount: 1,
@@ -1351,22 +1589,86 @@ exports.paystackDiagnose = async (req, res) => {
     })
   );
 
+  await probe('eur', 'Paystack native EUR checkout (€1, no NGN conversion)', () =>
+    paystackService.initPaymentNative({
+      reference: `NCX-DIAG-EUR-${stamp}`,
+      amount: 1,
+      currency: 'EUR',
+      email
+    })
+  );
+
+  const stripeKey = String(process.env.STRIPE_SECRET_KEY || '');
+  if (!stripeKey) {
+    results.stripe = {
+      label: 'Stripe gateway (international cards, native USD/GBP/EUR)',
+      ok: false,
+      error: 'STRIPE_SECRET_KEY is not set on Render yet.',
+      note: 'Add STRIPE_SECRET_KEY (sk_live_...) on Render → Environment, redeploy, and international students can pay in their own currency.'
+    };
+  } else {
+    await probe('stripe_usd', 'Stripe USD checkout ($1, international cards)', () =>
+      stripeService.initCheckoutSession({
+        txRef: `NCX-DIAG-SUSD-${stamp}`,
+        amount: 1,
+        currency: 'USD',
+        email,
+        customerName: 'Diagnostic',
+        packageLabel: 'Diagnostic',
+        bucketLabel: 'Diagnostic'
+      })
+    );
+
+    await probe('stripe_gbp', 'Stripe GBP checkout (£1, international cards)', () =>
+      stripeService.initCheckoutSession({
+        txRef: `NCX-DIAG-SGBP-${stamp}`,
+        amount: 1,
+        currency: 'GBP',
+        email,
+        customerName: 'Diagnostic',
+        packageLabel: 'Diagnostic',
+        bucketLabel: 'Diagnostic'
+      })
+    );
+
+    await probe('stripe_eur', 'Stripe EUR checkout (€1, international cards)', () =>
+      stripeService.initCheckoutSession({
+        txRef: `NCX-DIAG-SEUR-${stamp}`,
+        amount: 1,
+        currency: 'EUR',
+        email,
+        customerName: 'Diagnostic',
+        packageLabel: 'Diagnostic',
+        bucketLabel: 'Diagnostic'
+      })
+    );
+  }
+
   const key = String(process.env.PAYSTACK_SECRET_KEY || '');
   res.json({
     success: true,
-    mode: key.startsWith('sk_live') ? 'live' : key.startsWith('sk_test') ? 'test' : 'unknown',
+    mode: stripeKey.startsWith('sk_live') ? 'live' : stripeKey.startsWith('sk_test') ? 'test' : key.startsWith('sk_live') ? 'live (paystack)' : key.startsWith('sk_test') ? 'test (paystack)' : 'unknown',
     checkedAt: new Date().toISOString(),
     results,
     interpretation: {
       ngn: results.ngn.ok
-        ? 'Checkout works — students CAN reach the Paystack payment page.'
-        : 'Checkout is broken — check PAYSTACK_SECRET_KEY on Render.',
+        ? 'Paystack checkout works — Nigerian students CAN reach the Paystack payment page.'
+        : 'Paystack checkout is broken — check PAYSTACK_SECRET_KEY on Render.',
       usd: results.usd.ok
-        ? 'This account CAN charge USD natively — US students could pay $60 directly instead of the ₦ equivalent.'
-        : 'This account is NGN-only for USD (normal for a Nigerian merchant without multi-currency). Foreign students see the ₦ equivalent.',
+        ? 'Paystack CAN charge USD natively — US students could pay $60 directly instead of the ₦ equivalent.'
+        : 'Paystack is NGN-only for USD (normal for a Nigerian merchant without multi-currency). Foreign students see the ₦ equivalent.',
       gbp: results.gbp.ok
-        ? 'This account CAN charge GBP natively — UK students could pay £35 directly.'
-        : 'This account is NGN-only for GBP too.'
+        ? 'Paystack CAN charge GBP natively — UK students could pay £35 directly.'
+        : 'Paystack is NGN-only for GBP (the owner\'s test — expected).',
+      eur: results.eur.ok
+        ? 'Paystack CAN charge EUR natively.'
+        : 'Paystack is NGN-only for EUR (the owner\'s test — expected).',
+      stripe: results.stripe
+        ? results.stripe.error || 'See the individual Stripe results above.'
+        : (results.stripe_usd && results.stripe_gbp && results.stripe_eur &&
+           results.stripe_usd.ok && results.stripe_gbp.ok && results.stripe_eur.ok)
+          ? 'Stripe accepts USD + GBP + EUR — international students now pay in THEIR currency with cards that actually work. The Paystack rejections above no longer matter for them.'
+          : 'One or more Stripe checkouts failed — check STRIPE_SECRET_KEY on Render.'
     }
   });
 };

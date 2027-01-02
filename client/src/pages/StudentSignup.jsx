@@ -184,11 +184,19 @@ const StudentSignup = () => {
   // merchant's Paystack can't charge GBP, the SERVER silently falls back to
   // Flutterwave. Nigeria (₦) and Other Africa ($) default to Flutterwave.
   // The user can always override below.
+  //
+  // Stripe (international cards) is the DEFAULT for every non-NGN price when
+  // the server has STRIPE_SECRET_KEY set: it accepts global Visa/Mastercard
+  // and charges NATIVELY in USD/GBP/EUR — the fix for the owner's failed
+  // GBP/EUR tests and the declined international cards. Nigeria students
+  // never see it (Stripe cannot charge NGN cross-border).
   const [payMethodOverride, setPayMethodOverride] = useState(null); // null = auto
   const paystackAvailable = Boolean(priceQuote);
   const wantsPaystack = priceQuote && (priceQuote.ipCountry === 'US' || priceQuote.currency === 'GBP' || priceQuote.currency === 'EUR');
+  const stripeAvailable = Boolean(priceQuote && priceQuote.stripeAvailable && priceQuote.currency !== 'NGN');
   const effectivePayMethod = payMethodOverride
-    || (wantsPaystack && paystackAvailable ? 'paystack' : 'flutterwave');
+    || (stripeAvailable ? 'stripe'
+      : (wantsPaystack && paystackAvailable ? 'paystack' : 'flutterwave'));
   const navigate = useNavigate();
   const deviceId = useMemo(() => getOrCreateDeviceId(), []);
   const deviceLabel = useMemo(() => getDeviceLabel(), []);
@@ -275,7 +283,8 @@ const StudentSignup = () => {
             amount: price.amount,
             currency: price.currency,
             formattedPrice: formatClientPrice(price.amount, price.currency),
-            durationDays: 30
+            durationDays: 30,
+            stripeAvailable: bucketCacheRef.current.stripeAvailable === true
           });
           setPriceQuoteLoading(false);
           setPriceQuoteError('');
@@ -296,6 +305,7 @@ const StudentSignup = () => {
             bucket: data.bucket,
             bucketLabel: data.bucketLabel,
             ipCountry: data.ipCountry,
+            stripeAvailable: data.stripeAvailable === true,
             ts: Date.now()
           };
         }
@@ -597,7 +607,7 @@ const StudentSignup = () => {
                   {selectedPackage && (
                     <div>
                       {priceQuoteLoading ? (
-                        <div className="text-center text-muted mb-3" style={{ fontSize: '0.85rem' }}><i className="fas fa-spinner fa-spin me-1" /> Loading price\u2026</div>
+                        <div className="text-center text-muted mb-3" style={{ fontSize: '0.85rem' }}><i className="fas fa-spinner fa-spin me-1" /> Loading price…</div>
                       ) : priceQuoteError ? (
                         <div className="alert alert-danger py-2" style={{ fontSize: '0.85rem' }}>{priceQuoteError}</div>
                       ) : priceQuote ? (
@@ -612,7 +622,23 @@ const StudentSignup = () => {
                           <div className="text-center mb-2" style={{ fontSize: '0.78rem', color: '#64748b' }}>
                             Choose payment method:
                           </div>
-                          <div className="d-flex gap-2">
+                          <div className="d-flex gap-2 flex-wrap">
+                            {stripeAvailable && (
+                              <button
+                                type="button"
+                                onClick={() => setPayMethodOverride('stripe')}
+                                className="btn flex-fill py-2"
+                                style={{
+                                  fontSize: '0.82rem', fontWeight: 600,
+                                  border: effectivePayMethod === 'stripe' ? '2px solid #635bff' : '2px solid #e2e8f0',
+                                  background: effectivePayMethod === 'stripe' ? '#efeefe' : '#ffffff',
+                                  color: effectivePayMethod === 'stripe' ? '#4045f0' : '#475569',
+                                  borderRadius: '8px'
+                                }}
+                              >
+                                International Card
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => setPayMethodOverride('flutterwave')}
@@ -639,9 +665,14 @@ const StudentSignup = () => {
                                 borderRadius: '8px'
                               }}
                             >
-                              Paystack{wantsPaystack ? ' (US & UK/Europe cards \u2713)' : ''}
+                              Paystack
                             </button>
                           </div>
+                          {effectivePayMethod === 'stripe' && (
+                            <div className="text-center mt-2" style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                              Visa/Mastercard from anywhere — pays in your own currency (USD/GBP/EUR). Powered by Stripe.
+                            </div>
+                          )}
                           {effectivePayMethod === 'paystack' && (
                             <div className="text-center mt-2" style={{ fontSize: '0.75rem', color: '#64748b' }}>
                               Accepts international &amp; US-issued cards.
@@ -657,9 +688,9 @@ const StudentSignup = () => {
                         disabled={loading || !selectedPackage || priceQuoteLoading}
                       >
                         {loading ? (
-                          <><i className="fas fa-spinner fa-spin me-2" /> Processing payment\u2026</>
+                          <><i className="fas fa-spinner fa-spin me-2" /> Processing payment…</>
                         ) : (
-                          <><i className="fas fa-lock me-2" /> Pay {priceQuote?.formattedPrice || ''} {effectivePayMethod === 'paystack' ? 'with Paystack' : ''}</>
+                          <><i className="fas fa-lock me-2" /> Pay {priceQuote?.formattedPrice || ''}{effectivePayMethod === 'paystack' ? ' with Paystack' : effectivePayMethod === 'stripe' ? ' with Card (Stripe)' : ''}</>
                         )}
                       </button>
                     </div>

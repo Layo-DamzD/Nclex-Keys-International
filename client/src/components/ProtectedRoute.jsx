@@ -1,9 +1,8 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useUser();
-  const location = useLocation();
   const token = localStorage.getItem('token');
   if (!token) {
     return <Navigate to="/login" replace />;
@@ -21,17 +20,13 @@ const ProtectedRoute = ({ children }) => {
     return <Navigate to="/portals/dashboard" replace />;
   }
 
-  // Hard gate: students without a TelegramLink are forced to /link-required
-  // BEFORE they can reach any protected student page (dashboard, tests, etc.).
-  // Admins/superadmins are always allowed through (their hasTelegramLink is
-  // forced to true on the server side).
-  //
-  // Exception: don't redirect if we're already on /link-required (otherwise
-  // we'd get stuck in an infinite redirect loop).
-  if (user.role === 'student' && user.hasTelegramLink === false && location.pathname !== '/link-required') {
-    return <Navigate to="/link-required" replace />;
-  }
-
+  // Telegram linking is now OPTIONAL (owner's order after students complained
+  // they were being locked out and removed): the old hard gate that forced
+  // every student without a TelegramLink to /link-required is GONE. The green
+  // "Join Telegram Group" button on the dashboard is the standing invite —
+  // new website signups tap it to connect and get their group invite, while
+  // existing students simply ignore it and use the site as normal.
+  // Admins/superadmins are redirected to the admin panel as before.
   return children;
 };
 

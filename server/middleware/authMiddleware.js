@@ -97,46 +97,23 @@ const superAdminOnly = (req, res, next) => {
   }
 };
 
-// Hard-gate middleware: students MUST have a linked Telegram account before
-// they can access ANY student-only resource (dashboard, tests, analytics, etc.).
+// RETIRED middleware — kept as a pass-through for compatibility.
 //
-// - Admins/superadmins bypass the gate (they don't need a Telegram link).
-// - Students with no TelegramLink document get a 403 + { requireTelegramLink: true }
-//   so the client can redirect them to /link-required.
-// - The /api/auth/me endpoint and the /api/student/telegram/link-* endpoints
-//   must NOT use this middleware (otherwise students could never check their
-//   link status or generate a new link token).
-// - Payment routes also bypass — students with expired subscriptions need to
-//   be able to renew even if they haven't linked Telegram yet.
+// This used to be a hard gate: students MUST have a linked Telegram account
+// before they could access ANY student-only resource (dashboard, tests,
+// analytics, etc.), 403 + { requireTelegramLink: true } otherwise.
 //
-// Implementation note: queries the `telegramlinks` collection directly via the
-// server's existing mongoose connection. The telegram-bot uses its OWN
-// mongoose instance (v7) which isn't connected from the server process, so
-// we can't load the TelegramLink model directly.
+// The owner retired the gate after students with active payments reported
+// being locked out of the platform (and removed from the Telegram group) for
+// not connecting. Linking is now OPTIONAL everywhere:
+//   - New website signups are invited by the green "Join Telegram Group"
+//     button on their dashboard (that is how they receive the group invite).
+//   - Existing students use the site with no wall and are never removed from
+//     the group for not connecting.
+// Nothing routes through here anymore (studentRoutes dropped it), but the
+// export stays so any stray require keeps working.
 const requireTelegramLink = async (req, res, next) => {
-  // Admins/superadmins skip
-  if (!req.user) return res.status(401).json({ message: 'Not authorized' });
-  if (req.user.role === 'admin' || req.user.role === 'superadmin') return next();
-
-  // Students must have a TelegramLink. Uses the server-side TelegramLink model
-  // (NOT the native driver) so Mongoose's built-in buffering handles Vercel
-  // cold starts gracefully — the query waits for the connection to be ready.
-  try {
-    const linkExists = await TelegramLink.exists({ userId: req.user._id });
-    if (!linkExists) {
-      return res.status(403).json({
-        message: 'You must connect your Telegram account before you can access this.',
-        requireTelegramLink: true,
-      });
-    }
-    next();
-  } catch (err) {
-    console.error('[requireTelegramLink] check failed:', err.message);
-    return res.status(500).json({
-      message: 'Could not verify Telegram link. Please try again.',
-      requireTelegramLink: true,
-    });
-  }
+  return next();
 };
 
 module.exports = { protect, authOnly, adminOnly, superAdminOnly, requireTelegramLink };

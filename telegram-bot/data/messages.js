@@ -140,19 +140,18 @@ const connectGuideMessage =
   `🔑 Nursing Exam Keys: UNLOCK YOUR NURSING LICENSE.`;
 
 // SHORT announcement — posted in the group + DM'd to unconnected
-// students. Only 2 ways to connect, both no-typing:
-//   1. Tap the button below (deep-links to the bot)
-//   2. Log into nclexkeysintl.com and tap the green "Join Telegram Group"
-//      button on the dashboard
-// Long version (Method 3 typing /link, swipe-left tricks, etc.) was REMOVED
-// because it was confusing students — especially iPhone users, who sometimes
-// can't see the inline button under bot messages. Two clean paths is enough.
-const groupAddedAnnouncement = (deadlineHours) =>
+// students when the bot (re)joins the main group. Connect is OPTIONAL now:
+// new website signups are invited to connect (that is how they get their
+// group invite), existing students are told explicitly they're safe.
+// No deadline, no removal threat — the owner retired both after students
+// with active payments were being removed.
+const groupAddedAnnouncement = () =>
   `📢 JOIN THE Nursing Exam Keys TELEGRAM GROUP — 2 EASY WAYS\n\n` +
   `1️⃣ Tap the button below 👇\n` +
   `2️⃣ OR log into your account at nclexkeysintl.com and tap the green "Join Telegram Group" button on your dashboard\n\n` +
   `That's it — pick whichever works on your phone! 📱\n\n` +
-  `⏰ You have ${deadlineHours} hours to connect, or you'll be removed from the group.\n\n` +
+  `🆕 NEW students who signed up on the website: kindly connect your account (button above) — that's how you receive your group invite.\n` +
+  `🎓 EXISTING students already in the group: you DON'T need to connect — you're safe, nothing will happen to you. 💙\n\n` +
   `🔑 Nursing Exam Keys: UNLOCK YOUR NURSING LICENSE.`;
 
 // DM sent to students ALREADY connected when the bot joins the main group
@@ -163,58 +162,20 @@ const announceConnectedDM = (name) =>
   `See you in the group! 💪🩺`;
 
 // DM sent to students NOT YET connected when the bot joins the main group
-const announceNotConnectedDM = (name, deadlineHours) =>
+// (gentle one-time invite — no deadline, no removal threat)
+const announceNotConnectedDM = (name) =>
   `Hi ${name}! 👋\n\n` +
-  `The Nursing Exam Keys bot is now live in the main group, and connecting your student account is COMPULSORY.\n\n` +
-  `👇 KINDLY CONNECT YOUR ACCOUNT NOW (10 seconds, no typing):\n\n` +
+  `The Nursing Exam Keys bot is now live in the main group. 🎉\n\n` +
+  `If you're a NEW student who signed up on the website, kindly connect your account (10 seconds, no typing) — that's how you receive your group invite:\n\n` +
   `1️⃣ Tap the button below ⬇️\n` +
   `2️⃣ Log in on the website\n` +
   `3️⃣ Tap "Join Telegram Group" — DONE! ✅\n\n` +
-  `⏰ If you were added to the group and don't connect within ${deadlineHours} hours, you'll be removed.\n\n` +
+  `If you're an EXISTING student, you don't need to do anything — your place in the group is safe. 💙\n\n` +
   `nclexkeysintl.com 💪`;
 
-// Persistent "connect your account" reminders — sent BEFORE a student is
-// kicked for not linking. Delivered by DM when the bot can DM them; when it
-// can't (bot never started), a targeted group nudge with a Connect button is
-// posted instead (the button deep-links to the bot, so tapping it STARTS the
-// bot — after that all further reminders arrive by DM).
-const connectReminderMessages = [
-  (name, hoursLeft, deadlineHours) => `⏰ Gentle reminder, ${name}!
-
-Your student account isn't connected yet — you have ~${hoursLeft} of ${deadlineHours} hours left to connect before removal from the group.
-
-It takes 10 seconds: tap the button below, log in on the website, then tap "Join Telegram Group". Done! ✅`,
-
-  (name, hoursLeft, deadlineHours) => `👋 ${name}, your account is still NOT connected.
-
-⏳ ~${hoursLeft}h left of your ${deadlineHours}-hour window — after that, removal from the group is automatic.
-
-Connect NOW (10 seconds, no typing): tap the button below → log in → tap "Join Telegram Group" ✅`,
-
-  (name, hoursLeft, deadlineHours) => `📌 ${name}, a friendly PERSISTENT reminder 😄
-
-Connect your student account before the ${deadlineHours}-hour window closes (~${hoursLeft}h left) or you'll be removed from the group.
-
-Tap the button below — log in — "Join Telegram Group". ALL DONE! 💪`,
-];
-
-// Final-hours warnings (last stretch before the 24h deadline)
-const finalWarningMessages = [
-  (name, hoursLeft) => `🚨 FINAL REMINDER, ${name}!
-
-Only ~${hoursLeft} hour(s) left before you're REMOVED from the group for not connecting your account!
-
-Tap the button below → log in on the website → tap "Join Telegram Group". 10 seconds — GO NOW! ⏳💪`,
-
-  (name, hoursLeft) => `⏳ ${name}, ~${hoursLeft} hour(s) to go!
-
-After that, removal from the group is AUTOMATIC — don't let your studying get interrupted!
-
-Connect RIGHT NOW: button below → log in → "Join Telegram Group" ✅`,
-];
-
 // Renewal nudge — DM'd once a day when an ACTIVE subscription is about to
-// expire, so renewal happens BEFORE the kick, not after.
+// expire, so renewal happens BEFORE the sync watcher removes the student,
+// not after. (This is the ONLY recurring reminder the bot sends.)
 const renewNudgeMessage = (name, daysLeft, expiryStr) =>
   `⏳ Hi ${name}! Your Nursing Exam Keys International Institute subscription expires ${daysLeft <= 1 ? 'TODAY' : `in ~${daysLeft} day(s)`} (${expiryStr}).
 
@@ -228,4 +189,4 @@ const renewNudgeMessage = (name, daysLeft, expiryStr) =>
 ` +
   `If you've already renewed, ignore this message. 💪`;
 
-module.exports = { morningMessages, officialWelcome, connectStep, welcomeMessages, removedMessages, welcomeBackMessages, connectReminderMessages, finalWarningMessages, renewNudgeMessage, groupAddedAnnouncement, announceConnectedDM, announceNotConnectedDM, connectGuideMessage };
+module.exports = { morningMessages, officialWelcome, connectStep, welcomeMessages, removedMessages, welcomeBackMessages, renewNudgeMessage, groupAddedAnnouncement, announceConnectedDM, announceNotConnectedDM, connectGuideMessage };

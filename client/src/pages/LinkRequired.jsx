@@ -3,13 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
 /**
- * LinkRequired.jsx — hard gate page.
+ * LinkRequired.jsx — Telegram connect page (OPTIONAL since the gate was
+ * retired).
  *
- * Shown when a student signs up / logs in without a TelegramLink document.
- * They CANNOT access the dashboard, tests, or any other feature until they
- * tap the Connect button and complete the link flow.
- *
- * Strict mode: no "I don't have Telegram" escape hatch. They MUST link.
+ * This used to be a hard wall: students without a TelegramLink document were
+ * redirected here and blocked from the dashboard, tests and every feature
+ * until they connected. The owner retired that gate after students with
+ * active payments complained about being locked out — linking is now
+ * optional. The page stays for anyone who lands on it directly (old bookmark,
+ * back button): it generates a deep-link token, offers the one-tap connect
+ * button, and hops to the dashboard once the link lands. A "Skip for now"
+ * link lets them straight through — the dashboard's green "Join Telegram
+ * Group" button is the standing invite afterwards.
  */
 const LinkRequired = () => {
   const navigate = useNavigate();
@@ -105,7 +110,7 @@ const LinkRequired = () => {
         textAlign: 'center',
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}>
-        <div style={{ fontSize: '3.5rem', marginBottom: '12px' }}>🚨</div>
+        <div style={{ fontSize: '3.5rem', marginBottom: '12px' }}>📱</div>
         <h1 style={{
           fontSize: '1.6rem',
           fontWeight: 800,
@@ -113,57 +118,38 @@ const LinkRequired = () => {
           marginBottom: '8px',
           lineHeight: 1.2,
         }}>
-          ONE LAST STEP — CONNECT YOUR TELEGRAM
+          CONNECT YOUR TELEGRAM (RECOMMENDED)
         </h1>
         <p style={{
           fontSize: '1.05rem',
-          color: '#dc2626',
+          color: '#2563eb',
           fontWeight: 700,
           marginBottom: '24px',
         }}>
-          You MUST connect your Telegram account before you can use Nursing Exam Keys.
+          Connecting is optional — your account works either way. New students who signed up on the website: tap below to join the student group. Existing students: you're all set, no action needed. 💙
         </p>
 
         <div style={{
-          background: '#fef9c3',
-          border: '2px solid #facc15',
-          borderRadius: '12px',
-          padding: '18px 20px',
-          marginBottom: '20px',
-          textAlign: 'left',
-        }}>
-          <p style={{ fontWeight: 700, color: '#7c2d12', marginBottom: '8px', fontSize: '0.95rem' }}>
-            Why we ask this:
-          </p>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, color: '#7c2d12', fontSize: '0.92rem', lineHeight: 1.7 }}>
-            <li>✅ Daily motivation goes to your Telegram every morning</li>
-            <li>✅ Practice reminders come through Telegram</li>
-            <li>✅ The student group where nurses help each other is on Telegram</li>
-            <li>✅ Your subscription and group access are managed via Telegram</li>
-          </ul>
-        </div>
-
-        <div style={{
-          background: '#fee2e2',
-          border: '2px solid #f87171',
+          background: '#dbeafe',
+          border: '2px solid #60a5fa',
           borderRadius: '12px',
           padding: '18px 20px',
           marginBottom: '24px',
           textAlign: 'left',
         }}>
-          <p style={{ fontWeight: 700, color: '#7f1d1d', marginBottom: '8px', fontSize: '0.95rem' }}>
-            Until you connect, you CANNOT:
+          <p style={{ fontWeight: 700, color: '#1e3a8a', marginBottom: '8px', fontSize: '0.95rem' }}>
+            What connecting gives you:
           </p>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, color: '#7f1d1d', fontSize: '0.92rem', lineHeight: 1.7 }}>
-            <li>❌ Take practice tests</li>
-            <li>❌ See the dashboard</li>
-            <li>❌ View the passers / Nurses wall</li>
-            <li>❌ Use any feature on this website</li>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0, color: '#1e3a8a', fontSize: '0.92rem', lineHeight: 1.7 }}>
+            <li>✅ Daily motivation in your Telegram every morning</li>
+            <li>✅ Practice reminders come through Telegram</li>
+            <li>✅ The student group where nurses help each other is on Telegram</li>
+            <li>✅ Renewal reminders before your subscription expires</li>
           </ul>
         </div>
 
         <p style={{ fontSize: '0.95rem', color: '#475569', marginBottom: '20px' }}>
-          Tap the button below — it takes 10 seconds:
+          Ready to join the group? Tap the button — it takes 10 seconds:
         </p>
 
         <button
@@ -192,6 +178,24 @@ const LinkRequired = () => {
             {error}
           </p>
         )}
+
+        <button
+          onClick={() => window.location.href = '/dashboard'}
+          style={{
+            background: 'transparent',
+            color: '#475569',
+            border: '2px solid #cbd5e1',
+            borderRadius: '12px',
+            padding: '12px 32px',
+            fontSize: '0.95rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            width: '100%',
+            marginBottom: '16px',
+          }}
+        >
+          Skip for now — take me to my dashboard
+        </button>
 
         <div style={{
           marginTop: '24px',

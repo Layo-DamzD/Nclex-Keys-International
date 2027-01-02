@@ -2,9 +2,12 @@ const mongoose = require('mongoose');
 
 /*
  * Tracks students who joined the Telegram group but haven't linked their
- * Nursing Exam Keys account yet (via /link). Persisted in MongoDB so the 24-hour
- * link deadline SURVIVES bot restarts (the old in-memory Map was wiped on
- * every deploy/restart, so nobody ever got warned or kicked).
+ * Nursing Exam Keys account yet (via the dashboard connect button or /link).
+ * Persisted in MongoDB so the tracker SURVIVES bot restarts. Since the
+ * owner's no-kick order this list is INFORMATION ONLY — nobody is ever
+ * removed for being on it; it exists so the admin can see who hasn't
+ * connected (/pending) and so the pinned arrival announcement can auto-unpin
+ * once everyone tracked has connected.
  */
 const pendingMemberSchema = new mongoose.Schema({
   telegramUserId: {

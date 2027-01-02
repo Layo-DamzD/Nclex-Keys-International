@@ -26,11 +26,19 @@ const StudentRenewal = () => {
   // cards); Europe (GBP) is routed to Paystack too — the server silently
   // falls back to Flutterwave if the merchant's Paystack can't charge GBP.
   // Nigeria (₦) and Other Africa ($) default to Flutterwave.
+  //
+  // Stripe (international cards) is the DEFAULT for every non-NGN price when
+  // the server has STRIPE_SECRET_KEY set: it accepts global Visa/Mastercard
+  // and charges NATIVELY in USD/GBP/EUR — the fix for the owner's failed
+  // GBP/EUR tests and the declined international cards. Nigeria students
+  // never see it (Stripe cannot charge NGN cross-border).
   const [payMethodOverride, setPayMethodOverride] = useState(null); // null = auto
   const paystackAvailable = Boolean(priceQuote);
   const wantsPaystack = priceQuote && (priceQuote.ipCountry === 'US' || priceQuote.currency === 'GBP' || priceQuote.currency === 'EUR');
+  const stripeAvailable = Boolean(priceQuote && priceQuote.stripeAvailable && priceQuote.currency !== 'NGN');
   const effectivePayMethod = payMethodOverride
-    || (wantsPaystack && paystackAvailable ? 'paystack' : 'flutterwave');
+    || (stripeAvailable ? 'stripe'
+      : (wantsPaystack && paystackAvailable ? 'paystack' : 'flutterwave'));
 
   // Detect user's country via ipinfo.io (same approach as signup)
   useEffect(() => {
@@ -90,7 +98,7 @@ const StudentRenewal = () => {
         throw new Error('No payment link returned');
       }
 
-      // Redirect to Flutterwave checkout
+      // Redirect to the gateway checkout (Flutterwave / Paystack / Stripe)
       window.location.href = paymentLink;
     } catch (err) {
       const errData = err.response?.data || {};
@@ -189,7 +197,23 @@ const StudentRenewal = () => {
             {priceQuote && paystackAvailable && (
               <div className="mb-3">
                 <div className="text-center mb-2 small text-muted">Choose payment method:</div>
-                <div className="d-flex gap-2">
+                <div className="d-flex gap-2 flex-wrap">
+                  {stripeAvailable && (
+                    <button
+                      type="button"
+                      onClick={() => setPayMethodOverride('stripe')}
+                      className="btn flex-fill py-2"
+                      style={{
+                        fontSize: '0.82rem', fontWeight: 600,
+                        border: effectivePayMethod === 'stripe' ? '2px solid #635bff' : '2px solid #e2e8f0',
+                        background: effectivePayMethod === 'stripe' ? '#efeefe' : '#ffffff',
+                        color: effectivePayMethod === 'stripe' ? '#4045f0' : '#475569',
+                        borderRadius: '8px'
+                      }}
+                    >
+                      International Card
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setPayMethodOverride('flutterwave')}
@@ -216,9 +240,14 @@ const StudentRenewal = () => {
                       borderRadius: '8px'
                     }}
                   >
-                    Paystack{wantsPaystack ? ' (US & UK/Europe cards \u2713)' : ''}
+                    Paystack
                   </button>
                 </div>
+                {effectivePayMethod === 'stripe' && (
+                  <div className="text-center mt-2" style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                    Visa/Mastercard from anywhere — pays in your own currency (USD/GBP/EUR). Powered by Stripe.
+                  </div>
+                )}
                 {effectivePayMethod === 'paystack' && (
                   <div className="text-center mt-2" style={{ fontSize: '0.75rem', color: '#64748b' }}>
                     Accepts international &amp; US-issued cards.
@@ -236,7 +265,7 @@ const StudentRenewal = () => {
                 {loading ? (
                   <><i className="fas fa-spinner fa-spin me-2" /> Processing payment...</>
                 ) : (
-                  <><i className="fas fa-lock me-2" /> Pay {priceQuote?.formattedPrice || ''} {effectivePayMethod === 'paystack' ? 'with Paystack' : ''}</>
+                  <><i className="fas fa-lock me-2" /> Pay {priceQuote?.formattedPrice || ''}{effectivePayMethod === 'paystack' ? ' with Paystack' : effectivePayMethod === 'stripe' ? ' with Card (Stripe)' : ''}</>
                 )}
               </span>
             </button>

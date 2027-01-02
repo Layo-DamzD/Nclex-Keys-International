@@ -2505,3 +2505,60 @@ Stage Summary:
   in the subject line for inbox scanning. renewalPayload passes payment.ipCountry.
 - /api/payment/health reports build:"task33-country-email" so Render deploys
   are verifiable by curl.
+
+### Task 34 — Telegram nagging retired + Stripe international-card gateway (2027-01-02)
+
+Owner complaints addressed: (a) the "Book a free session" marquee showed inside
+the admin panel; (b) the Telegram bot removed students whose payments were
+ACTIVE once they connected (the 24h connect-or-be-removed regime), so bad she
+pulled the bot from the main class; (c) Paystack and Flutterwave both failed
+international cards and native GBP/EUR (admin diagnostic confirmed) and could
+not display the student's own currency.
+
+Telegram / connect policy (telegram-bot/index.js, data/messages.js):
+- The 24h deadline kick and the every-6h reminder nudges are GONE. The 5-min
+  cron is bookkeeping-only (clear linked members, auto-unpin). Nobody is ever
+  removed for not connecting — existing students stay forever.
+- Rejoin ban removed: a linked member rejoining is never banned. Stale
+  TelegramLink (user missing) → admin notified, member left alone; inactive →
+  gentle renew DM only. The sync watcher (every STATUS_WATCH, min 1 min)
+  remains the ONLY removal path, and only for status 'inactive' after
+  membership verification.
+- New-joiner welcome = ONE group message + optional DM, explicitly saying
+  existing students are safe. Arrival announcement + not-connected DM now say
+  "NEW signups connect via button; EXISTING students don't need to connect".
+- connectReminderMessages / finalWarningMessages deleted; /pending is
+  informational (no countdown).
+
+Website connect gate retired (linking OPTIONAL):
+- client ProtectedRoute: hard /link-required redirect removed (was blocking
+  every student without a TelegramLink); LinkRequired page repurposed into an
+  optional connect page with "Skip for now".
+- server: requireTelegramLink dropped from all 40+ studentRoutes and the
+  middleware is now a documented pass-through. Dashboard's green
+  "Join Telegram Group" button remains the invite path for new signups.
+
+Stripe gateway (international cards, native currency display):
+- server/services/stripeService.js: hosted checkout sessions (card-only),
+  session retrieval, HMAC-SHA256 webhook signature verify (raw body, t/v1,
+  15-min replay window). USD/GBP/EUR only — NGN students stay on FLW/PS.
+- Payment model: method enum + 'stripe', stripeSessionId field.
+- Controller: normalizeMethod('stripe'), initGatewayWithFallback stripe→paystack
+  (→flutterwave) chain with chargeCurrency/chargeAmount = priced native,
+  stripeWebhook (checkout.session.completed/expired/async_*), status-poll
+  Stripe branch (atomic capture + shared fulfillCapturedPayment), health
+  checks (STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET), /quote now returns
+  stripeAvailable.
+- Frontend StudentSignup + StudentRenewal: "International Card" button (Stripe
+  purple) shown when quote.stripeAvailable && currency != NGN, and made the
+  DEFAULT for non-NGN prices; FLW/PS stay selectable; pay button label follows.
+- Admin diagnostic: Paystack EUR probe added (GBP/EUR failures now visible),
+  Stripe USD/GBP/EUR probes, renamed "Payment Gateway Diagnostic".
+- Ticker (BookFreeTicker) hidden on /portals + /portal + login/signup/renew.
+
+Env to add on Render (server): STRIPE_SECRET_KEY (sk_live_...), then in the
+Stripe dashboard set webhook https://<server>/api/payment/stripe-webhook and
+copy the signing secret into STRIPE_WEBHOOK_SECRET. Diagnose button in Admin →
+Settings verifies everything live.
+
+Testing: client `npm run build` passed; node --check on all touched JS.

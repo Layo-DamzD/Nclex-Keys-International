@@ -13,11 +13,8 @@ const {
   morningMessages,
   officialWelcome,
   connectStep,
-  welcomeMessages,
   removedMessages,
   welcomeBackMessages,
-  connectReminderMessages,
-  finalWarningMessages,
   renewNudgeMessage,
   groupAddedAnnouncement,
   announceConnectedDM,
@@ -34,13 +31,18 @@ const MORNING_HOUR_WAT = parseInt(process.env.MORNING_HOUR_WAT, 10) || 8;
 const STATUS_WATCH_SECONDS = parseInt(process.env.STATUS_WATCH_SECONDS, 10) || 60;
 const ANNOUNCE_COOLDOWN_HOURS = parseInt(process.env.ANNOUNCE_COOLDOWN_HOURS, 10) || 12;
 const ADMIN_TELEGRAM_ID = process.env.ADMIN_TELEGRAM_ID;
-const LINK_DEADLINE_HOURS = 24;
-// Persistent connect-reminder cadence: an unlinked group member gets reminder
-// #1 at REMINDER_EVERY_HOURS, #2 at 2×, #3 at 3×… until the 24h deadline.
-// Each reminder tries the student's DM first; if the bot can't DM them (they
-// never started it), a TARGETED group nudge with a one-tap Connect button is
-// posted instead — replacing the previous nudge so the group stays clean.
-const REMINDER_EVERY_HOURS = parseFloat(process.env.REMINDER_EVERY_HOURS) || 6;
+// ── NO MORE CONNECT DEADLINE ──
+// The old regime forced EVERY group member to connect within 24 hours and
+// kicked the ones who didn't, with reminder nudges every few hours. Students
+// with active payments were removed anyway, and the nagging got so bad the
+// owner pulled the bot out of the main class. New policy (owner's order):
+//   - EXISTING students never need to connect and are NEVER removed for
+//     skipping it.
+//   - NEW members who sign up on the website connect via the dashboard
+//     button — that is how the bot hands them their group invite. No
+//     deadline, no threat, no removal.
+//   - Only genuinely EXPIRED subscriptions get removed, and only by the
+//     subscription sync watcher (status flips to 'inactive' in the DB).
 // Active students whose subscription ends within this many days get a
 // once-a-day "renew now" DM — the reminder arrives BEFORE the kick, not after.
 const RENEW_NUDGE_DAYS = parseInt(process.env.RENEW_NUDGE_DAYS, 10) || 5;
@@ -164,10 +166,11 @@ function isMemberInGroup(chatMember) {
 
 // ════════════════════════════════════════
 // GROUP ARRIVAL ANNOUNCEMENT — when the bot is added to the main group it
-// tells EVERYONE what they must do: a post in the group + a DM blast to
-// every student the bot knows (connected → "all set", not connected →
-// "kindly connect NOW" with a one-tap button). DB-backed cooldown so
-// re-adding the bot or redeploying never spams the group or the DMs.
+// posts an announcement in the group + DMs every student the bot knows
+// (connected → "all set", not connected → a gentle "new students can connect
+// here" invite with a one-tap button — explicitly no deadline, no removal).
+// DB-backed cooldown so re-adding the bot or redeploying never spams the
+// group or the DMs.
 // ════════════════════════════════════════
 async function shouldAnnounce(chatId) {
   try {
@@ -232,8 +235,9 @@ async function announceBotArrival(chat, { force = false } = {}) {
   // can't both pass the cooldown check and double-post.
   await markAnnounced(chatId);
   try {
-    // 1. Post in the group itself — and PIN it until everyone has connected
-    const sent = await bot.sendMessage(chatId, groupAddedAnnouncement(LINK_DEADLINE_HOURS), connectButton());
+    // 1. Post in the group itself — and PIN it until everyone who WANTS to
+    //    connect has connected
+    const sent = await bot.sendMessage(chatId, groupAddedAnnouncement(), connectButton());
     console.log(`[ANNOUNCE] Group post sent to chat ${chatId} (${chat.title || 'group'})`);
     try {
       await bot.pinChatMessage(chatId, sent.message_id, { disable_notification: false });
@@ -249,7 +253,7 @@ async function announceBotArrival(chat, { force = false } = {}) {
     if (String(chatId) === String(GROUP_CHAT_ID)) {
       const summary = await dmBlast(
         (n) => announceConnectedDM(n),
-        (n) => announceNotConnectedDM(n, LINK_DEADLINE_HOURS),
+        (n) => announceNotConnectedDM(n),
         connectButton()
       );
       console.log('[ANNOUNCE]', summary);
@@ -575,7 +579,7 @@ connectDB().then(async () => {
   console.log(`[MORNING] Scheduled daily at ${MORNING_HOUR_WAT}:00 ${TZ}`);
 
   // ════════════════════════════════════════
-  // FEATURE 2: Welcome + Compulsory Linking
+  // FEATURE 2: Welcome + one-tap Connect (linking OPTIONAL)
   // ════════════════════════════════════════
   bot.on('new_chat_members', async (msg) => {
     if (String(msg.chat.id) !== String(GROUP_CHAT_ID)) return;
@@ -606,47 +610,53 @@ connectDB().then(async () => {
           continue;
         }
 
-        // ── BUG FIX: linked but EXPIRED and they just re-joined the group.
-        // Old behavior: "let them stay, sync will handle" — but sync skipped
-        // them because wasRemoved was already true. Result: expired students
-        // who rejoined stayed forever. New behavior: remove immediately. ──
-        try {
-          await bot.banChatMember(GROUP_CHAT_ID, member.id);
-          await bot.unbanChatMember(GROUP_CHAT_ID, member.id);
-
-          existingLink.wasRemoved = true;
-          existingLink.removedAt = new Date();
-          existingLink.lastSyncAt = new Date();
-          await existingLink.save();
-
-          try {
-            await bot.sendMessage(member.id,
-              `Hi ${name}, your Nursing Exam Keys International Institute subscription is currently inactive.\n\n` +
-              `You've been removed from the group. Renew at nclexkeysintl.com and you'll be able to rejoin right away! 💪`
-            );
-          } catch (dmErr) { /* can't DM, fine */ }
-
-          await notifyAdmin(bot, `Removed re-joining expired member ${name} (${member.id}) — subscription inactive`);
-          console.log(`[WELCOME] Removed re-joining EXPIRED member: ${name}`);
-        } catch (err) {
-          console.error(`[WELCOME] Failed to remove expired re-joiner ${name}:`, err.message);
+        // ── NO MORE REJOIN BAN ──
+        // The old code banned a linked member the moment they rejoined unless
+        // their status was EXACTLY 'active' — so a paying student whose DB
+        // lookup hiccuped, or whose status was anything other than 'active',
+        // got removed the second they tapped their invite link. That is the
+        // "I connected and I was removed" complaint. New rule: a linked member
+        // is NEVER removed here. Genuinely expired subscriptions are still
+        // handled — the sync watcher checks the DB every minute and removes
+        // only accounts whose status is 'inactive', after verifying they are
+        // actually in the group.
+        if (!user) {
+          // Link points at a user record that no longer exists — stale data.
+          // Leave the member alone and tell a human; a wrong kick here used
+          // to remove paying students on rejoin.
+          await notifyAdmin(bot,
+            `ℹ️ ${name} (${member.id}) rejoined the group but their TelegramLink points to a missing user record. No action taken — ask them to /link again from the website dashboard if they report issues.`);
+          console.log(`[WELCOME] Linked member rejoined with stale user record (left alone): ${name}`);
+          continue;
         }
+
+        try {
+          await bot.sendMessage(member.id,
+            `Hi ${name}, quick note: your Nursing Exam Keys International Institute subscription is showing as inactive right now.\n\n` +
+            `You're still welcome in the group! Whenever you're ready, renew at nclexkeysintl.com and everything continues uninterrupted. 💪`
+          );
+        } catch (dmErr) { /* can't DM, fine */ }
+        console.log(`[WELCOME] Linked member rejoined while inactive (NO removal — sync watcher handles expiry): ${name}`);
         continue;
       }
 
-      // NOT linked — track them + welcome them with a ONE-TAP connect button.
+      // NOT linked — record them + welcome them with a ONE-TAP connect
+      // button. ONE message only: no reminders, no deadline, no kick.
       // (Telegram bots can't DM someone who never pressed Start — but pressing
       // our button auto-starts the bot, so this works for EVERYONE, no typing.)
+      // Existing students who were added before the bot: this same welcome is
+      // the only message they'll ever get about connecting, and ignoring it
+      // is completely fine — they are never removed.
       await persistPendingAdd(member);
 
       // Group welcome — short, nurse-proof, with the one-tap button
       try {
         await bot.sendMessage(GROUP_CHAT_ID,
           `🎉 Welcome to Nursing Exam Keys International Institute, ${name}! 🩺🎓\n\n` +
-          `You're almost in — just ONE quick step:\n\n` +
+          `NEW students who signed up on the website — just ONE quick step:\n\n` +
           `👇 TAP THE BUTTON BELOW to connect your student account.\n` +
           `It takes 10 seconds — no typing, no stress! 😄\n\n` +
-          `⏰ You have ${LINK_DEADLINE_HOURS} hours to connect or you'll be removed.`,
+          `🎓 Existing students: you don't need to do anything — you're safe, nobody will ever be removed for not connecting. 💙`,
           connectButton()
         );
         console.log(`[WELCOME] Group msg + one-tap button sent to ${name}`);
@@ -655,8 +665,8 @@ connectDB().then(async () => {
       }
 
       // Also DM the official welcome + full instructions (only works if they've
-      // started the bot — if not, the persistent reminder loop below will keep
-      // nudging them every REMINDER_EVERY_HOURS until they connect).
+      // started the bot — if not, the group welcome above still showed them the
+      // one-tap connect button; there is no reminder loop anymore and no kick).
       try {
         await bot.sendMessage(
           member.id,
@@ -671,7 +681,7 @@ connectDB().then(async () => {
     }
   });
 
-  console.log('[WELCOME] Listening for new members (compulsory linking enabled)...');
+  console.log('[WELCOME] Listening for new members (linking optional — nobody removed for skipping it)...');
 
   // ── left_chat_member: keep the pending list clean when someone leaves (or
   // is removed) before linking — also clears their outstanding group nudge. ──
@@ -709,131 +719,35 @@ connectDB().then(async () => {
 
   console.log('[ANNOUNCE] Listening for bot-added-to-group events...');
 
-  // ── Pending member deadline checker (every 5 minutes) ──
-  // Two jobs:
-  //   1. PERSISTENT connect reminders — every REMINDER_EVERY_HOURS until the
-  //      student links or the 24h deadline hits. DM first; if the bot can't
-  //      DM them (never pressed Start), a targeted GROUP nudge with a one-tap
-  //      Connect button replaces the previous nudge (delete + repost, so the
-  //      group never fills up). Tapping that button starts the bot (?start=link),
-  //      which flips every later reminder to DM.
-  //   2. Deadline enforcement — at 24h, remove + DM (no group post).
+  // ── Pending member tracker (every 5 minutes) ──
+  // ONE job now: bookkeeping. The 24h deadline kick and the repeated
+  // "connect or you'll be removed" reminders are GONE (owner's order —
+  // students with active payments were being removed and the nagging drove
+  // her to pull the bot from the main class). Nobody is EVER removed for not
+  // connecting:
+  //   - Existing students stay in the group without connecting, forever.
+  //   - New website signups connect via the dashboard button because that is
+  //     how the bot hands them their group invite — no deadline, no threat.
+  // The pending list is kept purely so the admin can see who hasn't
+  // connected (/pending) and so the arrival announcement unpins once every
+  // tracked member has connected.
   cron.schedule('*/5 * * * *', async () => {
-    const now = new Date();
-    const warningThreshold = LINK_DEADLINE_HOURS - 6; // "final hours" flag for /pending display
-    let kicked = 0;
-    let reminded = 0;
+    let cleaned = 0;
 
-    for (const [tgUserId, data] of pendingMembers.entries()) {
-      const hoursSinceJoin = (now - new Date(data.joinedAt)) / (1000 * 60 * 60);
-      const hoursLeft = Math.max(0, LINK_DEADLINE_HOURS - hoursSinceJoin);
-
+    for (const [tgUserId] of pendingMembers.entries()) {
       // Check if they linked in the meantime
-      const link = await TelegramLink.findOne({ telegramUserId: tgUserId });
+      const link = await TelegramLink.findOne({ telegramUserId: tgUserId }).select('_id').lean();
       if (link) {
         await persistPendingRemove(tgUserId); // also clears any group nudge
+        cleaned++;
         console.log(`[PENDING] ${tgUserId} linked their account — removed from pending list`);
         continue;
       }
-
-      // Time to kick
-      if (hoursSinceJoin >= LINK_DEADLINE_HOURS) {
-        try {
-          await bot.banChatMember(GROUP_CHAT_ID, tgUserId);
-          await bot.unbanChatMember(GROUP_CHAT_ID, tgUserId); // Unban so they can rejoin if they link later
-
-          await persistPendingRemove(tgUserId); // clears their group nudge too
-
-          // Try to DM them why (removal notices are DM-only, never group posts)
-          try {
-            await bot.sendMessage(tgUserId,
-              `⏰ Your ${LINK_DEADLINE_HOURS}-hour connection deadline has expired.\n\n` +
-              `You've been removed from the Nursing Exam Keys International Institute group.\n\n` +
-              `To rejoin (takes 10 seconds):\n` +
-              `1️⃣ Tap the CONNECT button below\n` +
-              `2️⃣ Log in on the website\n` +
-              `3️⃣ Tap "Join Telegram Group" — done! ✅\n\n` +
-              `nclexkeysintl.com 💪`,
-              websiteButton('✅ CONNECT ME — TAP HERE')
-            );
-          } catch (dmErr) {
-            // Can't DM, that's fine
-          }
-
-          kicked++;
-          console.log(`[PENDING] Kicked ${tgUserId} — didn't link within ${LINK_DEADLINE_HOURS}h`);
-          await notifyAdmin(bot, `Kicked user ${tgUserId} from group — didn't link within ${LINK_DEADLINE_HOURS}h`);
-        } catch (err) {
-          console.error(`[PENDING] Failed to kick ${tgUserId}:`, err.message);
-        }
-        continue;
-      }
-
-      // ── Persistent connect reminder (cadence-driven) ──
-      const reminderCount = data.reminderCount || 0;
-      const nextReminderDue = (reminderCount + 1) * REMINDER_EVERY_HOURS;
-      if (hoursSinceJoin >= nextReminderDue) {
-        const urgent = hoursLeft <= REMINDER_EVERY_HOURS + 2; // last stretch → final warning tone
-        const name = data.firstName || data.telegramUsername || 'Student';
-        const text = urgent
-          ? pickRandom(finalWarningMessages)(name, Math.ceil(hoursLeft))
-          : pickRandom(connectReminderMessages)(name, Math.ceil(hoursLeft), LINK_DEADLINE_HOURS);
-
-        let dmed = false;
-        try {
-          await bot.sendMessage(tgUserId, text, websiteButton('✅ CONNECT MY ACCOUNT — TAP HERE'));
-          dmed = true;
-        } catch (dmErr) { dmed = false; }
-
-        if (dmed) {
-          // DM channel works — retire any older group nudge
-          if (data.groupReminderMessageId) {
-            try { await bot.deleteMessage(GROUP_CHAT_ID, data.groupReminderMessageId); } catch (e) { /* gone */ }
-            data.groupReminderMessageId = null;
-          }
-        } else {
-          // Can't DM (bot never started / blocked) → targeted GROUP nudge with
-          // a Connect deep-link button. Replace the previous nudge so the group
-          // only ever holds ONE message per unlinked student. Tapping the button
-          // STARTS the bot — after which reminders switch to DM automatically.
-          try {
-            if (data.groupReminderMessageId) {
-              try { await bot.deleteMessage(GROUP_CHAT_ID, data.groupReminderMessageId); } catch (e) { /* gone */ }
-            }
-            const sent = await bot.sendMessage(GROUP_CHAT_ID,
-              `👆 ${name}, kindly CONNECT your student account — tap the button below (10 seconds, no typing!).\n\n` +
-              (urgent
-                ? `⏰ Only ~${Math.ceil(hoursLeft)} hour(s) left — connect NOW or you'll be removed from the group.`
-                : `⏰ You have ~${Math.ceil(hoursLeft)} of ${LINK_DEADLINE_HOURS} hours left to connect.`),
-              connectButton()
-            );
-            data.groupReminderMessageId = sent.message_id;
-          } catch (gErr) {
-            console.error(`[PENDING] Group reminder failed for ${tgUserId}:`, gErr.message);
-          }
-        }
-
-        data.reminderCount = reminderCount + 1;
-        data.lastRemindedAt = new Date();
-        data.warned = data.warned || hoursSinceJoin >= warningThreshold;
-        try {
-          await PendingMember.updateOne(
-            { telegramUserId: tgUserId },
-            { $set: {
-                reminderCount: data.reminderCount,
-                lastRemindedAt: data.lastRemindedAt,
-                groupReminderMessageId: data.groupReminderMessageId || null,
-                warned: data.warned,
-              } }
-          );
-        } catch (e) { /* non-fatal */ }
-        reminded++;
-        console.log(`[PENDING] Reminded ${tgUserId} (#${data.reminderCount}, ${dmed ? 'DM' : 'group nudge'})`);
-      }
+      // Not linked? They simply stay in the group. Untouched. Forever.
     }
 
-    if (kicked > 0 || reminded > 0) {
-      console.log(`[PENDING] Check complete: ${reminded} reminded, ${kicked} kicked. Pending: ${pendingMembers.size}`);
+    if (cleaned > 0) {
+      console.log(`[PENDING] Check complete: ${cleaned} cleaned up. Pending: ${pendingMembers.size}`);
     }
 
     // ── Auto-unpin: “everyone has attended to it” ──
@@ -858,7 +772,7 @@ connectDB().then(async () => {
     }
   }, { scheduled: true, timezone: TZ });
 
-  console.log(`[PENDING] Deadline + persistent reminder checker every 5 min (${LINK_DEADLINE_HOURS}h deadline, reminder every ${REMINDER_EVERY_HOURS}h, persisted in DB)`);
+  console.log(`[PENDING] Pending tracker every 5 min (bookkeeping only — NO kicks, NO reminders, nobody removed for not connecting)`);
 
   // ════════════════════════════════════════
   // FEATURE 3 & 4: Subscription Sync
@@ -1245,11 +1159,11 @@ connectDB().then(async () => {
     if (pendingMembers.size === 0) {
       return bot.sendMessage(msg.chat.id, 'No pending members right now.');
     }
-    let text = `Pending Members (${pendingMembers.size})\n\n`;
-    const now = new Date();
+    let text = `Not-yet-connected members (${pendingMembers.size})\n\n` +
+      `Nobody is removed for not connecting — this list is information only.\n\n`;
     for (const [tgId, data] of pendingMembers.entries()) {
-      const hoursLeft = Math.max(0, LINK_DEADLINE_HOURS - (now - new Date(data.joinedAt)) / (1000 * 60 * 60));
-      text += `TG User ${tgId}: ${hoursLeft.toFixed(1)}h remaining${data.warned ? ' (warned)' : ''}\n`;
+      const label = data.firstName || data.telegramUsername || `TG User ${tgId}`;
+      text += `• ${label}${data.telegramUsername ? ` (@${data.telegramUsername})` : ''} — id ${tgId}\n`;
     }
     await bot.sendMessage(msg.chat.id, text);
   });

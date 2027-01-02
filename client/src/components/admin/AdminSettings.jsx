@@ -301,21 +301,22 @@ const AdminSettings = ({ sidebarTheme = 'purple', onSidebarThemeChange }) => {
 
       <div className="form-card" style={{ marginBottom: '24px' }}>
         <div className="admin-settings-device-head">
-          <h3 className="admin-section-title" style={{ marginBottom: 0 }}>Paystack Diagnostic</h3>
+          <h3 className="admin-section-title" style={{ marginBottom: 0 }}>Payment Gateway Diagnostic</h3>
           <button
             type="button"
             className="btn btn-outline-secondary"
             onClick={runPaystackDiag}
             disabled={diagRunning}
           >
-            {diagRunning ? 'Testing...' : 'Run Paystack Test'}
+            {diagRunning ? 'Testing...' : 'Run Payment Test'}
           </button>
         </div>
         <p style={{ color: '#64748b', fontSize: '0.85rem', marginTop: '14px', marginBottom: 0 }}>
-          Tests what this Paystack account accepts: the real NGN student checkout,
-          plus native USD and GBP checkouts. It creates three tiny unpaid checkouts
-          (₦100 / $1 / £1) that show as "Abandoned" on Paystack from
-          paystack-diagnostic@nclexkeysintl.com — safe to ignore.
+          Tests what each gateway accepts: Paystack (the real NGN student checkout plus
+          native USD/GBP/EUR probes — the GBP and EUR ones were the failures you reported),
+          and Stripe (international cards, native USD/GBP/EUR — the fix). It creates tiny
+          unpaid checkouts (₦100 / $1 / £1 / €1) that show as "Abandoned" on Paystack and
+          expired sessions on Stripe from paystack-diagnostic@nclexkeysintl.com — safe to ignore.
         </p>
         {diagError && <div className="alert alert-danger" style={{ marginTop: '14px' }}>{diagError}</div>}
         {diagResult && (

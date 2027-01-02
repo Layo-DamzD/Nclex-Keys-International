@@ -6,6 +6,7 @@ const {
   initRenewalPayment,
   flutterwaveWebhook,
   paystackWebhook,
+  stripeWebhook,
   getPaymentStatus,
   getQuote,
   debugIp,
@@ -41,6 +42,15 @@ router.post('/flutterwave-webhook', flutterwaveWebhook);
 // Set this URL in the Paystack dashboard: https://<server>/api/payment/paystack-webhook
 router.post('/paystack-webhook', paystackWebhook);
 
+// Stripe webhook — called by Stripe after a checkout session completes.
+// Signature = HMAC-SHA256 of "<ts>.<raw body>" with STRIPE_WEBHOOK_SECRET
+// (server.js keeps the raw body on req.rawBody via the json verify callback).
+// Set this URL in the Stripe dashboard → Developers → Webhooks:
+//   https://<server>/api/payment/stripe-webhook
+// Events: checkout.session.completed (+ async_payment_succeeded / expired /
+// async_payment_failed).
+router.post('/stripe-webhook', stripeWebhook);
+
 // Get payment status — polled by /signup/verify page after Flutterwave redirect
 router.get('/status/:txRef', getPaymentStatus);
 
@@ -50,8 +60,9 @@ router.get('/quote', getQuote);
 // DEBUG endpoint — visit /api/payment/debug-ip in browser to see all IP headers + resolved country
 router.get('/debug-ip', debugIp);
 
-// Admin diagnostic — live probe of what this Paystack account accepts
-// (NGN student path + native USD/GBP). Creates tiny unpaid checkouts.
+// Admin diagnostic — live probe of what the gateways accept
+// (Paystack NGN student path + native USD/GBP/EUR, and Stripe USD/GBP/EUR).
+// Creates tiny unpaid checkouts.
 router.get('/diagnose', protect, adminOnly, paystackDiagnose);
 
 module.exports = router;
